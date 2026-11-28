@@ -92,3 +92,43 @@ def test_price_backfill_exits_nonzero_when_any_instrument_fails(monkeypatch):
     with pytest.raises(SystemExit) as stop:
         runpy.run_path(script, run_name="__main__")
     assert "NSE:INFY" in str(stop.value)
+
+
+@pytest.mark.parametrize("broken", ["paper_trade.py", "build_serving_artifacts.py", "paper_ledger", "macro"])
+def test_side_steps_failing_never_cost_the_days_forecast(tmp_path, monkeypatch, broken):
+    """The forecast ledger cannot be back-filled, so only it may decide whether a day is recorded."""
+    import runpy
+    import subprocess
+
+    import pandas as pd
+
+    import nifty_analyser.config as config
+    import nifty_analyser.data.macro as macro
+    import nifty_analyser.data.store as store
+    import nifty_analyser.ops.paper as paper
+
+    ran = []
+
+    def fake_run(cmd, **kw):
+        ran.append(Path(cmd[1]).name)
+        if cmd[1].endswith(broken):
+            raise subprocess.CalledProcessError(1, cmd)
+
+    def books(log):
+        if broken == "paper_ledger":
+            raise KeyError("damaged paper ledger")
+        return []
+
+    def ingest(name):
+        if broken == "macro":
+            raise RuntimeError("vendor down")
+
+    monkeypatch.setattr(config, "DATA_PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(macro, "ingest_macro", ingest)
+    monkeypatch.setattr(store, "load_universe_bars", lambda: pd.DataFrame({"event_time": pd.to_datetime(["2026-01-02"])}))
+    monkeypatch.setattr(paper, "books", books)
+    runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
+    assert "forecast_volatility.py" in ran
+    (run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
+    assert run["ok"] is False and run["failed"]

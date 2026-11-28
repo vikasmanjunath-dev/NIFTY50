@@ -32,12 +32,18 @@ def main():
         try:
             ingest_macro(name)
         except RuntimeError as exc:
+            failed.append(f"macro {name}")
             print(f"macro refresh failed, keeping cache: {exc}")
-    dates = sorted(str(d.date()) for d in load_universe_bars().event_time.unique())
-    bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
-    if not bk or paper.is_due(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"), dates[-1], dates):
-        print("rebalance due -> rebuilding serving artifacts"); run("build_serving_artifacts.py")
-    run("paper_trade.py")
+    try:   # paper trading is a side study: its failure must never cost the day's forecast
+        dates = sorted(str(d.date()) for d in load_universe_bars().event_time.unique())
+        bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
+        if not bk or paper.is_due(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"), dates[-1], dates):
+            print("rebalance due -> rebuilding serving artifacts"); run("build_serving_artifacts.py")
+        run("paper_trade.py")
+    except Exception as exc:  # noqa: BLE001
+        if not isinstance(exc, subprocess.CalledProcessError):   # script failures are already listed
+            failed.append("paper trading")
+        print(f"paper trading failed: {exc}")
     try:
         run("backfill_board_meetings.py")                      # newly announced meeting dates
     except subprocess.CalledProcessError as exc:
