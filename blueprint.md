@@ -91,7 +91,7 @@ sequenceDiagram
 | N2 | first System page < 1 s after start | `[F]` 0.23 s |
 | N3 | refresh finishes < 15 min | `[A]` A-02 |
 | N4 | data age shown; forecasts withheld > 5 days | `[F]` |
-| N5 | ledger RPO ≤ 7 days, RTO ≤ 1 h | `[R]` no backup yet (R-02) |
+| N5 | ledger RPO ≤ 7 days, RTO ≤ 1 h | iCloud copy on each refresh; restore not rehearsed on another machine |
 | N6 | running cost ₹0/month (free tiers) | `[A]` A-03 |
 | N7 | WCAG 2.1 AA contrast, keyboard use | `[F]` contrast tested; no screen-reader test |
 
@@ -114,7 +114,7 @@ Secrets: only `STM_ADMIN_TOKEN` (env) and Vercel CLI login; none in repo. PII: n
 Fallback: evidence-only digest, or BM25 only.
 
 ## 10. Delivery and observability
-Env: one (owner's Mac) plus static prod. CI: none `[F]` (T-006). Deploy: daily task ~19:00 runs `scripts/daily_publish.sh` on the working folder, only if it is clean and tests pass (R-04). Rollback: redeploy a previous commit's export, or Vercel's previous deployment. Observability: audit log, System page, publish live-check; a run log and missed-day notice on System (no push alert).
+Env: one (owner's Mac) plus static prod. CI: tests on push (`.github/workflows/test.yml`). Deploy: daily task ~19:00 runs `scripts/daily_publish.sh` on the working folder, only if it is clean and tests pass (R-04). Rollback: redeploy a previous commit's export, or Vercel's previous deployment. Observability: audit log, System page, publish live-check; a run log and missed-day notice on System (no push alert).
 
 ## 11. Tests and layout
 pytest: unit, route, point-in-time, doc-freshness, static checks; `scripts/smoke_web.py` on real data. Not covered: coverage %, load, browser automation. Layout and generated docs: [docs/README.md](docs/README.md); regenerate with `scripts/build_docs.py`.
@@ -149,7 +149,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | A-03 | free tiers suffice | billing page |
 | A-04 | planning inputs not supplied: one owner-developer, ~5 h/week, ₹0 budget, deadline = OKR dates | owner corrects |
 | A-05 | 5 data dates a week are achievable | KR1.1 trend |
-Open: Q2 backup destination (recommend: private cloud drive folder) · Q3 licence (recommend: none-reuse "All rights reserved" until decided).
+Decided: backup to iCloud Drive; licence all rights reserved. Open: unattended trigger (T-007).
 
 ## Pre-mortem (dead by 2027-05)
 Laptop asleep at 19:00 so the record has holes → R-06. Disk lost → R-02. Takedown notice → R-03. Numbers read as buy signals → guardrail in goals. Forward AUC near 0.5 → K-1.

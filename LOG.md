@@ -24,3 +24,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 T-012 ledger anchor; export built locally and checked; 417 tests; faa5c87
 - 2026-11-28 assumption: T-014 (split app.js) parked; effort and breakage risk outweigh value now
 - STATUS done: T-003 T-004 T-005 T-008 T-010 T-012 T-016 T-017; in progress: T-009 (calendar); blocked: T-001 T-006 T-007 T-013 T-015 (owner); open bugs: 0 known; next: owner items
+- 2026-11-28 T-001 iCloud backup verified; T-013 licence; T-015 fresh install 418 pass (798 MB env, deleted); B-13 B-14; CI added
