@@ -87,8 +87,8 @@ The working plan. Item-level history is in [TRACKER.md](../TRACKER.md); model ex
 | # | Item | Why | Needs |
 |---|---|---|---|
 | 4 | Enough graded forecasts to judge the live model | only clean evidence | weeks of daily refreshes |
-| 5 | Scheduled daily refresh (launchd) | keeps the record growing unattended | owner installs `scripts/launchd` job |
-| 6 | Back up the forward ledgers off this machine | they cannot be recreated | owner chooses a destination |
+| 5 | Scheduled daily refresh (launchd) | keeps the record growing unattended | done: installed 2026-11-28 |
+| 6 | Back up the forward ledgers off this machine | they cannot be recreated | done: iCloud Drive, each refresh |
 | 7 | Retest option-implied features | little option history today | about a year more data |
 | 8 | Human relevance labels | LLM judges are a proxy | owner runs `scripts/label_cli.py` |
 

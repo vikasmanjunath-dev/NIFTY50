@@ -137,7 +137,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-03 | Yahoo/NSE terms breached by public site | 3×4=12 | D-005 | owner | notice, or terms read |
 | R-04 | half-done work auto-deployed | 1×3=3 | publish refuses a dirty tree or failing tests (T-004, done) | dev | dirty tree at 19:00 |
 | R-05 | vendor changes or blocks access | 3×3=9 | caches, freshness panel | dev | 2 failed refreshes |
-| R-06 | job only runs while the desktop app is open | 4×3=12 | launchd or reminder | owner | missed trading day |
+| R-06 | refresh missed (was: only ran with the desktop app open) | 2×3=6 | launchd job installed (T-007); Mac must be on and logged in | owner | missed trading day |
 | R-07 | one person knows the system | 3×3=9 | operations doc, tests | owner | — |
 | R-08 | public repo has no licence file | 3×2=6 | choose one | owner | outside use |
 

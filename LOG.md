@@ -28,3 +28,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 T-014 split; browser pass caught a dropped import the tests missed, test added; 14 local pages and 6 exported pages checked; 420 tests; a01808b
 - 2026-11-28 B-15 fixed before T-007 is installed; 421 tests; 64b6d2a
 - 2026-11-28 pushed; T-006 GitHub run 46146821439 success
+- 2026-11-28 T-007 installed and triggered: exit 0, backup nifty-ledgers-20261128-184715

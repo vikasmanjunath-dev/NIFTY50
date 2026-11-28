@@ -5,6 +5,6 @@
 <key>ProgramArguments</key><array><string>/Library/Frameworks/Python.framework/Versions/3.12/bin/python3</string><string>/Users/vkm/Desktop/STM/scripts/daily_refresh.py</string></array>
 <key>WorkingDirectory</key><string>/Users/vkm/Desktop/STM</string>
 <key>StartCalendarInterval</key><array><dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict><dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict><dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict><dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict><dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict></array>
-<key>StandardOutPath</key><string>/Users/vkm/Desktop/STM/data/processed/refresh.log</string>
-<key>StandardErrorPath</key><string>/Users/vkm/Desktop/STM/data/processed/refresh.log</string>
+<key>StandardOutPath</key><string>/Users/vkm/Library/Logs/stm-daily-refresh.log</string>
+<key>StandardErrorPath</key><string>/Users/vkm/Library/Logs/stm-daily-refresh.log</string>
 </dict></plist>

@@ -9,6 +9,9 @@ Add `--evidence --explain` for the Ask page (needs Ollama).
 
 Shortcuts: `/` focuses the search box; Cmd-K or Ctrl-K jumps to a stock; a focused chart steps with the arrow keys.
 
+## Unattended job
+Installed as `com.stm.daily-refresh` (weekdays 19:00, log `~/Library/Logs/stm-daily-refresh.log`). Check: `launchctl print gui/$(id -u)/com.stm.daily-refresh`. Remove: `launchctl bootout gui/$(id -u)/com.stm.daily-refresh`, then delete `~/Library/LaunchAgents/com.stm.daily-refresh.plist`.
+
 ## Daily (after 15:30 IST, ideally evening)
 `python3 scripts/daily_refresh.py`, or the button on the System page.
 

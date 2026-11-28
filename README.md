@@ -854,7 +854,7 @@ but the open-to-close part, the only part tradable after the open, stays at AUC 
 ## Needs a human (2026-11-25)
 `python3 scripts/label_cli.py --n 120` (blind relevance labels, ~15 min) then `python3 scripts/human_agreement.py`. To keep the forward test accruing unattended:
 `cp scripts/launchd/com.stm.daily-refresh.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.stm.daily-refresh.plist`
-(not installed by me; the harness blocked it). Real execution fills for `scripts/calibrate_impact.py` must come from your broker.
+(installed 2026-11-28). Real execution fills for `scripts/calibrate_impact.py` must come from your broker.
 
 ## Volatility forecasting (2026-11-27)
 Direction stays at chance; the **size** of moves is forecastable. `features/volatility.py` (range-based HAR terms, own-median ratios, market and India VIX state,
