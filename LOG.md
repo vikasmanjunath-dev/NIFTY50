@@ -35,3 +35,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 audit: kill switch; B-19 fixed; 431 tests; 2d1eea4
 - 2026-11-28 finding for owner: with the switch tripped the export refuses to build, so the public copy keeps its last forecasts until they age out after 5 days (not changed: product decision)
 - 2026-11-28 audit: forecast recording race; B-20; 432 tests; af097b3
+- 2026-11-28 audit: 19:06 desktop publish ran on the committed code: refresh ok, iCloud backup nifty-ledgers-20261128-190820, live site serves data/anchor.json and static/ui.js; no findings

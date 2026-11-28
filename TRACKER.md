@@ -611,3 +611,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-28: T-007 done: LaunchAgent installed (owner asked). First start failed (exit 78) with the log on the Desktop; log moved to ~/Library/Logs. Triggered run: exit 0, 60 price series, iCloud backup made. A scheduled (not triggered) run is not yet seen.
 - 2026-11-28: audit round: T-018 fixed; public export and tracked files show no emails or tokens (the job file carries the local user path).
 - 2026-11-28: T-019 done before any forecast matured, so no published score was affected.
+- 2026-11-28: seen working from the scheduled publish: refresh, iCloud backup, publish guard, ledger anchor on the live site. Still unseen: a calendar-triggered launchd run (weekdays).
