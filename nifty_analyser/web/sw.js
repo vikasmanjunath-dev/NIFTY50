@@ -1,6 +1,6 @@
 // Caches only the app shell. /api is never cached: an old forecast must not look current.
-const CACHE = "nifty-shell-v40";
-const SHELL = ["/", "/static/app.js", "/static/app.css", "/static/icon.svg", "/static/manifest.webmanifest"];
+const CACHE = "nifty-shell-v42";
+const SHELL = ["/", "/static/app.js", "/static/ui.js", "/static/app.css", "/static/icon.svg", "/static/manifest.webmanifest"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((keys) =>
   Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

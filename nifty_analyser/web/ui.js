@@ -1,0 +1,77 @@
+// Shared building blocks: DOM helper, cards, charts, formatting and CSV export.
+// All text is added as text nodes, never as markup: filing text from outside is untrusted.
+
+export const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
+
+export function h(tag, attrs = {}, ...children) {
+  const svg = ["svg", "path", "line", "text", "polyline"].includes(tag);
+  const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k.startsWith("aria-") && v != null) el.setAttribute(k, v); // "true"/"false" as text
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...children.flat(Infinity).filter((c) => c != null && c !== false));
+  return el;
+}
+
+export const card = (...c) => h("div", { class: "card" }, ...c);
+
+export const stat = (label, value, note) => h("div", { class: "card stat" }, h("small", {}, label), h("b", {}, value), h("small", {}, note || ""));
+
+export const header = (title, sub) => [h("h1", {}, title), h("p", { class: "sub" }, sub)];
+
+export function chart(series, labels, format) {
+  const W = Math.max(300, Math.min(800, innerWidth - 68)), H = 240, L = 52, R = 8, T = 10, B = 22;
+  const all = series.flatMap((s) => s.values);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo || 1) * 0.08; lo -= pad; hi += pad;
+  const x = (i) => L + (i / Math.max(labels.length - 1, 1)) * (W - L - R);
+  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const readout = h("div", { class: "readout" });
+  const cursor = h("line", { class: "cursor", y1: T, y2: H - B, x1: -9, x2: -9 });
+  let at = labels.length - 1;
+  const show = (i) => {
+    at = i;
+    cursor.setAttribute("x1", x(i)); cursor.setAttribute("x2", x(i));
+    readout.textContent = `${labels[i]} · ${series.map((s) => `${s.name ? s.name + " " : ""}${format(s.values[i])}`).join(" · ")}`;
+  };
+  const svg = h("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": series.map((s) => s.name || "Closing price").join(", ") },
+    [0, 0.5, 1].map((f) => { const v = lo + f * (hi - lo); return [h("line", { class: "grid-line", x1: L, x2: W - R, y1: y(v), y2: y(v) }),
+      h("text", { x: 0, y: y(v) + 4 }, format(v))]; }),
+    series.map((s, k) => h("polyline", { class: k ? "line second" : "line", points: s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ") })),
+    h("text", { x: L, y: H - 4 }, labels[0]), h("text", { x: W - R, y: H - 4, "text-anchor": "end" }, labels.at(-1)), cursor);
+  svg.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const i = Math.round((((e.clientX - box.left) / box.width) * W - L) / (W - L - R) * (labels.length - 1));
+    show(Math.max(0, Math.min(labels.length - 1, i)));
+  });
+  svg.setAttribute("tabindex", "0"); // arrow keys step through points; Home and End jump
+  svg.addEventListener("keydown", (e) => {
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: labels.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    show(Math.max(0, Math.min(labels.length - 1, to)));
+  });
+  show(labels.length - 1);
+  readout.setAttribute("role", "status");
+  return h("div", {}, readout, svg);
+}
+
+export const legend = (a, b) => h("div", { class: "legend" }, h("span", {}, h("i", { style: "background:var(--accent)" }), a),
+  h("span", {}, h("i", { style: "background:var(--orange)" }), b));
+
+export const meter = (p) => h("span", { class: "meter" }, h("i", {}, h("b", { class: p >= 0.6 ? "high" : "", style: `width:${p * 100}%` })), pct(p, 0));
+
+export const range = (f) => (f && f.move_low_90 != null ? `${pct(f.move_low_90)} to +${pct(f.move_high_90)}` : "–");
+
+// Spreadsheet apps run cells that start with =, +, - or @ as formulas; prefix text cells so they stay text.
+export const csvCell = (v) => { const s = String(v ?? ""); return `"${(typeof v === "string" && /^[=+\-@]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`; };
+
+export function download(name, rows) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

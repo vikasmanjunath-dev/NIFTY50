@@ -62,7 +62,7 @@ def test_filings_filter_and_drop_unsafe_links(site):
 def test_pages_static_files_and_system(site):
     _, client = site
     assert "Nifty Analyser" in client.get("/").text
-    for name in ("app.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
+    for name in ("app.js", "ui.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
         assert client.get(f"/static/{name}").status_code == 200
     for path in ("/", "/static/app.js", "/api/overview"):
         assert client.get(path).headers["cache-control"] == "no-cache"
@@ -70,7 +70,7 @@ def test_pages_static_files_and_system(site):
     assert worker.headers["content-type"].startswith("text/javascript") and "/api/" not in worker.text.split("const SHELL")[1].split(";")[0]
     assert client.get("/api/system").json()["audit_ok"] and client.get("/api/model").json()["rounds"]
     assert client.get("/api/stock/NSE:NOPE").status_code == 404
-    script = (WEB_DIR / "app.js").read_text()
+    script = (WEB_DIR / "app.js").read_text() + (WEB_DIR / "ui.js").read_text()
     assert "innerHTML =" not in script and ".flat()" not in script  # shallow flattening silently drops nested sections
 
 
@@ -460,3 +460,26 @@ def test_warm_up_runs_in_the_background_and_never_raises(site, tmp_path, monkeyp
     monkeypatch.setattr(data, "scorecard", lambda: 1 / 0)
     warm_up(data).join(5)  # a broken data file must not stop the server starting
     assert calls == [1]
+
+
+def test_script_modules_import_only_what_exists_and_are_cached_offline():
+    import re
+
+    app, ui, worker = ((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "sw.js"))
+    imported = re.search(r'^import \{ (.+) \} from "\./ui\.js";', app, re.M)[1].split(", ")
+    exported = re.findall(r"^export (?:async )?(?:function|const) (\w+)", ui, re.M)
+    assert set(imported) <= set(exported)
+    for name in exported:  # nothing exported is left defined twice
+        assert not re.search(rf"^(?:const|(?:async )?function) {name}\b", app, re.M)
+    assert '"/static/ui.js"' in worker
+
+
+def test_every_shared_helper_used_by_the_app_is_imported():
+    import re
+
+    app, ui = ((WEB_DIR / n).read_text() for n in ("app.js", "ui.js"))
+    imported = set(re.search(r'^import \{ (.+) \} from "\./ui\.js";', app, re.M)[1].split(", "))
+    body = re.sub(r'^import .*$|//.*$|"[^"\n]*"', "", app, flags=re.M).replace("...", " ")
+    used = {n for n in re.findall(r"^export (?:async )?(?:function|const) (\w+)", ui, re.M)
+            if re.search(rf"(?<![\w.]){n}\(", body)}
+    assert used <= imported, f"used but not imported: {used - imported}"
