@@ -88,17 +88,30 @@ class KillSwitch:
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def _load(self) -> dict:
-        return json.loads(self.path.read_text()) if self.path.exists() else {"tripped": False}
+        if not self.path.exists():
+            return {"tripped": False}
+        try:
+            state = json.loads(self.path.read_text())
+            if isinstance(state, dict) and isinstance(state.get("tripped"), bool):
+                return state
+        except (OSError, ValueError):
+            pass
+        # a safety switch that cannot be read must stop serving, not crash and not carry on
+        return {"tripped": True, "reason": f"switch file unreadable ({self.path.name}); reset it to resume", "by": "system"}
+
+    def _save(self, state: dict) -> dict:
+        tmp = self.path.with_name(self.path.name + ".tmp")
+        tmp.write_text(json.dumps(state))
+        tmp.replace(self.path)
+        return state
 
     def trip(self, reason: str, by: str) -> dict:
         state = {"tripped": True, "reason": reason, "by": by}
-        self.path.write_text(json.dumps(state))
-        return state
+        return self._save(state)
 
     def reset(self, by: str) -> dict:
         state = {"tripped": False, "reset_by": by}
-        self.path.write_text(json.dumps(state))
-        return state
+        return self._save(state)
 
     def manual(self) -> dict:
         return self._load()

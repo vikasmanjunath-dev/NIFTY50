@@ -315,3 +315,17 @@ def test_a_waiting_refresh_gets_the_lock_when_the_other_one_finishes(tmp_path):
     t.join(5)
     assert got and got[0][0] and got[0][1] >= released
     assert "daily_refresh.py --wait" in (Path(__file__).resolve().parents[1] / "scripts" / "daily_publish.sh").read_text()
+
+
+@pytest.mark.parametrize("damaged", ['{"tripped": tr', "", "[]", "null", b"\xff\xfe"])
+def test_an_unreadable_kill_switch_fails_closed(tmp_path, damaged):
+    from nifty_analyser.ops.kill_switch import GREEN, RED, Health, KillSwitch
+
+    path = tmp_path / "k.json"
+    switch = KillSwitch(path)
+    assert switch.effective(Health(GREEN)).state == GREEN  # no file: never tripped
+    path.write_bytes(damaged if isinstance(damaged, bytes) else damaged.encode())
+    state = switch.effective(Health(GREEN))
+    assert switch.manual()["tripped"] and state.state == RED and "unreadable" in state.reasons[0]
+    switch.reset("owner")
+    assert switch.effective(Health(GREEN)).state == GREEN and list(tmp_path.iterdir()) == [path]
