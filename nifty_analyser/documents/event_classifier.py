@@ -4,6 +4,7 @@ also works for texts that arrive without a category). Word + char TF-IDF -> logi
 ``predict`` abstains (label None) when the top probability is below ``threshold`` (chosen on a validation slice for >= 99% accepted accuracy)."""
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -75,7 +76,9 @@ class EventClassifier:
 
     def save(self, path) -> None:
         import joblib
-        joblib.dump(self, path)
+        tmp = f"{path}.tmp"   # replace in one step so an interrupted training run keeps the previous classifier
+        joblib.dump(self, tmp)
+        os.replace(tmp, path)
 
     @staticmethod
     def load(path) -> "EventClassifier":

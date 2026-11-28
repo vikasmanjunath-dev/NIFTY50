@@ -88,3 +88,31 @@ def test_embed_text_raises_clear_error_when_ollama_unreachable(monkeypatch):
 
     with pytest.raises(OllamaUnavailableError):
         embed_text("some text", max_retries=1)
+
+
+def test_a_damaged_cache_is_discarded_and_saving_never_leaves_half_a_file(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    import numpy as np
+    import pytest
+
+    from nifty_analyser.documents.embeddings import EmbeddingCache
+
+    path = tmp_path / "c.json"
+    path.write_text('{"abc": [1.0, 2')  # interrupted save from before
+    cache = EmbeddingCache(path)
+    assert cache.get("anything") is None
+    cache.put("a", np.array([1.0]))
+    cache.save()
+    real = Path.write_text
+
+    def torn(self, text, *a, **kw):
+        real(self, text[: len(text) // 2])
+        raise OSError("disk full")
+
+    cache.put("b", np.array([2.0]))
+    monkeypatch.setattr(Path, "write_text", torn)
+    with pytest.raises(OSError):
+        cache.save()
+    monkeypatch.undo()
+    assert EmbeddingCache(path).get("a") is not None

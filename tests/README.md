@@ -15,7 +15,7 @@
 | [test_documents_ingest_universe.py](test_documents_ingest_universe.py) | 6 |
 | [test_documents_schemas.py](test_documents_schemas.py) | 6 |
 | [test_drift_scale_free.py](test_drift_scale_free.py) | 10 |
-| [test_embeddings.py](test_embeddings.py) | 8 |
+| [test_embeddings.py](test_embeddings.py) | 9 |
 | [test_event_classifier.py](test_event_classifier.py) | 3 |
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |

@@ -55,7 +55,10 @@ class EmbeddingCache:
         self.path = path
         self._data: dict[str, list[float]] = {}
         if self.path.exists():
-            self._data = json.loads(self.path.read_text())
+            try:
+                self._data = json.loads(self.path.read_text())
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                self._data = {}  # only a cache: anything lost is embedded again
 
     def get(self, text: str) -> np.ndarray | None:
         vec = self._data.get(_text_hash(text))
@@ -65,7 +68,9 @@ class EmbeddingCache:
         self._data[_text_hash(text)] = embedding.tolist()
 
     def save(self) -> None:
-        self.path.write_text(json.dumps(self._data))
+        tmp = self.path.with_name(self.path.name + ".tmp")
+        tmp.write_text(json.dumps(self._data))
+        tmp.replace(self.path)
 
     def __len__(self) -> int:
         return len(self._data)
