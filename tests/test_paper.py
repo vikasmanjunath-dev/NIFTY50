@@ -68,3 +68,20 @@ def test_blend_arm_has_its_own_spec_hash_and_record_uses_it(tmp_path):
     led = AuditLog(tmp_path / "l.jsonl")
     e = paper.record_book(led, {"decision_date": "2026-01-02", "n": 50, "k": 10, "short": [], "long": []}, "v", paper.SPEC_BLEND_HASH)
     assert e["payload"]["spec_hash"] == paper.SPEC_BLEND_HASH
+
+
+def test_two_writers_cannot_record_the_same_paper_book_twice(tmp_path, monkeypatch):
+    from nifty_analyser.ops import paper
+    from nifty_analyser.ops.audit import AuditLog
+
+    first, second = AuditLog(tmp_path / "p.jsonl"), AuditLog(tmp_path / "p.jsonl")
+    book, write = {"decision_date": "2026-01-02"}, second.append
+
+    def overtaken(*args, **kw):
+        paper.record_book(first, book, "m")
+        return write(*args, **kw)
+
+    monkeypatch.setattr(second, "append", overtaken)
+    with pytest.raises(ValueError, match="already recorded"):
+        paper.record_book(second, book, "m")
+    assert len(paper.books(first)) == 1

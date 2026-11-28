@@ -33,9 +33,9 @@
 | [test_lint.py](test_lint.py) | 1 |
 | [test_llm.py](test_llm.py) | 6 |
 | [test_longshort.py](test_longshort.py) | 6 |
-| [test_ops.py](test_ops.py) | 24 |
+| [test_ops.py](test_ops.py) | 25 |
 | [test_overnight.py](test_overnight.py) | 2 |
-| [test_paper.py](test_paper.py) | 5 |
+| [test_paper.py](test_paper.py) | 6 |
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 3 |

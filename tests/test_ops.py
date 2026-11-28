@@ -351,3 +351,24 @@ def test_two_processes_recording_the_same_day_leave_one_entry(tmp_path, monkeypa
     monkeypatch.setattr(second, "append", overtaken)
     assert not record(second, forecasts)
     assert len(AuditLog(path).read()) == 1 and AuditLog(path).verify() == (True, None)
+
+
+def test_latest_model_pointer_survives_an_interrupted_save(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from nifty_analyser.ops.registry import load_model, save_model
+
+    first = save_model({"w": 1}, {"trained_through": "2026-01-01"}, tmp_path)
+    real = Path.write_text
+
+    def torn(self, text, *a, **kw):
+        if self.name.startswith("LATEST"):
+            real(self, "")  # truncated mid-write
+            raise OSError("disk full")
+        return real(self, text, *a, **kw)
+
+    monkeypatch.setattr(Path, "write_text", torn)
+    with pytest.raises(OSError):
+        save_model({"w": 2}, {"trained_through": "2026-01-02"}, tmp_path)
+    monkeypatch.undo()
+    assert load_model(tmp_path)[1]["version"] == first

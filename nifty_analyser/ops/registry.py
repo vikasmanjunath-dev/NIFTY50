@@ -27,7 +27,9 @@ def save_model(model, meta: dict, directory) -> str:
     final = d / f"model_{version}.joblib"
     blob.rename(final)
     (d / f"model_{version}.json").write_text(json.dumps({**meta, "version": version, "sha256": sha}, indent=2, default=str))
-    (d / "LATEST").write_text(version)
+    pointer = d / "LATEST.tmp"   # replace in one step: a torn pointer would leave the server with no model
+    pointer.write_text(version)
+    pointer.replace(d / "LATEST")
     return version
 
 

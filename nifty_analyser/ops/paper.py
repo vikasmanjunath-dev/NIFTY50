@@ -48,9 +48,12 @@ def is_due(ledger: AuditLog, decision_date: str, trading_dates: list[str], hold_
 
 
 def record_book(ledger: AuditLog, book: dict, model_version: str, spec_hash: str = SPEC_HASH) -> dict:
-    if any(b["decision_date"] == book["decision_date"] for b in books(ledger)):
-        raise ValueError(f"book for {book['decision_date']} already recorded (ledger is append-only)")
-    return ledger.append("paper_book", {**book, "model_version": model_version, "spec_hash": spec_hash})
+    day = book["decision_date"]
+    entry = ledger.append("paper_book", {**book, "model_version": model_version, "spec_hash": spec_hash},
+                          unless=lambda entries: any(e["kind"] == "paper_book" and e["payload"]["decision_date"] == day for e in entries))
+    if entry is None:  # checked under the append lock, so overlapping runs cannot both record it
+        raise ValueError(f"book for {day} already recorded (ledger is append-only)")
+    return entry
 
 
 def realized(ledger: AuditLog, bars: pd.DataFrame, liq: pd.DataFrame | None = None) -> pd.DataFrame:
