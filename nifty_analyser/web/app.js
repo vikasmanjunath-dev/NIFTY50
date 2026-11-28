@@ -184,7 +184,7 @@ async function stock(id) {
         h("p", { class: "dim" }, "Past test forecasts, each made without seeing its outcome. Not the live record."))]),
     h("h2", {}, "Saved forecasts (live record)"), h("div", { class: "list" }, d.forward.length ? d.forward.map((x) => h("div", { class: "filing" },
       h("strong", {}, x.date), ` · ${x.horizon}-day · said ${pct(x.prob, 0)} · `, x.above_usual == null
-        ? h("span", { class: "badge" }, `pending, ${x.days_left} trading days left`)
+        ? h("span", { class: "badge" }, x.days_left == null ? "cannot be graded: that day's price is missing" : `pending, ${x.days_left} trading days left`)
         : h("span", { class: `badge ${x.above_usual === x.prob > 0.5 ? "OK" : "STALE"}` }, x.above_usual ? "was above usual" : "stayed usual or calmer"),
       x.inside_range != null && ` · price ${x.inside_range ? "stayed inside" : "went outside"} its range`))
       : h("div", { class: "empty" }, "None saved yet.")),

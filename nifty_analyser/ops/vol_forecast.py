@@ -131,6 +131,21 @@ def record(ledger, forecasts: pd.DataFrame, model: str = "v2") -> bool:
     return True
 
 
+def grade(days, prices, date: str, horizon: int, forecast: dict):
+    """The one grading rule, shared by the report and every web view. `days` are sorted YYYY-MM-DD strings.
+    Returns (state, value): ("graded", (above_usual, inside_range or None)), ("pending", days_left) or
+    ("missing", None) when the forecast's own day has no usable bar: never grade from a different day."""
+    i = int(np.searchsorted(days, date))
+    if i >= len(days) or days[i] != date:
+        return ("missing", None) if i < len(days) else ("pending", horizon)
+    if i + horizon >= len(prices):
+        return "pending", i + horizon - len(prices) + 1
+    path = np.asarray(prices[i: i + horizon + 1], float)
+    above = bool(np.sqrt((np.diff(np.log(path)) ** 2).sum()) > forecast["med_rv"])
+    inside = bool(forecast["low_90"] <= path[-1] / path[0] - 1 <= forecast["high_90"]) if "low_90" in forecast else None
+    return "graded", (above, inside)
+
+
 def graded_rows(ledger, bars: pd.DataFrame) -> pd.DataFrame:
     """One row per recorded forecast whose horizon has fully passed: date, horizon, y, prob, inside (range hit or NaN)."""
     closes = {i: g.sort_values("event_time").set_index("event_time").close for i, g in bars.groupby("instrument_id")}
@@ -145,12 +160,10 @@ def graded_rows(ledger, bars: pd.DataFrame) -> pd.DataFrame:
             c = closes.get(f["instrument_id"])
             if c is None:
                 continue
-            i = int(np.searchsorted(days[f["instrument_id"]], p["date"]))
-            if i + h < len(c):
-                rv = np.sqrt((np.log(c.iloc[i: i + h + 1]).diff() ** 2).sum())
-                move = c.iloc[i + h] / c.iloc[i] - 1
-                inside = float(f["low_90"] <= move <= f["high_90"]) if "low_90" in f else np.nan
-                rows.append((p["date"], h, int(rv > f["med_rv"]), f["prob"], inside))
+            state, value = grade(days[f["instrument_id"]], c.to_numpy(float), p["date"], h, f)
+            if state == "graded":
+                above, inside = value
+                rows.append((p["date"], h, int(above), f["prob"], np.nan if inside is None else float(inside)))
     return pd.DataFrame(rows, columns=["date", "horizon", "y", "prob", "inside"])
 
 

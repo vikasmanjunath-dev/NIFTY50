@@ -21,7 +21,7 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.runlog import missed_days, recent_runs
-from nifty_analyser.ops.vol_forecast import score
+from nifty_analyser.ops.vol_forecast import grade, score
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 DISCLAIMER = "Forecasts the size of price moves, not their direction. Research output, not investment advice."
@@ -163,13 +163,10 @@ class WebData:
             if f is None:
                 continue
             h = p["horizon_days"]
-            i = int(np.searchsorted(days, p["date"]))
-            above = inside = None
-            if i + h < len(prices):
-                if "low_90" in f:
-                    inside = bool(f["low_90"] <= prices[i + h] / prices[i] - 1 <= f["high_90"])
-                above = bool(np.sqrt((np.diff(np.log(prices[i: i + h + 1])) ** 2).sum()) > f["med_rv"])
-            out.append({"date": p["date"], "horizon": h, "prob": f["prob"], "above_usual": above, "inside_range": inside, "days_left": max(0, i + h - len(prices) + 1)})
+            state, value = grade(days, prices, p["date"], h, f)
+            above, inside = value if state == "graded" else (None, None)
+            out.append({"date": p["date"], "horizon": h, "prob": f["prob"], "above_usual": above, "inside_range": inside,
+                        "days_left": {"graded": 0, "pending": value, "missing": None}[state]})
         return out[::-1][:20]
 
     def peers(self, iid: str, blocks: dict) -> dict:
@@ -271,14 +268,14 @@ class WebData:
                     close = close[close.quality_flag != "FAIL"].sort_values("event_time")
                     bars[iid] = (close.event_time.dt.strftime("%Y-%m-%d").to_numpy(), close.close.to_numpy(float))
                 days, prices = bars[iid]
-                i = int(np.searchsorted(days, p["date"]))
-                if i + h < len(prices):
-                    above = np.sqrt((np.diff(np.log(prices[i: i + h + 1])) ** 2).sum()) > f["med_rv"]
+                state, value = grade(days, prices, p["date"], h, f)
+                if state == "graded":
+                    above, hit = value
                     graded += 1
                     right += int(above == (f["prob"] > 0.5))
-                    if "low_90" in f:
+                    if hit is not None:
                         ranged += 1
-                        inside += int(f["low_90"] <= prices[i + h] / prices[i] - 1 <= f["high_90"])
+                        inside += int(hit)
             rows.append({"date": p["date"], "horizon": h, "stocks": len(p["forecasts"]), "graded": graded, "right": right, "ranged": ranged, "inside": inside})
         return {"rows": rows[::-1], "chain_ok": AuditLog(self.processed / "vol_ledger.jsonl").verify()[0]}
 
