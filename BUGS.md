@@ -24,3 +24,4 @@
 | B-21 | overlapping runs could record one paper book twice | check outside the append lock | check inside it | test_two_writers_cannot_record_the_same_paper_book_twice | 7b43777 |
 | B-22 | interrupted model save could leave an empty LATEST pointer and no servable model | non-atomic write | write aside then replace | test_latest_model_pointer_survives_an_interrupted_save | 7b43777 |
 | B-23 | crash while saving the search index left vectors and hashes out of step: search could fail | three files written in place; no check on load | write aside and rename; reconcile on load | test_an_index_saved_only_partly_loads_consistent_and_heals | 8612307 |
+| B-24 | interrupted save of the 11 MB embedding cache made every later load fail | direct write; unguarded parse | write aside and rename; treat damage as empty cache; classifier save likewise | test_a_damaged_cache_is_discarded_and_saving_never_leaves_half_a_file | 22ece32 |

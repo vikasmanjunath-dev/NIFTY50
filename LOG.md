@@ -38,3 +38,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 audit: 19:06 desktop publish ran on the committed code: refresh ok, iCloud backup nifty-ledgers-20261128-190820, live site serves data/anchor.json and static/ui.js; no findings
 - 2026-11-28 audit: paper ledger and model registry; B-21 B-22; checksum on load already present; 7b43777
 - 2026-11-28 audit: search index persistence; B-23; 437 tests; real index consistent (58,561 docs); 8612307
+- 2026-11-28 audit: remaining non-atomic writers; B-24; 438 tests; classifier save changed without its own failure test; 22ece32
+- STATUS (24 bugs in BUGS.md): all build tasks done; in progress T-009; blocked none; open bugs 0 known; read/write paths now audited, so further rounds are unlikely to find much
