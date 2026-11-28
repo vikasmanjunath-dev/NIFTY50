@@ -580,7 +580,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-003 | M3 | `scripts/backup_ledgers.py <dir>`: copy, verify, prune; add to daily job | build | P0 | 4 | ✅ | T-001 | test restores a copy and `verify()` is true | KR2.2 R-02 |
 | T-004 | M3 | `scripts/daily_publish.sh`: refuse uncommitted changes, run tests first | build | P0 | 3 | ✅ | — | dirty tree → non-zero exit, no deploy | KR3.2 R-04 |
 | T-005 | M4 | Run log per refresh (start, end, result) shown on System | build | P1 | 6 | ✅ | T-004 | failed step appears as failed; duration recorded | KR2.1 R-05 |
-| T-006 | M4 | CI workflow: pytest on push (`.github/workflows/test.yml`) | build | P1 | 3 | 🟦 | — | green run on main | KR3.2 |
+| T-006 | M4 | CI workflow: pytest on push (`.github/workflows/test.yml`) | build | P1 | 3 | ✅ | — | green run on main | KR3.2 |
 | T-007 | M4 | Choose unattended trigger (launchd job or keep desktop task) | ops | P1 | 1 | 🟥 owner | — | runs with the app closed, or risk accepted in writing | KR2.1 R-06 |
 | T-008 | M4 | Missed-day notice on System from ledger dates vs trading days | build | P1 | 4 | ✅ | T-005 | gap listed after a simulated missed day | KR1.1 R-06 |
 | T-009 | M5 | Accumulate 60 data dates | calendar | P0 | 0 | 🟦 3/60 | T-008 | `forward_report.py` shows 60 | KR1.1 |
@@ -593,7 +593,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-016 | M6 | Test grading after a price restatement (split/bonus) | test | P2 | 3 | ✅ | — | ratios unchanged when history is rescaled | KR1.3 R-05 |
 | T-017 | M4 | A failed price download must mark the refresh failed (`backfill_bars.py`) | bug | P1 | 1 | ✅ | T-005 | non-zero exit, run logged as failed | KR2.1 R-05 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 3/5 · M5 2/4 (T-009 5%) · M6 4/4. **Blockers:** T-007 (owner).
+**Progress:** M0–M2 100% · M3 4/4 · M4 4/5 · M5 2/4 (T-009 5%) · M6 4/4. **Blockers:** T-007 (owner).
 **Decision log:** D-001…D-005 taken. **Risk log:** R-01…R-08 opened 2026-11-28; R-02 highest.
 **Next 5 actions:** T-001, T-003, T-005.
 
@@ -605,3 +605,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-28: T-012 and T-017 done; T-014 parked. The anchor reaches the public site at the next publish.
 - 2026-11-28: owner approved backup (iCloud), CI, fresh install, licence. Backup copied and verified identical; a restore onto another machine and a run from the scheduled task are not yet seen. T-006 done when a GitHub run passes.
 - 2026-11-28: T-014 done (owner asked). app.js now imports ui.js. T-007: job file passes plutil; not installed, needs the owner.
+- 2026-11-28: T-006 done: first GitHub test run passed (run 46146821439).
