@@ -18,3 +18,4 @@
 | B-15 | publish fails if another refresh is running at 19:00 | refresh exits when the lock is held | publish waits for the lock | test_a_waiting_refresh_gets_the_lock_when_the_other_one_finishes | 64b6d2a |
 | B-16 | paper-trade or rebuild error aborted the refresh before the forecast: that day lost for good | unguarded side study ran first | guard it; record the failure | test_side_steps_failing_never_cost_the_days_forecast | 61082ef |
 | B-17 | India VIX refresh failure logged the run as ok | exception caught without recording | add to failed list | same test (macro case) | 61082ef |
+| B-18 | if the recorded day's bar was later flagged or removed, grading silently started from the next day | searchsorted without a match check, copied in three places | single grade() that requires the exact day | test_grading_never_shifts_to_another_day_and_all_views_agree | 06a988c |
