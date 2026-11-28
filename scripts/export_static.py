@@ -16,12 +16,26 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from serve import build_context  # noqa: E402
 
+from nifty_analyser.config import DATA_PROCESSED_DIR  # noqa: E402
 from nifty_analyser.data.ingest import load_cached  # noqa: E402
 from nifty_analyser.data.instrument_master import get_instrument  # noqa: E402
+from nifty_analyser.ops.audit import AuditLog  # noqa: E402
 from nifty_analyser.ops.web import WEB_DIR, WebData, attach_web  # noqa: E402
 
 OUT = ROOT / "dist" / "nifty-tremor"
 NAME = "Nifty Tremor"
+
+
+def ledger_anchor(processed) -> dict:
+    """Last sequence number and hash of each forward ledger. Published copies date these outside this computer, so a
+    later rewrite of a ledger would no longer match. Hashes reveal nothing about the contents."""
+    out = {}
+    for path in sorted(Path(processed).glob("*ledger*.jsonl")):
+        log = AuditLog(path)
+        entries = log.read()
+        if entries:
+            out[path.stem] = {"seq": entries[-1]["seq"], "hash": entries[-1]["hash"], "chain_ok": log.verify()[0]}
+    return out
 
 
 def public_system(system: dict) -> dict:
@@ -51,6 +65,7 @@ def main():
     save("overview", overview)
     save("model", get("/api/model"))
     save("record", get("/api/record"))
+    save("anchor", ledger_anchor(DATA_PROCESSED_DIR))
     save("system", public_system(get("/api/system")))
     save("refresh", {"running": False, "ok": None, "message": ""})
     save("filings_categories", get("/api/filings/categories"))

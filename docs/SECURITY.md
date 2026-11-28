@@ -13,6 +13,7 @@ The app's security headers are set by the local server and have not been checked
 | Hostile text inside company filings | inserted with `textContent` only; non-HTTPS links dropped; language-model answers pass guardrails |
 | Spreadsheet formula injection from CSV export | text cells beginning with `= + - @` are neutralised |
 | Injected or foreign scripts; framing | Content-Security-Policy, no-sniff, no-referrer on the web app |
+| Whole-ledger rewrite | each publish includes `data/anchor.json` (last sequence and hash of each ledger) |
 | Edited history | audit log and forecast ledgers are hash-chained |
 | A hostile restore file | only well-formed ids and positive amounts are kept |
 
