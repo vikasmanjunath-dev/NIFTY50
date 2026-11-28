@@ -29,3 +29,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 B-15 fixed before T-007 is installed; 421 tests; 64b6d2a
 - 2026-11-28 pushed; T-006 GitHub run 46146821439 success
 - 2026-11-28 T-007 installed and triggered: exit 0, backup nifty-ledgers-20261128-184715
+- 2026-11-28 audit: T-018 B-16 B-17; 425 tests; 61082ef
+- STATUS done: T-001..T-008 T-010 T-012..T-018; in progress: T-009 (calendar); blocked: none; open bugs: 0 known; next: T-011 after T-009

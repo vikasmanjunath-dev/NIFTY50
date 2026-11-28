@@ -592,8 +592,9 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-015 | M6 | Fresh-environment install check | test | P2 | 2 | ✅ | — | clean venv runs tests | R-07 |
 | T-016 | M6 | Test grading after a price restatement (split/bonus) | test | P2 | 3 | ✅ | — | ratios unchanged when history is rescaled | KR1.3 R-05 |
 | T-017 | M4 | A failed price download must mark the refresh failed (`backfill_bars.py`) | bug | P1 | 1 | ✅ | T-005 | non-zero exit, run logged as failed | KR2.1 R-05 |
+| T-018 | M4 | Paper-trading or macro failure must not block or hide the daily forecast (`daily_refresh.py`) | bug | P0 | 1 | ✅ | T-005 | forecast runs and the run is logged failed in four injected failures | KR1.1 R-05 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 5/5 · M5 2/4 (T-009 5%) · M6 4/4. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 2/4 (T-009 5%) · M6 4/4. **Blockers:** none.
 **Decision log:** D-001…D-005 taken. **Risk log:** R-01…R-08 opened 2026-11-28; R-02 highest.
 **Next 5 actions:** T-001, T-003, T-005.
 
@@ -607,3 +608,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-28: T-014 done (owner asked). app.js now imports ui.js. T-007: job file passes plutil; not installed, needs the owner.
 - 2026-11-28: T-006 done: first GitHub test run passed (run 46146821439).
 - 2026-11-28: T-007 done: LaunchAgent installed (owner asked). First start failed (exit 78) with the log on the Desktop; log moved to ~/Library/Logs. Triggered run: exit 0, 60 price series, iCloud backup made. A scheduled (not triggered) run is not yet seen.
+- 2026-11-28: audit round: T-018 fixed; public export and tracked files show no emails or tokens (the job file carries the local user path).
