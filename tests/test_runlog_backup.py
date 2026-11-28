@@ -73,3 +73,22 @@ def test_daily_refresh_logs_the_run_and_failed_steps_without_touching_real_data(
     assert ran[0] == "backfill_bars.py" and ran[-2:] == ["forecast_volatility.py", "backup_ledgers.py"]
     (run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
     assert run["ok"] is False and run["failed"] == ["refresh_announcements.py"]
+
+
+def test_price_backfill_exits_nonzero_when_any_instrument_fails(monkeypatch):
+    import runpy
+
+    import pandas as pd
+
+    import nifty_analyser.data.ingest as ingest
+
+    def fake(inst, start):
+        if inst.instrument_id == "NSE:INFY":
+            raise RuntimeError("download shorter than the file")
+        return pd.DataFrame({"event_time": pd.to_datetime(["2026-01-02"]), "quality_flag": ["PASS"]})
+
+    script = str(Path(__file__).resolve().parents[1] / "scripts" / "backfill_bars.py")
+    monkeypatch.setattr(ingest, "ingest_instrument", fake)
+    with pytest.raises(SystemExit) as stop:
+        runpy.run_path(script, run_name="__main__")
+    assert "NSE:INFY" in str(stop.value)

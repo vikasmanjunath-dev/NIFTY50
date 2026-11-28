@@ -24,7 +24,10 @@ def run(script, *args):
 
 
 def main():
-    run("backfill_bars.py")
+    try:
+        run("backfill_bars.py")
+    except subprocess.CalledProcessError as exc:   # keep going on cached prices; the run is logged as failed
+        print(f"some prices were not refreshed: {exc}")
     for name in MACRO_SERIES:                                  # keeps India VIX etc. in step with the bars
         try:
             ingest_macro(name)

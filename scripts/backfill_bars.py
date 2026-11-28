@@ -27,6 +27,8 @@ def run(start: str = "2021-01-01") -> None:
             print(f"FAIL  {inst.instrument_id:22s} {inst.yahoo_ticker}: {exc}")
             failed.append(inst.instrument_id)
     print(f"\n{ok} ingested, {len(failed)} failed: {failed}")
+    if failed:  # callers (the daily refresh and its run log) must see this as a failed step
+        sys.exit(f"price download failed for {len(failed)}: {', '.join(failed[:10])}")
 
 
 if __name__ == "__main__":
