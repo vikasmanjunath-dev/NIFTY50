@@ -49,7 +49,15 @@ class VectorIndex:
             self.docs = pd.read_parquet(self.dir / "docs.parquet")
             self.hashes = json.loads((self.dir / "hashes.json").read_text())
             self.E = np.load(self.dir / "E.npy")
+            self._reconcile()
         self._rebuild()
+
+    def _reconcile(self) -> None:
+        """A crash can leave the three files out of step. Rows are only ever appended, so the common prefix of vectors and
+        hashes is sound; documents pointing past it are dropped and get indexed again by the next `add`."""
+        n = min(len(self.hashes), len(self.E))
+        self.hashes, self.E = self.hashes[:n], self.E[:n]
+        self.docs = self.docs[self.docs["hash"].isin(set(self.hashes))].reset_index(drop=True)
 
     def _rebuild(self) -> None:
         self._row = {h: i for i, h in enumerate(self.hashes)}
@@ -61,9 +69,13 @@ class VectorIndex:
 
     def save(self) -> None:
         self.dir.mkdir(parents=True, exist_ok=True)
-        np.save(self.dir / "E.npy", self.E)
-        (self.dir / "hashes.json").write_text(json.dumps(self.hashes))
-        self.docs.to_parquet(self.dir / "docs.parquet")
+        # each file is written aside and renamed, so a reader never sees half of one
+        with open(self.dir / "E.npy.tmp", "wb") as f:
+            np.save(f, self.E)
+        (self.dir / "hashes.json.tmp").write_text(json.dumps(self.hashes))
+        self.docs.to_parquet(self.dir / "docs.parquet.tmp")
+        for name in ("E.npy", "hashes.json", "docs.parquet"):
+            (self.dir / f"{name}.tmp").replace(self.dir / name)
 
     def add(self, documents: pd.DataFrame, batch: int = 64, save_every: int = 4096) -> int:
         """Index documents (doc_id, text, available_time) not yet present; embeds only unseen *texts*. Returns #texts embedded."""

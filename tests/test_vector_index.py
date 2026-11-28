@@ -104,3 +104,32 @@ def test_retrieve_strips_the_instrument_ticker_from_the_query_when_filtering(tmp
     ix = VectorIndex(tmp_path, Spy()); d = _docs().assign(instrument_id="NSE:INFY"); ix.add(d); seen.clear()
     retrieve("INFY dividend declared", d, d["available_time"].max() + pd.Timedelta(hours=1), ix, top_k=2, instrument_id="NSE:INFY")
     assert seen == ["dividend declared"]
+
+
+@pytest.mark.parametrize("stale", ["hashes.json", "E.npy", "docs.parquet"])
+def test_an_index_saved_only_partly_loads_consistent_and_heals(tmp_path, stale):
+    """The three index files can be left out of step by a crash; search must not crash and re-adding must repair."""
+    import shutil
+
+    import numpy as np
+    import pandas as pd
+
+    from nifty_analyser.documents.index import VectorIndex
+
+    def embed(texts):
+        return np.array([[len(t), t.count("a") + 1, 1.0] for t in texts], dtype=np.float32)
+
+    ts = pd.Timestamp("2026-01-01", tz="Asia/Kolkata")
+    docs = lambda ids: pd.DataFrame({"doc_id": ids, "text": [i * (n + 2) for n, i in enumerate(ids)], "available_time": [ts] * len(ids)})
+    index = VectorIndex(tmp_path / "i", embed)
+    index.add(docs(["a", "b"]))
+    shutil.copy(tmp_path / "i" / stale, tmp_path / "old")
+    index.add(docs(["a", "b", "c", "d"]))
+    shutil.copy(tmp_path / "old", tmp_path / "i" / stale)  # one file did not get the new version
+    loaded = VectorIndex(tmp_path / "i", embed)
+    found = dict(loaded.search(np.array([1.0, 1.0, 1.0]), ts, top_k=10))
+    assert {"a", "b"} <= set(found) and len(loaded.E) == len(loaded.hashes)
+    loaded.add(docs(["a", "b", "c", "d"]))
+    again = VectorIndex(tmp_path / "i", embed)
+    assert len(again) == 4 and len(again.search(np.array([1.0, 1.0, 1.0]), ts, top_k=10)) == 4 and len(again.E) == len(again.hashes)
+    assert not list((tmp_path / "i").glob("*.tmp*"))
