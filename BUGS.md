@@ -23,3 +23,4 @@
 | B-20 | refresh job and a hand-run forecast overlapping could record the same day twice | check then append outside the lock | duplicate check inside the append lock | test_two_processes_recording_the_same_day_leave_one_entry | af097b3 |
 | B-21 | overlapping runs could record one paper book twice | check outside the append lock | check inside it | test_two_writers_cannot_record_the_same_paper_book_twice | 7b43777 |
 | B-22 | interrupted model save could leave an empty LATEST pointer and no servable model | non-atomic write | write aside then replace | test_latest_model_pointer_survives_an_interrupted_save | 7b43777 |
+| B-23 | crash while saving the search index left vectors and hashes out of step: search could fail | three files written in place; no check on load | write aside and rename; reconcile on load | test_an_index_saved_only_partly_loads_consistent_and_heals | 8612307 |

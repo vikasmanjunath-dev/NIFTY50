@@ -37,3 +37,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 audit: forecast recording race; B-20; 432 tests; af097b3
 - 2026-11-28 audit: 19:06 desktop publish ran on the committed code: refresh ok, iCloud backup nifty-ledgers-20261128-190820, live site serves data/anchor.json and static/ui.js; no findings
 - 2026-11-28 audit: paper ledger and model registry; B-21 B-22; checksum on load already present; 7b43777
+- 2026-11-28 audit: search index persistence; B-23; 437 tests; real index consistent (58,561 docs); 8612307
