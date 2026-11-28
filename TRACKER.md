@@ -588,12 +588,12 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-011 | M5 | Interim then final review against S-1 and K-1 | decision | P1 | 3 | ⬜ | T-009 T-010 | written verdict with numbers | KR1.2 R-01 |
 | T-012 | M5 | Anchor ledger head hash outside the machine (in the commit log) | build | P2 | 2 | ✅ | T-005 | published hash matches ledger tail | R-01 |
 | T-013 | M6 | Choose a repository licence | decision | P2 | 1 | ✅ | — | LICENSE present or choice recorded | R-08 |
-| T-014 | M6 | Split `nifty_analyser/web/app.js` into page modules | refactor | P2 | 8 | ⏸ low value, risky for export and tests | — | tests and `smoke_web.py` pass; export works | R-07 |
+| T-014 | M6 | Split `nifty_analyser/web/app.js` into page modules | refactor | P2 | 8 | ✅ | — | tests and `smoke_web.py` pass; export works | R-07 |
 | T-015 | M6 | Fresh-environment install check | test | P2 | 2 | ✅ | — | clean venv runs tests | R-07 |
 | T-016 | M6 | Test grading after a price restatement (split/bonus) | test | P2 | 3 | ✅ | — | ratios unchanged when history is rescaled | KR1.3 R-05 |
 | T-017 | M4 | A failed price download must mark the refresh failed (`backfill_bars.py`) | bug | P1 | 1 | ✅ | T-005 | non-zero exit, run logged as failed | KR2.1 R-05 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 3/5 · M5 2/4 (T-009 5%) · M6 3/4. **Blockers:** T-007 (owner).
+**Progress:** M0–M2 100% · M3 4/4 · M4 3/5 · M5 2/4 (T-009 5%) · M6 4/4. **Blockers:** T-007 (owner).
 **Decision log:** D-001…D-005 taken. **Risk log:** R-01…R-08 opened 2026-11-28; R-02 highest.
 **Next 5 actions:** T-001, T-003, T-005.
 
@@ -604,3 +604,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-28: T-003 T-005 T-008 T-010 T-016 done. Not yet seen: a real refresh writing the run log, or a real backup (needs T-001's folder). K-1 interval needs at least four date blocks.
 - 2026-11-28: T-012 and T-017 done; T-014 parked. The anchor reaches the public site at the next publish.
 - 2026-11-28: owner approved backup (iCloud), CI, fresh install, licence. Backup copied and verified identical; a restore onto another machine and a run from the scheduled task are not yet seen. T-006 done when a GitHub run passes.
+- 2026-11-28: T-014 done (owner asked). app.js now imports ui.js. T-007: job file passes plutil; not installed, needs the owner.
