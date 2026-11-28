@@ -20,7 +20,7 @@
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
 | [test_evidence_service.py](test_evidence_service.py) | 13 |
-| [test_export_static.py](test_export_static.py) | 1 |
+| [test_export_static.py](test_export_static.py) | 2 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_forward_report.py](test_forward_report.py) | 2 |
@@ -43,7 +43,7 @@
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_robustness.py](test_robustness.py) | 14 |
-| [test_runlog_backup.py](test_runlog_backup.py) | 4 |
+| [test_runlog_backup.py](test_runlog_backup.py) | 5 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 3 |

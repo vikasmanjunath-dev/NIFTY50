@@ -20,3 +20,7 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 H-16 lint (own ast check; no linter installed) and security grep: no security findings; unused imports removed; 405 tests, 61 routes ok; 8e318f1
 - 2026-11-28 T-004 publish guard; red then green (tests/test_publish_guard.py); not committed
 - 2026-11-28 T-003 T-005 T-008 T-010 T-016 done; 415 tests, 61 routes; not committed
+- 2026-11-28 T-017 B-12 fixed; b285e3d
+- 2026-11-28 T-012 ledger anchor; export built locally and checked; 417 tests; faa5c87
+- 2026-11-28 assumption: T-014 (split app.js) parked; effort and breakage risk outweigh value now
+- STATUS done: T-003 T-004 T-005 T-008 T-010 T-012 T-016 T-017; in progress: T-009 (calendar); blocked: T-001 T-006 T-007 T-013 T-015 (owner); open bugs: 0 known; next: owner items

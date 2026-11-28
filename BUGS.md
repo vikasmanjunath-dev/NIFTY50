@@ -12,3 +12,4 @@
 | B-09 | refresh button and daily task could run together | no cross-process lock | lock file | test_only_one_refresh_at_a_time | d2ef846 |
 | B-10 | hosted portfolio with "constructor:1" returned nonsense | object prototype lookup | own-property check | test_hosted_shim_rejects_prototype_names_as_holdings | c4d04fa |
 | B-11 | vendor returns truncated history: full price file silently replaced | no size or date check before overwrite | refuse shorter or older downloads, keep file | test_a_shortened_download_never_replaces_fuller_data | 8abc68b |
+| B-12 | price download failures (offline, refused overwrite) still logged the refresh as ok | backfill_bars exited 0 | non-zero exit; refresh continues and records the step | test_price_backfill_exits_nonzero_when_any_instrument_fails | b285e3d |
