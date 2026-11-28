@@ -24,3 +24,12 @@ def test_requirements_cover_imports():
                 if top not in sys.stdlib_module_names and top not in local | VIA_OTHERS and PACKAGE.get(top, top).lower() not in listed:
                     missing.setdefault(top, path.name)
     assert not missing, missing
+
+
+def test_engines_pandas_loads_by_itself_are_listed():
+    """read_html and read_excel import their parser at call time, so an import scan cannot see them."""
+    listed = (ROOT / "requirements.txt").read_text().lower()
+    code = "".join(p.read_text() for p in (ROOT / "nifty_analyser").rglob("*.py"))
+    for call, package in (("read_html(", "lxml"), ("to_excel(", "openpyxl"), ("read_excel(", "openpyxl")):
+        if call in code:
+            assert package in listed, f"{call} needs {package}"

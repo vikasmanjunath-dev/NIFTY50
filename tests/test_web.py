@@ -365,6 +365,9 @@ def test_live_record_counts_only_matured_forecasts(site, tmp_path, monkeypatch):
         ledger.append("vol_forecast", {"date": day, "horizon_days": 2, "forecasts": [{"instrument_id": "NSE:INFY", "prob": 0.9, "med_rv": 0.01, "low_90": -0.5, "high_90": 0.5}]})
     days = pd.date_range("2026-01-01", periods=7, freq="B", tz="Asia/Kolkata")
     monkeypatch.setattr(web, "load_cached", lambda i: pd.DataFrame({"event_time": days, "close": 100 * np.array([1, 1.1] * 3 + [1]), "quality_flag": "PASS"}))
+    price = tmp_path / "prices.parquet"  # stand in for the cache file, so the test needs no downloaded data
+    price.write_bytes(b"x")
+    monkeypatch.setattr(web, "cache_path", lambda i: price)
     rows = client.get("/api/record").json()["rows"]
     assert [(r["date"], r["graded"], r["right"], r["ranged"], r["inside"]) for r in rows] == [("2026-01-08", 0, 0, 0, 0), ("2026-01-01", 1, 1, 1, 1)]
 

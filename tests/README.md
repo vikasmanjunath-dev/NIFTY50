@@ -39,7 +39,7 @@
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 3 |
-| [test_requirements.py](test_requirements.py) | 1 |
+| [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_robustness.py](test_robustness.py) | 14 |
