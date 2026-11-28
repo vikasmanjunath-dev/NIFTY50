@@ -55,7 +55,8 @@ def main():
             print(f"ledger backup failed: {exc}")
 
 
-with single_instance(DATA_PROCESSED_DIR / "refresh.lock") as mine:
+# --wait (used by the daily publish): queue behind a refresh that is already running instead of failing
+with single_instance(DATA_PROCESSED_DIR / "refresh.lock", wait="--wait" in sys.argv[1:]) as mine:
     if not mine:
         sys.exit("another refresh is already running")
     started, ok = datetime.now().isoformat(timespec="seconds"), False

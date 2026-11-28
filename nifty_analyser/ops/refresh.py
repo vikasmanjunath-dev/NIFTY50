@@ -10,12 +10,12 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "daily_refresh.py"
 
 
 @contextmanager
-def single_instance(path):
+def single_instance(path, wait: bool = False):
     """Yields True if this process holds the lock, False if another run already does (button versus daily task)."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             yield False
             return

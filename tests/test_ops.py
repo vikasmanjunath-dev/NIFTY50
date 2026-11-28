@@ -290,3 +290,28 @@ def test_only_one_refresh_at_a_time(tmp_path):
             assert first and not second
     with single_instance(tmp_path / "r.lock") as third:
         assert third
+
+
+def test_a_waiting_refresh_gets_the_lock_when_the_other_one_finishes(tmp_path):
+    import threading
+    import time
+    from pathlib import Path
+
+    from nifty_analyser.ops.refresh import single_instance
+
+    path, got = tmp_path / "r.lock", []
+
+    def waiter():
+        with single_instance(path, wait=True) as mine:
+            got.append((mine, time.monotonic()))
+
+    with single_instance(path) as first:
+        assert first
+        t = threading.Thread(target=waiter)
+        t.start()
+        time.sleep(0.2)
+        assert not got  # still waiting
+        released = time.monotonic()
+    t.join(5)
+    assert got and got[0][0] and got[0][1] >= released
+    assert "daily_refresh.py --wait" in (Path(__file__).resolve().parents[1] / "scripts" / "daily_publish.sh").read_text()
