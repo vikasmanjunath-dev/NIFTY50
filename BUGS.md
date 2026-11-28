@@ -20,3 +20,4 @@
 | B-17 | India VIX refresh failure logged the run as ok | exception caught without recording | add to failed list | same test (macro case) | 61082ef |
 | B-18 | if the recorded day's bar was later flagged or removed, grading silently started from the next day | searchsorted without a match check, copied in three places | single grade() that requires the exact day | test_grading_never_shifts_to_another_day_and_all_views_agree | 06a988c |
 | B-19 | damaged kill_switch.json: every health and forecast request returned 500 | unguarded parse, non-atomic write | treat as tripped with a reason; atomic write | test_an_unreadable_kill_switch_fails_closed | 2d1eea4 |
+| B-20 | refresh job and a hand-run forecast overlapping could record the same day twice | check then append outside the lock | duplicate check inside the append lock | test_two_processes_recording_the_same_day_leave_one_entry | af097b3 |

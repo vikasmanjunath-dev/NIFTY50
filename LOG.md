@@ -34,3 +34,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 T-019 B-18; three grading copies merged; 426 tests, 61 routes; 06a988c
 - 2026-11-28 audit: kill switch; B-19 fixed; 431 tests; 2d1eea4
 - 2026-11-28 finding for owner: with the switch tripped the export refuses to build, so the public copy keeps its last forecasts until they age out after 5 days (not changed: product decision)
+- 2026-11-28 audit: forecast recording race; B-20; 432 tests; af097b3
