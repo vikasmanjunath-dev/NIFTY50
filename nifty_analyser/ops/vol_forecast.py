@@ -120,15 +120,14 @@ def latest_forecasts(bars, horizon: int, vix=None, announcements=None, as_of=Non
 def record(ledger, forecasts: pd.DataFrame, model: str = "v2") -> bool:
     """Append once per (data date, horizon); returns False if already recorded."""
     date, horizon = str(forecasts.event_time.iloc[0].date()), int(forecasts.horizon_days.iloc[0])
-    for e in ledger.read():
-        if e["kind"] == LEDGER_KIND and (e["payload"]["date"], e["payload"]["horizon_days"]) == (date, horizon):
-            return False
     ranged = "move_low_90" in forecasts
     rows = [{**({"low_90": round(float(r.move_low_90), 5), "high_90": round(float(r.move_high_90), 5)} if ranged else {}),
              "instrument_id": r.instrument_id, "prob": round(float(r.prob_above_usual), 4), "med_rv": float(r.med_rv),
              "forecast_vol": round(float(r.forecast_vol_annualised), 4)} for r in forecasts.itertuples()]
-    ledger.append(LEDGER_KIND, {"date": date, "horizon_days": horizon, "model": model, "forecasts": rows})
-    return True
+    already = lambda entries: any(e["kind"] == LEDGER_KIND and (e["payload"]["date"], e["payload"]["horizon_days"]) == (date, horizon)
+                                  for e in entries)
+    entry = ledger.append(LEDGER_KIND, {"date": date, "horizon_days": horizon, "model": model, "forecasts": rows}, unless=already)
+    return entry is not None
 
 
 def grade(days, prices, date: str, horizon: int, forecast: dict):

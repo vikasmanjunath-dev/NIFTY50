@@ -329,3 +329,25 @@ def test_an_unreadable_kill_switch_fails_closed(tmp_path, damaged):
     assert switch.manual()["tripped"] and state.state == RED and "unreadable" in state.reasons[0]
     switch.reset("owner")
     assert switch.effective(Health(GREEN)).state == GREEN and list(tmp_path.iterdir()) == [path]
+
+
+def test_two_processes_recording_the_same_day_leave_one_entry(tmp_path, monkeypatch):
+    """The refresh job and a hand-run forecast can overlap; the day must be recorded once."""
+    import pandas as pd
+
+    from nifty_analyser.ops.audit import AuditLog
+    from nifty_analyser.ops.vol_forecast import record
+
+    path = tmp_path / "vol_ledger.jsonl"
+    forecasts = pd.DataFrame({"instrument_id": ["NSE:INFY"], "event_time": [pd.Timestamp("2026-01-02")], "horizon_days": 5,
+                              "prob_above_usual": [0.5], "med_rv": [0.01], "forecast_vol_annualised": [0.2]})
+    first, second = AuditLog(path), AuditLog(path)
+    write = second.append
+
+    def overtaken(*args, **kw):  # the other process records between our decision to write and our write
+        assert record(first, forecasts)
+        return write(*args, **kw)
+
+    monkeypatch.setattr(second, "append", overtaken)
+    assert not record(second, forecasts)
+    assert len(AuditLog(path).read()) == 1 and AuditLog(path).verify() == (True, None)

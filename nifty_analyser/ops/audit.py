@@ -49,10 +49,13 @@ class AuditLog:
     def read(self) -> list[dict]:
         return self._parse()[0]
 
-    def append(self, kind: str, payload: dict) -> dict:
+    def append(self, kind: str, payload: dict, unless=None) -> dict | None:
+        """Add one entry. `unless(entries)` is checked under the same lock; if true nothing is written and None is returned."""
         with self._lock, self.path.open("a+") as f:
             fcntl.flock(f, fcntl.LOCK_EX)  # other processes write too: take the tail from the file, not from memory
             entries = self.read()
+            if unless is not None and unless(entries):
+                return None
             self._seq, self._tail = (entries[-1]["seq"], entries[-1]["hash"]) if entries else (0, GENESIS)
             f.seek(0)
             existing = f.read()
