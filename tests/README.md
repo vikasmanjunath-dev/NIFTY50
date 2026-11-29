@@ -8,7 +8,7 @@
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_chunking.py](test_chunking.py) | 6 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
-| [test_day_range.py](test_day_range.py) | 1 |
+| [test_day_range.py](test_day_range.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
 | [test_docs.py](test_docs.py) | 2 |
 | [test_documents_eval.py](test_documents_eval.py) | 11 |
@@ -44,7 +44,7 @@
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_robustness.py](test_robustness.py) | 14 |
-| [test_runlog_backup.py](test_runlog_backup.py) | 6 |
+| [test_runlog_backup.py](test_runlog_backup.py) | 7 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 3 |
@@ -52,4 +52,4 @@
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 19 |
-| [test_web.py](test_web.py) | 36 |
+| [test_web.py](test_web.py) | 37 |

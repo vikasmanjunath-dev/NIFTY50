@@ -3,7 +3,11 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nifty_analyser.models.day_range import dataset, grade_ranges, latest_ranges, record_ranges
+from nifty_analyser.ops.vol_forecast import HISTORY_DIR
 from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.vol_forecast import (EVENT_FEATURE_HORIZONS, EXTRA_FEATURE_HORIZONS, latest_forecasts, load_history_training, load_meetings, 
@@ -29,3 +33,24 @@ tmp = DATA_PROCESSED_DIR / "volatility_latest.tmp"
 tmp.write_text(json.dumps(latest))
 tmp.replace(DATA_PROCESSED_DIR / "volatility_latest.json")      # readers never see half a file
 print("forward scorecard:", json.dumps(score(ledger, bars)) or "{}", "| chain ok:", ledger.verify()[0])
+
+try:   # next-session range: runs after the volatility record is safe, and never blocks it
+    history = None
+    if (HISTORY_DIR / "bars.parquet").exists():
+        old, old_vix = pd.read_parquet(HISTORY_DIR / "bars.parquet"), pd.read_parquet(HISTORY_DIR / "india_vix.parquet")
+        for frame in (old, old_vix):
+            for c in ("event_time", "available_time"):
+                frame[c] = pd.to_datetime(frame[c], utc=True).dt.tz_convert("Asia/Kolkata").astype("datetime64[ns, Asia/Kolkata]")
+        history = dataset(old[old.quality_flag != "FAIL"], old_vix[old_vix.quality_flag != "FAIL"], None, meetings)[0]
+    day = pd.Timestamp(latest["5"]["data_date"], tz="Asia/Kolkata")
+    ranges = latest_ranges(bars, vix, announcements, meetings, history, latest_date=day)
+    range_ledger = AuditLog(DATA_PROCESSED_DIR / "range_ledger.jsonl")
+    recorded = record_ranges(range_ledger, ranges)
+    tmp = DATA_PROCESSED_DIR / "range_latest.tmp"
+    tmp.write_text(json.dumps({"data_date": latest["5"]["data_date"], "score": grade_ranges(range_ledger, bars),
+                               "forecasts": {r.instrument_id: {"low": round(float(r.low), 5), "high": round(float(r.high), 5), "atr": round(float(r.atr), 5)}
+                                             for r in ranges.itertuples()}}))
+    tmp.replace(DATA_PROCESSED_DIR / "range_latest.json")
+    print(f"next-day range: data={latest['5']['data_date']} names={len(ranges)} recorded={recorded}")
+except Exception as exc:  # noqa: BLE001
+    sys.exit(f"next-day range failed (volatility forecasts were saved): {exc}")

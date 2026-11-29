@@ -38,6 +38,11 @@ def ledger_anchor(processed) -> dict:
     return out
 
 
+def public_stock(stock: dict) -> dict:
+    """Next-day ranges stay on the owner's computer: publishing them was not decided (risk R-09)."""
+    return {**stock, "next_range": None}
+
+
 def public_system(system: dict) -> dict:
     """The hosted copy is public: leave out what the owner did and when."""
     return {**system, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
@@ -71,7 +76,7 @@ def main():
     save("filings_categories", get("/api/filings/categories"))
     ids = [r["id"] for r in overview["rows"]]
     for iid in ids:
-        save(f"stock_{iid.replace(':', '_')}", get(f"/api/stock/{quote(iid)}"))
+        save(f"stock_{iid.replace(':', '_')}", public_stock(get(f"/api/stock/{quote(iid)}")))
     for sector in {r["sector"] for r in overview["rows"] if r["sector"]}:
         save(f"sector_{sector.replace('/', '_').replace(' ', '-')}", get(f"/api/sector/{quote(sector)}"))
     # newest 100 filings per company, so company filters keep working

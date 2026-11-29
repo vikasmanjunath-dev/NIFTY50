@@ -52,7 +52,10 @@ def main():
         run("refresh_announcements.py")                        # new company filings
     except subprocess.CalledProcessError as exc:
         print(f"filings refresh failed, keeping cache: {exc}")
-    run("forecast_volatility.py")
+    try:
+        run("forecast_volatility.py")
+    except subprocess.CalledProcessError as exc:   # records already written must still be backed up
+        print(f"forecast step failed: {exc}")
     destination = DATA_PROCESSED_DIR / "backup_dir.txt"   # one line: a folder outside the project
     if destination.exists():
         try:

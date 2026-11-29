@@ -132,3 +132,33 @@ def test_side_steps_failing_never_cost_the_days_forecast(tmp_path, monkeypatch, 
     assert "forecast_volatility.py" in ran
     (run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
     assert run["ok"] is False and run["failed"]
+
+
+def test_a_failing_forecast_step_still_backs_up_the_ledgers(tmp_path, monkeypatch):
+    """The range step runs after the volatility ledger is written and exits non-zero on error: backup must follow."""
+    import runpy
+    import subprocess
+
+    import pandas as pd
+
+    import nifty_analyser.config as config
+    import nifty_analyser.data.macro as macro
+    import nifty_analyser.data.store as store
+    import nifty_analyser.ops.paper as paper
+
+    ran = []
+
+    def fake_run(cmd, **kw):
+        ran.append(Path(cmd[1]).name)
+        if cmd[1].endswith("forecast_volatility.py"):
+            raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(config, "DATA_PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(macro, "ingest_macro", lambda n: None)
+    monkeypatch.setattr(store, "load_universe_bars", lambda: pd.DataFrame({"event_time": pd.to_datetime(["2026-01-02"])}))
+    monkeypatch.setattr(paper, "books", lambda log: ["b"])
+    monkeypatch.setattr(paper, "is_due", lambda *a: False)
+    (tmp_path / "backup_dir.txt").write_text("/somewhere")
+    runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
+    assert ran[-1] == "backup_ledgers.py" and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["forecast_volatility.py"]

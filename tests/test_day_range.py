@@ -21,3 +21,36 @@ def test_target_is_the_next_session_and_inputs_do_not_look_ahead():
     part = range_frame(b.iloc[:300])
     pd.testing.assert_frame_equal(full.iloc[:300][known].reset_index(drop=True), part[known].reset_index(drop=True))
     assert np.isnan(part.next_range.iloc[-1])
+
+
+def test_live_bands_train_only_on_the_past_and_are_recorded_and_graded_once(tmp_path, monkeypatch):
+    from nifty_analyser.models import day_range as m
+    from nifty_analyser.ops.audit import AuditLog
+
+    full = pd.concat([bars(420, 1), bars(420, 2).assign(instrument_id="NSE:BBB")], ignore_index=True).assign(volume=1000.0)
+    full["available_time"] = full.event_time + pd.Timedelta("15:30:00")
+    meetings = pd.DataFrame({"instrument_id": ["NSE:AAA"], "meeting_date": [full.event_time.iloc[300]],
+                             "available_time": [full.available_time.iloc[290]], "is_results": [True]})
+    monkeypatch.setattr(m, "instrument_ids_as_of", lambda d: {"NSE:AAA", "NSE:BBB"})
+    monkeypatch.setattr(m, "membership_mask", lambda df: pd.Series(True, index=df.index))
+    days = np.sort(full.event_time.unique())
+    cut = pd.Timestamp(days[-2])
+    early = m.latest_ranges(full[full.event_time <= cut], None, None, meetings, latest_date=cut)
+    later_known = m.latest_ranges(full, None, None, meetings, latest_date=pd.Timestamp(days[-1]))
+    assert len(early) == 2 and (early.low >= 0).all() and (early.low <= early.high).all() and len(later_known) == 2
+    ledger = AuditLog(tmp_path / "range_ledger.jsonl")
+    assert m.record_ranges(ledger, early) and not m.record_ranges(ledger, early)
+    assert m.grade_ranges(ledger, full[full.event_time <= cut]) == {"n": 0, "sessions": 0}
+    graded = m.grade_ranges(ledger, full)
+    assert graded["n"] == 2 and graded["sessions"] == 1 and 0 <= graded["coverage_80"] <= 1
+    assert m.grade_ranges(ledger, full[full.event_time != cut]) == {"n": 0, "sessions": 0}  # never shifted to another day
+
+
+def test_public_snapshot_has_no_next_day_range():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from export_static import public_stock
+
+    assert public_stock({"id": "x", "next_range": {"low": 1}}) == {"id": "x", "next_range": None}

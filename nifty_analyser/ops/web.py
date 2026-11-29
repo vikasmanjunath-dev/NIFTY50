@@ -290,6 +290,15 @@ class WebData:
         name = f"nifty-forward-records-{self.ctx.now_fn():%Y-%m-%d}.zip"
         return Response(buffer.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
+    def next_range(self, iid: str) -> dict | None:
+        """Tomorrow's high-low spread band; withheld with the same rules as other forecasts."""
+        latest = _json(self.processed / "range_latest.json")
+        if not latest or self.forecasts()[0] != "OK" or iid not in latest["forecasts"]:
+            return None
+        if (self.ctx.now_fn().date() - date.fromisoformat(latest["data_date"])).days > self.ctx.stale_days:
+            return None
+        return {**latest["forecasts"][iid], "data_date": latest["data_date"], "score": latest["score"]}
+
     def stock(self, iid):
         # exact ids only: the cache path sanitiser maps look-alikes ("nse:infy", "NSE_INFY") onto real files
         if iid not in ingestible_instrument_ids() or not cache_path(iid).exists():
@@ -300,6 +309,7 @@ class WebData:
         inst = get_instrument(iid)
         out = {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None), "status": status,
                "prices": [[str(t.date()), round(float(c), 2)] for t, c in zip(bars.event_time, bars.close)],
+               "next_range": self.next_range(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}

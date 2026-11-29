@@ -5,7 +5,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMRegressor
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -13,25 +12,9 @@ from run_vol_forecast_v2 import block_bootstrap
 
 from nifty_analyser.config import DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.index_membership import membership_mask
-from nifty_analyser.features.day_range import EPS, FEATURES, range_frame
-from nifty_analyser.features.volatility import build_volatility_frame
-from nifty_analyser.features.volatility_events import add_event_features
-from nifty_analyser.features.volatility_extra import extra_features
+from nifty_analyser.models.day_range import LEVELS, dataset, fit_predict_bands
 from nifty_analyser.ops.vol_forecast import load_inputs, load_meetings
 from nifty_analyser.validation.walk_forward import assert_folds_are_leakage_free, purged_embargoed_walk_forward
-
-KEY = ["instrument_id", "event_time"]
-LEVELS = (0.1, 0.9)
-
-
-def dataset(bars, vix, announcements, meetings):
-    df, cols = build_volatility_frame(bars, 1, vix, announcements)
-    extra, extra_cols = extra_features(bars)
-    df = df.merge(extra, on=KEY, how="left").merge(range_frame(bars), on=KEY, how="left")
-    df, event_cols = add_event_features(df, meetings, 1)
-    df = df.dropna(subset=["next_range", "outcome_time", "base_atr", "base_ewma", "rng_ewma_rel", "har_66"])
-    return df.reset_index(drop=True), cols + extra_cols + event_cols + FEATURES
-
 
 def pinball(actual, forecast, level):
     diff = actual - forecast
@@ -61,12 +44,7 @@ def main():
         for base in names[1:]:
             q = np.quantile(train.next_range / train[base], LEVELS)
             bands[base][fold.val_idx] = np.outer(valid[base], q)
-        target = np.log((train.next_range + EPS) / train.base_ewma)
-        for j, level in enumerate(LEVELS):
-            model = LGBMRegressor(objective="quantile", alpha=level, n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=500,
-                                  subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=4, verbose=-1)
-            model.fit(train[cols].to_numpy(float), target)
-            bands["model"][fold.val_idx, j] = np.exp(model.predict(valid[cols].to_numpy(float))) * valid.base_ewma - EPS
+        bands["model"][fold.val_idx] = fit_predict_bands(train, valid, cols)
 
     scored = ~np.isnan(bands["model"][:, 0])
     out = {"target": "next session log(high/low)", "levels": LEVELS}

@@ -7,6 +7,7 @@ Model definitions.
 |---|---|
 | [baseline.py](baseline.py) | Fixed-hyperparameter baseline models (Blueprint §3.5) -- deliberately NO tuning (§3.1). |
 | [calibration.py](calibration.py) | Probability calibration (Blueprint §3.6): Platt (sigmoid) and isotonic, fit only on a purged/embargoed calibration slice. |
+| [day_range.py](day_range.py) | Next-session high-low spread: an 80% band for log(high/low), the one variant that passed docs/AUC_PLAN.md's range study. |
 | [ensemble.py](ensemble.py) | Champion/challenger stack (Blueprint §3.5): base models -> out-of-fold meta-model -> calibrator. |
 | [ranges.py](ranges.py) | Expected-move ranges: the h-day log return divided by a volatility forecast has a roughly stable distribution, so its past quantiles (only outcomes already realised) turn a forecast into a calibrated range. |
 | [selective.py](selective.py) | Selective prediction / abstention (Blueprint §3.6-3.7): trade only when confident. |

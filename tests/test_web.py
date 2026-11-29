@@ -483,3 +483,14 @@ def test_every_shared_helper_used_by_the_app_is_imported():
     used = {n for n in re.findall(r"^export (?:async )?(?:function|const) (\w+)", ui, re.M)
             if re.search(rf"(?<![\w.]){n}\(", body)}
     assert used <= imported, f"used but not imported: {used - imported}"
+
+
+def test_next_day_range_is_withheld_when_stale_or_halted(site, tmp_path):
+    ctx, _ = site
+    data = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    assert data.next_range("NSE:INFY") is None
+    (tmp_path / "range_latest.json").write_text(json.dumps({"data_date": "2026-01-09", "score": {"n": 0, "sessions": 0},
+                                                            "forecasts": {"NSE:INFY": {"low": 0.01, "high": 0.03, "atr": 0.02}}}))
+    assert data.next_range("NSE:INFY")["high"] == 0.03 and data.next_range("NSE:TCS") is None
+    ctx.killswitch.trip("t", "t")
+    assert data.next_range("NSE:INFY") is None
