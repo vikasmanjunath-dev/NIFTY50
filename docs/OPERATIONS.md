@@ -38,7 +38,7 @@ The System page lists the last refreshes and any trading day with no saved forec
 
 `forecast_volatility.py` also saves next-day range bands (`data/processed/range_latest.json`, ledger `range_ledger.jsonl`), shown on stock pages only on this computer.
 
-Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-open page (results due, last US session, past gap frequency). It is not scheduled.
+Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-open page (results due, last US session, past gap frequency). It is scheduled as `com.stm.preopen` (weekdays 08:30, log `~/Library/Logs/stm-preopen.log`; remove like the refresh job). `backfill_time_of_day.py` rebuilds the time-of-day pattern from the public minute data (about 1.3 GB transfer).
 
 Stock pages on this computer also have a position-size calculator (arithmetic only; not published).
 
