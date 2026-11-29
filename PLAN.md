@@ -62,4 +62,4 @@ Change control: a milestone slipping > 20% of its duration → decision record i
 security ◐ (no login by design; R-03 accepted, D-005) · tests ✔ · observability ✔ run log and missed days · rollback ✔ (redeploy previous) · cost ✔ A-03 · docs ✔
 
 ## Next 5
-T-021 → T-023 → T-022 → T-009/T-011 (calendar)
+T-026 → T-024 → T-009/T-011 (calendar)

@@ -42,3 +42,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - STATUS (24 bugs in BUGS.md): all build tasks done; in progress T-009; blocked none; open bugs 0 known; read/write paths now audited, so further rounds are unlikely to find much
 - 2026-11-29 planning update: quant/intraday track (M7); no code changed; not committed
 - 2026-11-29 T-020 passed: rule pre-registered in bd692a0, result 6.3% below best baseline; 439 tests
+- 2026-11-29 T-021..T-023 live next-day bands; backup now survives a failed forecast step; 443 tests
