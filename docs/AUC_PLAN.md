@@ -89,3 +89,11 @@ Option features did worse in the first half (little option history to learn from
 |---|---|
 | Score the forward ledger | months of new data (`scripts/daily_refresh.py`) |
 | Retest option features | about a year more data |
+
+## Next-day range study (T-020), rule written before the first run (2026-11-29)
+Target: next session's log(high/low). Forecast: its 10% and 90% quantiles (an 80% band).
+Candidate (one only): LightGBM quantile regression of log(next range / EWMA range) on the one-day volatility features, extra features,
+meeting dates, previous range, ATR(14) ratio and gap; trained on 2008-2020 plus realised past rows; 6 purged walk-forward folds on 2021+.
+Baselines: ATR(14), previous day's range and EWMA range, each turned into a band with quantiles of (next range / baseline) from the same training rows.
+Rule (KR4.1): the candidate's mean pinball loss is at least 3% below the **best** baseline and the 95% date-block interval of the loss difference is below zero.
+Also reported: the same without next ranges above 15%, and band coverage. Fail → close M7 (K-4).
