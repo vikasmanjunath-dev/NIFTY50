@@ -13,6 +13,7 @@ Local server only; there is no login.
 | `GET /api/filings/categories` | most common filing categories |
 | `GET /api/portfolio` | risk of a mix (`holdings=NSE:INFY:50000,...`, `horizon`) |
 | `GET /api/sector/{name}` | one sector's stocks and how they move together |
+| `GET /api/preopen` | today's pre-open risk list, if it was generated today |
 | `GET /api/record` | saved forecasts by date, graded as they mature |
 | `GET /api/backup` | zip of the forward ledgers |
 | `GET /api/model` | progress, reliability, rejected ideas |

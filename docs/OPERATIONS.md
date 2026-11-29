@@ -38,6 +38,8 @@ The System page lists the last refreshes and any trading day with no saved forec
 
 `forecast_volatility.py` also saves next-day range bands (`data/processed/range_latest.json`, ledger `range_ledger.jsonl`), shown on stock pages only on this computer.
 
+Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-open page (results due, last US session, past gap frequency). It is not scheduled.
+
 ## Kill switch
 `POST /v3/admin/kill` (server started with `STM_ADMIN_TOKEN`). Forecasts are withheld until reset.
 

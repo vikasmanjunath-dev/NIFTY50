@@ -600,11 +600,11 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-023 | M7 | Record `range_forecast` in the ledger; grade with the shared rule | build | P1 | 5 | ✅ | T-020 | synthetic ledger graded correctly; one entry per day | KR4.2 |
 | T-024 | M7 | Position-size calculator, local only, excluded from `export_static.py` | build | P2 | 4 | ⬜ | T-023 | test: export has no calculator or sizes | KR4.2 R-09 |
 | T-025 | M7 | Time-of-day volatility profile from minute data (re-stream ~1.3 GB) | research | P3 | 4 | 🟥 owner: approve download | T-020 | profile table per stock | KR4.1 |
-| T-026 | M7 | Pre-open risk list: results today, overnight US move, gap-model risk flag (no direction shown) | build | P2 | 6 | ⬜ | T-020 | uses only data known before 09:00; test | KR4.1 R-09 |
+| T-026 | M7 | Pre-open risk list: results today, overnight US move, gap-model risk flag (no direction shown) | build | P2 | 6 | ✅ | T-020 | uses only data known before 09:00; test | KR4.1 R-09 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 4/7. **Blockers:** T-025 (owner download).
+**Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 5/7. **Blockers:** T-025 (owner download).
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-026, T-024, T-009 (calendar), T-011.
+**Next 5 actions:** T-024, T-009 (calendar), T-011.
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -622,3 +622,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-29: quant/intraday lens added (D-006, M7, T-020…T-026). Reconciled: 438 tests pass, 0 unpushed, 3/60 forecast dates, last refresh ok 2026-11-28.
 - 2026-11-29: T-020 passed KR4.1 on first run (pinball 6.3% below EWMA, CI below zero, coverage 79.5%). Gate open for T-021.
 - 2026-11-29: T-021 T-022 T-023 done. First live bands recorded for 2026-11-27 (50 names); none matured. Excluded from the public snapshot (R-09).
+- 2026-11-29: T-026 done. Built on Fri 27 Nov inputs and seen at phone width; the real pre-09:00 run has not happened (weekend). No gap model or direction; holidays not detected.
