@@ -40,6 +40,8 @@ The System page lists the last refreshes and any trading day with no saved forec
 
 Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-open page (results due, last US session, past gap frequency). It is not scheduled.
 
+Stock pages on this computer also have a position-size calculator (arithmetic only; not published).
+
 ## Kill switch
 `POST /v3/admin/kill` (server started with `STM_ADMIN_TOKEN`). Forecasts are withheld until reset.
 

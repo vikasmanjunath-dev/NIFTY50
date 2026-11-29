@@ -44,3 +44,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-29 T-020 passed: rule pre-registered in bd692a0, result 6.3% below best baseline; 439 tests
 - 2026-11-29 T-021..T-023 live next-day bands; backup now survives a failed forecast step; 443 tests
 - 2026-11-29 T-026 pre-open list; 446 tests, 61 routes
+- 2026-11-29 T-024 calculator; floating-point share rounding caught by test and fixed; 448 tests; M7 6/7
