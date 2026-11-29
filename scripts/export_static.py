@@ -70,6 +70,7 @@ def main():
     save("overview", overview)
     save("model", get("/api/model"))
     save("record", get("/api/record"))
+    save("preopen", {"status": "LOCAL_ONLY"})   # risk R-09: not published
     save("anchor", ledger_anchor(DATA_PROCESSED_DIR))
     save("system", public_system(get("/api/system")))
     save("refresh", {"running": False, "ok": None, "message": ""})

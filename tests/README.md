@@ -39,6 +39,7 @@
 | [test_paper.py](test_paper.py) | 6 |
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 2 |
+| [test_preopen.py](test_preopen.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 3 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
@@ -52,4 +53,4 @@
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 19 |
-| [test_web.py](test_web.py) | 37 |
+| [test_web.py](test_web.py) | 38 |

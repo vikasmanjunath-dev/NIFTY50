@@ -494,3 +494,16 @@ def test_next_day_range_is_withheld_when_stale_or_halted(site, tmp_path):
     assert data.next_range("NSE:INFY")["high"] == 0.03 and data.next_range("NSE:TCS") is None
     ctx.killswitch.trip("t", "t")
     assert data.next_range("NSE:INFY") is None
+
+
+def test_preopen_page_data_is_only_served_on_its_own_day(site, tmp_path):
+    ctx, _ = site  # "now" is 10 Jan 2026
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    assert web.preopen() == {"status": "NOT_RUN"}
+    row = {"id": "NSE:INFY", "results_today": False}
+    (tmp_path / "preopen.json").write_text(json.dumps({"session": "2026-01-09", "rows": [row]}))
+    assert web.preopen() == {"status": "NOT_RUN"}
+    (tmp_path / "preopen.json").write_text(json.dumps({"session": "2026-01-10", "rows": [row]}))
+    assert web.preopen()["rows"][0]["symbol"] == "INFY"
+    ctx.killswitch.trip("t", "t")
+    assert web.preopen() == {"status": "HALTED"}

@@ -100,7 +100,7 @@ async function today() {
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const high = data.rows.filter((r) => r.h5 && r.h5.prob_above_usual >= 0.6).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("p", {}, h("a", { href: "#/guide" }, "What do these numbers mean?"), " · ", h("a", { href: "#/summary" }, "My printable summary"), " · ", h("a", { href: "#/meetings" }, "Meetings calendar")), notice(data.status)];
+    h("p", {}, h("a", { href: "#/guide" }, "What do these numbers mean?"), " · ", h("a", { href: "#/summary" }, "My printable summary"), " · ", h("a", { href: "#/preopen" }, "Before the open"), " · ", h("a", { href: "#/meetings" }, "Meetings calendar")), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const hits = data.rows.filter((r) => watch.has(r.id)).map((r) => ({ r, chance: r.h5?.prob_above_usual, meeting: data.upcoming.find((u) => u.id === r.id) }))
@@ -398,6 +398,23 @@ async function record() {
       : h("div", { class: "empty" }, "Nothing saved yet."))];
 }
 
+const preopenNotes = { HALTED: "Withheld: the kill switch is on.", NOT_RUN: "No list for today yet. Before 09:00, run: python3 scripts/preopen_risk.py",
+  LOCAL_ONLY: "The pre-open list is only available on the owner's computer." };
+
+async function preopen() {
+  const d = await get("/api/preopen");
+  const top = [h("a", { href: "#/today" }, "‹ Today"), ...header("Before the open", d.session ? `For ${d.session}, made ${d.generated.slice(11, 16)}` : "What could make the open eventful")];
+  if (d.status !== "OK") return [...top, h("div", { class: "card notice" }, preopenNotes[d.status] || d.status)];
+  return [...top, d.after_open ? h("div", { class: "card notice" }, "Made after the market opened: treat as a record, not a preview.") : "",
+    h("div", { class: "grid" }, stat("Last US session (S&P 500)", pct(d.us_move), d.us_big ? "a large move (1% or more)" : "an ordinary move"),
+      stat("Results due today", d.rows.filter((r) => r.results_today).length, "announced board meetings")),
+    h("div", { class: "list" }, h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Gap of 1%+ after similar US days"), h("span", {}, "Results"), h("span", {}, "Day's likely spread")),
+      d.rows.map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
+        r.big_gap_share == null ? h("span", { class: "dim" }, "too little history") : meter(r.big_gap_share),
+        h("span", {}, r.results_today ? "today" : ""), h("span", { class: "dim" }, r.range_low == null ? "–" : `${pct(r.range_low)} to ${pct(r.range_high)}`)))),
+    h("footer", {}, "Past frequencies and announced events. Nothing here says which way a price will open. Not investment advice.")];
+}
+
 async function filings() {
   const results = h("div");
   let timer, latest = 0, query = "", category = "", limit = 30;
@@ -559,7 +576,7 @@ async function shared(arg) {
     h("footer", {}, data.disclaimer)];
 }
 
-const routes = { record, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
+const routes = { preopen, record, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
@@ -568,7 +585,7 @@ async function route() {
   const page = routes[name] || today;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : ["stock", "shared", "meetings", "guide", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "shared", "meetings", "guide", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content;

@@ -12,6 +12,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [overnight.py](overnight.py) | Pre-open direction signal for the Nifty from the US close (point-in-time: the US session closes ~02:00 IST, before the Indian open). |
 | [paper.py](paper.py) | Forward paper-trading ledger: the only evidence that cannot have been tuned on is data that did not exist yet. |
+| [preopen.py](preopen.py) | What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session, each stock's own record of large opening gaps after similar US sessions, and its next-day range band. |
 | [refresh.py](refresh.py) | Runs scripts/daily_refresh.py for the web app's refresh button: one run at a time, in a separate process. |
 | [registry.py](registry.py) | Model registry (Blueprint §5.4): versioned artifacts with SHA-256 integrity checks. |
 | [runlog.py](runlog.py) | What each daily refresh did (data/processed/refresh_runs.jsonl) and which trading days the forward record is missing. |

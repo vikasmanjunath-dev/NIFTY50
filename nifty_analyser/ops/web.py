@@ -299,6 +299,15 @@ class WebData:
             return None
         return {**latest["forecasts"][iid], "data_date": latest["data_date"], "score": latest["score"]}
 
+    def preopen(self):
+        """Today's list only: yesterday's would describe a session that has already happened."""
+        if self.ctx.killswitch.manual().get("tripped"):
+            return {"status": "HALTED"}
+        data = _json(self.processed / "preopen.json")
+        if not data or data["session"] != str(self.ctx.now_fn().date()):
+            return {"status": "NOT_RUN"}
+        return {"status": "OK", **data, "rows": [{**r, "symbol": get_instrument(r["id"]).symbol} for r in data["rows"]]}
+
     def stock(self, iid):
         # exact ids only: the cache path sanitiser maps look-alikes ("nse:infy", "NSE_INFY") onto real files
         if iid not in ingestible_instrument_ids() or not cache_path(iid).exists():
@@ -488,6 +497,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/filings/categories")(data.categories)
     app.get("/api/portfolio")(data.portfolio)
     app.get("/api/record")(data.record)
+    app.get("/api/preopen")(data.preopen)
     app.get("/api/sector/{name}")(data.sector)
     app.get("/api/backup")(data.backup)
     app.get("/api/model")(data.model)
