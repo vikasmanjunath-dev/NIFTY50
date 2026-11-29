@@ -38,6 +38,15 @@ def ledger_anchor(processed) -> dict:
     return out
 
 
+LOCAL_ONLY_FILES = ("size.js",)  # position sizing is not published (risk R-09)
+
+
+def copy_web(target: Path) -> None:
+    shutil.copytree(WEB_DIR, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns(*LOCAL_ONLY_FILES))
+    for name in LOCAL_ONLY_FILES:
+        (target / name).unlink(missing_ok=True)  # left behind by an earlier export
+
+
 def public_stock(stock: dict) -> dict:
     """Next-day ranges stay on the owner's computer: publishing them was not decided (risk R-09)."""
     return {**stock, "next_range": None}
@@ -54,7 +63,7 @@ def main():
     data = WebData(ctx)
     client = TestClient(attach_web(FastAPI(), ctx, data, hosts=["testserver"]))
     (OUT / "data").mkdir(parents=True, exist_ok=True)
-    shutil.copytree(WEB_DIR, OUT / "static", dirs_exist_ok=True)
+    copy_web(OUT / "static")
 
     def save(name, value):
         (OUT / "data" / f"{name}.json").write_text(json.dumps(value, separators=(",", ":"), allow_nan=False))

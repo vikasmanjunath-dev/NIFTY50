@@ -170,8 +170,17 @@ async function switcher() {
 const recordRows = (record) => [["horizon_days", "date", "forecast_vol", "actual_vol"],
   ...Object.entries(record).flatMap(([n, r]) => r.dates.map((d, i) => [Number(n), d, r.forecast[i], r.actual[i]]))];
 
+// Loaded only when a next-day range is present, which is never the case on the hosted copy.
+async function sizing(d) {
+  if (!d.next_range || !d.prices.length) return null;
+  const { sizeCard } = await import("./size.js");
+  const [asOf, price] = d.prices.at(-1);
+  return [h("h2", {}, "Position size for a chosen risk"), sizeCard(price, d.next_range.high, asOf)];
+}
+
 async function stock(id) {
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
+  const size = await sizing(d).catch(() => null);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   return [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
     h("div", { class: "grid" }, f.map(([n, v]) => stat(`Next ${n} days`, pct(v.prob_above_usual, 0),
@@ -181,6 +190,7 @@ async function stock(id) {
       stat("Live check so far", d.next_range.score.n ? pct(d.next_range.score.coverage_80, 0) : "–",
         d.next_range.score.n ? `inside the band over ${d.next_range.score.sessions} saved day(s); target 80%` : "no saved band has matured yet")),
       h("p", { class: "dim" }, `Fixed at the close of ${d.next_range.data_date}. It does not say which way the price will move, and an opening gap can jump past it. Not a stop-loss level.`)],
+    size,
     h("h2", {}, "Price"), priceCard(d.prices),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
