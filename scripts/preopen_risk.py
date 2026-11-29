@@ -21,7 +21,8 @@ from nifty_analyser.ops.vol_forecast import load_meetings
 def main():
     now = pd.Timestamp.now(tz="Asia/Kolkata")
     if now.weekday() >= 5:
-        sys.exit("weekend: no session today")   # exchange holidays are not detected
+        print("weekend: no session today")   # exchange holidays are not detected
+        return
     spx = drop_unfinished(stamp(fetch("^GSPC", "2008-01-01"), "spx"), now)
     bars = load_universe_bars()
     old = DATA_RAW_DIR / "history" / "bars.parquet"
