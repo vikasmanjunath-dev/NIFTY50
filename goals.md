@@ -28,6 +28,24 @@ Owns vision, metrics, scope. Design: [blueprint.md](blueprint.md). Order: [PLAN.
 | KR3.1 | data-licence position decided and acted on | decided 2026-11-28 (D-005) | 2026-12-05 | ADR D-005 |
 | KR3.2 | open known defects of priority P0/P1 | 0 → 0 | always | [BUGS.md](BUGS.md) |
 
+## Quant and intraday lens (added 2026-11-29)
+Use: **risk sizing for the next session**, not signals. Intraday direction was tested: AUC 0.51 `[F]` (`reports/intraday_direction.json`), no edge.
+
+| Job (persona P1 as day trader) | In scope | Why |
+|---|---|---|
+| How wide may tomorrow's range be, per stock | yes | extends the working volatility result `[A]` A-06 |
+| Which names carry results-day or gap risk before the open | yes | meeting dates and overnight data exist `[F]` |
+| Position size for a fixed rupee risk | yes, as a calculator | arithmetic on a range; no return claim |
+| Buy/sell, entry, exit, order routing | no | no edge; regulatory risk R-09 |
+
+| ID | Objective / key result | Baseline → target | By | Measured by |
+|---|---|---|---|---|
+| O4 | Next-session risk that beats a trader's usual rule | | | |
+| KR4.1 | pinball loss of the 80% next-day high-low band vs the **best** of ATR(14), previous range and EWMA, 2021+ walk-forward | 0% → ≥3% lower, 95% interval above 0 | 2026-12-31 | `scripts/run_range_study.py` (T-020) |
+| KR4.2 | forward coverage of that band | none → 75–85% over 40 sessions | 2027-03-31 | ledger (T-023) |
+
+K-4: KR4.1 missed → drop the intraday track; keep ATR on screen, clearly labelled.
+
 ## Guardrails (must not get worse)
 No direction signal shown as usable · forecasts withheld when data > 5 days old · all tests pass before any push · no secrets or holdings in the repo.
 

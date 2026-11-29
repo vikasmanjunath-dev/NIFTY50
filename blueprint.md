@@ -129,6 +129,20 @@ pytest: unit, route, point-in-time, doc-freshness, static checks; `scripts/smoke
 | D-005 | keep the public snapshot online (owner, 2026-11-28), against the recommendation | private 4.6 · summaries only 3.8 · as now 2.0 | terms still unread; owner accepts R-03; cannot recall what was published | any notice from a source, terms read, or wider sharing (K-3) |
 Reversibility: all cheap except published data (D-005: cannot be recalled).
 
+| D-006 | quant/intraday scope: next-session risk from daily data first (weights: evidence .4, effort .3, risk .3) | next-day range 4.5 · live intraday feed 2.1 · intraday direction signals 1.4 · time-of-day profile 3.2 | no live prices, no signals, no orders | KR4.1 passes and owner funds a feed |
+
+## 14b. Intraday risk design
+| Part | Design |
+|---|---|
+| Target | log(next-session high/low); quantiles 10/90 |
+| Inputs | existing daily features (`features/volatility*.py`, h=1) plus previous range and gap; all known at the close |
+| Baselines | ATR(14) band, previous day's range, EWMA; same rows |
+| Study | purged walk-forward, date-block interval; adoption rule fixed before the run (KR4.1) |
+| Output | `band_low/high` per stock in the forecast JSON; ledger kind `range_forecast`, same grading rule |
+| Sizing | quantity = rupee risk ÷ (chosen multiple × expected range × price); shows inputs, never recommends a trade |
+| Data limits | end-of-day only; minute file ends 2026-11-13 and updates about monthly, so it cannot drive anything live |
+| Not built | broker API, tick capture, order management, backtest of entries |
+
 ## 13. Risks (score = probability × impact, 1–5)
 | ID | Risk | P×I | Mitigation | Owner | Trigger |
 |---|---|---|---|---|---|
@@ -139,7 +153,10 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-05 | vendor changes or blocks access | 3×3=9 | caches, freshness panel | dev | 2 failed refreshes |
 | R-06 | refresh missed (was: only ran with the desktop app open) | 2×3=6 | launchd job installed (T-007); Mac must be on and logged in | owner | missed trading day |
 | R-07 | one person knows the system | 3×3=9 | operations doc, tests | owner | — |
-| R-08 | public repo has no licence file | 3×2=6 | choose one | owner | outside use |
+| R-09 | publishing per-stock levels or sizing could count as investment research or advice (SEBI) `[A]`, not legally checked | 2×5=10 | keep sizing local; keep it out of the public export; no buy/sell words | owner | before any public intraday page |
+| R-10 | range band mistaken for a stop-loss guarantee; gaps jump past it | 4×3=12 | show coverage and gap caveat next to every band | dev | coverage < 75% |
+| R-11 | no live intraday data: band is stale once the session moves | 5×2=10 | label as fixed at the previous close | dev | owner asks for live use |
+| R-08 | public repo had no licence file (closed, T-013) | 3×2=6 | choose one | owner | outside use |
 
 ## 14. Assumptions and open questions
 | ID | Assumption | Falsify by |
@@ -149,7 +166,10 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | A-03 | free tiers suffice | billing page |
 | A-04 | planning inputs not supplied: one owner-developer, ~5 h/week, ₹0 budget, deadline = OKR dates | owner corrects |
 | A-05 | 5 data dates a week are achievable | KR1.1 trend |
-Decided: backup to iCloud Drive; licence all rights reserved. Open: unattended trigger (T-007).
+Decided: backup to iCloud Drive; licence all rights reserved. Open: A-06, A-07.
+
+| A-06 | daily-data volatility skill carries to the one-day range | T-020; K-4 |
+| A-07 | planning defaults for intraday: Nifty 50 cash equities, decisions before the open, no broker integration, ₹0 data budget, personal use only | owner corrects |
 
 ## Pre-mortem (dead by 2027-05)
 Laptop asleep at 19:00 so the record has holes → R-06. Disk lost → R-02. Takedown notice → R-03. Numbers read as buy signals → guardrail in goals. Forward AUC near 0.5 → K-1.

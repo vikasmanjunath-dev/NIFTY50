@@ -11,9 +11,13 @@ Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot)
 | M5 Evidence | judge the model | T-009…T-012 | KR1.1 met; report with uncertainty | 11 / 17 (20) | R-01 | 2027-03-31 review |
 | M6 Upkeep | maintainable | T-013…T-016 | CI green; app.js split; fresh install works | 14 / 24 (29) | R-07 | CI run |
 
+| M7 Intraday risk | next-session range and sizing, if evidence holds | T-020…T-026 | KR4.1 passes, or K-4 recorded and track closed | 20 / 30 (36) | R-09 R-10 R-11 | band beside ATR on a stock page |
+
 ## Dates
 M3 by 2026-12-05 · M4 by 2026-12-19 · M5 review 2027-01-31 (interim), 2027-03-31 (final) · M6 any time after M4.
 Capacity `[A]` A-04: ~5 h/week → M3 alone is 18 h against 1 week to 2026-12-05, and M3+M4 are 43 h ≈ 9 weeks. The dates hold **only if** assistant sessions do the build tasks and the owner does T-001, T-002, T-007 (4 h) in time.
+
+M7: T-020 study by 2026-12-31 is the gate; nothing else in M7 starts if it fails. T-025 waits for the owner. KR4.2 needs 40 sessions after T-023 (calendar-bound).
 
 ## Critical path
 ```mermaid
@@ -24,6 +28,10 @@ flowchart LR
   T005-.->T012
   T013-->T014
   T015
+  T020-->T021-->T022
+  T020-->T023-->T024
+  T025
+  T026
   T016
 ```
 Parallel lanes: safety (T-001–T-003) · automation (T-004–T-008) · upkeep (T-013–T-016). Calendar-bound: T-009 cannot be accelerated.
@@ -44,8 +52,14 @@ Change control: a milestone slipping > 20% of its duration → decision record i
 | daily task publishes half-done work | T-004 moved into M3 |
 | dates exceed stated capacity | dependency on assistant sessions made explicit above |
 
+| M7: ATR alone is an easy baseline | KR4.1 uses the best of three baselines |
+| M7: this history has been searched many times | one pre-set variant in T-020; the forward record (KR4.2) decides |
+| M7: corporate actions and bad prints distort high/low | T-020 drops FAIL bars and reports results with and without ranges above 15% |
+| M7: a band invites use as a stop level | R-10 caveat on screen; no entry or exit wording |
+| M7: P90 36 h on top of about 5 h a week (A-04) | build in assistant sessions, or slip past 2026-12-31 and apply change control |
+
 ## Production checklist
 security ◐ (no login by design; R-03 accepted, D-005) · tests ✔ · observability ✔ run log and missed days · rollback ✔ (redeploy previous) · cost ✔ A-03 · docs ✔
 
 ## Next 5
-T-009 (calendar) → T-011
+T-020 → T-021 → T-023 → T-022 → T-009/T-011 (calendar)
