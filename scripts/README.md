@@ -18,6 +18,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [backfill_insurance_fundamentals.py](backfill_insurance_fundamentals.py) | Extract SBILIFE/HDFCLIFE fundamentals from their filing PDFs (found via the cached announcements). |
 | [backfill_intraday.py](backfill_intraday.py) | Daily intraday-volatility summaries from the public 1-minute NSE dataset on Hugging Face (MIT, sourced from Upstox). |
 | [backfill_options.py](backfill_options.py) | Stream NSE daily F&O bhavcopy zips (2021 onwards), keep only a per-symbol option summary. |
+| [backfill_time_of_day.py](backfill_time_of_day.py) | T-025: stream the public 1-minute NSE data again (approved) and keep only each symbol's half-hour variance shares. |
 
 ## Build and serve
 

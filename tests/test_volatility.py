@@ -301,3 +301,19 @@ def test_forecast_date_waits_for_nearly_complete_data(monkeypatch):
     late = b[~((b.instrument_id == "NSE:BBB") & (b.event_time == days[-1]))]
     assert vf.latest_complete_date(late) == pd.Timestamp(days[-2])
     assert vf.latest_complete_date(b) == pd.Timestamp(days[-1])
+
+
+def test_time_of_day_shares_sum_to_one_and_drop_half_sessions():
+    from nifty_analyser.features.volatility_intraday import time_of_day
+
+    rng = np.random.default_rng(7)
+    rows = []
+    for n, day in enumerate(pd.date_range("2023-01-02", periods=6, freq="B")):
+        minutes = 100 if n == 5 else 375  # the last day is a half session
+        times = pd.date_range(day + pd.Timedelta("03:45:00"), periods=minutes, freq="min")
+        step = np.where(np.arange(minutes) < 30, 0.004, 0.0005)  # a noisy first half hour
+        close = 100 * np.exp(np.cumsum(rng.normal(0, step)))
+        rows.append(pd.DataFrame({"symbol": "AAA", "timestamp": times, "open": close, "close": close}))
+    out = time_of_day(pd.concat(rows, ignore_index=True))
+    assert len(out) == 13 and out.share.sum() == pytest.approx(1.0) and (out.days == 5).all()
+    assert out.set_index("bucket").share.idxmax() == 0 and out.share.iloc[0] > 0.5

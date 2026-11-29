@@ -308,6 +308,17 @@ class WebData:
             return {"status": "NOT_RUN"}
         return {"status": "OK", **data, "rows": [{**r, "symbol": get_instrument(r["id"]).symbol} for r in data["rows"]]}
 
+    def time_of_day(self, iid: str) -> dict | None:
+        """When in the day this stock has usually moved (descriptive, from a minute dataset that updates about monthly)."""
+        frame = self._parquet("intraday/time_of_day.parquet")
+        if frame is None:
+            return None
+        g = frame[frame.symbol == get_instrument(iid).symbol].sort_values("bucket")
+        if g.empty:
+            return None
+        start = [9 * 60 + 15 + 30 * int(b) for b in g.bucket]
+        return {"days": int(g.days.iloc[0]), "buckets": [[f"{m // 60:02d}:{m % 60:02d}", round(float(s), 4)] for m, s in zip(start, g.share)]}
+
     def stock(self, iid):
         # exact ids only: the cache path sanitiser maps look-alikes ("nse:infy", "NSE_INFY") onto real files
         if iid not in ingestible_instrument_ids() or not cache_path(iid).exists():
@@ -318,7 +329,7 @@ class WebData:
         inst = get_instrument(iid)
         out = {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None), "status": status,
                "prices": [[str(t.date()), round(float(c), 2)] for t, c in zip(bars.event_time, bars.close)],
-               "next_range": self.next_range(iid),
+               "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}

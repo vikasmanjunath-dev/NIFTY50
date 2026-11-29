@@ -49,7 +49,7 @@ def copy_web(target: Path) -> None:
 
 def public_stock(stock: dict) -> dict:
     """Next-day ranges stay on the owner's computer: publishing them was not decided (risk R-09)."""
-    return {**stock, "next_range": None}
+    return {**stock, "next_range": None, "time_of_day": None}
 
 
 def public_system(system: dict) -> dict:

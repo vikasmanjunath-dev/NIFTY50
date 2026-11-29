@@ -53,4 +53,4 @@ def test_public_snapshot_has_no_next_day_range():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     from export_static import public_stock
 
-    assert public_stock({"id": "x", "next_range": {"low": 1}}) == {"id": "x", "next_range": None}
+    assert public_stock({"id": "x", "next_range": {"low": 1}, "time_of_day": {"days": 1}}) == {"id": "x", "next_range": None, "time_of_day": None}

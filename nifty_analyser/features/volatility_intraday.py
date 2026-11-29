@@ -50,3 +50,28 @@ def intraday_features(summary: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     f = f[f.symbol != "NIFTY"].merge(index, on="date", how="left")
     f["instrument_id"] = "NSE:" + f.pop("symbol")
     return f, [c for c in f.columns if c not in ("instrument_id", "date")]
+
+
+BUCKET_MINUTES = 30
+
+
+def time_of_day(minutes: pd.DataFrame, days: int = 250) -> pd.DataFrame:
+    """Per symbol and half hour: the average share of a day's variance (5-minute returns) that falls in it, over the
+    last `days` full sessions. The first bucket includes the move from the 09:15 open, not the overnight gap."""
+    t = pd.DatetimeIndex(minutes["timestamp"])
+    t = (t.tz_localize("UTC") if t.tz is None else t).tz_convert("Asia/Kolkata")
+    m = minutes.assign(t=t, date=t.strftime("%Y-%m-%d"), minute=t.hour * 60 + t.minute)
+    m = m[(m.minute >= 555) & (m.minute < 930) & (m.close > 0)].sort_values(["symbol", "t"])
+    m["five"] = (m.minute - 555) // 5
+    bars = m.groupby(["symbol", "date", "five"], as_index=False).agg(open=("open", "first"), close=("close", "last"))
+    prev = bars.groupby(["symbol", "date"])["close"].shift(1).fillna(bars["open"])
+    bars["r2"] = np.log(bars["close"].astype(float) / prev.astype(float)) ** 2
+    bars["bucket"] = bars.five * 5 // BUCKET_MINUTES
+    day = bars.groupby(["symbol", "date"])["r2"].agg(total="sum", n="size")
+    full = day[(day.n >= 60) & (day.total > 0)]  # drop half sessions
+    keep = full.groupby(level=0, group_keys=False).tail(days)
+    cell = bars.groupby(["symbol", "date", "bucket"])["r2"].sum().unstack(fill_value=0.0)
+    share = cell.loc[keep.index].div(keep.total, axis=0)
+    out = share.groupby(level=0).mean().stack().rename("share").reset_index()
+    out["days"] = out.symbol.map(keep.groupby(level=0).size())
+    return out

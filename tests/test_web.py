@@ -507,3 +507,12 @@ def test_preopen_page_data_is_only_served_on_its_own_day(site, tmp_path):
     assert web.preopen()["rows"][0]["symbol"] == "INFY"
     ctx.killswitch.trip("t", "t")
     assert web.preopen() == {"status": "HALTED"}
+
+
+def test_time_of_day_labels_and_absence(site, tmp_path):
+    ctx, _ = site
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    assert web.time_of_day("NSE:INFY") is None
+    (tmp_path / "intraday").mkdir()
+    pd.DataFrame({"symbol": "INFY", "bucket": [12, 0], "share": [0.1, 0.9], "days": 250}).to_parquet(tmp_path / "intraday" / "time_of_day.parquet")
+    assert web.time_of_day("NSE:INFY") == {"days": 250, "buckets": [["09:15", 0.9], ["15:15", 0.1]]} and web.time_of_day("NSE:TCS") is None
