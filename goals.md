@@ -41,7 +41,7 @@ Use: **risk sizing for the next session**, not signals. Intraday direction was t
 | ID | Objective / key result | Baseline → target | By | Measured by |
 |---|---|---|---|---|
 | O4 | Next-session risk that beats a trader's usual rule | | | |
-| KR4.1 | pinball loss of the 80% next-day high-low band vs the **best** of ATR(14), previous range and EWMA, 2021+ walk-forward | 0% → ≥3% lower, 95% interval above 0 | 2026-12-31 | `scripts/run_range_study.py` (T-020) |
+| KR4.1 | pinball loss of the 80% next-day high-low band vs the **best** of ATR(14), previous range and EWMA, 2021+ walk-forward | 0% → ≥3% lower; **met in back-test 2026-11-29: 6.3%** | 2026-12-31 | `scripts/run_range_study.py` (T-020) |
 | KR4.2 | forward coverage of that band | none → 75–85% over 40 sessions | 2027-03-31 | ledger (T-023) |
 
 K-4: KR4.1 missed → drop the intraday track; keep ATR on screen, clearly labelled.

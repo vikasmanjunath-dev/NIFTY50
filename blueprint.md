@@ -168,7 +168,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | A-05 | 5 data dates a week are achievable | KR1.1 trend |
 Decided: backup to iCloud Drive; licence all rights reserved. Open: A-06, A-07.
 
-| A-06 | daily-data volatility skill carries to the one-day range | T-020; K-4 |
+| A-06 | daily-data volatility skill carries to the one-day range | `[F]` in back-test (T-020); forward check KR4.2 |
 | A-07 | planning defaults for intraday: Nifty 50 cash equities, decisions before the open, no broker integration, ₹0 data budget, personal use only | owner corrects |
 
 ## Pre-mortem (dead by 2027-05)

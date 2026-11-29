@@ -57,6 +57,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [query_study_bge-m3.json](query_study_bge-m3.json) | run_query_study.py |
 | [query_study_mxbai-embed-large.json](query_study_mxbai-embed-large.json) | run_query_study.py |
 | [query_study_qwen3-embedding.json](query_study_qwen3-embedding.json) | run_query_study.py |
+| [range_study.json](range_study.json) | run_range_study.py |
 | [rater3_vs_judges.json](rater3_vs_judges.json) | - |
 | [recency_retrieval.json](recency_retrieval.json) | run_recency_retrieval.py |
 | [rerank_eval.json](rerank_eval.json) | run_phase3_rerank_eval.py |
@@ -77,10 +78,10 @@ Locked results. The script column is matched by file name and may be approximate
 | [vol_chronos_h20.json](vol_chronos_h20.json) | run_vol_chronos.py |
 | [vol_chronos_h5.json](vol_chronos_h5.json) | run_vol_chronos.py |
 | [vol_events.json](vol_events.json) | run_vol_events.py |
-| [vol_forecast_h20.json](vol_forecast_h20.json) | forecast_volatility.py, forward_report.py, run_vol_ablation.py |
-| [vol_forecast_h5.json](vol_forecast_h5.json) | forecast_volatility.py, forward_report.py, run_vol_ablation.py |
-| [vol_forecast_v2_h20.json](vol_forecast_v2_h20.json) | run_vol_ablation.py, run_vol_auc.py, run_vol_auc2.py |
-| [vol_forecast_v2_h5.json](vol_forecast_v2_h5.json) | run_vol_ablation.py, run_vol_auc.py, run_vol_auc2.py |
+| [vol_forecast_h20.json](vol_forecast_h20.json) | forecast_volatility.py, forward_report.py, run_range_study.py |
+| [vol_forecast_h5.json](vol_forecast_h5.json) | forecast_volatility.py, forward_report.py, run_range_study.py |
+| [vol_forecast_v2_h20.json](vol_forecast_v2_h20.json) | run_range_study.py, run_vol_ablation.py, run_vol_auc.py |
+| [vol_forecast_v2_h5.json](vol_forecast_v2_h5.json) | run_range_study.py, run_vol_ablation.py, run_vol_auc.py |
 | [vol_history.json](vol_history.json) | run_vol_history.py |
 | [vol_intraday.json](vol_intraday.json) | run_vol_intraday.py |
 | [vol_options.json](vol_options.json) | run_vol_options.py |

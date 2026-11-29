@@ -97,3 +97,13 @@ meeting dates, previous range, ATR(14) ratio and gap; trained on 2008-2020 plus 
 Baselines: ATR(14), previous day's range and EWMA range, each turned into a band with quantiles of (next range / baseline) from the same training rows.
 Rule (KR4.1): the candidate's mean pinball loss is at least 3% below the **best** baseline and the 95% date-block interval of the loss difference is below zero.
 Also reported: the same without next ranges above 15%, and band coverage. Fail → close M7 (K-4).
+
+**Result (`reports/range_study.json`, 56,143 rows, first run): passed.**
+
+| | candidate | EWMA (best baseline) | ATR(14) | previous range |
+|---|---|---|---|---|
+| mean pinball loss (bps, lower is better) | **15.92** | 16.98 | 17.70 | 21.48 |
+| 80% band coverage | 79.5% | 82.4% | 81.6% | 80.8% |
+| mean band width | 2.02% | 2.25% | 2.37% | 3.04% |
+
+Loss is 6.3% below EWMA; 95% interval of the difference -1.38 to -0.83 bps. Same without ranges above 15% (6.2%). Same history as earlier studies, so the forward record decides (KR4.2).

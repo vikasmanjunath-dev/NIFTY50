@@ -938,6 +938,8 @@ Round 8 tested option-implied volatility from NSE F&O files (`scripts/backfill_o
 
 Ingestion drops the still-forming bar of an open session, and forecasts use the newest date for which at least 95% of members have data.
 
+**Next-day range (back-test only):** an 80% high-low band from `scripts/run_range_study.py` has 6.3% lower quantile loss than the best simple rule (EWMA) and is narrower; not yet live.
+
 ## Web app
 Double-click `Nifty Analyser.command` in Finder to start and open it (adds the Ask page if Ollama is running). System has a refresh button that runs
 `scripts/daily_refresh.py`; it accepts requests only from the app, and the server rejects foreign `Host` names.

@@ -7,6 +7,7 @@ Feature families; each uses only what was known at the time.
 |---|---|
 | [build.py](build.py) | Assemble the feature matrix across a universe, strictly per-instrument (Blueprint §2.2-2.3). |
 | [cross_sectional.py](cross_sectional.py) | Cross-sectional features (Blueprint §2.7). |
+| [day_range.py](day_range.py) | Next-session high-low range: target and the inputs known at the previous close. |
 | [delivery.py](delivery.py) | Delivery-% features (India-specific: fraction of traded volume actually delivered). |
 | [events.py](events.py) | RAG -> ML fusion: late fusion of document-derived event features (Blueprint §4.8). |
 | [fii_dii_features.py](fii_dii_features.py) | FII/DII flow features, scale-free: net flow (and its 5/20-day sums) in units of the series' own typical daily size (trailing 60-day mean absolute flow). |

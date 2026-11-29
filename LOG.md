@@ -41,3 +41,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-28 audit: remaining non-atomic writers; B-24; 438 tests; classifier save changed without its own failure test; 22ece32
 - STATUS (24 bugs in BUGS.md): all build tasks done; in progress T-009; blocked none; open bugs 0 known; read/write paths now audited, so further rounds are unlikely to find much
 - 2026-11-29 planning update: quant/intraday track (M7); no code changed; not committed
+- 2026-11-29 T-020 passed: rule pre-registered in bd692a0, result 6.3% below best baseline; 439 tests
