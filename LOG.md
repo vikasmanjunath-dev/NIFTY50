@@ -52,3 +52,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 B-32 (hosted refresh wording) fixed
 - 2026-11-30 offline/error-page audit: B-33, B-34 fixed; offline reload verified on the exported copy; 454 tests
 - 2026-11-30 publish of B-33/B-34 live (data 2026-11-30); its live check failed falsely, fixed as B-35; 456 tests
+- 2026-11-30 CSV audit: B-36 fixed (not checked in Excel itself); portfolio shim matches server input rules except wording; 457 tests

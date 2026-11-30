@@ -65,12 +65,13 @@ export const meter = (p) => h("span", { class: "meter" }, h("i", {}, h("b", { cl
 
 export const range = (f) => (f && f.move_low_90 != null ? `${pct(f.move_low_90)} to +${pct(f.move_high_90)}` : "–");
 
+// The leading byte-order mark tells Excel the file is UTF-8.
 // Spreadsheet apps run cells that start with =, +, - or @ as formulas; prefix text cells so they stay text.
-export const csvCell = (v) => { const s = String(v ?? ""); return `"${(typeof v === "string" && /^[=+\-@]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`; };
+export const csvCell = (v) => { const s = String(v ?? ""); return `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`; };
 
 export function download(name, rows) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

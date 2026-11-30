@@ -532,3 +532,16 @@ def test_sector_peers_and_sector_csv_rows():
               "console.log(JSON.stringify([sectorPeers(r, {id: 'a', sector: 'IT'}).map((x) => x.id), sectorRows(r).slice(1).map((x) => x[0])]))")
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [["b"], ["a", "b", "c"]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_csv_download_marks_utf8_and_defuses_formulas():
+    source = (WEB_DIR / "ui.js").read_text()
+    code = source[source.index("export const csvCell"):].replace("export ", "")
+    code = code[:code.index("a.click();")] + "}\n"
+    script = ("let blob; const document = { createElement: () => ({}) };\n"
+              "URL.createObjectURL = (b) => { blob = b; return 'blob:x'; };\n"
+              f"{code}\ndownload('x.csv', [['Café ®', '=1+1', '\\t=2', -5]]);\n"
+              "blob.arrayBuffer().then((b) => console.log(JSON.stringify([...new Uint8Array(b).slice(0, 3), Buffer.from(b).toString('utf8').slice(1)])))")
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [0xEF, 0xBB, 0xBF, '"Café ®","\'=1+1","\'\t=2","-5"']
