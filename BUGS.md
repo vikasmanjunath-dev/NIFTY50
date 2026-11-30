@@ -28,3 +28,5 @@
 | B-25 | hosted Today days after export: "data from N days ago" shows the export-day age | age computed once at export | shim recomputes from the viewing day | test_ages_and_past_meetings_follow_the_viewing_day | this fix |
 | B-26 | hosted Today lists meetings that have already happened | upcoming frozen at export | shim drops past dates | same test | this fix |
 | B-27 | hosted System ages and late flags never grow | same cause | shim recomputes; server now sends limit_days | same test | this fix |
+| B-28 | hosted Today links to "Before the open", which is never published | link not removed at export | export drops the link (export fails if the text changes) | export edit guard | this fix |
+| B-29 | hosted filings search re-reads and parses 1.6 MB on each keystroke | no caching in shim | cache for 10 minutes | test_filings_file_is_read_once_however_often_it_is_searched | this fix |

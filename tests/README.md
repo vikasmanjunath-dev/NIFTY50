@@ -49,7 +49,7 @@
 | [test_size.py](test_size.py) | 2 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
-| [test_static_shim.py](test_static_shim.py) | 4 |
+| [test_static_shim.py](test_static_shim.py) | 5 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_vector_index.py](test_vector_index.py) | 9 |

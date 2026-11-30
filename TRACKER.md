@@ -602,6 +602,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-025 | M7 | Time-of-day volatility profile from minute data (re-stream ~1.3 GB) | research | P3 | 4 | ✅ | T-020 | profile table per stock | KR4.1 |
 | T-026 | M7 | Pre-open risk list: results today, overnight US move, gap-model risk flag (no direction shown) | build | P2 | 6 | ✅ | T-020 | uses only data known before 09:00; test | KR4.1 R-09 |
 | T-027 | M3 | Hosted snapshot: day-relative figures (`static_shim.js`) | bug | P1 | 1 | ✅ | — | B-25 to B-27 test passes | KR3.2 |
+| T-028 | M3 | Hosted snapshot: dead link and repeated filings parse | bug | P2 | 1 | ✅ | T-027 | B-28 B-29 | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -628,3 +629,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-29: T-025 done (1.27 GB streamed, 12 KB kept; 58 symbols, TATAMOTORS absent; every symbol's busiest half hour is the first). Morning job com.stm.preopen installed and triggered (weekend exit); first real run pending.
 37. Web: other stocks of the same sector on each stock page; sector table as CSV (checked on a local copy).
 - 2026-11-30: T-027: audit found the hosted copy froze ages and past meetings (B-25 to B-27); fixed.
+- 2026-11-30: T-028: audit of newer pages, headers, missing-file and error pages; fixed B-28 B-29.
