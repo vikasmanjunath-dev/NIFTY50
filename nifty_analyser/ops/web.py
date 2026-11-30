@@ -332,7 +332,7 @@ class WebData:
                "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
-               "peers": self.peers(iid, blocks), "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
+               "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
         meetings = self._parquet("board_meetings.parquet")
         if meetings is not None:
             m = meetings[meetings.instrument_id == iid].sort_values("meeting_date").drop_duplicates("meeting_date").tail(5)
@@ -359,12 +359,16 @@ class WebData:
         docs = self._parquet("announcements_nifty50.parquet")
         return [] if docs is None else docs.category.value_counts().head(top).index.tolist()
 
+    def replay(self):
+        """The weekly local copy if there is one, else the committed one."""
+        return _json(self.processed / "replay_recent.json") or _json(self.reports / "replay_recent.json")
+
     def model(self):
         rounds = [{"label": "Persistence rule", "h5": 0.598, "h20": 0.669}, {"label": "First blend", "h5": 0.671, "h20": 0.702},
                   {"label": "+ 2008–2020 history", "h5": 0.684, "h20": 0.739}, {"label": "+ extra features (20-day)", "h5": 0.684, "h20": 0.750},
                   {"label": "+ meeting dates (5-day)", "h5": 0.691, "h20": 0.750}]
         ranges = {h: (_json(self.reports / f"vol_ranges_h{h}.json") or {}).get("ranges", {}).get("model") for h in ("5", "20")}
-        return {"reliability": self.reliability(), "recent": _json(self.reports / "replay_recent.json"), "rounds": rounds, "ranges": ranges, "direction_auc": 0.50,
+        return {"reliability": self.reliability(), "recent": self.replay(), "rounds": rounds, "ranges": ranges, "direction_auc": 0.50,
                 "rejected": ["Delivery %, announcement counts, FII flows", "Chronos foundation model", "Overnight US market",
                              "Intraday realised volatility", "Option-implied volatility (retest later)", "Deeper trees, ensembles, recalibration"]}
 

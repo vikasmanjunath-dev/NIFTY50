@@ -28,7 +28,7 @@ Installed as `com.stm.daily-refresh` (weekdays 19:00, log `~/Library/Logs/stm-da
 
 Macro series are refreshed by the daily job. Optional research data: `backfill_global.py`, `backfill_intraday.py`, `backfill_options.py`.
 
-The System page lists each data source with its newest date. The daily job also adds new company filings (`refresh_announcements.py`) and embeds them if Ollama is running; restart the server for the Ask page to see them. A running server also keeps the features and model it loaded at start for `/v3/health` and `/v3/analyse`: restart it at least every few days. `backfill_announcements.py` rebuilds the whole set.
+The System page lists each data source with its newest date. The daily job also adds new company filings (`refresh_announcements.py`) and embeds them if Ollama is running; restart the server for the Ask page to see them. A running server picks up new forecasts, features and models by itself within about five minutes. `backfill_announcements.py` rebuilds the whole set.
 
 `python3 scripts/forward_report.py` summarises the forward record and its scores.
 

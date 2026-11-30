@@ -42,8 +42,8 @@
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 2 |
 | [test_preopen.py](test_preopen.py) | 2 |
-| [test_publish_guard.py](test_publish_guard.py) | 3 |
-| [test_reload.py](test_reload.py) | 1 |
+| [test_publish_guard.py](test_publish_guard.py) | 4 |
+| [test_reload.py](test_reload.py) | 2 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |

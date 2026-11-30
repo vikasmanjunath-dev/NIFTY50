@@ -100,6 +100,11 @@ class ServingContext:
         f = self.features.sort_values(["instrument_id", "available_time"])
         self._by_inst = {k: g.reset_index(drop=True) for k, g in f.groupby("instrument_id")}
 
+    def adopt(self, features: pd.DataFrame, cols: list[str], model: object, meta: dict) -> None:
+        """Take on a newer feature store and model in a running server."""
+        fresh = {k: g.reset_index(drop=True) for k, g in features.sort_values(["instrument_id", "available_time"]).groupby("instrument_id")}
+        self.features, self.cols, self.model, self.meta, self._by_inst = features, cols, model, meta, fresh
+
     @property
     def version(self) -> str:
         return self.meta.get("version", "unversioned")

@@ -184,6 +184,10 @@ async function sizing(d) {
 // Same-sector stocks, highest 5-day chance first.
 const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.sector && r.id !== d.id && r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual);
 
+// Plain words for how far a chance is from even: most are close to it, and that should be visible.
+const strength = (p) => (p >= 0.7 ? "Strong call: busier than usual" : p <= 0.3 ? "Strong call: calmer than usual"
+  : p >= 0.6 ? "Leaning busier" : p <= 0.4 ? "Leaning calmer" : "Close to even: weak call");
+
 async function stock(id) {
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
@@ -191,7 +195,7 @@ async function stock(id) {
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   return [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
     h("div", { class: "grid" }, f.map(([n, v]) => stat(`Next ${n} days`, pct(v.prob_above_usual, 0),
-      `chance of above-usual volatility · ${pct(v.forecast_vol_annualised)} forecast vs ${pct(v.usual_vol_annualised)} usual · 9-in-10 move ${range(v)}${d.peers[n] ? ` · other ${d.sector} stocks average ${pct(d.peers[n].sector_average, 0)}` : ""}`))),
+      `${strength(v.prob_above_usual)} · chance of above-usual volatility · ${pct(v.forecast_vol_annualised)} forecast vs ${pct(v.usual_vol_annualised)} usual · 9-in-10 move ${range(v)}${d.peers[n] ? ` · other ${d.sector} stocks average ${pct(d.peers[n].sector_average, 0)}` : ""}${d.range_held?.[n] ? ` · across all stocks last year this range held ${pct(d.range_held[n], 0)} of the time` : ""}`))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
       stat("Live check so far", d.next_range.score.n ? pct(d.next_range.score.coverage_80, 0) : "–",

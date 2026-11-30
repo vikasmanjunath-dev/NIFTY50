@@ -61,3 +61,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 replay of last year with live code (4 min): 5-day right 64.2% (base 59.2%), AUC 0.687 vs persistence 0.591, range held 88.4%; 20-day 68.9% (base 62.6%), AUC 0.770 vs 0.666, range 85.2% (under target, T-038). Range quantiles and feature choices saw part of this period, so not untouched evidence
 - 2026-11-30 B-43 fixed; 50 stock pages and 24 others checked at 1280px, no broken values; price history: no duplicates, non-positive or inconsistent bars in the last 400 days
 - 2026-11-30 T-038: 5 methods compared; none adopted; live ranges unchanged
+- 2026-11-30 T-039; real server reload checked by touching the feature store

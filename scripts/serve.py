@@ -18,18 +18,23 @@ from nifty_analyser.ops.web import LOCAL_HOSTS, WebData, attach_web, warm_up
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.kill_switch import KillSwitch, Thresholds, compute_live_health
 from nifty_analyser.ops.registry import load_model
-from nifty_analyser.ops.reload import ReloadingJson
+from nifty_analyser.ops.reload import Changed, ReloadingJson
 from nifty_analyser.ops.service import ServingContext, TTLCached
 
 OPS_DIR = DATA_PROCESSED_DIR / "ops"
 
 
-def build_context():
+def load_serving():
     model, meta = load_model(DATA_PROCESSED_DIR / "models")
     feats = pd.read_parquet(DATA_PROCESSED_DIR / "serving_features.parquet")
     for c in ("event_time", "available_time"):
         feats[c] = pd.to_datetime(feats[c], utc=True).dt.tz_convert("Asia/Kolkata")
-    trained_through = to_ist(pd.Timestamp(meta["trained_through"]))
+    return feats, meta["feature_cols"], model, meta
+
+
+def build_context():
+    watched = [DATA_PROCESSED_DIR / "serving_features.parquet", DATA_PROCESSED_DIR / "models" / "LATEST"]
+    changed = Changed(watched)
     cache = {}
     cal_path = DATA_PROCESSED_DIR / "models" / "drift_calibration.json"
     # Calibrated thresholds if scripts/calibrate_drift.py has been run; otherwise textbook defaults, which are known
@@ -37,11 +42,14 @@ def build_context():
     th = Thresholds.calibrated(json.loads(cal_path.read_text())) if cal_path.exists() else Thresholds()
 
     def live():
-        h, table = compute_live_health(feats, meta["feature_cols"], trained_through, to_ist(pd.Timestamp.now(tz="Asia/Kolkata")), th)
+        changed.apply(lambda: ctx.adopt(*load_serving()))   # health is asked before every answer, at most 5 minutes old
+        h, table = compute_live_health(ctx.features, ctx.cols, to_ist(pd.Timestamp(ctx.meta["trained_through"])),
+                                       to_ist(pd.Timestamp.now(tz="Asia/Kolkata")), th)
         cache["psi"] = table
         return h
 
-    ctx = ServingContext(features=feats, cols=meta["feature_cols"], model=model, meta=meta, killswitch=KillSwitch(OPS_DIR / "kill_switch.json"),
+    feats, cols, model, meta = load_serving()
+    ctx = ServingContext(features=feats, cols=cols, model=model, meta=meta, killswitch=KillSwitch(OPS_DIR / "kill_switch.json"),
                          audit=AuditLog(OPS_DIR / "audit.jsonl"), health_fn=TTLCached(live, 300), horizon_days=meta["horizon_days"])
     metrics = None
     try:

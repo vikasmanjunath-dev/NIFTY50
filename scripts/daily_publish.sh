@@ -8,6 +8,8 @@ dirty=$(git status --porcelain)
 [[ -z $dirty ]] || { echo "not publishing: uncommitted changes:"; echo "$dirty" | head -10; exit 1; }
 python3 -m pytest -q -p no:warnings || { echo "not publishing: tests fail"; exit 1; }
 python3 scripts/daily_refresh.py --wait
+# The replayed-year figures take about 4 minutes: redo them weekly, and never let them stop the publish.
+[[ -n $(find data/processed/replay_recent.json -mtime -7 2>/dev/null) ]] || python3 scripts/replay_recent.py || echo "replay failed; keeping the previous figures"
 python3 scripts/export_static.py
 vercel deploy dist/nifty-tremor --prod --yes >/dev/null
 echo "published $(date)"

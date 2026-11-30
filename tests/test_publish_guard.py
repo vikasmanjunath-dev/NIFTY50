@@ -49,3 +49,8 @@ def test_clean_and_green_publishes_in_order(tmp_path):
     done, calls = run(tmp_path)
     assert done.returncode == 0, done.stdout + done.stderr
     assert calls.index("pytest") < calls.index("daily_refresh") < calls.index("export_static") < calls.index("vercel deploy")
+
+
+def test_the_replay_runs_when_its_figures_are_missing_and_comes_before_the_export(tmp_path):
+    done, calls = run(tmp_path)
+    assert done.returncode == 0 and calls.index("daily_refresh") < calls.index("replay_recent") < calls.index("export_static")

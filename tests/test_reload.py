@@ -21,3 +21,19 @@ def test_new_file_is_picked_up_and_a_damaged_one_keeps_the_last_good_copy(tmp_pa
     assert live["5"]["data_date"] == "b"
     path.unlink()
     assert len(live) == 2
+
+
+def test_a_replaced_file_is_loaded_once_and_a_failed_load_is_retried(tmp_path):
+    from nifty_analyser.ops.reload import Changed
+
+    path = tmp_path / "store"
+    write(path, "a", 1)
+    changed, loads = Changed([path]), []
+    assert not changed.apply(lambda: loads.append("x"))
+    write(path, "b", 2)
+
+    def broken():
+        raise ValueError("half written")
+
+    assert not changed.apply(broken)
+    assert changed.apply(lambda: loads.append("ok")) and not changed.apply(lambda: loads.append("again")) and loads == ["ok"]

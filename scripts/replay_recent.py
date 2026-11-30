@@ -1,6 +1,6 @@
 """Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was
 available on its day, then is graded against what the market did. A back-test, not the forward record.
-Run: python3 scripts/replay_recent.py [trading days, default 250]  ->  reports/replay_recent.json"""
+Run: python3 scripts/replay_recent.py [trading days, default 250]  ->  data/processed/replay_recent.json (--publish also updates reports/)"""
 import json
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nifty_analyser.config import REPORTS_DIR
+from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.features.volatility import build_volatility_frame
 from nifty_analyser.ops.vol_forecast import auc_interval, grade, latest_forecasts, load_history_training, load_inputs, load_meetings
 
@@ -61,6 +61,10 @@ def replay(span: int = 250) -> dict:
 
 
 if __name__ == "__main__":
-    result = replay(*map(int, sys.argv[1:2]))
-    (REPORTS_DIR / "replay_recent.json").write_text(json.dumps(result, indent=1))
+    result = replay(*[int(a) for a in sys.argv[1:] if a.isdigit()])
+    # the daily publish refuses a dirty tree, so an unattended run writes only the untracked copy
+    for folder in [DATA_PROCESSED_DIR, *([REPORTS_DIR] if "--publish" in sys.argv else [])]:
+        staged = folder / "replay_recent.tmp"
+        staged.write_text(json.dumps(result, indent=1))
+        staged.replace(folder / "replay_recent.json")
     print(json.dumps({h: {k: v for k, v in r.items() if k != "months"} for h, r in result.items()}, indent=1))
