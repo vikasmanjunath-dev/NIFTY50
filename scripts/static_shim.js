@@ -4,8 +4,19 @@
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const load = async (name) => (await real(`/data/${name}.json`));
   const read = async (name) => (await load(name)).json();
-  // Same rule as the server: forecasts older than 5 days (IST) are withheld.
-  const stale = (date) => !date || (Date.parse(new Date(Date.now() + 19800000).toISOString().slice(0, 10)) - Date.parse(date)) / 86400000 > 5;
+  const today = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10); // IST
+  const age = (date) => Math.round((Date.parse(today()) - Date.parse(date)) / 86400000);
+  // Same rule as the server: forecasts older than 5 days are withheld.
+  const stale = (date) => !date || age(date) > 5;
+  // Figures the server works out from "now" must not stay frozen at export time.
+  function refresh(path, body) {
+    if (path === "overview") {
+      if (body.data_date) body.age_days = age(body.data_date);
+      body.upcoming = (body.upcoming || []).filter((u) => u.date >= today());
+    }
+    if (path === "system") for (const s of body.sources || []) if (s.newest) { s.age_days = age(s.newest); s.late = s.late || s.age_days > s.limit_days; }
+    return body;
+  }
 
   function portfolio(snap, q) {
     const horizon = Number(q.get("horizon") || 5), block = snap.blocks[horizon];
@@ -57,7 +68,7 @@
     if (body.status === "OK" && stale(date)) {
       Object.assign(body, { status: "STALE" }, path === "overview" ? { rows: [], changes: {} } : path.startsWith("stock/") ? { forecasts: {}, peers: {} } : { rows: [] });
     }
-    return json(body);
+    return json(refresh(path, body));
   }
 
   window.fetch = (input, init) => {

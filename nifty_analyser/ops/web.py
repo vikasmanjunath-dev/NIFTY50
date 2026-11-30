@@ -443,10 +443,10 @@ class WebData:
         for label, name, column, limit, how in self.SOURCES:
             frame = self._parquet(name)
             if frame is None or frame.empty:
-                out.append({"source": label, "newest": None, "age_days": None, "late": True, "refresh_with": how})
+                out.append({"source": label, "newest": None, "age_days": None, "limit_days": limit, "late": True, "refresh_with": how})
                 continue
             newest = pd.to_datetime(frame[column], utc=True).max().tz_convert("Asia/Kolkata").date()
-            out.append({"source": label, "newest": str(newest), "age_days": (today - newest).days,
+            out.append({"source": label, "newest": str(newest), "age_days": (today - newest).days, "limit_days": limit,
                         "late": (today - newest).days > limit, "refresh_with": how})
         return out
 

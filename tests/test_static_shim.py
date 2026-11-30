@@ -48,3 +48,14 @@ def test_old_forecasts_are_withheld():
 def test_unknown_holding_is_rejected_and_posts_are_refused():
     assert call("/api/portfolio?holdings=ZZ:1", snapshot(date.today()))["code"] == 422
     assert call("/v3/explain", {})["code"] == 404
+
+
+def test_ages_and_past_meetings_follow_the_viewing_day():
+    old, ahead = str(date.today() - timedelta(days=4)), str(date.today() + timedelta(days=3))
+    files = {"/data/overview.json": {"status": "OK", "data_date": old, "age_days": 0, "rows": [1], "upcoming": [{"date": old}, {"date": ahead}]},
+             "/data/system.json": {"sources": [{"newest": old, "age_days": 0, "limit_days": 3, "late": False},
+                                              {"newest": old, "age_days": 0, "limit_days": 45, "late": False}]}}
+    view = call("/api/overview", files)["body"]
+    assert view["age_days"] in (3, 4, 5)  # the shim counts in IST, the test in local time
+    assert view["upcoming"] == [{"date": ahead}]
+    assert [s["late"] for s in call("/api/system", files)["body"]["sources"]] == [True, False]
