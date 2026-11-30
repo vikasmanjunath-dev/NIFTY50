@@ -3,6 +3,7 @@ Deploy: python3 scripts/export_static.py && vercel deploy dist/nifty-tremor --pr
 import json
 import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -96,7 +97,7 @@ def main():
     save("record", get("/api/record"))
     save("preopen", {"status": "LOCAL_ONLY"})   # risk R-09: not published
     save("anchor", ledger_anchor(DATA_PROCESSED_DIR))
-    save("system", public_system(get("/api/system")))
+    save("system", {**public_system(get("/api/system")), "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     save("refresh", {"running": False, "ok": None, "message": ""})
     save("filings_categories", get("/api/filings/categories"))
     ids = [r["id"] for r in overview["rows"]]

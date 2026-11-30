@@ -608,6 +608,8 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-031 | M6 | Live check waits for the new deploy | bug | P2 | 1 | ✅ | — | B-35; 456 tests | KR3.2 |
 | T-032 | M6 | CSV export audit | bug | P3 | 1 | ✅ | — | B-36; 44 of 5000 filings have non-ASCII text; 457 tests | KR3.2 |
 | T-033 | M6 | Sweep of all live pages and stored-input handling | bug | P3 | 1 | ✅ | — | B-37 B-38; 74 pages clean, 73 at phone width; 458 tests | KR3.2 |
+| T-034 | M6 | CI green again; health reflects current data | bug | P1 | 1 | ✅ | — | B-39 B-40; live GREEN; 462 tests | KR3.2 |
+| T-035 | M6 | Hosted status ages after export; running server re-reads forecasts | bug | P2 | 1 | ✅ | — | B-41 B-42; 466 tests | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -640,3 +642,5 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-30: T-031: live check retries (B-35).
 - 2026-11-30: T-032: CSV encoding for Excel (B-36).
 - 2026-11-30: T-033: page sweep; saved-data and amount limits (B-37 B-38).
+- 2026-11-30: T-034: CI and serving-feature freshness (B-39 B-40).
+- 2026-11-30: T-035: hosted status ageing and forecast re-read (B-41 B-42).

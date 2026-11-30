@@ -15,6 +15,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [preopen.py](preopen.py) | What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session, each stock's own record of large opening gaps after similar US sessions, and its next-day range band. |
 | [refresh.py](refresh.py) | Runs scripts/daily_refresh.py for the web app's refresh button: one run at a time, in a separate process. |
 | [registry.py](registry.py) | Model registry (Blueprint §5.4): versioned artifacts with SHA-256 integrity checks. |
+| [reload.py](reload.py) | A JSON object file that long-running servers re-read when the daily job replaces it. |
 | [runlog.py](runlog.py) | What each daily refresh did (data/processed/refresh_runs.jsonl) and which trading days the forward record is missing. |
 | [service.py](service.py) | ``/v3/analyse`` contract and serving core (Blueprint §5.4). |
 | [temporal.py](temporal.py) | Temporal intent of a question. |

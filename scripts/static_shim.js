@@ -8,13 +8,26 @@
   const age = (date) => Math.round((Date.parse(today()) - Date.parse(date)) / 86400000);
   // Same rule as the server: forecasts older than 5 days are withheld.
   const stale = (date) => !date || age(date) > 5;
+  // The status was judged at export time: if publishing stops it must not stay green (limits as in ops/kill_switch.py).
+  function ageHealth(health, exportedAt) {
+    if (health?.data_age_days == null || !exportedAt) return;
+    const days = health.data_age_days + Math.max(0, Date.now() - Date.parse(exportedAt)) / 86400000;
+    const limit = days >= 7 ? 7 : days >= 4 ? 4 : null;
+    health.data_age_days = days;
+    if (!limit) return;
+    health.reasons = [`data is ${days.toFixed(1)} days old (>= ${limit}.0)`, ...health.reasons.filter((r) => !r.startsWith("data is "))];
+    if (health.state !== "RED") health.state = limit === 7 ? "RED" : "AMBER";
+  }
   // Figures the server works out from "now" must not stay frozen at export time.
   function refresh(path, body) {
     if (path === "overview") {
       if (body.data_date) body.age_days = age(body.data_date);
       body.upcoming = (body.upcoming || []).filter((u) => u.date >= today());
     }
-    if (path === "system") for (const s of body.sources || []) if (s.newest) { s.age_days = age(s.newest); s.late = s.late || s.age_days > s.limit_days; }
+    if (path === "system") {
+      for (const s of body.sources || []) if (s.newest) { s.age_days = age(s.newest); s.late = s.late || s.age_days > s.limit_days; }
+      ageHealth(body.health, body.exported_at);
+    }
     return body;
   }
 
