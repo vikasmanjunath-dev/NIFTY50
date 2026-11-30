@@ -516,3 +516,16 @@ def test_time_of_day_labels_and_absence(site, tmp_path):
     (tmp_path / "intraday").mkdir()
     pd.DataFrame({"symbol": "INFY", "bucket": [12, 0], "share": [0.1, 0.9], "days": 250}).to_parquet(tmp_path / "intraday" / "time_of_day.parquet")
     assert web.time_of_day("NSE:INFY") == {"days": 250, "buckets": [["09:15", 0.9], ["15:15", 0.1]]} and web.time_of_day("NSE:TCS") is None
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_sector_peers_and_sector_csv_rows():
+    source = (WEB_DIR / "app.js").read_text()
+    peers = next(x for x in source.splitlines() if x.startswith("const sectorPeers"))
+    table = source[source.index("const sectorRows"):source.index("async function sector(")]
+    rows = [{"id": i, "symbol": i, "sector": s, "h5": h} for i, s, h in
+            (("a", "IT", {"prob_above_usual": 0.4}), ("b", "IT", {"prob_above_usual": 0.7}), ("c", "Auto", {"prob_above_usual": 0.9}), ("d", "IT", None))]
+    script = (f"{peers}\n{table}\nconst r = {json.dumps(rows)};\n"
+              "console.log(JSON.stringify([sectorPeers(r, {id: 'a', sector: 'IT'}).map((x) => x.id), sectorRows(r).slice(1).map((x) => x[0])]))")
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [["b"], ["a", "b", "c"]]

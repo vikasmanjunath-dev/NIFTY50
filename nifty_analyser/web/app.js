@@ -178,9 +178,13 @@ async function sizing(d) {
   return [h("h2", {}, "Position size for a chosen risk"), sizeCard(price, d.next_range.high, asOf)];
 }
 
+// Same-sector stocks, highest 5-day chance first.
+const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.sector && r.id !== d.id && r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual);
+
 async function stock(id) {
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
+  const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   return [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
     h("div", { class: "grid" }, f.map(([n, v]) => stat(`Next ${n} days`, pct(v.prob_above_usual, 0),
@@ -214,6 +218,8 @@ async function stock(id) {
       h("div", { class: "list" }, d.results_moves.events.map((x) => h("div", { class: "filing" }, h("strong", {}, x.date), ` · ${x.move > 0 ? "+" : ""}${pct(x.move)}`)))],
     h("h2", {}, "Announced board meetings"), h("div", { class: "list" }, d.meetings.length ? d.meetings.map((m) =>
       h("div", { class: "filing" }, h("strong", {}, m.date), " ", m.results && h("span", { class: "badge" }, "Results"))) : h("div", { class: "empty" }, "None on record.")),
+    others.length ? [h("h2", {}, `Other ${d.sector} stocks`), h("div", { class: "tiles" }, others.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` },
+      h("strong", {}, r.symbol), h("div", { class: "dim" }, `${pct(r.h5.prob_above_usual, 0)} chance of a busy week`))))] : "",
     h("h2", {}, "Latest filings"), filingList(d.filings), h("footer", {}, d.disclaimer)];
 }
 
@@ -385,10 +391,14 @@ async function summary() {
     mine.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "", card(body), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
 }
 
+const sectorRows = (rows) => [["symbol", "chance_above_usual_5d", "forecast_vol", "move_low_90", "move_high_90"],
+  ...rows.filter((r) => r.h5).map((r) => [r.symbol, r.h5.prob_above_usual, r.h5.forecast_vol_annualised, r.h5.move_low_90, r.h5.move_high_90])];
+
 async function sector(name) {
   const d = await get(`/api/sector/${encodeURIComponent(name || "")}`);
   return [h("a", { href: "#/today" }, "‹ Today"), ...header(d.sector, `${d.rows.length} index stocks`), notice(d.status),
     d.correlation != null && h("div", { class: "grid" }, stat("Move together", d.correlation.toFixed(2), "average correlation over the past year; 1 means in lockstep")),
+    d.rows.some((r) => r.h5) ? h("p", {}, h("button", { type: "button", onclick: () => download(`${d.sector}-stocks.csv`, sectorRows(d.rows)) }, "Download as CSV")) : "",
     h("h2", {}, "Stocks"), h("div", { class: "list" }, h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "5-day chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 move")),
       d.rows.filter((r) => r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual).map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` },
