@@ -58,6 +58,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [query_study_mxbai-embed-large.json](query_study_mxbai-embed-large.json) | run_query_study.py |
 | [query_study_qwen3-embedding.json](query_study_qwen3-embedding.json) | run_query_study.py |
 | [range_study.json](range_study.json) | run_range_study.py |
+| [range_width_study.json](range_width_study.json) | run_range_width_study.py |
 | [rater3_vs_judges.json](rater3_vs_judges.json) | - |
 | [recency_retrieval.json](recency_retrieval.json) | run_recency_retrieval.py |
 | [replay_recent.json](replay_recent.json) | replay_recent.py |
@@ -81,8 +82,8 @@ Locked results. The script column is matched by file name and may be approximate
 | [vol_events.json](vol_events.json) | run_vol_events.py |
 | [vol_forecast_h20.json](vol_forecast_h20.json) | forecast_volatility.py, forward_report.py, preopen_risk.py |
 | [vol_forecast_h5.json](vol_forecast_h5.json) | forecast_volatility.py, forward_report.py, preopen_risk.py |
-| [vol_forecast_v2_h20.json](vol_forecast_v2_h20.json) | run_range_study.py, run_vol_ablation.py, run_vol_auc.py |
-| [vol_forecast_v2_h5.json](vol_forecast_v2_h5.json) | run_range_study.py, run_vol_ablation.py, run_vol_auc.py |
+| [vol_forecast_v2_h20.json](vol_forecast_v2_h20.json) | run_range_study.py, run_range_width_study.py, run_vol_ablation.py |
+| [vol_forecast_v2_h5.json](vol_forecast_v2_h5.json) | run_range_study.py, run_range_width_study.py, run_vol_ablation.py |
 | [vol_history.json](vol_history.json) | run_vol_history.py |
 | [vol_intraday.json](vol_intraday.json) | run_vol_intraday.py |
 | [vol_options.json](vol_options.json) | run_vol_options.py |

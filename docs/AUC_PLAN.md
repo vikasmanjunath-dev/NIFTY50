@@ -107,3 +107,11 @@ Also reported: the same without next ranges above 15%, and band coverage. Fail â
 | mean band width | 2.02% | 2.25% | 2.37% | 3.04% |
 
 Loss is 6.3% below EWMA; 95% interval of the difference -1.38 to -0.83 bps. Same without ranges above 15% (6.2%). Same history as earlier studies, so the forward record decides (KR4.2).
+
+## 20-day range width (T-038, 2026-11-30): not adopted
+
+Rule written in `scripts/run_range_width_study.py` before the run. Selection (outcomes ended before 2025-11-01): the current
+all-history quantiles held 89.6%; the only qualifier, a 500-day window, was effectively tied. On the later year it held 85.8%
+against 85.1% with worse tail loss (167.6 vs 167.1 bps), so it was not adopted. Using 3%-97% quantiles would have held 90.1%
+there, but it failed selection (93.6% before the split), so choosing it now would be fitting to the test year. The shortfall
+is specific to that year so far; the forward record decides.
