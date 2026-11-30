@@ -17,7 +17,7 @@ h1{font:700 34px/1.15 -apple-system,"SF Pro Display",system-ui;letter-spacing:-.
 h2{font-size:20px;letter-spacing:-.01em;margin:28px 0 10px}
 .sub{color:var(--dim);margin:4px 0 18px}
 .card{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid{display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .stat b{display:block;font-size:28px;letter-spacing:-.02em;font-weight:650}
 .stat small,.dim{color:var(--dim);font-size:13px}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}

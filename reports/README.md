@@ -60,6 +60,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [range_study.json](range_study.json) | run_range_study.py |
 | [rater3_vs_judges.json](rater3_vs_judges.json) | - |
 | [recency_retrieval.json](recency_retrieval.json) | run_recency_retrieval.py |
+| [replay_recent.json](replay_recent.json) | replay_recent.py |
 | [rerank_eval.json](rerank_eval.json) | run_phase3_rerank_eval.py |
 | [retrieval_ablation.json](retrieval_ablation.json) | run_retrieval_ablation.py |
 | [robustness.json](robustness.json) | run_robustness.py |
@@ -85,5 +86,5 @@ Locked results. The script column is matched by file name and may be approximate
 | [vol_history.json](vol_history.json) | run_vol_history.py |
 | [vol_intraday.json](vol_intraday.json) | run_vol_intraday.py |
 | [vol_options.json](vol_options.json) | run_vol_options.py |
-| [vol_ranges_h20.json](vol_ranges_h20.json) | forecast_volatility.py, run_vol_calibration.py, run_vol_history.py |
-| [vol_ranges_h5.json](vol_ranges_h5.json) | forecast_volatility.py, run_vol_calibration.py, run_vol_history.py |
+| [vol_ranges_h20.json](vol_ranges_h20.json) | forecast_volatility.py, replay_recent.py, run_vol_calibration.py |
+| [vol_ranges_h5.json](vol_ranges_h5.json) | forecast_volatility.py, replay_recent.py, run_vol_calibration.py |

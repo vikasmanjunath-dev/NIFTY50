@@ -109,4 +109,5 @@ Run from the project root with `python3 scripts/<name>`.
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
+| [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |

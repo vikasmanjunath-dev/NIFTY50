@@ -77,7 +77,8 @@ async function today() {
         h("span", { class: "name" }, star(r.id, draw), h("span", {}, h("strong", {}, r.symbol), h("div", { class: "dim" }, r.sector || ""))), meter(r[key].prob_above_usual),
         h("span", {}, pct(r[key].forecast_vol_annualised)), h("span", { class: "dim" }, range(r[key])))),
       ...(rows.length ? [] : [h("div", { class: "empty" }, state.only === "watch" ? "Tap ☆ beside a stock to add it to your watchlist." : "No matching stocks.")]));
-    count.textContent = `${rows.length} stocks · next ${state.horizon} trading days`;
+    const strong = data.rows.filter((r) => r[key] && (r[key].prob_above_usual >= 0.7 || r[key].prob_above_usual <= 0.3)).length;
+    count.textContent = `${rows.length} stocks · next ${state.horizon} trading days · ${strong ? `${strong} strong calls (70% or more either way)` : "no strong calls: every chance is between 30% and 70%, so treat them as weak"}`;
     for (const b of seg.children) b.setAttribute("aria-pressed", b.dataset.h === state.horizon);
     const c = data.changes[state.horizon];
     moved.replaceChildren(...(c && c.rows.length ? [h("h2", {}, `Biggest changes since ${c.since}`), h("div", { class: "tiles" }, c.rows.map((m) =>
@@ -503,12 +504,27 @@ async function ask() {
     h("footer", {}, "Checks confirm the answer is supported by the filings shown; they cannot guarantee it is complete. Read the source before acting.")];
 }
 
+// Past year replayed with the live forecasting code: a back-test, not the forward record.
+function recentTest(recent) {
+  if (!recent) return "";
+  return Object.entries(recent).map(([n, r]) => [h("h2", {}, `Last year replayed: ${n}-day forecasts`),
+    h("p", { class: "dim" }, `${r.n.toLocaleString("en-IN")} forecasts dated ${r.first} to ${r.last}, each made from data available on its day and graded on real prices.`),
+    h("div", { class: "grid" }, stat("Right call", pct(r.accuracy), `always guessing the commoner outcome: ${pct(r.always_same_accuracy)}`),
+      stat("Ranking score (AUC)", r.auc.toFixed(3), `simple rule: ${r.auc_persistence.toFixed(3)}`),
+      stat("Strong calls right", pct(r.confident_accuracy), `${r.confident_n.toLocaleString("en-IN")} calls of 70% or more either way`),
+      stat("Price range held", pct(r.coverage_90), r.coverage_90 < 0.88 ? "below the 90% target" : "target 90%")),
+    h("details", {}, h("summary", {}, "Month by month"), h("div", { class: "list" },
+      h("div", { class: "row head" }, h("span", {}, "Month"), h("span", {}, "Right call"), h("span", {}, "Range held"), h("span", {}, "Cases")),
+      r.months.map((m) => h("div", { class: "row" }, h("strong", {}, m.month), meter(m.accuracy), h("span", {}, pct(m.coverage_90, 0)), h("span", { class: "dim" }, m.n)))))]);
+}
+
 async function model() {
   const d = await get("/api/model");
   const last = d.rounds.at(-1);
   return [...header("Model", "How well it works, and what was tried"), h("p", {}, h("a", { href: "#/record" }, "See the live record")),
     h("div", { class: "grid" }, stat("5-day accuracy score (AUC)", last.h5.toFixed(3), "0.5 is a coin flip, 1.0 is perfect"),
       stat("20-day accuracy score (AUC)", last.h20.toFixed(3), "Past data, examined many times"), stat("Up or down", d.direction_auc.toFixed(2), "No better than chance")),
+    recentTest(d.recent),
     h("h2", {}, "Progress"), card(legend("5-day", "20-day"),
       chart([{ name: "5-day", values: d.rounds.map((r) => r.h5) }, { name: "20-day", values: d.rounds.map((r) => r.h20) }], d.rounds.map((r) => r.label), (v) => v.toFixed(3))),
     Object.entries(d.reliability).map(([n, rows]) => [h("h2", {}, `${n}-day: when it said this, how often it happened`),

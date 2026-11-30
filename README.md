@@ -958,3 +958,9 @@ line-item source of truth (every task, every bug, every dated work-log entry); T
 mirrors it in spreadsheet form; this README stays the conceptual/architectural map — update its
 status table, architecture diagram, and relevant technical section whenever the underlying
 system changes, rather than letting it drift out of date.
+
+## Recent-year replay and price corrections
+
+`python3 scripts/replay_recent.py` (about 4 minutes) replays the last year with the live forecasting code and writes
+`reports/replay_recent.json`, shown on the Model page. It is a back-test, not the forward record, and does not refresh daily.
+Known vendor breaks in adjusted prices are corrected in `nifty_analyser/data/corrections.py`.

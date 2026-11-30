@@ -6,6 +6,7 @@ Ingestion and the point-in-time data layer.
 | Module | What it does |
 |---|---|
 | [bhavcopy.py](bhavcopy.py) | NSE delivery-position data from the official ``sec_bhavdata_full`` archive (Blueprint §2.2). |
+| [corrections.py](corrections.py) | Known corporate-action breaks that the price vendor leaves in its adjusted series (B-43). |
 | [fii_dii.py](fii_dii.py) | FII/DII cash-equity net flow from NSDL's official FPI Monitor archive (Blueprint §2.5). |
 | [fundamentals.py](fundamentals.py) | Fundamentals ingestion (Blueprint §2.4) — NSE's own XBRL quarterly filings. |
 | [index_membership.py](index_membership.py) | Point-in-time Nifty 50 index membership (Blueprint §3.4 survivorship-bias fix). |

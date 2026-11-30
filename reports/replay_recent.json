@@ -1,0 +1,192 @@
+{
+ "5": {
+  "n": 2500,
+  "dates": 50,
+  "first": "2025-11-21",
+  "last": "2026-11-20",
+  "above_share": 0.592,
+  "accuracy": 0.642,
+  "always_same_accuracy": 0.592,
+  "auc": 0.6867,
+  "auc_persistence": 0.5905,
+  "auc_ci95": [
+   0.623,
+   0.745
+  ],
+  "coverage_90": 0.8844,
+  "confident_n": 682,
+  "confident_accuracy": 0.8035,
+  "months": [
+   {
+    "month": "2025-11",
+    "n": 100,
+    "accuracy": 0.79,
+    "coverage_90": 0.96
+   },
+   {
+    "month": "2025-12",
+    "n": 200,
+    "accuracy": 0.755,
+    "coverage_90": 0.91
+   },
+   {
+    "month": "2026-01",
+    "n": 200,
+    "accuracy": 0.615,
+    "coverage_90": 0.84
+   },
+   {
+    "month": "2026-02",
+    "n": 200,
+    "accuracy": 0.565,
+    "coverage_90": 0.845
+   },
+   {
+    "month": "2026-03",
+    "n": 200,
+    "accuracy": 0.89,
+    "coverage_90": 0.905
+   },
+   {
+    "month": "2026-04",
+    "n": 200,
+    "accuracy": 0.695,
+    "coverage_90": 0.875
+   },
+   {
+    "month": "2026-05",
+    "n": 200,
+    "accuracy": 0.61,
+    "coverage_90": 0.9
+   },
+   {
+    "month": "2026-06",
+    "n": 200,
+    "accuracy": 0.605,
+    "coverage_90": 0.9
+   },
+   {
+    "month": "2026-07",
+    "n": 200,
+    "accuracy": 0.51,
+    "coverage_90": 0.91
+   },
+   {
+    "month": "2026-08",
+    "n": 250,
+    "accuracy": 0.66,
+    "coverage_90": 0.94
+   },
+   {
+    "month": "2026-09",
+    "n": 200,
+    "accuracy": 0.415,
+    "coverage_90": 0.835
+   },
+   {
+    "month": "2026-10",
+    "n": 200,
+    "accuracy": 0.655,
+    "coverage_90": 0.82
+   },
+   {
+    "month": "2026-11",
+    "n": 150,
+    "accuracy": 0.6533,
+    "coverage_90": 0.88
+   }
+  ]
+ },
+ "20": {
+  "n": 650,
+  "dates": 13,
+  "first": "2025-11-07",
+  "last": "2026-10-29",
+  "above_share": 0.6262,
+  "accuracy": 0.6892,
+  "always_same_accuracy": 0.6262,
+  "auc": 0.7698,
+  "auc_persistence": 0.6664,
+  "auc_ci95": [
+   0.648,
+   0.863
+  ],
+  "coverage_90": 0.8523,
+  "confident_n": 223,
+  "confident_accuracy": 0.8879,
+  "months": [
+   {
+    "month": "2025-11",
+    "n": 50,
+    "accuracy": 0.88,
+    "coverage_90": 0.92
+   },
+   {
+    "month": "2025-12",
+    "n": 50,
+    "accuracy": 0.86,
+    "coverage_90": 0.9
+   },
+   {
+    "month": "2026-01",
+    "n": 50,
+    "accuracy": 0.24,
+    "coverage_90": 0.88
+   },
+   {
+    "month": "2026-02",
+    "n": 50,
+    "accuracy": 0.66,
+    "coverage_90": 0.88
+   },
+   {
+    "month": "2026-03",
+    "n": 50,
+    "accuracy": 0.92,
+    "coverage_90": 0.86
+   },
+   {
+    "month": "2026-04",
+    "n": 50,
+    "accuracy": 0.9,
+    "coverage_90": 0.88
+   },
+   {
+    "month": "2026-05",
+    "n": 50,
+    "accuracy": 0.74,
+    "coverage_90": 0.94
+   },
+   {
+    "month": "2026-06",
+    "n": 50,
+    "accuracy": 0.64,
+    "coverage_90": 0.82
+   },
+   {
+    "month": "2026-07",
+    "n": 50,
+    "accuracy": 0.7,
+    "coverage_90": 0.86
+   },
+   {
+    "month": "2026-08",
+    "n": 100,
+    "accuracy": 0.47,
+    "coverage_90": 0.82
+   },
+   {
+    "month": "2026-09",
+    "n": 50,
+    "accuracy": 0.72,
+    "coverage_90": 0.84
+   },
+   {
+    "month": "2026-10",
+    "n": 50,
+    "accuracy": 0.76,
+    "coverage_90": 0.66
+   }
+  ]
+ }
+}

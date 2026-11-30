@@ -364,7 +364,7 @@ class WebData:
                   {"label": "+ 2008–2020 history", "h5": 0.684, "h20": 0.739}, {"label": "+ extra features (20-day)", "h5": 0.684, "h20": 0.750},
                   {"label": "+ meeting dates (5-day)", "h5": 0.691, "h20": 0.750}]
         ranges = {h: (_json(self.reports / f"vol_ranges_h{h}.json") or {}).get("ranges", {}).get("model") for h in ("5", "20")}
-        return {"reliability": self.reliability(), "rounds": rounds, "ranges": ranges, "direction_auc": 0.50,
+        return {"reliability": self.reliability(), "recent": _json(self.reports / "replay_recent.json"), "rounds": rounds, "ranges": ranges, "direction_auc": 0.50,
                 "rejected": ["Delivery %, announcement counts, FII flows", "Chronos foundation model", "Overnight US market",
                              "Intraday realised volatility", "Option-implied volatility (retest later)", "Deeper trees, ensembles, recalibration"]}
 

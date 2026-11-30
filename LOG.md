@@ -58,3 +58,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 B-39: CI had been red since B-35; earlier entries today reported local test results only
 - 2026-11-30 B-40 fixed: features-only refresh (about 4 s here) leaves model and paper ledgers unchanged; local health GREEN, drift share 0.28; 462 tests
 - 2026-11-30 B-41 B-42 fixed; real /v3/volatility and dashboard checked; 466 tests
+- 2026-11-30 replay of last year with live code (4 min): 5-day right 64.2% (base 59.2%), AUC 0.687 vs persistence 0.591, range held 88.4%; 20-day 68.9% (base 62.6%), AUC 0.770 vs 0.666, range 85.2% (under target, T-038). Range quantiles and feature choices saw part of this period, so not untouched evidence
+- 2026-11-30 B-43 fixed; 50 stock pages and 24 others checked at 1280px, no broken values; price history: no duplicates, non-positive or inconsistent bars in the last 400 days
