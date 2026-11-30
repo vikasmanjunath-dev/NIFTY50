@@ -118,6 +118,7 @@ def main():
     edit(app, "Run scripts/daily_refresh.py.", "This hosted snapshot has not been updated.")
     # the pre-open list is never published, so do not link to it
     edit(app, ', " · ", h("a", { href: "#/preopen" }, "Before the open")', "")
+    edit(app, 'h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."')
     edit(app, "Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app.")
     edit(app, 'h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""')
     for path in (page, app, OUT / "static" / "manifest.webmanifest"):
