@@ -18,6 +18,13 @@
     return body;
   }
 
+  // The filings file is large and searched on every keystroke: keep it for ten minutes.
+  let filed, filedAt = 0;
+  const filings = () => {
+    if (!filed || Date.now() - filedAt > 600000) { filedAt = Date.now(); filed = read("filings").catch((e) => { filed = null; throw e; }); }
+    return filed;
+  };
+
   function portfolio(snap, q) {
     const horizon = Number(q.get("horizon") || 5), block = snap.blocks[horizon];
     if (!block) return json({ status: "NO_DATA" });
@@ -53,7 +60,7 @@
     const path = decodeURIComponent(url.pathname.slice(5)), q = url.searchParams;
     if (path === "portfolio") return portfolio(await read("portfolio"), q);
     if (path === "filings") {
-      let docs = await read("filings");
+      let docs = await filings();
       const category = q.get("category"), ids = q.get("instrument")?.split(",").map((i) => i.split(":").pop());
       if (category) docs = docs.filter((d) => d.category === category);
       if (ids) docs = docs.filter((d) => ids.includes(d.symbol));

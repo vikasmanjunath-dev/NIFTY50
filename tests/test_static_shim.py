@@ -12,13 +12,14 @@ SHIM = Path(__file__).resolve().parents[1] / "scripts" / "static_shim.js"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
 
 
-def call(url: str, files: dict) -> dict:
+def call(url: str, files: dict, times: int = 1) -> dict:
     code = f"""
 const files = {json.dumps(files)};
-global.window = {{ fetch: async (u) => new Response(JSON.stringify(files[u] ?? {{}}), {{ status: files[u] ? 200 : 404 }}) }};
+let reads = 0;
+global.window = {{ fetch: async (u) => (reads++, new Response(JSON.stringify(files[u] ?? {{}}), {{ status: files[u] ? 200 : 404 }})) }};
 global.location = {{ href: "https://x.test/" }};
 require({json.dumps(str(SHIM))});
-window.fetch({json.dumps(url)}).then(async (r) => console.log(JSON.stringify({{ code: r.status, body: await r.json() }})));
+(async () => {{ let r; for (let i = 0; i < {times}; i++) r = await window.fetch({json.dumps(url)}); console.log(JSON.stringify({{ code: r.status, body: await r.json(), reads }})); }})();
 """
     return json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
 
@@ -59,3 +60,9 @@ def test_ages_and_past_meetings_follow_the_viewing_day():
     assert view["age_days"] in (3, 4, 5)  # the shim counts in IST, the test in local time
     assert view["upcoming"] == [{"date": ahead}]
     assert [s["late"] for s in call("/api/system", files)["body"]["sources"]] == [True, False]
+
+
+def test_filings_file_is_read_once_however_often_it_is_searched():
+    files = {"/data/filings.json": [{"symbol": "A", "category": "c", "text": "dividend"}]}
+    out = call("/api/filings?q=dividend", files, times=3)
+    assert out["reads"] == 1 and len(out["body"]) == 1
