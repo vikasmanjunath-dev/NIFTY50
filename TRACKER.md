@@ -625,3 +625,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-29: T-026 done. Built on Fri 27 Nov inputs and seen at phone width; the real pre-09:00 run has not happened (weekend). No gap model or direction; holidays not detected.
 - 2026-11-29: T-024 done: local calculator (share count for a chosen rupee risk); not in the hosted export.
 - 2026-11-29: T-025 done (1.27 GB streamed, 12 KB kept; 58 symbols, TATAMOTORS absent; every symbol's busiest half hour is the first). Morning job com.stm.preopen installed and triggered (weekend exit); first real run pending.
+37. Web: other stocks of the same sector on each stock page; sector table as CSV (checked on a local copy).
