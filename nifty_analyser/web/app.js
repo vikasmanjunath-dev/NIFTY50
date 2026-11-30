@@ -5,7 +5,9 @@ const view = document.getElementById("view");
 const state = { horizon: "5", query: "", sort: "prob", only: "all" };
 
 // The watchlist is a per-browser convenience; storage can be unavailable (private windows).
-const watch = new Set((() => { try { return JSON.parse(localStorage.getItem("watch")) || []; } catch { return []; } })());
+// Damaged browser storage must not leave the whole app blank.
+const storedList = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch { return []; } };
+const watch = new Set(storedList("watch"));
 let alertAt = (() => { try { return Number(localStorage.getItem("alertAt")) || 0.7; } catch { return 0.7; } })();
 
 // A restored file is untrusted input: keep only well-formed ids and positive amounts.
@@ -13,7 +15,7 @@ function readSaved(text) {
   const data = JSON.parse(text), ok = (id) => typeof id === "string" && /^NSE:[A-Z0-9&-]+$/.test(id);
   return {
     watch: (Array.isArray(data.watch) ? data.watch : []).filter(ok),
-    holdings: (Array.isArray(data.holdings) ? data.holdings : []).filter((x) => Array.isArray(x) && ok(x[0]) && Number.isFinite(x[1]) && x[1] > 0).map((x) => [x[0], x[1]]),
+    holdings: (Array.isArray(data.holdings) ? data.holdings : []).filter((x) => Array.isArray(x) && ok(x[0]) && Number.isFinite(x[1]) && x[1] > 0 && x[1] < 1e12).map((x) => [x[0], x[1]]),
   };
 }
 
@@ -228,7 +230,7 @@ const filingList = (items) => h("div", { class: "list" }, items.length ? items.m
   h("p", {}, x.text), x.url && h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, "Open document"))) : h("div", { class: "empty" }, "No filings found."));
 
 // Holdings stay in this browser; they are sent only to this local server to compute risk.
-const holdings = new Map((() => { try { return JSON.parse(localStorage.getItem("holdings")) || []; } catch { return []; } })());
+const holdings = new Map(storedList("holdings").filter((x) => Array.isArray(x) && x[1] > 0 && x[1] < 1e12));
 const saveHoldings = () => { try { localStorage.setItem("holdings", JSON.stringify([...holdings])); } catch { /* this visit only */ } };
 const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 
@@ -238,7 +240,7 @@ function parseHoldings(text, bySymbol) {
   for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
     const m = line.match(/^([A-Za-z0-9&-]+)[\s,:;]+₹?\s*([\d,]+(?:\.\d+)?)$/);
     const id = m && bySymbol.get(m[1].toUpperCase()), amount = m && Number(m[2].replaceAll(",", ""));
-    if (id && amount > 0) found.set(id, (found.get(id) || 0) + amount);
+    if (id && amount > 0 && amount < 1e12) found.set(id, (found.get(id) || 0) + amount);
     else skipped.push(line);
   }
   return { found, skipped };
@@ -281,9 +283,9 @@ async function portfolio() {
     analyse().catch((err) => result.replaceChildren(card(err.message)));
   };
   const pick = h("select", { "aria-label": "Stock" }, [...symbols].sort((a, b) => a[1].localeCompare(b[1])).map(([id, s]) => h("option", { value: id }, s)));
-  const amount = h("input", { type: "number", min: "1", step: "any", placeholder: "Amount in ₹", "aria-label": "Amount in rupees", required: true });
+  const amount = h("input", { type: "number", min: "1", max: "999999999999", step: "any", placeholder: "Amount in ₹", "aria-label": "Amount in rupees", required: true });
   const form = h("form", { class: "controls", onsubmit: (e) => { e.preventDefault(); const v = Number(amount.value);
-    if (v > 0) { holdings.set(pick.value, v); saveHoldings(); amount.value = ""; draw(); } } }, pick, amount, h("button", { class: "primary" }, "Add"));
+    if (v > 0 && v < 1e12) { holdings.set(pick.value, v); saveHoldings(); amount.value = ""; draw(); } } }, pick, amount, h("button", { class: "primary" }, "Add"));
   const seg = h("div", { class: "segmented", role: "group", "aria-label": "Horizon" }, ["5", "20"].map((n) =>
     h("button", { type: "button", "aria-pressed": state.horizon === n, onclick: (e) => { state.horizon = n;
       for (const b of seg.children) b.setAttribute("aria-pressed", b === e.target); analyse(); } }, `${n} days`)));

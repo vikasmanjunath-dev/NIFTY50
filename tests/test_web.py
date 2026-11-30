@@ -545,3 +545,19 @@ def test_csv_download_marks_utf8_and_defuses_formulas():
               "blob.arrayBuffer().then((b) => console.log(JSON.stringify([...new Uint8Array(b).slice(0, 3), Buffer.from(b).toString('utf8').slice(1)])))")
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [0xEF, 0xBB, 0xBF, '"Café ®","\'=1+1","\'\t=2","-5"']
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_damaged_saved_data_and_absurd_amounts_are_ignored():
+    source = (WEB_DIR / "app.js").read_text()
+    lines = source.splitlines()
+    reads = "\n".join(x for x in lines if x.startswith(("const storedList", "const watch =", "const holdings =")))
+    parse = source[source.index("function parseHoldings"):source.index("// Watched stocks not yet held")]
+    saved = source[source.index("function readSaved"):source.index("function toggleWatch")]
+    script = ("const store = { watch: '{\"a\":1}', holdings: '[5, null, [\"NSE:TCS\", 10], [\"NSE:INFY\", 1e12]]' };\n"
+              f"const localStorage = {{ getItem: (k) => store[k] }};\n{reads}\n{parse}\n{saved}\n"
+              "const p = parseHoldings('TCS 1000000000000', new Map([['TCS', 'NSE:TCS']]));\n"
+              "console.log(JSON.stringify([[...watch], [...holdings], p.found.size, p.skipped.length,"
+              " readSaved('{\"holdings\":[[\"NSE:TCS\",1e12]]}').holdings]))")
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [[], [["NSE:TCS", 10]], 0, 1, []]

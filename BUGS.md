@@ -37,3 +37,5 @@
 | B-34 | hosted offline visit: the data shim was not in the cached app shell | export copied sw.js unchanged | export adds shim.js to the shell | export edit guard; offline reload checked in browser | this fix |
 | B-35 | publish reported a failed live check although the deploy succeeded | checked once, before the new deploy was visible | scripts/live_check.sh retries for about 2 minutes | test_waits_for_a_new_deploy_to_appear | this fix |
 | B-36 | CSV downloads show accented text and symbols wrongly in Excel; a cell starting with a tab was not defused | no byte-order mark; tab and CR missing from the formula guard | add both | test_csv_download_marks_utf8_and_defuses_formulas | this fix |
+| B-37 | damaged saved watchlist or holdings would leave the whole app blank (found by reading code) | stored values not checked for type | ignore what is not a list | test_damaged_saved_data_and_absurd_amounts_are_ignored | this fix |
+| B-38 | an amount of 1e12 or more replaced the portfolio result with "bad holdings" (found by reading code) | browser accepted amounts the risk calculation rejects | same limit in form, paste, restore and storage | same test | this fix |
