@@ -1,5 +1,5 @@
 :root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--dim:#6c6c70;--line:rgba(60,60,67,.14);--accent:#0066cc;--button:#0066cc;
---green:#248a3d;--orange:#c93400;--red:#d70015;--fill:rgba(120,120,128,.12);--bar:rgba(249,249,251,.78);--seg:#fff;--radius:16px}
+--green:#1f7a36;--orange:#c93400;--red:#d70015;--fill:rgba(120,120,128,.12);--bar:rgba(249,249,251,.78);--seg:#fff;--radius:16px}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--dim:#98989f;--line:rgba(84,84,88,.55);--accent:#0a84ff;
 --green:#30d158;--orange:#ff9f0a;--red:#ff453a;--fill:rgba(120,120,128,.24);--bar:rgba(22,22,24,.76);--seg:#636366}}
 *{box-sizing:border-box;margin:0}
@@ -51,13 +51,15 @@ svg.chart .cursor{stroke:var(--dim);stroke-dasharray:3 3}
 .filing p{margin-top:4px;overflow-wrap:anywhere}
 .empty{padding:28px;text-align:center;color:var(--dim)}
 button{font-family:inherit}
+main button:not([class]):not(.segmented *){border:0;background:var(--fill);color:var(--text);font-size:14px;border-radius:10px;padding:6px 14px;cursor:pointer}
+main button,main select,main input{min-height:32px}main button.star{min-width:32px}
 .name{display:flex;gap:8px;align-items:center}
 .star{border:0;background:none;color:var(--orange);font-size:19px;cursor:pointer;padding:2px 4px;line-height:1}
 .title{display:flex;gap:10px;align-items:center;margin-top:6px}
 .tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .tile{border:0;text-align:left;cursor:pointer;color:var(--text);border-radius:12px;padding:10px 12px;font-size:13px;
 background:color-mix(in srgb,var(--orange) calc(var(--heat) * 42%),var(--card))}
-.tile span{display:block;color:var(--dim)}
+.tile span{display:block;color:var(--text)}
 .holding{display:flex;gap:16px;align-items:center}.holding span{flex:1;text-align:right}
 .primary{border:0;background:var(--button);color:#fff;font-weight:600;font-size:14px;border-radius:10px;padding:8px 18px;cursor:pointer}
 .plain{border:0;background:none;color:var(--red);font-size:14px;cursor:pointer}

@@ -409,6 +409,9 @@ def test_text_colours_meet_wcag_aa_and_errors_have_a_heading():
     token = lambda name: re.findall(rf"--{name}:(#[0-9a-f]{{6}})", css)[0]  # first = light theme
     assert _contrast(token("accent"), "#ffffff") >= 4.5 and _contrast(token("accent"), "#f2f2f7") >= 4.5
     assert _contrast("#ffffff", token("button")) >= 4.5 and _contrast(token("dim"), "#f2f2f7") >= 4.5
+    # status badges sit on a grey fill over white; tile captions sit on an orange tint
+    assert _contrast(token("green"), "#efeff0") >= 4.5 and ".tile span{display:block;color:var(--text)}" in css
+    assert "main button,main select,main input{min-height:32px}" in css  # touch targets
     script = (WEB_DIR / "app.js").read_text()
     assert '"Page not available"' in script and "safeDecode(arg)" in script
 
