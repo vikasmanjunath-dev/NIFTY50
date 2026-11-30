@@ -46,3 +46,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-29 T-026 pre-open list; 446 tests, 61 routes
 - 2026-11-29 T-024 calculator; floating-point share rounding caught by test and fixed; 448 tests; M7 6/7
 - 2026-11-29 T-025 time-of-day pattern; morning job installed; M7 7/7; 450 tests
+- 2026-11-30 hosted-snapshot audit: B-25..B-27 fixed in shim with a Node test (T-027); assumption: commit on main (owner's single-branch rule overrides the prompt's work-on-a-branch)

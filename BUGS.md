@@ -25,3 +25,6 @@
 | B-22 | interrupted model save could leave an empty LATEST pointer and no servable model | non-atomic write | write aside then replace | test_latest_model_pointer_survives_an_interrupted_save | 7b43777 |
 | B-23 | crash while saving the search index left vectors and hashes out of step: search could fail | three files written in place; no check on load | write aside and rename; reconcile on load | test_an_index_saved_only_partly_loads_consistent_and_heals | 8612307 |
 | B-24 | interrupted save of the 11 MB embedding cache made every later load fail | direct write; unguarded parse | write aside and rename; treat damage as empty cache; classifier save likewise | test_a_damaged_cache_is_discarded_and_saving_never_leaves_half_a_file | 22ece32 |
+| B-25 | hosted Today days after export: "data from N days ago" shows the export-day age | age computed once at export | shim recomputes from the viewing day | test_ages_and_past_meetings_follow_the_viewing_day | this fix |
+| B-26 | hosted Today lists meetings that have already happened | upcoming frozen at export | shim drops past dates | same test | this fix |
+| B-27 | hosted System ages and late flags never grow | same cause | shim recomputes; server now sends limit_days | same test | this fix |
