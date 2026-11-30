@@ -49,3 +49,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 hosted-snapshot audit: B-25..B-27 fixed in shim with a Node test (T-027); assumption: commit on main (owner's single-branch rule overrides the prompt's work-on-a-branch)
 - 2026-11-30 audit round 2 (18 hosted routes, headers, private paths 404): B-28, B-29 fixed
 - 2026-11-30 a11y/perf pass: B-30, B-31 fixed; 12 routes, no horizontal overflow
+- 2026-11-30 B-32 (hosted refresh wording) fixed
