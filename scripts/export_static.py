@@ -52,6 +52,21 @@ def public_stock(stock: dict) -> dict:
     return {**stock, "next_range": None, "time_of_day": None}
 
 
+# Text in app.js that only makes sense for the local app: (as written, as published).
+APP_EDITS = [
+    ("Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).",
+     "Question answering is not available on the hosted snapshot; it needs the local app."),
+    ("Run scripts/daily_refresh.py.", "This hosted snapshot has not been updated."),
+    ("No forecasts yet. Run scripts/forecast_volatility.py.", "This hosted snapshot has no forecasts yet."),
+    ("The server cannot be reached. Start it with python3 scripts/serve.py.", "The site cannot be reached. Check your connection and try again."),
+    # the pre-open list is never published, so do not link to it
+    (', " · ", h("a", { href: "#/preopen" }, "Before the open")', ""),
+    ('h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."'),
+    ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
+    ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
+]
+
+
 def public_system(system: dict) -> dict:
     """The hosted copy is public: leave out what the owner did and when."""
     return {**system, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
@@ -113,14 +128,10 @@ def main():
     shutil.copy(ROOT / "scripts" / "static_shim.js", OUT / "static" / "shim.js")
     shutil.copy(WEB_DIR / "sw.js", OUT / "sw.js")
     app = OUT / "static" / "app.js"
-    edit(app, "Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).",
-         "Question answering is not available on the hosted snapshot; it needs the local app.")
-    edit(app, "Run scripts/daily_refresh.py.", "This hosted snapshot has not been updated.")
-    # the pre-open list is never published, so do not link to it
-    edit(app, ', " · ", h("a", { href: "#/preopen" }, "Before the open")', "")
-    edit(app, 'h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."')
-    edit(app, "Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app.")
-    edit(app, 'h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""')
+    for old, new in APP_EDITS:
+        edit(app, old, new)
+    # without the shim an offline visit would call the live API, which is not there
+    edit(OUT / "sw.js", '"/static/app.js", ', '"/static/app.js", "/static/shim.js", ')
     for path in (page, app, OUT / "static" / "manifest.webmanifest"):
         path.write_text(path.read_text().replace("Nifty Analyser", NAME))
     headers = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "

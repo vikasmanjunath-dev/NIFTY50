@@ -20,3 +20,17 @@ def test_ledger_anchor_matches_the_tail_and_exposes_only_hashes(tmp_path):
     last = log.append("vol_forecast", {"secret": 2})
     (tmp_path / "paper_ledger.jsonl").write_text("")
     assert ledger_anchor(tmp_path) == {"vol_ledger": {"seq": 2, "hash": last["hash"], "chain_ok": True}}
+
+
+def test_published_app_has_no_local_only_instructions():
+    from export_static import APP_EDITS
+
+    from nifty_analyser.ops.web import WEB_DIR
+
+    app = (WEB_DIR / "app.js").read_text()
+    for old, new in APP_EDITS:
+        assert old in app, old
+        app = app.replace(old, new)
+    # the pre-open states are never reached on the hosted copy, which publishes LOCAL_ONLY
+    left = [line for line in app.splitlines() if ("scripts/" in line or "serve.py" in line) and "NOT_RUN" not in line]
+    assert left == [], left

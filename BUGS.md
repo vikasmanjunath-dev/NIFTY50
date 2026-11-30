@@ -33,3 +33,5 @@
 | B-30 | light theme: sector tile captions about 3.5:1, green status badge 4.4:1 | dim text on tinted tiles; light green | text colour on tiles; darker green | test_text_colours_meet_wcag_aa_and_errors_have_a_heading | this fix |
 | B-31 | phone: several buttons 22 px high (CSV and share buttons unstyled) | no shared button style or minimum | styled plain buttons, 32 px minimum | same test | this fix |
 | B-32 | hosted Today tells visitors to refresh on the System page, which cannot refresh | local-only wording not replaced at export | export replaces it | export edit guard | this fix |
+| B-33 | hosted errors told visitors to start a local server (serve.py) | local-only wording not replaced at export | export replaces it | test_published_app_has_no_local_only_instructions | this fix |
+| B-34 | hosted offline visit: the data shim was not in the cached app shell | export copied sw.js unchanged | export adds shim.js to the shell | export edit guard; offline reload checked in browser | this fix |

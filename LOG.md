@@ -50,3 +50,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 audit round 2 (18 hosted routes, headers, private paths 404): B-28, B-29 fixed
 - 2026-11-30 a11y/perf pass: B-30, B-31 fixed; 12 routes, no horizontal overflow
 - 2026-11-30 B-32 (hosted refresh wording) fixed
+- 2026-11-30 offline/error-page audit: B-33, B-34 fixed; offline reload verified on the exported copy; 454 tests
