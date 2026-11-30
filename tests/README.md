@@ -32,6 +32,7 @@
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 9 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_lint.py](test_lint.py) | 1 |
+| [test_live_check.py](test_live_check.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_ops.py](test_ops.py) | 25 |

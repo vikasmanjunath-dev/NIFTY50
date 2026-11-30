@@ -16,6 +16,7 @@ def run(tmp_path, dirty=False, tests_fail=False):
     (repo / "scripts").mkdir(parents=True)
     bin_dir.mkdir()
     shutil.copy(SCRIPT, repo / "scripts" / "daily_publish.sh")
+    shutil.copy2(SCRIPT.with_name("live_check.sh"), repo / "scripts" / "live_check.sh")
     (repo / ".gitignore").write_text("dist/\n")
     stubs = {"python3": f'echo "python3 $*" >> {calls}\n' + ('[[ "$*" == *pytest* ]] && exit 1\n' if tests_fail else "")
              + '[[ "$*" == *export_static* ]] && mkdir -p dist/nifty-tremor/data && echo \'{"data_date":"d"}\' > dist/nifty-tremor/data/overview.json\nexit 0',

@@ -605,6 +605,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-028 | M3 | Hosted snapshot: dead link and repeated filings parse | bug | P2 | 1 | ✅ | T-027 | B-28 B-29 | KR3.2 |
 | T-029 | M6 | Accessibility and load-size pass on phone, both themes | bug | P2 | 1 | ✅ | — | B-30 B-31; no overflow; first loads about 29 KB measured | KR3.2 |
 | T-030 | M6 | Offline and error-page audit of the hosted site | bug | P2 | 1 | ✅ | — | B-33 B-34; offline reload shows the right message; 454 tests | KR3.2 |
+| T-031 | M6 | Live check waits for the new deploy | bug | P2 | 1 | ✅ | — | B-35; 456 tests | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -634,3 +635,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-30: T-028: audit of newer pages, headers, missing-file and error pages; fixed B-28 B-29.
 - 2026-11-30: T-029: contrast and touch-target fixes (B-30 B-31).
 - 2026-11-30: T-030: offline wording and cached shim (B-33 B-34).
+- 2026-11-30: T-031: live check retries (B-35).
