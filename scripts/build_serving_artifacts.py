@@ -1,7 +1,8 @@
 """Build everything the /v3 service needs: (1) the point-in-time serving feature store (UNLABELLED, so the
 newest day is present; membership-filtered; same-day ranks computed within the real index members),
 (2) the final ensemble trained on all labelled point-in-time rows, registered with a checksum.
-Run: python3 scripts/build_serving_artifacts.py   (several minutes: full feature build + ensemble fit)"""
+Run: python3 scripts/build_serving_artifacts.py   (several minutes: full feature build + ensemble fit)
+--features-only refreshes (1) and keeps the registered model, so the store stays current between rebalances."""
 from __future__ import annotations
 
 import json
@@ -17,7 +18,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.data.index_membership import membership_mask
 from nifty_analyser.features.cross_sectional import add_same_day_cross_sectional
 from nifty_analyser.models.ensemble import fit_ensemble
-from nifty_analyser.ops.registry import save_model
+from nifty_analyser.ops.registry import load_model, save_model
 from scripts.run_phase2_pipeline import EMBARGO_DAYS, HORIZON, OUTCOME, SEED, build_features, build_universe_dataset
 
 SERVING_FEATURES = DATA_PROCESSED_DIR / "serving_features.parquet"
@@ -34,13 +35,22 @@ def disclaimer_from_report() -> str:
         return "No validated predictive edge has been demonstrated. Informational output only; not investment advice."
 
 
-def run(prebuilt=None) -> None:
+def run(prebuilt=None, features_only: bool = False) -> None:
     feats, cols, layers = prebuilt or build_features()
     df, ucols = build_universe_dataset(feats, cols, "pit")
     serving = add_same_day_cross_sectional(feats[membership_mask(feats)].reset_index(drop=True))
     keep = ["instrument_id", "event_time", "available_time", "trend_regime", "vol_regime", *ucols]
-    serving[keep].to_parquet(SERVING_FEATURES, index=False)
+    if features_only:   # never leave the registered model with a store that lacks its inputs
+        _, registered = load_model(MODEL_DIR)
+        missing = sorted(set(registered["feature_cols"]) - set(serving.columns))
+        if missing:
+            sys.exit(f"feature store not replaced: the registered model needs {missing[:5]}")
+    staged = SERVING_FEATURES.with_name(SERVING_FEATURES.name + ".tmp")
+    serving[keep].to_parquet(staged, index=False)
+    staged.replace(SERVING_FEATURES)
     print(f"serving store: {len(serving)} rows, latest {serving['event_time'].max()}", flush=True)
+    if features_only:
+        return
     model = fit_ensemble(df, ucols, "y", np.arange(len(df)), OUTCOME, pd.Timedelta(days=EMBARGO_DAYS), random_state=SEED)
     meta = {"feature_cols": ucols, "trained_through": str(df["event_time"].max().date()), "layers": layers,
             "horizon_days": HORIZON, "n_training_rows": int(len(df)), "disclaimer": disclaimer_from_report()}
@@ -48,4 +58,4 @@ def run(prebuilt=None) -> None:
 
 
 if __name__ == "__main__":
-    run()
+    run(features_only="--features-only" in sys.argv[1:])

@@ -798,7 +798,7 @@ positive in 9/9 seed runs of LightGBM/CatBoost/blend; the blend is no better tha
 `documents/crossencoder.py` (MiniLM-L6 and bge-reranker-v2-m3 via sentence-transformers): +0.025 / +0.014 nDCG@5 on the content-judged benchmark, consistent
 but weaker than the LLM reranker (qwen3:8b, +0.09), which stays the default. `eval/spread_estimators.py` (Corwin–Schultz / Abdi–Ranaldo on Yahoo OHLC) gives 27–69 bps
 half-spreads — loose upper bounds, not usable for calibration; real fills are still required. Forward testing now has two pre-registered arms
-(`production`, `blend`); `python3 scripts/daily_refresh.py` (Yahoo refresh → serving rebuild when due → both books) keeps them accruing. A third LLM rater
+(`production`, `blend`); `python3 scripts/daily_refresh.py` (Yahoo refresh → serving-feature rebuild daily, model refit when due → both books) keeps them accruing. A third LLM rater
 (240 graded pairs, κ 0.855 vs the local judges) supports the judged benchmark but is not a human labelling.
 
 ## Selection-aware statistics (`eval/stat_rigor.py`)

@@ -1,5 +1,6 @@
-"""One command to keep the forward test accruing (safe to run daily; a no-op between rebalances):
-Yahoo bars refresh -> if a rebalance is due (>= hold_days trading days since the last book) rebuild serving features -> paper_trade.
+"""One command to keep the forward test accruing (safe to run daily; books are only added at rebalances):
+Yahoo bars refresh -> rebuild serving features (and refit the model only when a rebalance is due: >= hold_days trading days
+since the last book) -> paper_trade -> forecasts.
 Run: python3 scripts/daily_refresh.py      Cron (weekdays 19:00 IST):  0 19 * * 1-5 cd /Users/vkm/Desktop/STM && python3 scripts/daily_refresh.py >> data/processed/refresh.log 2>&1"""
 import subprocess, sys
 from datetime import datetime
@@ -39,6 +40,8 @@ def main():
         bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
         if not bk or paper.is_due(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"), dates[-1], dates):
             print("rebalance due -> rebuilding serving artifacts"); run("build_serving_artifacts.py")
+        else:                                                  # health is judged on the store's age, so refresh it daily
+            run("build_serving_artifacts.py", "--features-only")
         run("paper_trade.py")
     except Exception as exc:  # noqa: BLE001
         if not isinstance(exc, subprocess.CalledProcessError):   # script failures are already listed

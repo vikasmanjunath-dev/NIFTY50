@@ -47,6 +47,7 @@
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_robustness.py](test_robustness.py) | 14 |
 | [test_runlog_backup.py](test_runlog_backup.py) | 7 |
+| [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_size.py](test_size.py) | 2 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
