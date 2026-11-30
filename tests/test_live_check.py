@@ -1,8 +1,12 @@
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "live_check.sh"
+pytestmark = pytest.mark.skipif(not shutil.which("zsh"), reason="zsh not installed")
 
 
 def run(tmp_path, dates):

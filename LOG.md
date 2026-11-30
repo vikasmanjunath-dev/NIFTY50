@@ -55,3 +55,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 CSV audit: B-36 fixed (not checked in Excel itself); portfolio shim matches server input rules except wording; 457 tests
 - 2026-11-30 swept 74 live pages (no broken values or errors) and 73 at 375px (no sideways scroll); B-37, B-38 fixed; 458 tests
 - 2026-11-30 live controls check (labels, one heading per page, filings search, portfolio paste/horizon): no defect; one temporary data-file stall in the browser pane ended in the Try again message, cause unknown
+- 2026-11-30 B-39: CI had been red since B-35; earlier entries today reported local test results only

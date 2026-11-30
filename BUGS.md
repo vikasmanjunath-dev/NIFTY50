@@ -39,3 +39,4 @@
 | B-36 | CSV downloads show accented text and symbols wrongly in Excel; a cell starting with a tab was not defused | no byte-order mark; tab and CR missing from the formula guard | add both | test_csv_download_marks_utf8_and_defuses_formulas | this fix |
 | B-37 | damaged saved watchlist or holdings would leave the whole app blank (found by reading code) | stored values not checked for type | ignore what is not a list | test_damaged_saved_data_and_absurd_amounts_are_ignored | this fix |
 | B-38 | an amount of 1e12 or more replaced the portfolio result with "bad holdings" (found by reading code) | browser accepted amounts the risk calculation rejects | same limit in form, paste, restore and storage | same test | this fix |
+| B-39 | GitHub test runs failed from the B-35 commit onward | the new test calls zsh, which the Linux runner lacks | skip it where zsh is missing, as test_publish_guard does (both still run on the Mac) | GitHub run | this fix |
