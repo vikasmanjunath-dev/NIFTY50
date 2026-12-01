@@ -76,9 +76,9 @@
       let docs = await filings();
       const category = q.get("category"), ids = q.get("instrument")?.split(",").map((i) => i.split(":").pop());
       if (category) docs = docs.filter((d) => d.category === category);
-      if (ids) docs = docs.filter((d) => ids.includes(d.symbol));
+      if (ids) docs = docs.filter((d) => ids.includes((d.id || d.symbol).split(":").pop()));
       for (const word of (q.get("q") || "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6))
-        docs = docs.filter((d) => `${d.text} ${d.category} ${d.symbol}`.toLowerCase().includes(word));
+        docs = docs.filter((d) => `${d.text} ${d.category} ${d.symbol} ${d.id || ""}`.toLowerCase().includes(word));
       return json(docs.slice(0, Math.max(1, Math.min(Number(q.get("limit") || 30), 100))));
     }
     const res = await load(path.replace("filings/", "filings_").replace(/[/:]/g, "_").replace(/ /g, "-"));

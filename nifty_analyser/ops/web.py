@@ -350,9 +350,10 @@ class WebData:
             docs = docs[docs.instrument_id.isin(instrument.split(",")[:60])]
         for word in q.split()[:6]:
             hit = docs.text.str.contains(word, case=False, regex=False, na=False) | docs.category.str.contains(word, case=False, regex=False, na=False)
-            docs = docs[hit | docs.instrument_id.str.contains(word, case=False, regex=False)]
+            current = docs.instrument_id.map(current_symbol)   # a renamed company is found under either name
+            docs = docs[hit | docs.instrument_id.str.contains(word, case=False, regex=False) | current.str.contains(word, case=False, regex=False)]
         docs = docs.sort_values("available_time", ascending=False).head(max(1, min(limit, 100)))
-        return [{"symbol": r.instrument_id.split(":")[-1], "date": str(r.available_time)[:10], "category": r.category,
+        return [{"id": r.instrument_id, "symbol": current_symbol(r.instrument_id), "date": str(r.available_time)[:10], "category": r.category,
                  "text": str(r.text)[:400], "url": r.attachment_url if str(r.attachment_url).startswith("https://") else None}
                 for r in docs.itertuples()]
 
@@ -504,6 +505,14 @@ def warm_up(data: WebData) -> threading.Thread:
 
 
 LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
+
+
+def current_symbol(instrument_id: str) -> str:
+    """The ticker the company trades under now (ids keep the old one: TATAMOTORS is TMPV), as on every other page (B-51)."""
+    try:
+        return get_instrument(instrument_id).symbol
+    except KeyError:
+        return instrument_id.split(":")[-1]
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).

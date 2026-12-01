@@ -2,6 +2,8 @@
 import { pct, h, card, stat, header, chart, legend, meter, range, download } from "./ui.js";
 
 const view = document.getElementById("view");
+// Ids keep a renamed company's old ticker, so people can still search by it.
+const oldName = (id) => id.split(":").pop();
 const state = { horizon: "5", query: "", sort: "prob", only: "all" };
 
 // The watchlist is a per-browser convenience; storage can be unavailable (private windows).
@@ -81,7 +83,7 @@ async function today() {
     remember();
     const key = `h${state.horizon}`;
     const q = state.query.trim().toLowerCase();
-    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || watch.has(r.id)));
+    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || watch.has(r.id)));
     rows.sort(sorters(key)[state.sort] || sorters(key).prob);
     list.replaceChildren(h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 price move")),
@@ -169,7 +171,8 @@ async function switcher() {
   const rows = (await get("/api/overview")).rows.slice().sort((a, b) => a.symbol.localeCompare(b.symbol));
   const input = h("input", { type: "search", placeholder: "Stock symbol", "aria-label": "Stock symbol", autocomplete: "off" });
   const list = h("div", { class: "list" });
-  const matches = () => rows.filter((r) => r.symbol.toLowerCase().startsWith(input.value.trim().toLowerCase())).slice(0, 8);
+  const typed = () => input.value.trim().toLowerCase();
+  const matches = () => rows.filter((r) => [r.symbol, oldName(r.id)].some((name) => name.toLowerCase().startsWith(typed()))).slice(0, 8);
   const draw = () => list.replaceChildren(...matches().map((r) => h("a", { class: "filing", href: `#/stock/${encodeURIComponent(r.id)}`, onclick: () => box.close() }, r.symbol)));
   const box = h("dialog", { "aria-label": "Go to stock" }, h("form", { onsubmit: (e) => { e.preventDefault(); const first = matches()[0];
     if (first) location.hash = `#/stock/${encodeURIComponent(first.id)}`; box.close(); } }, input), list);
@@ -325,7 +328,7 @@ async function portfolio() {
   const box = h("textarea", { rows: "4", "aria-label": "Holdings to import", placeholder: "One per line, e.g.\nINFY, 100000\nTCS, 50000" });
   const report = h("p", { class: "dim", role: "status" });
   const importer = h("details", {}, h("summary", {}, "Paste a list"), box, h("button", { type: "button", class: "primary", onclick: () => {
-    const { found, skipped } = parseHoldings(box.value, new Map([...symbols].map(([id, s]) => [s, id])));
+    const { found, skipped } = parseHoldings(box.value, new Map([...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])));
     for (const [id, amount] of found) holdings.set(id, amount); // replaces that stock's amount
     if (found.size) { saveHoldings(); draw(); }
     report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`;

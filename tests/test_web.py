@@ -617,3 +617,11 @@ def test_forecast_cards_are_labelled_rows_and_counts_read_correctly():
     app = (WEB_DIR / "app.js").read_text()
     assert "forecastCard(d, n, v)" in app and 'h("dl", { class: "facts" }' in app
     assert 'strong call${strong === 1 ? "" : "s"}' in app
+
+
+def test_a_renamed_company_shows_its_current_ticker_and_is_found_by_either_name():
+    from nifty_analyser.ops.web import current_symbol
+
+    assert current_symbol("NSE:TATAMOTORS") == "TMPV" and current_symbol("NSE:INFY") == "INFY" and current_symbol("NSE:NOPE") == "NOPE"
+    app = (WEB_DIR / "app.js").read_text()
+    assert app.count("oldName(") >= 3
