@@ -561,3 +561,20 @@ def test_damaged_saved_data_and_absurd_amounts_are_ignored():
               " readSaved('{\"holdings\":[[\"NSE:TCS\",1e12]]}').holdings]))")
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [[], [["NSE:TCS", 10]], 0, 1, []]
+
+
+def test_stocks_the_vendor_is_late_for_are_named(site, tmp_path):
+    from nifty_analyser.data.ingest import cache_path
+
+    ctx, _ = site
+    (tmp_path / "volatility_latest.json").write_text(json.dumps({"5": {"forecasts": {"NSE:INFY": {}, "NSE:TCS": {}}}}))
+    for iid, day in (("NSE:INFY", "2026-01-09"), ("NSE:TCS", "2026-01-07")):
+        pd.DataFrame({"event_time": pd.to_datetime([day]).tz_localize("Asia/Kolkata")}).to_parquet(tmp_path / cache_path(iid).name)
+    row = WebData(ctx, tmp_path, tmp_path, tmp_path).freshness()[-1]
+    assert row["behind"] == ["TCS"] and row["late"] and row["newest"] == "2026-01-09"
+
+
+def test_screen_readers_hear_updates_not_the_whole_page():
+    """The page container is not a live region (focus already moves there); the parts that change in place are."""
+    page, app = (WEB_DIR / "index.html").read_text(), (WEB_DIR / "app.js").read_text()
+    assert '<main id="view" tabindex="-1"></main>' in page and app.count('"aria-live": "polite"') == 4

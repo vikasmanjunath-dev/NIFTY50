@@ -452,7 +452,22 @@ class WebData:
             newest = pd.to_datetime(frame[column], utc=True).max().tz_convert("Asia/Kolkata").date()
             out.append({"source": label, "newest": str(newest), "age_days": (today - newest).days, "limit_days": limit,
                         "late": (today - newest).days > limit, "refresh_with": how})
-        return out
+        return out + self.lagging_stocks(today)
+
+    def lagging_stocks(self, today: date) -> list[dict]:
+        """The index can be current while the vendor is late for some stocks (B-45): name those."""
+        blocks = _json(self.processed / "volatility_latest.json") or {}
+        newest = {}
+        for iid in (blocks.get("5") or {}).get("forecasts", {}):
+            frame = self._parquet(cache_path(iid).name)
+            if frame is not None and not frame.empty:
+                newest[iid] = pd.to_datetime(frame.event_time, utc=True).max().tz_convert("Asia/Kolkata").date()
+        if not newest:
+            return []
+        last = max(newest.values())
+        behind = sorted(i.split(":")[-1] for i, d in newest.items() if d < last)
+        return [{"source": "Each stock's prices", "newest": str(last), "age_days": (today - last).days, "limit_days": 4,
+                 "late": bool(behind) or (today - last).days > 4, "behind": behind, "refresh_with": "daily refresh"}]
 
     def missed(self) -> list[str]:
         index = self._parquet("NSE_NIFTY50_INDEX.parquet")

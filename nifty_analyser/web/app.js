@@ -64,7 +64,7 @@ const sorters = (key) => ({ prob: (a, b) => b[key].prob_above_usual - a[key].pro
 async function today() {
   const data = await get("/api/overview");
   const list = h("div", { class: "list" });
-  const count = h("p", { class: "dim" });
+  const count = h("p", { class: "dim", "aria-live": "polite" });
   const draw = () => {
     remember();
     const key = `h${state.horizon}`;
@@ -257,7 +257,7 @@ const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id)
 async function portfolio() {
   const data = await get("/api/overview");
   const symbols = new Map(data.rows.map((r) => [r.id, r.symbol]));
-  const rows = h("div", { class: "list" }), result = h("div");
+  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" });
   let latest = 0;
   const analyse = async () => {
     const mine = ++latest;
@@ -446,7 +446,7 @@ async function preopen() {
 }
 
 async function filings() {
-  const results = h("div");
+  const results = h("div", { "aria-live": "polite" });
   let timer, latest = 0, query = "", category = "", limit = 30;
   const categories = await get("/api/filings/categories");
   const run = async (q, more = false) => {
@@ -473,7 +473,7 @@ const outcomes = { OK: "Answer checked against the filings below", ABSTAIN: "The
 
 async function ask() {
   const data = await get("/api/overview");
-  const out = h("div");
+  const out = h("div", { "aria-live": "polite" });
   const who = h("select", { "aria-label": "Company" }, h("option", { value: "" }, "All companies"),
     [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id }, r.symbol)));
   const question = h("input", { type: "search", placeholder: "e.g. What is the latest dividend record date?", "aria-label": "Question",
@@ -569,7 +569,7 @@ async function system() {
       stat("Forecasts", d.forecast_status, ""), stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
     h("h2", {}, "Data sources"), h("div", { class: "list" }, d.sources.map((s) => h("div", { class: "filing" },
       h("strong", {}, s.source), " ", h("span", { class: `badge ${s.late ? "STALE" : "OK"}` }, s.newest == null ? "missing" : s.late ? "behind" : "current"),
-      h("div", { class: "dim" }, s.newest == null ? `Get it with: ${s.refresh_with}` : `newest ${s.newest}, ${s.age_days} day${s.age_days === 1 ? "" : "s"} ago${s.late ? ` · update with: ${s.refresh_with}` : ""}`)))),
+      h("div", { class: "dim" }, s.newest == null ? `Get it with: ${s.refresh_with}` : `newest ${s.newest}, ${s.age_days} day${s.age_days === 1 ? "" : "s"} ago${s.behind?.length ? ` · ${s.behind.length} stocks older than that: ${s.behind.join(", ")}` : ""}${s.late ? ` · update with: ${s.refresh_with}` : ""}`)))),
     d.missed.length ? h("div", { class: "card notice" }, `No forecast was saved for ${d.missed.length} trading day${d.missed.length === 1 ? "" : "s"}: ${d.missed.join(", ")}. Gaps cannot be filled afterwards.`) : "",
     h("h2", {}, "Update"), refreshCard(),
     d.runs.length ? h("div", { class: "list" }, d.runs.map((r) => h("div", { class: "filing" }, h("span", { class: `badge ${r.ok ? "OK" : "RED"}` }, r.ok ? "ok" : "failed"),
