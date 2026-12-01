@@ -611,3 +611,9 @@ def test_the_hosted_copy_redirects_the_same_paths():
 
     plain, with_argument = page_redirects()
     assert "system" in plain["source"] and plain["destination"] == "/#/:page" and ":arg" in with_argument["destination"]
+
+
+def test_forecast_cards_are_labelled_rows_and_counts_read_correctly():
+    app = (WEB_DIR / "app.js").read_text()
+    assert "forecastCard(d, n, v)" in app and 'h("dl", { class: "facts" }' in app
+    assert 'strong call${strong === 1 ? "" : "s"}' in app

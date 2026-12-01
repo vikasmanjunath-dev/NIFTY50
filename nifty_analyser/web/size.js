@@ -14,9 +14,9 @@ export function sizeFor({ risk, multiple, price, spread, capital }) {
 const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 
 export function sizeCard(price, spread, asOf) {
-  const field = (label, value, step) => h("input", { type: "number", min: "0", step, value, "aria-label": label, placeholder: label });
-  const risk = field("Rupees you are prepared to lose", "", "any"), multiple = field("Times the likely spread", "1", "0.25"),
-    capital = field("Most to invest (optional)", "", "any");
+  const field = (label, value, step, hint) => h("input", { type: "number", min: "0", step, value, "aria-label": label, title: label, placeholder: hint });
+  const risk = field("Rupees you are prepared to lose", "", "any", "e.g. 5000"), multiple = field("Times the likely spread", "1", "0.25", "1"),
+    capital = field("Most to invest (optional)", "", "any", "optional");
   const out = h("p", { role: "status" }, "Enter the amount you are prepared to lose.");
   const update = () => {
     const r = sizeFor({ risk: Number(risk.value), multiple: Number(multiple.value), price, spread, capital: Number(capital.value) });

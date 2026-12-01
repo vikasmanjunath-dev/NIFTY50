@@ -90,7 +90,7 @@ async function today() {
         h("span", {}, pct(r[key].forecast_vol_annualised)), h("span", { class: "dim" }, range(r[key])))),
       ...(rows.length ? [] : [h("div", { class: "empty" }, state.only === "watch" ? "Tap ☆ beside a stock to add it to your watchlist." : "No matching stocks.")]));
     const strong = data.rows.filter((r) => r[key] && (r[key].prob_above_usual >= 0.7 || r[key].prob_above_usual <= 0.3)).length;
-    count.textContent = `${rows.length} stocks · next ${state.horizon} trading days · ${strong ? `${strong} strong calls (70% or more either way)` : "no strong calls: every chance is between 30% and 70%, so treat them as weak"}`;
+    count.textContent = `${rows.length} stocks · next ${state.horizon} trading days · ${strong ? `${strong} strong call${strong === 1 ? "" : "s"} (70% or more either way)` : "no strong calls: every chance is between 30% and 70%, so treat them as weak"}`;
     for (const b of seg.children) b.setAttribute("aria-pressed", b.dataset.h === state.horizon);
     const c = data.changes[state.horizon];
     moved.replaceChildren(...(c && c.rows.length ? [h("h2", {}, `Biggest changes since ${c.since}`), h("div", { class: "tiles" }, c.rows.map((m) =>
@@ -200,14 +200,23 @@ const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.s
 const strength = (p) => (p >= 0.7 ? "Strong call: busier than usual" : p <= 0.3 ? "Strong call: calmer than usual"
   : p >= 0.6 ? "Leaning busier" : p <= 0.4 ? "Leaning calmer" : "Close to even: weak call");
 
+// One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
+function forecastCard(d, n, v) {
+  const rows = [["Forecast volatility (yearly)", pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
+    ["9-in-10 price move", range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
+    d.range_held?.[n] && ["Range held last year, all stocks", pct(d.range_held[n], 0)]].filter(Boolean);
+  return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
+    h("small", {}, "chance of above-usual volatility"), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
+    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
+}
+
 async function stock(id) {
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   return [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
-    h("div", { class: "grid" }, f.map(([n, v]) => stat(`Next ${n} days`, pct(v.prob_above_usual, 0),
-      `${strength(v.prob_above_usual)} · chance of above-usual volatility · ${pct(v.forecast_vol_annualised)} forecast vs ${pct(v.usual_vol_annualised)} usual · 9-in-10 move ${range(v)}${d.peers[n] ? ` · other ${d.sector} stocks average ${pct(d.peers[n].sector_average, 0)}` : ""}${d.range_held?.[n] ? ` · across all stocks last year this range held ${pct(d.range_held[n], 0)} of the time` : ""}`))),
+    h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
       stat("Live check so far", d.next_range.score.n ? pct(d.next_range.score.coverage_80, 0) : "–",
