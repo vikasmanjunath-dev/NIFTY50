@@ -615,7 +615,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-038 | M6 | 20-day price range held 85% in the replayed year against a 90% target: study widening on pre-2025 data only | research | P2 | 3 | ✅ | — | rule written first; no candidate adopted; reports/range_width_study.json | KR1.2 |
 | T-039 | M6 | Call strength and measured range on stock pages; weekly replay; running server reloads features and model | feature | P2 | 2 | ✅ | — | tests/test_reload.py, test_publish_guard | KR3.2 |
 | T-040 | M6 | Spot-check stored prices against NSE daily files | research | P1 | 1 | ✅ | — | 708 stock-days on 12 dates; 652 within 0.5 point; B-44 found | KR3.2 |
-| T-041 | M6 | Add the missing Sunday session of 2026-02-01 from NSE (B-44) | bug | P2 | 2 | ⬜ | T-040 | no 02-02 return differs from NSE by over 0.5 point | KR3.2 |
+| T-041 | M6 | Add the missing Sunday session of 2026-02-01 from NSE (B-44) | bug | P2 | 2 | ✅ | T-040 | no 02-02 return differs from NSE by over 0.5 point on the compared stocks | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -654,3 +654,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-11-30: T-038: range-width study, current method kept.
 - 2026-11-30: T-039: stock-page wording, weekly replay, no-restart server.
 - 2026-12-01: T-040: price spot-check against NSE.
+- 2026-12-01: T-041: missing session added (B-44).

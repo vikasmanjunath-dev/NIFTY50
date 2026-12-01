@@ -58,3 +58,5 @@ System page → *Download a backup of these records* (a zip with each chain's st
 
 ## Tests and docs
 `python3 -m pytest -q`; `python3 scripts/smoke_web.py` checks every app route against your real data. After adding or renaming code run `python3 scripts/build_docs.py`.
+
+If the price vendor omits a whole session, fetch it from NSE once: `python3 scripts/backfill_missing_session.py <missing day> <next day>`; ingestion keeps it in place.
