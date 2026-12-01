@@ -625,3 +625,8 @@ def test_a_renamed_company_shows_its_current_ticker_and_is_found_by_either_name(
     assert current_symbol("NSE:TATAMOTORS") == "TMPV" and current_symbol("NSE:INFY") == "INFY" and current_symbol("NSE:NOPE") == "NOPE"
     app = (WEB_DIR / "app.js").read_text()
     assert app.count("oldName(") >= 3
+
+
+def test_ask_says_it_is_off_before_a_question_is_typed():
+    app = (WEB_DIR / "app.js").read_text()
+    assert 'fetch("/v3/explain").then((r) => r.status === 404' in app and app.count("ASK_OFF") == 3 and "ASK_EXAMPLES.map" in app

@@ -417,7 +417,7 @@ async function summary() {
   const meeting = (id) => data.upcoming.find((u) => u.id === id)?.date || "–";
   const body = mine.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "5-day chance", "20-day chance", "5-day 9-in-10 move", "Next meeting"].map((c) => h("th", {}, c)))),
     h("tbody", {}, mine.map((r) => h("tr", {}, [r.symbol, pct(r.h5?.prob_above_usual, 0), pct(r.h20?.prob_above_usual, 0), range(r.h5), meeting(r.id)].map((c) => h("td", {}, c))))))
-    : card("Star a stock on Today, or add holdings in Portfolio, to see them here.");
+    : card("Star a stock on ", h("a", { href: "#/today" }, "Today"), ", or add holdings in ", h("a", { href: "#/portfolio" }, "Portfolio"), ", to see them here.");
   return [h("a", { href: "#/today", class: "noprint" }, "‹ Today"), ...header("My summary", data.data_date ? `Market data to ${data.data_date}` : ""), notice(data.status),
     mine.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "", card(body), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
 }
@@ -495,6 +495,9 @@ const outcomes = { OK: "Answer checked against the filings below", ABSTAIN: "The
   BLOCKED: "The draft answer failed the checks, so it is withheld", DEGRADED: "The language model is unavailable; showing filings only",
   EMPTY: "No matching filings", REFUSED: "This company is not covered" };
 
+const ASK_OFF = "Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).";
+const ASK_EXAMPLES = ["What is the latest dividend record date?", "Which period did the last results cover?", "Is a board meeting announced?"];
+
 async function ask() {
   const data = await get("/api/overview");
   const out = h("div", { "aria-live": "polite" });
@@ -512,7 +515,7 @@ async function ask() {
       const res = await fetch("/v3/explain", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: question.value.trim(), instrument_id: who.value || null }) });
       if (res.status === 404 || res.status === 405) {
-        out.replaceChildren(card("Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama)."));
+        out.replaceChildren(card(ASK_OFF));
       } else if (!res.ok) {
         out.replaceChildren(card(`The server returned ${res.status}.`));
       } else {
@@ -528,7 +531,11 @@ async function ask() {
     } catch { out.replaceChildren(card("The server cannot be reached.")); }
     button.disabled = false;
   } }, who, question, button);
-  return [...header("Ask", "Questions answered only from company filings, by a model running on this computer"), form, out,
+  // Say it is off before anyone types: the route answers 404 when the server was started without it.
+  const off = await fetch("/v3/explain").then((r) => r.status === 404, () => false);
+  if (off) { button.disabled = question.disabled = who.disabled = true; out.replaceChildren(card(ASK_OFF, " The ", h("a", { href: "#/filings" }, "Filings search"), " works without it.")); }
+  const examples = off ? "" : h("div", { class: "controls" }, ASK_EXAMPLES.map((text) => h("button", { type: "button", onclick: () => { question.value = text; question.focus(); } }, text)));
+  return [...header("Ask", "Questions answered only from company filings, by a model running on this computer"), form, examples, out,
     h("footer", {}, "Checks confirm the answer is supported by the filings shown; they cannot guarantee it is complete. Read the source before acting.")];
 }
 

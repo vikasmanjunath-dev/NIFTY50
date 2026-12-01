@@ -69,3 +69,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-01 B-49 fixed; 74 pages load with the server running; recovery seen after restart; 478 tests
 - 2026-12-01 B-50 fixed; 74 pages at 375px: no overflow or broken values
 - 2026-12-01 T-049 T-050; B-51 fixed. Status: done T-042..T-050; open T-009 T-011 (need more forecast days); no blocked items; next: calendar
+- 2026-12-01 T-051; live Ask check: INFY record date answered 03-Nov-2026 matching its 2026-10-23 filing (8.8 s)
