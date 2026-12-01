@@ -50,6 +50,36 @@ def add_missing_sessions(frame: pd.DataFrame, instrument_id: str, path=None) -> 
     return pd.concat([frame, new], ignore_index=True).sort_values("event_time").reset_index(drop=True)
 
 
+def keep_dropped_sessions(new: pd.DataFrame, path, window_days: int = 20) -> pd.DataFrame:
+    """The vendor sometimes drops a recent session it served before (B-47). Carry those bars over from the saved file,
+    on the new download's adjusted basis. Only recent dates: a truncated download must still fail the length check."""
+    if not path.exists() or new.empty:
+        return new
+    old = pd.read_parquet(path)
+    day = lambda f: pd.to_datetime(f.event_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
+    old_days, new_days = day(old), day(new)
+    floor = str((pd.Timestamp(new_days.max()) - pd.Timedelta(days=window_days)).date())
+    lost = old[(old_days >= floor) & ~old_days.isin(set(new_days)) & (old.quality_flag == "PASS")]
+    rows = []
+    for i, row in lost.iterrows():
+        before = new_days[(new_days < old_days[i]) & new_days.isin(set(old_days))]
+        if before.empty:
+            continue
+        factor = new.close[new_days == before.max()].iloc[0] / old.close[old_days == before.max()].iloc[0]
+        row = row.copy()
+        row[["open", "high", "low", "close"]] *= factor
+        rows.append(row)
+    if not rows:
+        return new
+    logger.warning("%s: vendor no longer serves %s; kept the saved bars", path.name, ", ".join(old_days[lost.index]))
+    back = pd.DataFrame(rows).reindex(columns=new.columns)
+    for c in ("event_time", "available_time"):
+        if c in new:
+            back[c] = pd.to_datetime(back[c], utc=True).astype(pd.DatetimeTZDtype("ns", new.event_time.dt.tz))
+    return pd.concat([new, back.astype({c: new[c].dtype for c in ("open", "high", "low", "close")})],
+                     ignore_index=True).sort_values("event_time").reset_index(drop=True)
+
+
 def correct_breaks(frame: pd.DataFrame, instrument_id: str) -> pd.DataFrame:
     """`frame` is one instrument's bars sorted by event_time."""
     out = frame.copy()

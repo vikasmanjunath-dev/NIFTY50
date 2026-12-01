@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -578,3 +579,11 @@ def test_screen_readers_hear_updates_not_the_whole_page():
     """The page container is not a live region (focus already moves there); the parts that change in place are."""
     page, app = (WEB_DIR / "index.html").read_text(), (WEB_DIR / "app.js").read_text()
     assert '<main id="view" tabindex="-1"></main>' in page and app.count('"aria-live": "polite"') == 4
+
+
+def test_every_sort_choice_is_remembered_and_theme_overrides_the_device():
+    app, css = (WEB_DIR / "app.js").read_text(), (WEB_DIR / "app.css").read_text()
+    offered = re.findall(r'\["(\w+)", "[^"]+"\]', app[app.index('"aria-label": "Sort by"'):app.index('"aria-label": "Search"')])
+    allowed = re.search(r"if \(\[([^\]]+)\]\.includes\(saved\.sort\)\)", app)[1]
+    assert len(offered) == 5 and all(f'"{o}"' in allowed for o in offered)
+    assert ":root:not([data-theme=light])" in css and ":root[data-theme=dark]" in css and "applyTheme(savedTheme())" in app

@@ -8,7 +8,7 @@
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_chunking.py](test_chunking.py) | 6 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
-| [test_corrections.py](test_corrections.py) | 4 |
+| [test_corrections.py](test_corrections.py) | 5 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
 | [test_docs.py](test_docs.py) | 2 |
@@ -59,4 +59,4 @@
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
-| [test_web.py](test_web.py) | 44 |
+| [test_web.py](test_web.py) | 45 |

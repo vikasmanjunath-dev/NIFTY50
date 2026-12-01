@@ -31,11 +31,23 @@ function star(id, after) {
   paint();
   return b;
 }
+// Light, dark, or whatever the device says.
+const THEMES = [["auto", "Match this device"], ["light", "Light"], ["dark", "Dark"]];
+const savedTheme = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
+function applyTheme(choice) {
+  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
+}
+applyTheme(savedTheme());
+const appearance = () => h("select", { "aria-label": "Appearance", onchange: (e) => { applyTheme(e.target.value);
+  try { localStorage.setItem("theme", e.target.value); } catch { /* this visit only */ } } },
+  THEMES.map(([v, t]) => h("option", { value: v, selected: (savedTheme() || "auto") === v }, `Appearance: ${t}`)));
+
 // Board choices persist; anything unexpected in storage is ignored.
 try {
   const saved = JSON.parse(localStorage.getItem("view")) || {};
   if (["5", "20"].includes(saved.horizon)) state.horizon = saved.horizon;
-  if (["prob", "vol", "name"].includes(saved.sort)) state.sort = saved.sort;
+  if (["prob", "calm", "jump", "vol", "name"].includes(saved.sort)) state.sort = saved.sort;
   if (["all", "watch"].includes(saved.only)) state.only = saved.only;
 } catch { /* defaults */ }
 const remember = () => { try { localStorage.setItem("view", JSON.stringify({ horizon: state.horizon, sort: state.sort, only: state.only })); } catch { /* this visit only */ } };
@@ -74,7 +86,7 @@ async function today() {
     list.replaceChildren(h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 price move")),
       ...rows.map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` },
-        h("span", { class: "name" }, star(r.id, draw), h("span", {}, h("strong", {}, r.symbol), h("div", { class: "dim" }, r.sector || ""))), meter(r[key].prob_above_usual),
+        h("span", { class: "name" }, star(r.id, draw), h("span", {}, h("strong", {}, r.symbol), h("div", { class: "dim" }, r.sector || ""))), h("span", {}, meter(r[key].prob_above_usual), h("small", { class: "strength" }, strength(r[key].prob_above_usual))),
         h("span", {}, pct(r[key].forecast_vol_annualised)), h("span", { class: "dim" }, range(r[key])))),
       ...(rows.length ? [] : [h("div", { class: "empty" }, state.only === "watch" ? "Tap ☆ beside a stock to add it to your watchlist." : "No matching stocks.")]));
     const strong = data.rows.filter((r) => r[key] && (r[key].prob_above_usual >= 0.7 || r[key].prob_above_usual <= 0.3)).length;
@@ -567,6 +579,7 @@ async function system() {
     h("div", { class: "grid" }, h("div", { class: "card stat" }, h("small", {}, "Serving state"), h("b", {}, h("span", { class: `badge ${d.health.state}` }, d.health.state)),
       h("small", {}, (d.health.reasons || []).join("; ") || "No active alerts")),
       stat("Forecasts", d.forecast_status, ""), stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
+    h("h2", {}, "Appearance"), h("div", { class: "controls" }, appearance()),
     h("h2", {}, "Data sources"), h("div", { class: "list" }, d.sources.map((s) => h("div", { class: "filing" },
       h("strong", {}, s.source), " ", h("span", { class: `badge ${s.late ? "STALE" : "OK"}` }, s.newest == null ? "missing" : s.late ? "behind" : "current"),
       h("div", { class: "dim" }, s.newest == null ? `Get it with: ${s.refresh_with}` : `newest ${s.newest}, ${s.age_days} day${s.age_days === 1 ? "" : "s"} ago${s.behind?.length ? ` · ${s.behind.length} stocks older than that: ${s.behind.join(", ")}` : ""}${s.late ? ` · update with: ${s.refresh_with}` : ""}`)))),

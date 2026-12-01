@@ -41,3 +41,16 @@ def test_a_missing_session_is_inserted_on_the_vendor_basis_and_only_once(tmp_pat
     assert list(out.close) == [100.0, 98.0, 100.0] and out.volume[1] == 100.0
     pd.testing.assert_frame_equal(add_missing_sessions(out, "NSE:X", path), out)
     pd.testing.assert_frame_equal(add_missing_sessions(frame, "NSE:Y", path), frame)
+
+
+def test_a_session_the_vendor_drops_later_is_kept_on_the_new_basis(tmp_path):
+    from nifty_analyser.data.corrections import keep_dropped_sessions
+
+    path = tmp_path / "x.parquet"
+    saved = bars(100.0, 102.0, 104.0, start="2026-01-01").assign(quality_flag="PASS")
+    saved.to_parquet(path)
+    new = bars(50.0, 51.0, 52.0, 53.0, start="2026-01-01").assign(quality_flag="PASS").drop(index=[2])  # halved basis, day 3 gone
+    out = keep_dropped_sessions(new.reset_index(drop=True), path)
+    assert list(out.close) == [50.0, 51.0, 52.0, 53.0] and str(out.event_time.dtype).startswith("datetime64")
+    old_only = bars(*[1.0] * 3, start="2026-03-01").assign(quality_flag="PASS")
+    assert len(keep_dropped_sessions(old_only, path)) == 3          # saved bars far older than the window are not revived

@@ -65,3 +65,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-01 T-040: 708 stock-days vs NSE; 56 differ by over 0.5 point: 52 on 2026-02-02 (B-44), 1 on TCS 2026-07-15 (cause not checked), 3 corporate actions where the stored series is the adjusted one (TRENT, TATAMOTORS, TECHM)
 - 2026-12-01 B-44 fixed: NSE agreement now 704 of 708 stock-days (others: TCS 2026-07-15 unchecked, 3 corporate actions). Vendor returned stale or empty data for 10 stocks during the 11:30 refresh; their files were kept and patched directly
 - 2026-12-01 replay rerun on corrected prices: 5-day right 64.2%, AUC 0.683; 20-day 68.5%, AUC 0.763; range held 88.4% / 84.9%. T-042..T-044 done. Open: T-009, T-011 (calendar)
+- 2026-12-01 B-47 B-48 fixed; all 60 downloads succeed again
