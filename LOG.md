@@ -62,3 +62,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-11-30 B-43 fixed; 50 stock pages and 24 others checked at 1280px, no broken values; price history: no duplicates, non-positive or inconsistent bars in the last 400 days
 - 2026-11-30 T-038: 5 methods compared; none adopted; live ranges unchanged
 - 2026-11-30 T-039; real server reload checked by touching the feature store
+- 2026-12-01 T-040: 708 stock-days vs NSE; 56 differ by over 0.5 point: 52 on 2026-02-02 (B-44), 1 on TCS 2026-07-15 (cause not checked), 3 corporate actions where the stored series is the adjusted one (TRENT, TATAMOTORS, TECHM)
