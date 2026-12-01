@@ -646,3 +646,9 @@ def test_pending_record_rows_say_when_they_are_due_and_the_stock_page_has_sectio
     assert client.get("/api/record").json()["rows"][0]["days_left"] == 3
     app = (WEB_DIR / "app.js").read_text()
     assert "withJumps(parts.flat(Infinity)" in app and "due after ${r.days_left}" in app
+
+
+def test_compare_shows_each_stocks_range_and_call_strength():
+    app = (WEB_DIR / "app.js").read_text()
+    compare = app[app.index("async function compare"):]
+    assert "-day 9-in-10 price move" in compare and "-day call" in compare and "strength(s.forecasts[n].prob_above_usual)" in compare

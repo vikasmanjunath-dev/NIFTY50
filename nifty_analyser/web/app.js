@@ -388,7 +388,9 @@ async function compare(pair) {
   const dates = stocks[0].prices.map((p) => p[0]).filter((d) => maps[1].has(d));
   const series = stocks.map((s, i) => ({ name: s.symbol, values: dates.map((d) => (100 * maps[i].get(d)) / maps[i].get(dates[0])) }));
   const rows = ["5", "20"].flatMap((n) => [["chance of above-usual volatility", "prob_above_usual"], ["forecast volatility (yearly)", "forecast_vol_annualised"],
-    ["usual volatility (yearly)", "usual_vol_annualised"]].map(([label, key]) => [`${n}-day ${label}`, ...stocks.map((s) => pct(s.forecasts[n]?.[key]))]));
+    ["usual volatility (yearly)", "usual_vol_annualised"]].map(([label, key]) => [`${n}-day ${label}`, ...stocks.map((s) => pct(s.forecasts[n]?.[key]))])
+    .concat([[`${n}-day 9-in-10 price move`, ...stocks.map((s) => (s.forecasts[n] ? range(s.forecasts[n]) : "–"))],
+      [`${n}-day call`, ...stocks.map((s) => (s.forecasts[n] ? strength(s.forecasts[n].prob_above_usual) : "–"))]]));
   return [back, ...header("Compare", "Two stocks side by side"), h("div", { class: "controls" }, picker(0), picker(1)),
     h("div", { class: "list" }, h("div", { class: "row head three" }, h("span", {}, ""), stocks.map((s) => h("span", {}, s.symbol))),
       rows.map(([label, a, b]) => h("div", { class: "row three" }, h("span", {}, label), h("strong", {}, a), h("strong", {}, b)))),
