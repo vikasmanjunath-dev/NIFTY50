@@ -259,7 +259,7 @@ class WebData:
         rows, bars = [], {}
         for p in entries:
             h, graded, right = p["horizon_days"], 0, 0
-            ranged, inside = 0, 0
+            ranged, inside, waiting = 0, 0, []
             for f in p["forecasts"]:
                 iid = f["instrument_id"]
                 if iid not in bars:
@@ -270,6 +270,8 @@ class WebData:
                     bars[iid] = (close.event_time.dt.strftime("%Y-%m-%d").to_numpy(), close.close.to_numpy(float))
                 days, prices = bars[iid]
                 state, value = grade(days, prices, p["date"], h, f)
+                if state == "pending":
+                    waiting.append(value)
                 if state == "graded":
                     above, hit = value
                     graded += 1
@@ -277,7 +279,8 @@ class WebData:
                     if hit is not None:
                         ranged += 1
                         inside += int(hit)
-            rows.append({"date": p["date"], "horizon": h, "stocks": len(p["forecasts"]), "graded": graded, "right": right, "ranged": ranged, "inside": inside})
+            rows.append({"date": p["date"], "horizon": h, "stocks": len(p["forecasts"]), "graded": graded, "right": right, "ranged": ranged, "inside": inside,
+                         "days_left": max(waiting) if waiting else None})
         return {"rows": rows[::-1], "chain_ok": AuditLog(self.processed / "vol_ledger.jsonl").verify()[0]}
 
     def backup(self):

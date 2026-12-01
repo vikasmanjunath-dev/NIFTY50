@@ -630,3 +630,19 @@ def test_a_renamed_company_shows_its_current_ticker_and_is_found_by_either_name(
 def test_ask_says_it_is_off_before_a_question_is_typed():
     app = (WEB_DIR / "app.js").read_text()
     assert 'fetch("/v3/explain").then((r) => r.status === 404' in app and app.count("ASK_OFF") == 3 and "ASK_EXAMPLES.map" in app
+
+
+def test_pending_record_rows_say_when_they_are_due_and_the_stock_page_has_section_jumps(site, tmp_path, monkeypatch):
+    from nifty_analyser.ops import web
+
+    _, client = site
+    AuditLog(tmp_path / "vol_ledger.jsonl").append("vol_forecast", {"date": "2026-01-01", "horizon_days": 5,
+                                                                   "forecasts": [{"instrument_id": "NSE:INFY", "prob": 0.9, "med_rv": 0.01}]})
+    days = pd.date_range("2026-01-01", periods=3, freq="B", tz="Asia/Kolkata")
+    monkeypatch.setattr(web, "load_cached", lambda i: pd.DataFrame({"event_time": days, "close": [100.0, 101.0, 102.0], "quality_flag": "PASS"}))
+    price = tmp_path / "prices.parquet"
+    price.write_bytes(b"x")
+    monkeypatch.setattr(web, "cache_path", lambda i: price)
+    assert client.get("/api/record").json()["rows"][0]["days_left"] == 3
+    app = (WEB_DIR / "app.js").read_text()
+    assert "withJumps(parts.flat(Infinity)" in app and "due after ${r.days_left}" in app

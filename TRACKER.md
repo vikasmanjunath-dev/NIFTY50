@@ -626,6 +626,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-049 | M6 | One ticker per company everywhere; search by old or new name (B-51) | bug | P2 | 1 | ✅ | — | live filings show TMPV; filter by company works | KR3.2 |
 | T-050 | M6 | Route timing and redirect probe | audit | P3 | 1 | ✅ | — | all routes under 1 s locally (system 945 ms first call, 48 ms after); redirects stay on-site | KR3.2 |
 | T-051 | M6 | Ask page says it is off before typing and offers example questions; empty summary links onward | UX | P2 | 1 | ✅ | — | off and on states seen; one real question answered from the right filing | KR3.2 |
+| T-052 | M6 | Live record shows when entries fall due; jump buttons on stock pages | feature | P2 | 1 | ✅ | — | seen at phone width; 50 stock pages have jumps | KR1.1 KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -671,3 +672,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-01: T-048: forecast cards and hints (B-50).
 - 2026-12-01: T-049 T-050: tickers and audit.
 - 2026-12-01: T-051: Ask page and empty states.
+- 2026-12-01: T-052: due dates and section jumps.
