@@ -21,7 +21,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR  # noqa: E402
 from nifty_analyser.data.ingest import load_cached  # noqa: E402
 from nifty_analyser.data.instrument_master import get_instrument  # noqa: E402
 from nifty_analyser.ops.audit import AuditLog  # noqa: E402
-from nifty_analyser.ops.web import WEB_DIR, WebData, attach_web  # noqa: E402
+from nifty_analyser.ops.web import PAGES, PAGES_WITH_ARGUMENT, WEB_DIR, WebData, attach_web  # noqa: E402
 
 OUT = ROOT / "dist" / "nifty-tremor"
 NAME = "Nifty Tremor"
@@ -59,7 +59,7 @@ APP_EDITS = [
      "Question answering is not available on the hosted snapshot; it needs the local app."),
     ("Run scripts/daily_refresh.py.", "This hosted snapshot has not been updated."),
     ("No forecasts yet. Run scripts/forecast_volatility.py.", "This hosted snapshot has no forecasts yet."),
-    ("The server cannot be reached. Start it with python3 scripts/serve.py.", "The site cannot be reached. Check your connection and try again."),
+    ("The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up.", "The site cannot be reached. Check your connection and try again."),
     # the pre-open list is never published, so do not link to it
     (', " · ", h("a", { href: "#/preopen" }, "Before the open")', ""),
     ('h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."'),
@@ -71,6 +71,12 @@ APP_EDITS = [
 def public_system(system: dict) -> dict:
     """The hosted copy is public: leave out what the owner did and when."""
     return {**system, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
+
+
+def page_redirects() -> list[dict]:
+    """A typed or shared path such as /system opens that page instead of the host's 404 (B-49)."""
+    return [{"source": f"/:page({'|'.join(PAGES)})", "destination": "/#/:page", "permanent": False},
+            {"source": f"/:page({'|'.join(PAGES_WITH_ARGUMENT)})/:arg", "destination": "/#/:page/:arg", "permanent": False}]
 
 
 def main():
@@ -138,7 +144,7 @@ def main():
     headers = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
                                           "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
                "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache"}
-    (OUT / "vercel.json").write_text(json.dumps({"headers": [{"source": "/(.*)", "headers": [{"key": k, "value": v} for k, v in headers.items()]}]}))
+    (OUT / "vercel.json").write_text(json.dumps({"redirects": page_redirects(), "headers": [{"source": "/(.*)", "headers": [{"key": k, "value": v} for k, v in headers.items()]}]}))
     print(f"{OUT}: {len(ids)} stocks, data to {overview['data_date']}")
 
 

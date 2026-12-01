@@ -66,3 +66,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-01 B-44 fixed: NSE agreement now 704 of 708 stock-days (others: TCS 2026-07-15 unchecked, 3 corporate actions). Vendor returned stale or empty data for 10 stocks during the 11:30 refresh; their files were kept and patched directly
 - 2026-12-01 replay rerun on corrected prices: 5-day right 64.2%, AUC 0.683; 20-day 68.5%, AUC 0.763; range held 88.4% / 84.9%. T-042..T-044 done. Open: T-009, T-011 (calendar)
 - 2026-12-01 B-47 B-48 fixed; all 60 downloads succeed again
+- 2026-12-01 B-49 fixed; 74 pages load with the server running; recovery seen after restart; 478 tests

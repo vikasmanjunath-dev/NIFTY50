@@ -587,3 +587,27 @@ def test_every_sort_choice_is_remembered_and_theme_overrides_the_device():
     allowed = re.search(r"if \(\[([^\]]+)\]\.includes\(saved\.sort\)\)", app)[1]
     assert len(offered) == 5 and all(f'"{o}"' in allowed for o in offered)
     assert ":root:not([data-theme=light])" in css and ":root[data-theme=dark]" in css and "applyTheme(savedTheme())" in app
+
+
+def test_plain_page_paths_open_the_page_locally_and_hosted(site):
+    from nifty_analyser.ops.web import PAGES, PAGES_WITH_ARGUMENT
+
+    _, client = site
+    app = (WEB_DIR / "app.js").read_text()
+    names = set(re.search(r"const routes = \{([^}]*)\}", app)[1].replace(":", ",").replace(" ", "").split(",")) - {""}
+    assert set(PAGES) <= names and set(PAGES_WITH_ARGUMENT) <= names
+    for path, target in (("/system", "/#/system"), ("/stock/NSE:INFY", "/#/stock/NSE%3AINFY")):
+        r = client.get(path, follow_redirects=False)
+        assert r.status_code == 307 and r.headers["location"] == target
+    assert client.get("/nonsense", follow_redirects=False).status_code == 404
+    assert "retryWhenReachable(mine)" in app
+
+
+def test_the_hosted_copy_redirects_the_same_paths():
+    import sys
+
+    sys.path.insert(0, str(WEB_DIR.parents[1] / "scripts"))
+    from export_static import page_redirects
+
+    plain, with_argument = page_redirects()
+    assert "system" in plain["source"] and plain["destination"] == "/#/:page" and ":arg" in with_argument["destination"]

@@ -638,6 +638,15 @@ const routes = { preopen, record, shared, meetings, today, portfolio, filings, a
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
+// An unreachable server is usually just not started yet: look again every 5 seconds while the error is showing.
+function retryWhenReachable(mine) {
+  setTimeout(async () => {
+    if (mine !== visit) return;
+    try { if ((await fetch("/api/overview", { cache: "no-store" })).ok) return route(); } catch { /* still down */ }
+    retryWhenReachable(mine);
+  }, 5000);
+}
+
 async function route() {
   const [, name = "today", arg] = location.hash.split("/");
   const page = routes[name] || today;
@@ -646,12 +655,13 @@ async function route() {
     const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "shared", "meetings", "guide", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
-  let content;
+  let content, offline = false;
   const slow = setTimeout(() => { if (mine === visit) view.replaceChildren(h("p", { class: "empty", role: "status" }, "Loading…")); }, 300);
   try { content = await page(arg && safeDecode(arg)); }
-  catch (err) { content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The server cannot be reached. Start it with python3 scripts/serve.py." : err.message, h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
+  catch (err) { offline = err instanceof TypeError; content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up." : err.message, h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
   clearTimeout(slow);
   if (mine !== visit) return;
+  if (offline) retryWhenReachable(mine);
   view.replaceChildren(...content.flat(Infinity).filter(Boolean));
   window.scrollTo(0, 0);
   const title = view.querySelector("h1")?.textContent;

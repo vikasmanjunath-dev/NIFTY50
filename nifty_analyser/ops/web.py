@@ -6,12 +6,13 @@ import threading
 import zipfile
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
@@ -505,6 +506,11 @@ def warm_up(data: WebData) -> threading.Thread:
 LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 
 
+# Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
+PAGES = ("today", "summary", "preopen", "meetings", "guide", "record", "filings", "ask", "model", "system", "portfolio", "compare")
+PAGES_WITH_ARGUMENT = ("stock", "sector", "compare")
+
+
 def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refresher | None = None, hosts=LOCAL_HOSTS) -> FastAPI:
     data, refresher = data or WebData(ctx), refresher or Refresher()
     # Rejects requests that reach the server under another site's name (DNS rebinding).
@@ -533,6 +539,10 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/model")(data.model)
     app.get("/api/system")(data.system)
     app.get("/", include_in_schema=False)(lambda: FileResponse(WEB_DIR / "index.html"))
+    for page in PAGES:
+        app.get(f"/{page}", include_in_schema=False)(lambda page=page: RedirectResponse(f"/#/{page}"))
+    for page in PAGES_WITH_ARGUMENT:
+        app.get(f"/{page}/{{arg}}", include_in_schema=False)(lambda arg, page=page: RedirectResponse(f"/#/{page}/{quote(arg)}"))
     app.get("/sw.js", include_in_schema=False)(lambda: FileResponse(WEB_DIR / "sw.js", media_type="text/javascript"))
     @app.middleware("http")
     async def revalidate(request, call_next):
