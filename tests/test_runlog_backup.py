@@ -162,3 +162,41 @@ def test_a_failing_forecast_step_still_backs_up_the_ledgers(tmp_path, monkeypatc
     (tmp_path / "backup_dir.txt").write_text("/somewhere")
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
     assert ran[-1] == "backup_ledgers.py" and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["forecast_volatility.py"]
+
+
+def test_late_prices_are_retried_and_a_hung_step_is_cut_off(tmp_path, monkeypatch):
+    import runpy
+    import subprocess
+    import time
+
+    import pandas as pd
+
+    import nifty_analyser.config as config
+    import nifty_analyser.data.index_membership as membership
+    import nifty_analyser.data.macro as macro
+    import nifty_analyser.data.store as store
+    import nifty_analyser.ops.paper as paper
+
+    ran, naps = [], []
+
+    def fake_run(cmd, **kw):
+        ran.append(Path(cmd[1]).name)
+        if cmd[1].endswith("refresh_announcements.py"):
+            assert kw["timeout"] == 900
+            raise subprocess.TimeoutExpired(cmd, kw["timeout"])
+
+    def bars():
+        n = 4 if ran.count("backfill_bars.py") < 3 else 5  # 4 of 5 members have the newest day until the third download
+        return pd.DataFrame({"instrument_id": [f"NSE:{i}" for i in range(n)], "event_time": pd.Timestamp("2026-01-02", tz="Asia/Kolkata")})
+
+    monkeypatch.setattr(config, "DATA_PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(time, "sleep", naps.append)
+    monkeypatch.setattr(macro, "ingest_macro", lambda n: None)
+    monkeypatch.setattr(store, "load_universe_bars", bars)
+    monkeypatch.setattr(membership, "instrument_ids_as_of", lambda d: {f"NSE:{i}" for i in range(5)})
+    monkeypatch.setattr(paper, "books", lambda log: ["b"])
+    monkeypatch.setattr(paper, "is_due", lambda *a: False)
+    runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
+    assert ran.count("backfill_bars.py") == 3 and naps == [300, 300]
+    assert "forecast_volatility.py" in ran and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["refresh_announcements.py"]

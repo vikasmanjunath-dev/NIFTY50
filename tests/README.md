@@ -48,7 +48,7 @@
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_robustness.py](test_robustness.py) | 14 |
-| [test_runlog_backup.py](test_runlog_backup.py) | 7 |
+| [test_runlog_backup.py](test_runlog_backup.py) | 8 |
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_size.py](test_size.py) | 2 |

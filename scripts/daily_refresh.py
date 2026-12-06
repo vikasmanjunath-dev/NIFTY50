@@ -2,7 +2,7 @@
 Yahoo bars refresh -> rebuild serving features (and refit the model only when a rebalance is due: >= hold_days trading days
 since the last book) -> paper_trade -> forecasts.
 Run: python3 scripts/daily_refresh.py      Cron (weekdays 19:00 IST):  0 19 * * 1-5 cd /Users/vkm/Desktop/STM && python3 scripts/daily_refresh.py >> data/processed/refresh.log 2>&1"""
-import subprocess, sys
+import subprocess, sys, time
 from datetime import datetime
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
@@ -16,19 +16,41 @@ from nifty_analyser.ops.runlog import append_run
 failed: list[str] = []
 
 
-def run(script, *args):
+def run(script, *args, timeout=None):
+    """One step. A step that hangs (a slow exchange site) is cut off and counted as failed, so it cannot hold up the forecast."""
     try:
-        subprocess.run([sys.executable, str(root / "scripts" / script), *args], cwd=root, check=True)
+        subprocess.run([sys.executable, str(root / "scripts" / script), *args], cwd=root, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        failed.append(script)
+        raise subprocess.CalledProcessError(124, exc.cmd) from exc
     except subprocess.CalledProcessError:
         failed.append(script)
         raise
 
 
-def main():
+def newest_day_coverage() -> float:
+    """Share of today's index members with a usable bar on the newest date. Never raises: a broken check must not stop a refresh."""
     try:
-        run("backfill_bars.py")
-    except subprocess.CalledProcessError as exc:   # keep going on cached prices; the run is logged as failed
-        print(f"some prices were not refreshed: {exc}")
+        from nifty_analyser.data.index_membership import instrument_ids_as_of
+
+        bars = load_universe_bars()
+        day = bars.event_time.max()
+        members = instrument_ids_as_of(day)
+        return len(set(bars[bars.event_time == day].instrument_id) & members) / max(len(members), 1)
+    except Exception:  # noqa: BLE001
+        return 1.0
+
+
+def main():
+    for attempt in range(3):   # the vendor is sometimes late for a few stocks; the forecast waits for 95% of members
+        try:
+            run("backfill_bars.py", timeout=1800)
+        except subprocess.CalledProcessError as exc:   # keep going on cached prices; the run is logged as failed
+            print(f"some prices were not refreshed: {exc}")
+        if newest_day_coverage() >= 0.95 or attempt == 2:
+            break
+        print("prices for the newest day are incomplete; trying again in 5 minutes")
+        time.sleep(300)
     for name in MACRO_SERIES:                                  # keeps India VIX etc. in step with the bars
         try:
             ingest_macro(name)
@@ -48,11 +70,11 @@ def main():
             failed.append("paper trading")
         print(f"paper trading failed: {exc}")
     try:
-        run("backfill_board_meetings.py")                      # newly announced meeting dates
+        run("backfill_board_meetings.py", timeout=900)                      # newly announced meeting dates
     except subprocess.CalledProcessError as exc:
         print(f"board-meeting refresh failed, keeping cache: {exc}")
     try:
-        run("refresh_announcements.py")                        # new company filings
+        run("refresh_announcements.py", timeout=900)                        # new company filings
     except subprocess.CalledProcessError as exc:
         print(f"filings refresh failed, keeping cache: {exc}")
     try:
