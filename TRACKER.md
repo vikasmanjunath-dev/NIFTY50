@@ -594,6 +594,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-017 | M4 | A failed price download must mark the refresh failed (`backfill_bars.py`) | bug | P1 | 1 | ✅ | T-005 | non-zero exit, run logged as failed | KR2.1 R-05 |
 | T-018 | M4 | Paper-trading or macro failure must not block or hide the daily forecast (`daily_refresh.py`) | bug | P0 | 1 | ✅ | T-005 | forecast runs and the run is logged failed in four injected failures | KR1.1 R-05 |
 | T-019 | M5 | One grading rule for report, stock and record views | bug | P0 | 2 | ✅ | T-010 | a missing recorded-day bar is not graded; three views agree | KR1.2 KR1.3 R-01 |
+| T-027 | M4 | Late vendor prices must not lose a forecast day; hung steps must not delay it (`daily_refresh.py`) | bug | P0 | 2 | ✅ | T-018 | price download retried twice (5 min apart) when under 95% of members have the newest day; optional steps capped at 15 min | KR1.1 KR2.1 R-05 |
 | T-020 | M7 | Study next-day range band vs ATR(14): `scripts/run_range_study.py` → `reports/range_study.json`; log rule in `docs/AUC_PLAN.md` first | research | P0 | 6 | ✅ | — | test for point-in-time features; report has loss difference with interval | KR4.1 R-10 |
 | T-021 | M7 | `models/day_range.py` + band in `forecast_volatility.py` output | build | P1 | 5 | ✅ | T-020 | unit test on synthetic bars; 50 names forecast | KR4.1 R-11 |
 | T-022 | M7 | Stock page: band, ATR beside it, coverage and "fixed at last close" label | build | P1 | 4 | ✅ | T-021 | browser check; test for labels | KR4.1 R-10 R-11 |
@@ -629,7 +630,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-052 | M6 | Live record shows when entries fall due; jump buttons on stock pages | feature | P2 | 1 | ✅ | — | seen at phone width; 50 stock pages have jumps | KR1.1 KR3.2 |
 | T-053 | M6 | Compare shows 9-in-10 move and call strength; script-error sweep | feature | P3 | 1 | ✅ | — | rows seen; 74 pages, no script errors | KR3.2 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 6/6 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
 **Next 5 actions:** T-009 (calendar), T-011.
 
@@ -675,3 +676,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-01: T-051: Ask page and empty states.
 - 2026-12-01: T-052: due dates and section jumps.
 - 2026-12-01: T-053: Compare rows and error sweep.
+- 2026-12-06: audit after a week: 8 forecast dates. Fri 4 Dec lost to late Yahoo prices (7 bars empty), recorded on 6 Dec from data to 4 Dec, before any outcome existed. 3 Dec refresh ran 74 min on slow NSE calls. T-027 done. First graded 5-day: 133 forecasts, accuracy 63%, AUC 0.58 (too early).
