@@ -460,12 +460,16 @@ const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ..
 
 async function record() {
   const d = await get("/api/record");
-  const graded = d.rows.reduce((s, r) => s + r.graded, 0), right = d.rows.reduce((s, r) => s + r.right, 0);
+  const sum = (key) => d.rows.reduce((s, r) => s + (r[key] || 0), 0);
+  const graded = sum("graded"), right = sum("right"), above = sum("above"), ranged = sum("ranged");
+  const dates = new Set(d.rows.filter((r) => r.graded).map((r) => r.date)).size;
   return [h("a", { href: "#/model" }, "‹ Model"), ...header("Live record", "Forecasts saved before the outcome was known"),
-    h("div", { class: "grid" }, stat("Graded so far", graded, "overlapping periods are not independent"),
-      stat("Right call", graded ? pct(right / graded, 0) : "–", "above or not above usual"), stat("Record integrity", d.chain_ok ? "Intact" : "BROKEN", "hash chain")),
+    h("div", { class: "grid" }, stat("Graded so far", graded, `from ${dates} forecast date${dates === 1 ? "" : "s"}; periods overlap`),
+      stat("Right call", graded ? pct(right / graded, 0) : "–", graded ? `one fixed answer would get ${pct(Math.max(above, graded - above) / graded, 0)}` : "above or not above usual"),
+      stat("Inside price range", ranged ? pct(sum("inside") / ranged, 0) : "–", "target 90%"), stat("Record integrity", d.chain_ok ? "Intact" : "BROKEN", "hash chain")),
     d.rows.length ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download("live-record.csv",
       [["data_date", "horizon_days", "stocks", "graded", "right", "ranged", "inside_range"], ...d.rows.map((r) => [r.date, r.horizon, r.stocks, r.graded, r.right, r.ranged, r.inside])]) }, "Export CSV")) : "",
+    dates && dates < 60 ? h("p", { class: "dim" }, `Too early to judge: ${dates} of the 60 forecast dates needed for a verdict.`) : "",
     h("h2", {}, "By date"), h("div", { class: "list" }, d.rows.length ? d.rows.map((r) => h("div", { class: "filing" }, h("strong", {}, r.date),
       ` · ${r.horizon}-day · ${r.stocks} stocks · `, r.graded ? `${r.right} of ${r.graded} right${r.ranged ? `, ${r.inside} of ${r.ranged} inside their price range` : ""}` : [h("span", { class: "badge" }, "pending"), r.days_left ? ` due after ${r.days_left} more trading day${r.days_left === 1 ? "" : "s"}` : ""]))
       : h("div", { class: "empty" }, "Nothing saved yet."))];

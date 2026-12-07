@@ -371,6 +371,7 @@ def test_live_record_counts_only_matured_forecasts(site, tmp_path, monkeypatch):
     monkeypatch.setattr(web, "cache_path", lambda i: price)
     rows = client.get("/api/record").json()["rows"]
     assert [(r["date"], r["graded"], r["right"], r["ranged"], r["inside"]) for r in rows] == [("2026-01-08", 0, 0, 0, 0), ("2026-01-01", 1, 1, 1, 1)]
+    assert [r["above"] for r in rows] == [0, 1]  # outcomes counted for the fixed-answer baseline
 
 
 @pytest.mark.parametrize("bad", ["NSE_INFY", "nse:infy", "NSE_NIFTY50_INDEX", "a" * 500])

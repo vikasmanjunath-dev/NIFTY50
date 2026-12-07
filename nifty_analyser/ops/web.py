@@ -258,7 +258,7 @@ class WebData:
     def _grade_record(self, entries: list[dict]) -> dict:
         rows, bars = [], {}
         for p in entries:
-            h, graded, right = p["horizon_days"], 0, 0
+            h, graded, right, rose = p["horizon_days"], 0, 0, 0
             ranged, inside, waiting = 0, 0, []
             for f in p["forecasts"]:
                 iid = f["instrument_id"]
@@ -275,11 +275,12 @@ class WebData:
                 if state == "graded":
                     above, hit = value
                     graded += 1
+                    rose += int(above)
                     right += int(above == (f["prob"] > 0.5))
                     if hit is not None:
                         ranged += 1
                         inside += int(hit)
-            rows.append({"date": p["date"], "horizon": h, "stocks": len(p["forecasts"]), "graded": graded, "right": right, "ranged": ranged, "inside": inside,
+            rows.append({"date": p["date"], "horizon": h, "stocks": len(p["forecasts"]), "graded": graded, "right": right, "above": rose, "ranged": ranged, "inside": inside,
                          "days_left": max(waiting) if waiting else None})
         return {"rows": rows[::-1], "chain_ok": AuditLog(self.processed / "vol_ledger.jsonl").verify()[0]}
 
