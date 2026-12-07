@@ -635,8 +635,10 @@ async function system() {
       h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
     h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
     h("h2", {}, "Forward scorecard"), Object.keys(d.scorecard).length ? h("div", { class: "grid" }, Object.entries(d.scorecard).map(([n, s]) =>
-      stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3), `AUC over ${s.n} graded forecasts`)))
-      : card("No forecast has matured yet. Scores appear once each forecast's horizon has passed.")];
+      stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3),
+        `AUC (0.5 is chance) · ${pct(s.accuracy, 0)} right of ${s.n} from ${s.dates || 1} date${(s.dates || 1) === 1 ? "" : "s"}${s.coverage_90 == null ? "" : ` · ${pct(s.coverage_90, 0)} in range`}`)))
+      : card("No forecast has matured yet. Scores appear once each forecast's horizon has passed."),
+    h("p", {}, h("a", { href: "#/record" }, "Compare with the baseline on the live record"))];
 }
 
 // Meetings from today onward, grouped by date (a hosted snapshot can be a few days old).

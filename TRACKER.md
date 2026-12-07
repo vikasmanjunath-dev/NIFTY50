@@ -630,6 +630,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-052 | M6 | Live record shows when entries fall due; jump buttons on stock pages | feature | P2 | 1 | ✅ | — | seen at phone width; 50 stock pages have jumps | KR1.1 KR3.2 |
 | T-053 | M6 | Compare shows 9-in-10 move and call strength; script-error sweep | feature | P3 | 1 | ✅ | — | rows seen; 74 pages, no script errors | KR3.2 |
 | T-055 | M5 | Live record shows a fixed-answer baseline, range coverage and dates needed | feature | P2 | 1 | ✅ | T-009 | page seen: 64% right vs 66% fixed answer, 98% inside range, 3/60 dates | KR1.1 |
+| T-056 | M6 | System scorecard states accuracy, dates and range coverage; full page sweep | feature | P3 | 1 | ✅ | T-055 | text seen; 63 pages at 375px, no errors or broken values | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
