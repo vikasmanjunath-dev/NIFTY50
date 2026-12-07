@@ -54,3 +54,4 @@
 | B-51 | Filings showed TATAMOTORS and LTIM while other pages showed TMPV and LTM; searching the old name on Today found nothing | filings used the id's ticker | show the current ticker; search both | test_a_renamed_company_shows_its_current_ticker_and_is_found_by_either_name | this fix |
 | B-52 | one evening's Yahoo bars arrived with empty prices for 7 stocks; coverage 86% < 95%, so that day was never recorded | single download attempt per run | retry up to twice, 5 min apart, while coverage is under 95% | test_late_prices_are_retried_and_a_hung_step_is_cut_off | 39d35bb |
 | B-53 | NSE steps could run over an hour (3 Dec 19:03 to 20:17) and hold up the forecast and publish | no step time limit | 15 minute cap on meetings and filings; 30 on prices | same test | 39d35bb |
+| B-54 | Live record said 3 of 60 forecast dates when 9 were saved | counted graded dates; KR1.1 counts saved dates | show both counts | page checked | 7ef2e71 |
