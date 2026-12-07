@@ -583,7 +583,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-006 | M4 | CI workflow: pytest on push (`.github/workflows/test.yml`) | build | P1 | 3 | ✅ | — | green run on main | KR3.2 |
 | T-007 | M4 | Choose unattended trigger (launchd job or keep desktop task) | ops | P1 | 1 | ✅ | — | runs with the app closed, or risk accepted in writing | KR2.1 R-06 |
 | T-008 | M4 | Missed-day notice on System from ledger dates vs trading days | build | P1 | 4 | ✅ | T-005 | gap listed after a simulated missed day | KR1.1 R-06 |
-| T-009 | M5 | Accumulate 60 data dates | calendar | P0 | 0 | 🟦 3/60 | T-008 | `forward_report.py` shows 60 | KR1.1 |
+| T-009 | M5 | Accumulate 60 data dates | calendar | P0 | 0 | 🟦 9/60 | T-008 | `forward_report.py` shows 60 | KR1.1 |
 | T-010 | M5 | Forward AUC and coverage with date-block interval in `forward_report.py` | build | P1 | 6 | ✅ | — | test on synthetic ledger reproduces known values | KR1.2 KR1.3 R-01 |
 | T-011 | M5 | Interim then final review against S-1 and K-1 | decision | P1 | 3 | ⬜ | T-009 T-010 | written verdict with numbers | KR1.2 R-01 |
 | T-012 | M5 | Anchor ledger head hash outside the machine (in the commit log) | build | P2 | 2 | ✅ | T-005 | published hash matches ledger tail | R-01 |
@@ -632,7 +632,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-055 | M5 | Live record shows a fixed-answer baseline, range coverage and dates needed | feature | P2 | 1 | ✅ | T-009 | page seen: 64% right vs 66% fixed answer, 98% inside range, 3/60 dates | KR1.1 |
 | T-056 | M6 | System scorecard states accuracy, dates and range coverage; full page sweep | feature | P3 | 1 | ✅ | T-055 | text seen; 63 pages at 375px, no errors or broken values | KR3.2 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 3/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 9/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
 **Next 5 actions:** T-009 (calendar), T-011.
 
