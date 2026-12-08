@@ -1,5 +1,7 @@
 """What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session,
 each stock's own record of large opening gaps after similar US sessions, and its next-day range band. Never a direction."""
+import time
+
 import numpy as np
 import pandas as pd
 
@@ -7,6 +9,17 @@ IST = "Asia/Kolkata"
 BIG_US_MOVE = 0.01
 BIG_GAP = 0.01
 OPEN_TIME = pd.Timedelta("09:00:00")
+
+
+def retry(fetch, tries: int = 4, wait: int = 240, sleep=time.sleep):
+    """The US download sometimes returns nothing for a while; four tries 4 minutes apart still finish before 09:00."""
+    for attempt in range(tries):
+        try:
+            return fetch()
+        except Exception:
+            if attempt == tries - 1:
+                raise
+            sleep(wait)
 
 
 def us_state(spx: pd.DataFrame, as_of: pd.Timestamp) -> dict | None:

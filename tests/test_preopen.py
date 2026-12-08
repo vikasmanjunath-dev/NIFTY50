@@ -1,8 +1,9 @@
 import json
 
 import pandas as pd
+import pytest
 
-from nifty_analyser.ops.preopen import build, gap_history
+from nifty_analyser.ops.preopen import build, gap_history, retry
 
 ist = lambda s: pd.Timestamp(s, tz="Asia/Kolkata")
 
@@ -38,3 +39,17 @@ def test_list_flags_results_and_past_gaps_and_ignores_the_future():
     again = build(gap_history(changed, spx), spx, meetings, {"NSE:INFY": {"low": 0.01, "high": 0.03}}, ["NSE:INFY", "NSE:TCS"], as_of, min_days=10)
     assert again == out
     assert build(gap_history(bars, spx), spx.iloc[:0], meetings, {}, ["NSE:INFY"], as_of) is None
+
+
+def test_a_failed_us_download_is_retried():
+    calls, waits = [], []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("no data")
+        return "ok"
+
+    assert retry(flaky, sleep=waits.append) == "ok" and waits == [240, 240]
+    with pytest.raises(RuntimeError):
+        retry(lambda: (_ for _ in ()).throw(RuntimeError("down")), sleep=waits.append)

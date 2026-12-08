@@ -631,10 +631,11 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-053 | M6 | Compare shows 9-in-10 move and call strength; script-error sweep | feature | P3 | 1 | ✅ | — | rows seen; 74 pages, no script errors | KR3.2 |
 | T-055 | M5 | Live record shows a fixed-answer baseline, range coverage and dates needed | feature | P2 | 1 | ✅ | T-009 | page seen: 64% right vs 66% fixed answer, 98% inside range, 3/60 dates | KR1.1 |
 | T-056 | M6 | System scorecard states accuracy, dates and range coverage; full page sweep | feature | P3 | 1 | ✅ | T-055 | text seen; 63 pages at 375px, no errors or broken values | KR3.2 |
+| T-057 | M7 | Pre-open list survives an empty US download (B-55) | bug | P1 | 1 | ✅ | T-026 | test_a_failed_us_download_is_retried; next morning's list in the log | KR4.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 9/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-009 (calendar), T-011.
+**Next 5 actions:** check the 9 Dec pre-open log (T-057); T-009 daily (9/60); next-day range forward check at about 40 sessions (KR4.2); T-011 interim 2027-01-31; T-011 final 2027-03-31.
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -679,3 +680,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-01: T-052: due dates and section jumps.
 - 2026-12-01: T-053: Compare rows and error sweep.
 - 2026-12-06: audit after a week: 8 forecast dates. Fri 4 Dec lost to late Yahoo prices (7 bars empty), recorded on 6 Dec from data to 4 Dec, before any outcome existed. 3 Dec refresh ran 74 min on slow NSE calls. T-054 done (bugs B-52, B-53). First graded 5-day: 133 forecasts, accuracy 63%, AUC 0.58 (too early).
+- 2026-12-08 T-057 B-55: pre-open retry. Scorecard at 7 Dec: 190 graded 5-day, 4 dates, 63% right, AUC 0.61, 97% inside the 90% range; too few dates to judge.

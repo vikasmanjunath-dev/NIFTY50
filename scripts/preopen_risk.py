@@ -14,7 +14,7 @@ from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.data.timestamps import drop_unfinished
 from nifty_analyser.features.volatility_global import stamp
-from nifty_analyser.ops.preopen import build, gap_history
+from nifty_analyser.ops.preopen import build, gap_history, retry
 from nifty_analyser.ops.vol_forecast import load_meetings
 
 
@@ -23,7 +23,7 @@ def main():
     if now.weekday() >= 5:
         print("weekend: no session today")   # exchange holidays are not detected
         return
-    spx = drop_unfinished(stamp(fetch("^GSPC", "2008-01-01"), "spx"), now)
+    spx = drop_unfinished(stamp(retry(lambda: fetch("^GSPC", "2008-01-01")), "spx"), now)
     bars = load_universe_bars()
     old = DATA_RAW_DIR / "history" / "bars.parquet"
     if old.exists():
@@ -35,6 +35,7 @@ def main():
     out = build(gap_history(bars, spx), spx, load_meetings(), ranges, instrument_ids_as_of(now), now)
     if out is None:
         sys.exit("no US data available")
+    now = pd.Timestamp.now(tz="Asia/Kolkata")   # retries may have taken a while
     out["generated"] = now.isoformat(timespec="minutes")
     out["after_open"] = bool(now.time() >= pd.Timestamp("09:15").time())
     tmp = DATA_PROCESSED_DIR / "preopen.tmp"
