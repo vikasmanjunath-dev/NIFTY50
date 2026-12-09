@@ -447,11 +447,16 @@ class WebData:
                ("Board meetings", "board_meetings.parquet", "available_time", 45, "daily refresh"),
                ("Company filings", "announcements_nifty50.parquet", "available_time", 7, "daily refresh"))
 
+    def _usable(self, name):
+        """A price file without its rejected rows: an empty bar from the vendor is not fresh data (B-55)."""
+        frame = self._parquet(name)
+        return frame if frame is None or "quality_flag" not in frame else frame[frame.quality_flag != "FAIL"]
+
     def freshness(self) -> list[dict]:
         today = self.ctx.now_fn().date()
         out = []
         for label, name, column, limit, how in self.SOURCES:
-            frame = self._parquet(name)
+            frame = self._usable(name)
             if frame is None or frame.empty:
                 out.append({"source": label, "newest": None, "age_days": None, "limit_days": limit, "late": True, "refresh_with": how})
                 continue
@@ -465,7 +470,7 @@ class WebData:
         blocks = _json(self.processed / "volatility_latest.json") or {}
         newest = {}
         for iid in (blocks.get("5") or {}).get("forecasts", {}):
-            frame = self._parquet(cache_path(iid).name)
+            frame = self._usable(cache_path(iid).name)
             if frame is not None and not frame.empty:
                 newest[iid] = pd.to_datetime(frame.event_time, utc=True).max().tz_convert("Asia/Kolkata").date()
         if not newest:

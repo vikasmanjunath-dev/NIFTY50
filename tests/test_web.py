@@ -653,3 +653,11 @@ def test_compare_shows_each_stocks_range_and_call_strength():
     app = (WEB_DIR / "app.js").read_text()
     compare = app[app.index("async function compare"):]
     assert "-day 9-in-10 price move" in compare and "-day call" in compare and "strength(s.forecasts[n].prob_above_usual)" in compare
+
+
+def test_an_empty_bar_from_the_vendor_is_not_fresh_data(site, tmp_path):
+    ctx, _ = site  # "now" is 10 Jan 2026
+    pd.DataFrame({"event_time": pd.to_datetime(["2026-01-08", "2026-01-09"]).tz_localize("Asia/Kolkata"),
+                  "quality_flag": ["PASS", "FAIL"]}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")
+    rows = {r["source"]: r for r in WebData(ctx, tmp_path, tmp_path, tmp_path).freshness()}
+    assert rows["Prices"]["newest"] == "2026-01-08"
