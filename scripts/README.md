@@ -95,6 +95,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_vol_calibration.py](run_vol_calibration.py) | Two calibration fixes, rules fixed before running. |
 | [run_vol_chronos.py](run_vol_chronos.py) | Zero-shot Hugging Face time-series model (amazon/chronos-bolt-small) versus the volatility blend, on identical rows. |
 | [run_vol_events.py](run_vol_events.py) | Round 7 (docs/AUC_PLAN.md): announced board-meeting dates. |
+| [run_vol_fomc.py](run_vol_fomc.py) | Round 10 (docs/AUC_PLAN.md): scheduled US Fed decision days. |
 | [run_vol_forecast.py](run_vol_forecast.py) | Predictable target study: will the NEXT-5-day realised volatility be above the stock's own trailing-year median 5-day vol? Purged/embargoed walk-forward, LightGBM vs naive persistence (current 5d vol vs its own trailing median). |
 | [run_vol_forecast_v2.py](run_vol_forecast_v2.py) | Volatility forecasting v2 on the point-in-time universe, purged/embargoed walk-forward. |
 | [run_vol_history.py](run_vol_history.py) | Run after run_vol_forecast_v2.py and before run_vol_ranges.py. |

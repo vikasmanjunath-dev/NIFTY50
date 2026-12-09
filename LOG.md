@@ -78,3 +78,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-07 B-54; KR1.1 at 9/60 saved dates, 4 graded
 - 2026-12-09 T-058; recency weighting rejected on 2008-2020; 8 Dec bars were all empty, B-56 B-57 fixed; 63 pages swept: no errors
 - 2026-12-09 T-059; publish ok (data 2026-12-07; 8 Dec bars still empty after two retries, 19:00 run will try again)
+- 2026-12-09 T-060; Fed dates rejected; RBI and Budget dates not obtainable from the approved listing pages
