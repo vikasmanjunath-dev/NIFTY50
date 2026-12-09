@@ -448,7 +448,7 @@ class WebData:
                ("Company filings", "announcements_nifty50.parquet", "available_time", 7, "daily refresh"))
 
     def _usable(self, name):
-        """A price file without its rejected rows: an empty bar from the vendor is not fresh data (B-55)."""
+        """A price file without its rejected rows: an empty bar from the vendor is not fresh data (B-56)."""
         frame = self._parquet(name)
         return frame if frame is None or "quality_flag" not in frame else frame[frame.quality_flag != "FAIL"]
 

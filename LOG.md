@@ -76,4 +76,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-07 T-055; first graded forecasts: 140 (3 dates), 63.6% right vs 66% for one fixed answer, AUC 0.577, 98% inside range (target 90%). Too few dates to judge; 484 tests
 - 2026-12-07 T-056; 63 pages swept at 375px: no script errors, overflow or broken values
 - 2026-12-07 B-54; KR1.1 at 9/60 saved dates, 4 graded
-- 2026-12-09 T-057; recency weighting rejected on 2008-2020; 8 Dec bars were all empty, B-55 B-56 fixed; 63 pages swept: no errors
+- 2026-12-09 T-058; recency weighting rejected on 2008-2020; 8 Dec bars were all empty, B-56 B-57 fixed; 63 pages swept: no errors

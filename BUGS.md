@@ -56,5 +56,5 @@
 | B-53 | NSE steps could run over an hour (3 Dec 19:03 to 20:17) and hold up the forecast and publish | no step time limit | 15 minute cap on meetings and filings; 30 on prices | same test | 39d35bb |
 | B-54 | Live record said 3 of 60 forecast dates when 9 were saved | counted graded dates; KR1.1 counts saved dates | show both counts | page checked | 7ef2e71 |
 | B-55 | no pre-open list between 4 and 8 Dec's runs: US prices came back empty and the script gave up | retries spanned seconds | four tries 4 minutes apart | test_a_failed_us_download_is_retried | this commit |
-| B-55 | System said prices were current to 8 Dec although every 8 Dec bar was empty | freshness read rejected rows | ignore FAIL rows | test_an_empty_bar_from_the_vendor_is_not_fresh_data | 7dab6e9 |
-| B-56 | no retry when all bars of the newest day were empty | coverage looked only at accepted rows, so the day before seemed newest | measure the newest day including rejected rows | test_late_prices_are_retried_and_a_hung_step_is_cut_off | 43c738e |
+| B-56 | System said prices were current to 8 Dec although every 8 Dec bar was empty | freshness read rejected rows | ignore FAIL rows | test_an_empty_bar_from_the_vendor_is_not_fresh_data | 7dab6e9 |
+| B-57 | no retry when all bars of the newest day were empty | coverage looked only at accepted rows, so the day before seemed newest | measure the newest day including rejected rows | test_late_prices_are_retried_and_a_hung_step_is_cut_off | 43c738e |
