@@ -661,3 +661,9 @@ def test_an_empty_bar_from_the_vendor_is_not_fresh_data(site, tmp_path):
                   "quality_flag": ["PASS", "FAIL"]}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")
     rows = {r["source"]: r for r in WebData(ctx, tmp_path, tmp_path, tmp_path).freshness()}
     assert rows["Prices"]["newest"] == "2026-01-08"
+
+
+def test_a_slow_page_says_so_and_offers_a_retry():
+    source = (WEB_DIR / "app.js").read_text()
+    router = source[source.index("async function route()"):]
+    assert "Still loading" in router and router.index("clearTimeout(stuck)") < router.index("if (mine !== visit) return;")
