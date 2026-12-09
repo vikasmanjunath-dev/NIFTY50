@@ -115,3 +115,10 @@ all-history quantiles held 89.6%; the only qualifier, a 500-day window, was effe
 against 85.1% with worse tail loss (167.6 vs 167.1 bps), so it was not adopted. Using 3%-97% quantiles would have held 90.1%
 there, but it failed selection (93.6% before the split), so choosing it now would be fitting to the test year. The shortfall
 is specific to that year so far; the forward record decides.
+
+## Round 9 (2026-12-09): recency weighting, rule written before the run
+Candidates: equal weights (live) and training-row half-lives of 2, 4 and 8 years, same features and blend. Half-life chosen on 2008-2020,
+confirmed once on 2021+. Adopt only if the 95% date-block interval of the AUC gain is above zero (`scripts/run_vol_recency.py`).
+
+**Result (`reports/vol_recency.json`): rejected.** On 2008-2020 equal weights beat every half-life at both horizons (5-day 0.6669 vs 0.6663 best weighted;
+20-day 0.6789 vs 0.6780), so 2021+ was not touched.
