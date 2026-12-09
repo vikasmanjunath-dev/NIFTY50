@@ -33,8 +33,9 @@ def newest_day_coverage() -> float:
     try:
         from nifty_analyser.data.index_membership import instrument_ids_as_of
 
-        bars = load_universe_bars()
-        day = bars.event_time.max()
+        rows = load_universe_bars(drop_fail=False)
+        day = rows.event_time.max()  # a day of empty bars still counts as the newest day (B-56)
+        bars = rows[rows.quality_flag != "FAIL"]
         members = instrument_ids_as_of(day)
         return len(set(bars[bars.event_time == day].instrument_id) & members) / max(len(members), 1)
     except Exception:  # noqa: BLE001

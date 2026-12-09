@@ -185,9 +185,13 @@ def test_late_prices_are_retried_and_a_hung_step_is_cut_off(tmp_path, monkeypatc
             assert kw["timeout"] == 900
             raise subprocess.TimeoutExpired(cmd, kw["timeout"])
 
-    def bars():
-        n = 4 if ran.count("backfill_bars.py") < 3 else 5  # 4 of 5 members have the newest day until the third download
-        return pd.DataFrame({"instrument_id": [f"NSE:{i}" for i in range(n)], "event_time": pd.Timestamp("2026-01-02", tz="Asia/Kolkata")})
+    def bars(drop_fail=True):
+        # until the third download every bar for the newest day is empty (rejected), and the day before is complete
+        late = ran.count("backfill_bars.py") < 3
+        rows = pd.DataFrame([{"instrument_id": f"NSE:{i}", "event_time": pd.Timestamp(day, tz="Asia/Kolkata"),
+                              "quality_flag": "FAIL" if late and day == "2026-01-02" else "PASS"}
+                             for day in ("2026-01-01", "2026-01-02") for i in range(5)])
+        return rows[rows.quality_flag != "FAIL"] if drop_fail else rows
 
     monkeypatch.setattr(config, "DATA_PROCESSED_DIR", tmp_path)
     monkeypatch.setattr(subprocess, "run", fake_run)
