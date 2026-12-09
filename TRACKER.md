@@ -631,6 +631,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-053 | M6 | Compare shows 9-in-10 move and call strength; script-error sweep | feature | P3 | 1 | ✅ | — | rows seen; 74 pages, no script errors | KR3.2 |
 | T-055 | M5 | Live record shows a fixed-answer baseline, range coverage and dates needed | feature | P2 | 1 | ✅ | T-009 | page seen: 64% right vs 66% fixed answer, 98% inside range, 3/60 dates | KR1.1 |
 | T-056 | M6 | System scorecard states accuracy, dates and range coverage; full page sweep | feature | P3 | 1 | ✅ | T-055 | text seen; 63 pages at 375px, no errors or broken values | KR3.2 |
+| T-057 | M4 | Empty vendor bars: honest freshness and a retry; recency-weighting study | bug | P0 | 2 | ✅ | T-054 | B-55 B-56; 486 tests; study rejected (reports/vol_recency.json) | KR1.1 |
 | T-057 | M7 | Pre-open list survives an empty US download (B-55) | bug | P1 | 1 | ✅ | T-026 | test_a_failed_us_download_is_retried; next morning's list in the log | KR4.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.

@@ -101,6 +101,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_vol_intraday.py](run_vol_intraday.py) | Round 6 (docs/AUC_PLAN.md): intraday realised-volatility features. |
 | [run_vol_options.py](run_vol_options.py) | Round 8 (docs/AUC_PLAN.md): option-implied volatility. |
 | [run_vol_ranges.py](run_vol_ranges.py) | Calibrated expected-move ranges and whether the volatility forecast helps a portfolio. |
+| [run_vol_recency.py](run_vol_recency.py) | Round 9 (docs/AUC_PLAN.md): weight recent training rows more. |
 
 ## Other
 
