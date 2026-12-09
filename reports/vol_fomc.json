@@ -1,0 +1,18 @@
+{
+ "5": {
+  "dev_auc_2008_2020": {
+   "live": 0.6669,
+   "fomc": 0.6667
+  },
+  "winner": "live",
+  "adopt": false
+ },
+ "20": {
+  "dev_auc_2008_2020": {
+   "live": 0.6789,
+   "fomc": 0.6754
+  },
+  "winner": "live",
+  "adopt": false
+ }
+}

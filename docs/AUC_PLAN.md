@@ -122,3 +122,12 @@ confirmed once on 2021+. Adopt only if the 95% date-block interval of the AUC ga
 
 **Result (`reports/vol_recency.json`): rejected.** On 2008-2020 equal weights beat every half-life at both horizons (5-day 0.6669 vs 0.6663 best weighted;
 20-day 0.6789 vs 0.6780), so 2021+ was not touched.
+
+## Round 10 (2026-12-09): US Fed decision days, rule written before the run
+Source (approved): federalreserve.gov meeting pages; scheduled meetings only, in `data/raw/fomc_dates.csv`. Features: days to the next decision,
+decision inside the horizon, days since the last. Live features versus live + these, chosen on 2008-2020, confirmed once on 2021+;
+adopt only if the 95% date-block interval of the gain is above zero. RBI dates not tested (new site refused the request, old page lists only 2026);
+Budget dates not tested (the listing page has none).
+
+**Result (`reports/vol_fomc.json`): rejected.** On 2008-2020 the live features were better at both horizons (5-day 0.6669 vs 0.6667,
+20-day 0.6789 vs 0.6754), so 2021+ was not touched. One 2012 date missed by the first parse was added and the run repeated; same outcome.
