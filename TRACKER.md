@@ -583,7 +583,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-006 | M4 | CI workflow: pytest on push (`.github/workflows/test.yml`) | build | P1 | 3 | ✅ | — | green run on main | KR3.2 |
 | T-007 | M4 | Choose unattended trigger (launchd job or keep desktop task) | ops | P1 | 1 | ✅ | — | runs with the app closed, or risk accepted in writing | KR2.1 R-06 |
 | T-008 | M4 | Missed-day notice on System from ledger dates vs trading days | build | P1 | 4 | ✅ | T-005 | gap listed after a simulated missed day | KR1.1 R-06 |
-| T-009 | M5 | Accumulate 60 data dates | calendar | P0 | 0 | 🟦 9/60 | T-008 | `forward_report.py` shows 60 | KR1.1 |
+| T-009 | M5 | Accumulate 60 data dates | calendar | P0 | 0 | 🟦 10/60 | T-008 | `forward_report.py` shows 60 | KR1.1 |
 | T-010 | M5 | Forward AUC and coverage with date-block interval in `forward_report.py` | build | P1 | 6 | ✅ | — | test on synthetic ledger reproduces known values | KR1.2 KR1.3 R-01 |
 | T-011 | M5 | Interim then final review against S-1 and K-1 | decision | P1 | 3 | ⬜ | T-009 T-010 | written verdict with numbers | KR1.2 R-01 |
 | T-012 | M5 | Anchor ledger head hash outside the machine (in the commit log) | build | P2 | 2 | ✅ | T-005 | published hash matches ledger tail | R-01 |
@@ -633,9 +633,9 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-056 | M6 | System scorecard states accuracy, dates and range coverage; full page sweep | feature | P3 | 1 | ✅ | T-055 | text seen; 63 pages at 375px, no errors or broken values | KR3.2 |
 | T-057 | M7 | Pre-open list survives an empty US download (B-55) | bug | P1 | 1 | ✅ | T-026 | test_a_failed_us_download_is_retried; next morning's list in the log | KR4.1 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 9/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** check the 9 Dec pre-open log (T-057); T-009 daily (9/60); next-day range forward check at about 40 sessions (KR4.2); T-011 interim 2027-01-31; T-011 final 2027-03-31.
+**Next 5 actions:** check the 9 Dec pre-open log (T-057); T-009 daily (10/60); next-day range forward check at about 40 sessions (KR4.2); T-011 interim 2027-01-31; T-011 final 2027-03-31.
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -681,3 +681,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-01: T-053: Compare rows and error sweep.
 - 2026-12-06: audit after a week: 8 forecast dates. Fri 4 Dec lost to late Yahoo prices (7 bars empty), recorded on 6 Dec from data to 4 Dec, before any outcome existed. 3 Dec refresh ran 74 min on slow NSE calls. T-054 done (bugs B-52, B-53). First graded 5-day: 133 forecasts, accuracy 63%, AUC 0.58 (too early).
 - 2026-12-08 T-057 B-55: pre-open retry. Scorecard at 7 Dec: 190 graded 5-day, 4 dates, 63% right, AUC 0.61, 97% inside the 90% range; too few dates to judge.
+- 2026-12-09: 10/60 dates. Graded 5-day: 240 over 5 dates, 62% right, AUC 0.62, 97% inside the 90% range. 00:47 run: India VIX download failed once (19:07 run was clean). T-057 live run not yet observed.
