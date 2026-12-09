@@ -376,7 +376,8 @@ class WebData:
         ranges = {h: (_json(self.reports / f"vol_ranges_h{h}.json") or {}).get("ranges", {}).get("model") for h in ("5", "20")}
         return {"reliability": self.reliability(), "recent": self.replay(), "rounds": rounds, "ranges": ranges, "direction_auc": 0.50,
                 "rejected": ["Delivery %, announcement counts, FII flows", "Chronos foundation model", "Overnight US market",
-                             "Intraday realised volatility", "Option-implied volatility (retest later)", "Deeper trees, ensembles, recalibration"]}
+                             "Intraday realised volatility", "Option-implied volatility (retest later)", "Deeper trees, ensembles, recalibration",
+                             "Weighting recent data more", "US Federal Reserve meeting dates"]}
 
     def scorecard(self):
         """Forward AUC from the hash-chained forecast ledger; empty until forecasts mature."""
