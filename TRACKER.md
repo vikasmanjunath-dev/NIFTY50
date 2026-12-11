@@ -685,3 +685,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-06: audit after a week: 8 forecast dates. Fri 4 Dec lost to late Yahoo prices (7 bars empty), recorded on 6 Dec from data to 4 Dec, before any outcome existed. 3 Dec refresh ran 74 min on slow NSE calls. T-054 done (bugs B-52, B-53). First graded 5-day: 133 forecasts, accuracy 63%, AUC 0.58 (too early).
 - 2026-12-08 T-057 B-55: pre-open retry. Scorecard at 7 Dec: 190 graded 5-day, 4 dates, 63% right, AUC 0.61, 97% inside the 90% range; too few dates to judge.
 - 2026-12-09: 10/60 dates. Graded 5-day: 240 over 5 dates, 62% right, AUC 0.62, 97% inside the 90% range. 00:47 run: India VIX download failed once (19:07 run was clean). T-057 live run not yet observed.
+- 2026-12-11: B-58 fixed: Ask returned years-old results filings as the latest. Newest results filing in top 5: 0/54 before, 46/54 after; record date 7/16 before, 16/16 after; 489 tests.
