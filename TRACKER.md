@@ -635,6 +635,10 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-059 | M6 | A page stuck loading says the connection is slow and offers a retry | feature | P3 | 1 | ✅ | — | seen with requests held for 10 s; live stock files had taken up to 24 s | KR3.2 |
 | T-060 | M5 | Test US Fed decision days as model inputs; list rejected ideas on the Model page | research | P2 | 2 | ✅ | — | rejected on 2008-2020 (reports/vol_fomc.json) | KR1.2 |
 | T-057 | M7 | Pre-open list survives an empty US download (B-55) | bug | P1 | 1 | ✅ | T-026 | test_a_failed_us_download_is_retried; next morning's list in the log | KR4.1 |
+| T-061 | M6 | Ask returns the newest results filing (B-58) | bug | P0 | 1 | ✅ | — | newest in top 5 for 50/50 companies (was 0); seen in browser | KR3.2 |
+| T-062 | M6 | Insurer results filed as board outcomes are read (B-59) | bug | P2 | 1 | ✅ | — | unit test; backfill not rerun, real PDFs not parsed | KR3.2 |
+| T-063 | M6 | Ask sample questions all answerable from filings (B-60) | bug | P2 | 1 | ✅ | — | checked through the local model; page seen | KR3.2 |
+| T-064 | M4 | Retry tickers the vendor refuses during a refresh (B-61) | bug | P1 | 1 | ✅ | — | unit test; both Adani stocks now at 11 Dec | KR2.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
