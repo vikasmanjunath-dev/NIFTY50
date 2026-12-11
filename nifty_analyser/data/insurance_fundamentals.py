@@ -135,8 +135,10 @@ def _row(iid, event_time, available_time, quality, reason, facts):
 
 
 def ingest_insurance_fundamentals_for_instrument(instrument_id: str, announcements: pd.DataFrame, pause: float = 2.0) -> pd.DataFrame:
-    filings = announcements[(announcements["instrument_id"] == instrument_id)
-                            & (announcements["category"] == "Financial Result Updates")
+    # NSE moved results from "Financial Result Updates" to "Outcome of Board Meeting" in early 2025; the latter also holds other decisions.
+    results = (announcements["category"] == "Financial Result Updates") | (
+        (announcements["category"] == "Outcome of Board Meeting") & announcements["text"].str.contains("financial results", case=False, na=False))
+    filings = announcements[(announcements["instrument_id"] == instrument_id) & results
                             & announcements["attachment_url"].notna()]
     empty = {"revenue": None, "profit": None, "eps_basic": None}
     rows = []
