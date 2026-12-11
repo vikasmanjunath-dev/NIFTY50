@@ -78,3 +78,15 @@ def test_ingest_fails_gracefully(monkeypatch):
     assert r["quality_flag"] == "FAIL" and "PDF fetch/parse error" in r["missing_reason"]
     assert ingest_insurance_fundamentals_for_instrument("NSE:SBILIFE", _ann().iloc[0:0], pause=0).empty
     assert ingest_insurance_fundamentals_for_instrument("NSE:HDFCLIFE", _ann(), pause=0).empty
+
+
+def test_results_filed_as_board_outcomes_are_parsed_too(monkeypatch):
+    import pandas as pd
+    monkeypatch.setattr(mod, "extract_fundamentals_from_filing", lambda url: {"revenue": 1.0, "profit": 1.0, "eps_basic": 1.0})
+    t = pd.Timestamp("2026-07-15", tz="Asia/Kolkata")
+    text = "has submitted to the Exchange, the financial results for the period ended June 30, 2026."
+    a = pd.DataFrame({"instrument_id": "NSE:SBILIFE", "event_time": t, "available_time": t, "attachment_url": "u",
+                      "category": ["Outcome of Board Meeting", "Outcome of Board Meeting"], "text": [text, "approved allotment of shares"]})
+    out = mod.ingest_insurance_fundamentals_for_instrument("NSE:SBILIFE", a, pause=0)
+    assert len(out) == 1 and out.quality_flag.iloc[0] == "PASS"
+
