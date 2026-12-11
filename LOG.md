@@ -80,3 +80,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-09 T-059; publish ok (data 2026-12-07; 8 Dec bars still empty after two retries, 19:00 run will try again)
 - 2026-12-09 T-060; Fed dates rejected; RBI and Budget dates not obtainable from the approved listing pages
 - 2026-12-11 B-58 fixed: Ask returned years-old results filings as the latest. Newest results filing in top 5: 0/54 before, 46/54 after; record date 7/16 before, 16/16 after; 489 tests
+- 2026-12-11 B-58 correction: the 8 "misses" were newspaper notices counted as results filings; against results filings newest is in top 5 for 50/50 (45 first)
+- 2026-12-11 B-59 fixed (insurer results label); assumption: stay on main (single-branch rule)
