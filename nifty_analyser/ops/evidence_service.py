@@ -31,6 +31,11 @@ from nifty_analyser.ops.temporal import has_explicit_time, parse_time_anchor
 
 _DOWN = (EmbedderUnavailable, LLMUnavailable)       # the embedder and the LLM modules define separate exception classes
 LATEST_RE = re.compile(r"\b(latest|most recent|recent(ly)?|current(ly)?|last|newest|newly)\b", re.I)
+# Things a company files at least once a year: an "as of now" question about them only needs the recent filings. Without this,
+# years of near-identical older filings crowd out the newest.
+PERIODIC_RE = re.compile(r"\b(results?|earnings|dividends?|record date|board meeting)\b", re.I)
+NAMES_YEAR_RE = re.compile(r"\b(19|20)\d{2}\b|\bfy ?\d{2}", re.I)
+PERIODIC_WINDOW_DAYS = 400
 RECENCY_DEFAULT_ON = True   # company-specific questions only: judged relevance unchanged there (0.555 -> 0.549), but market-wide topical nDCG@5 dipped 0.774 -> 0.749
 ROUTE_TOP_N, ROUTE_WEIGHT = 2, 3.0     # category routing; n=3 was worse, weight 3 = 10 on the judged benchmark (reports/judged_eval.json)
 RECENCY_WEIGHT = 0.5      # chosen on a tune sample, confirmed on a holdout (reports/recency_retrieval.json)
@@ -104,6 +109,13 @@ def evidence(req: EvidenceRequest, ctx: DocsContext) -> EvidenceResponse:
         # default: no explicit time reference => 'as of now' semantics => freshest information wins (prefer_recent=False/True override)
         rw = RECENCY_WEIGHT if (req.prefer_recent or (req.prefer_recent is None and (LATEST_RE.search(req.query) or (RECENCY_DEFAULT_ON and not explicit and req.instrument_id is not None)))) else 0.0
         kw["recency_weight"] = rw
+        if rw and anchor is None and req.instrument_id and PERIODIC_RE.search(req.query) and not NAMES_YEAR_RE.search(req.query):
+            age = as_of - docs["available_time"]
+            recent = docs[(docs["instrument_id"] == req.instrument_id) & (age >= pd.Timedelta(0)) & (age < pd.Timedelta(days=PERIODIC_WINDOW_DAYS))]
+            if not recent.empty:                      # nothing that recent: search everything, as before
+                docs = kw["documents"] = recent
+                if "category" in recent:
+                    kw["route_allowed"] = set(recent["category"].dropna())
         if ctx.router is not None:
             kw.update(router=ctx.router, route_top_n=ROUTE_TOP_N, route_weight=ROUTE_WEIGHT)
         want_rerank = req.rerank and ctx.scorer is not None
