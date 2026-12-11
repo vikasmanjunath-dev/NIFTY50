@@ -9,3 +9,6 @@ data/raw/*
 data/processed/*
 !data/**/.gitkeep
 dist/
+
+# macOS drag-and-drop snippets: not project work, and one would stop the daily publish
+*.textClipping
