@@ -21,7 +21,7 @@
 | [test_event_classifier.py](test_event_classifier.py) | 3 |
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
-| [test_evidence_service.py](test_evidence_service.py) | 13 |
+| [test_evidence_service.py](test_evidence_service.py) | 15 |
 | [test_export_static.py](test_export_static.py) | 3 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
