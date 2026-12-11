@@ -177,3 +177,27 @@ def test_digest_fallback_is_gated_by_rerank_score_and_labelled(tmp_path):
     def down(q, p): raise OllamaUnavailableError("llm down")
     ctx5, _ = mk(tmp_path / "dn", scorer=lambda q, texts: [9.0] * len(texts)); ctx5.generate = down
     assert explain(req(), ctx5).answer_source == "digest"                                             # LLM down + relevant evidence still answers
+
+
+def test_renamed_category_stands_in_when_the_old_label_is_gone(tmp_path):
+    from nifty_analyser.documents.index import CategoryRouter
+    r = CategoryRouter(["Financial Result Updates", "Outcome of Board Meeting", "Credit Rating"], Emb())
+    q = "financial result updates"
+    assert r.route(q, top_n=1) == ["Financial Result Updates"]
+    assert r.route(q, top_n=1, allowed={"Outcome of Board Meeting", "Credit Rating"}) == ["Outcome of Board Meeting"]
+    assert r.route(q, top_n=1, allowed={"Financial Result Updates", "Outcome of Board Meeting"}) == ["Financial Result Updates"]
+
+
+def test_latest_results_question_is_not_answered_from_years_old_filings(tmp_path):
+    days = ["2023-01-10", "2023-04-10", "2023-07-10", "2026-04-10"]
+    d = pd.DataFrame({"doc_id": ["old1", "old2", "old3", "new"], "text": ["financial results for the period ended"] * 4,
+                      "available_time": [pd.Timestamp(x, tz=TZ) for x in days], "instrument_id": "NSE:TCS",
+                      "category": ["Financial Result Updates"] * 3 + ["Outcome of Board Meeting"], "source_id": "s"})
+    ix = VectorIndex(tmp_path / "ix", Emb()); ix.add(d)
+    ctx = DocsContext(d, ix, AuditLog(tmp_path / "a.jsonl"), now=lambda: NOW)
+    found = lambda q: {e["doc_id"] for e in evidence(EvidenceRequest(query=q, instrument_id="NSE:TCS"), ctx).pack["evidence_items"]}
+    assert found("which period did the last results cover") == {"new"}
+    assert "old1" in found("results for FY23")                       # a named year still searches the past
+    assert "old1" in found("any merger announced")                   # not a yearly filing: nothing is cut off
+    ctx.now = lambda: pd.Timestamp("2028-01-01", tz=TZ)
+    assert "new" in found("latest results")                          # nothing recent at all: fall back to everything
