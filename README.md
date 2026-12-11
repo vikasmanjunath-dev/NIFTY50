@@ -813,7 +813,7 @@ order if the reranker is down). Same guarantees as `/v3/analyse` (future `as_of`
 
 A company question about something filed at least yearly (results, dividend, record date, board meeting) that names no year searches only the last 400 days,
 and the retired NSE label "Financial Result Updates" is routed to "Outcome of Board Meeting" (2026-12-11). Without this the newest results filing was in the
-top 5 for 0 of 54 companies; with it, 46 (41 ranked first). Newest dividend record date: 7 of 16 before, 16 of 16 after.
+top 5 for 0 of 50 companies; with it, all 50 (45 ranked first). Newest dividend record date: 7 of 16 before, 16 of 16 after.
 
 ## `/v3/explain` (2026-11-25)
 `python3 scripts/serve.py --evidence --explain` adds `POST /v3/explain` (same request as `/v3/evidence`): the local LLM answers only from the retrieved evidence, then guardrails
