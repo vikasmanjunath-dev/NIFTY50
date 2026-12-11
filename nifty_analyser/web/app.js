@@ -520,7 +520,7 @@ const outcomes = { OK: "Answer checked against the filings below", ABSTAIN: "The
   EMPTY: "No matching filings", REFUSED: "This company is not covered" };
 
 const ASK_OFF = "Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).";
-const ASK_EXAMPLES = ["What is the latest dividend record date?", "Which period did the last results cover?", "Is a board meeting announced?"];
+const ASK_EXAMPLES = ["What is the latest dividend record date?", "Which period did the last results cover?", "How much was the last dividend declared?"];
 
 async function ask() {
   const data = await get("/api/overview");
