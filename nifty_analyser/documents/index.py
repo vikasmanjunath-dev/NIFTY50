@@ -21,6 +21,8 @@ from nifty_analyser.documents.retrieval import BM25Index, reciprocal_rank_fusion
 AUTO_BM25_WEIGHT_UNFILTERED = 0.0     # whole corpus: BM25 hurts at scale -> dense-only ranking
 AUTO_BM25_WEIGHT_FILTERED = 1.0       # classic RRF: on content-judged topical queries w=1 beat w=16 by +0.056 +/- 0.028 nDCG@5 (reports/judged_eval.json); w=16 was tuned on literal ticker+category queries and does not transfer
 OLLAMA_EMBED_BATCH_URL = "http://localhost:11434/api/embed"
+# NSE stopped using these labels in early 2025; results filings now arrive under the newer one.
+RENAMED_CATEGORIES = {"Financial Result Updates": "Outcome of Board Meeting", "Financial Results Updates": "Outcome of Board Meeting"}
 
 
 def _h(text: str, model: str = EMBEDDING_MODEL) -> str:
@@ -127,10 +129,14 @@ class CategoryRouter:
         E = np.asarray(embed_batch(self.categories), dtype=np.float32)
         self.E = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-10)
 
-    def route(self, query: str, top_n: int = 2, min_sim: float = 0.0, query_vec: np.ndarray | None = None) -> list[str]:
+    def route(self, query: str, top_n: int = 2, min_sim: float = 0.0, query_vec: np.ndarray | None = None, allowed: set[str] | None = None) -> list[str]:
+        """``allowed``: the labels carried by the filings being searched. Others are skipped, and a renamed label stands for its successor."""
         q = np.asarray(query_vec if query_vec is not None else self.embed_batch([query])[0], dtype=np.float32); q = q / (np.linalg.norm(q) + 1e-10)
         sims = self.E @ q
-        return [self.categories[i] for i in np.argsort(-sims)[:top_n] if sims[i] >= min_sim]
+        ranked = [self.categories[i] for i in np.argsort(-sims) if sims[i] >= min_sim]
+        if allowed is not None:
+            ranked = [c for c in dict.fromkeys(x for r in ranked for x in (r, RENAMED_CATEGORIES.get(r))) if c in allowed]
+        return ranked[:top_n]
 
 
 def hybrid_retrieve_indexed(query: str, documents: pd.DataFrame, as_of: pd.Timestamp, index: VectorIndex, top_k: int = 8,
@@ -158,7 +164,7 @@ def hybrid_retrieve_indexed(query: str, documents: pd.DataFrame, as_of: pd.Times
 def retrieve(query: str, documents: pd.DataFrame, as_of: pd.Timestamp, index: VectorIndex, top_k: int = 8, instrument_id: str | None = None,
              scorer: Callable[[str, list[str]], list[float]] | None = None, rerank_depth: int = 20, bm25_weight: float | None = None,
              recency_weight: float = 0.0, recency_pool: int = 20, router: "CategoryRouter | None" = None, route_top_n: int = 2, route_weight: float = 1.0,
-             route_min_sim: float = 0.0) -> pd.DataFrame:
+             route_min_sim: float = 0.0, route_allowed: set[str] | None = None) -> pd.DataFrame:
     """Production entry point: indexed hybrid retrieval, optionally followed by LLM reranking of the top ``rerank_depth``
     candidates (``scorer`` given). The result feeds ``evidence.build_evidence_pack`` unchanged."""
     if instrument_id:           # the instrument is already enforced by the filter; its ticker in the text only adds noise
@@ -175,7 +181,7 @@ def retrieve(query: str, documents: pd.DataFrame, as_of: pd.Timestamp, index: Ve
     cand = hybrid_retrieve_indexed(query, documents, as_of, index, top_k=max(top_k, rerank_depth, recency_pool if use_rec else 0) if (scorer or use_rec) else top_k,
                                    instrument_id=instrument_id, bm25_weight=bm25_weight)
     if router is not None and not cand.empty:   # category routing: fuse the normal candidate list with a search restricted to the routed categories
-        routed = router.route(query, route_top_n, route_min_sim)
+        routed = router.route(query, route_top_n, route_min_sim, **({} if route_allowed is None else {"allowed": route_allowed}))
         sub = documents[documents["category"].isin(routed)] if routed and "category" in documents else documents.iloc[0:0]
         if not sub.empty:
             depth = max(top_k, rerank_depth, recency_pool if use_rec else 0, 20)
