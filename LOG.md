@@ -82,3 +82,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-11 B-58 fixed: Ask returned years-old results filings as the latest. Newest results filing in top 5: 0/54 before, 46/54 after; record date 7/16 before, 16/16 after; 489 tests
 - 2026-12-11 B-58 correction: the 8 "misses" were newspaper notices counted as results filings; against results filings newest is in top 5 for 50/50 (45 first)
 - 2026-12-11 B-59 fixed (insurer results label); assumption: stay on main (single-branch rule)
+- 2026-12-11 assumption: *.textClipping ignored (file kept) so the daily publish is not blocked by it
+- 2026-12-11 B-60 fixed; Ask samples checked through the local model on 3 companies; 490 tests
