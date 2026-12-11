@@ -84,3 +84,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-11 B-59 fixed (insurer results label); assumption: stay on main (single-branch rule)
 - 2026-12-11 assumption: *.textClipping ignored (file kept) so the daily publish is not blocked by it
 - 2026-12-11 B-60 fixed; Ask samples checked through the local model on 3 companies; 490 tests
+- 2026-12-11 B-61 fixed; both stocks refreshed to 11 Dec by hand (the 11 Dec forecast, already recorded with 48 names, left as it is); 490 tests
