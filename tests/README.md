@@ -30,7 +30,7 @@
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
-| [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 9 |
+| [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
