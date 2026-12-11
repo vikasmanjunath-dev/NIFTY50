@@ -89,9 +89,22 @@ def test_price_backfill_exits_nonzero_when_any_instrument_fails(monkeypatch):
 
     script = str(Path(__file__).resolve().parents[1] / "scripts" / "backfill_bars.py")
     monkeypatch.setattr(ingest, "ingest_instrument", fake)
+    waits = []
+    monkeypatch.setattr("time.sleep", waits.append)
     with pytest.raises(SystemExit) as stop:
         runpy.run_path(script, run_name="__main__")
-    assert "NSE:INFY" in str(stop.value)
+    assert "NSE:INFY" in str(stop.value) and waits == [60]
+
+    refused = []
+
+    def once(inst, start):  # refuses INFY on the first try only
+        if inst.instrument_id == "NSE:INFY" and not refused:
+            refused.append(1)
+            raise RuntimeError("no price data found")
+        return pd.DataFrame({"event_time": pd.to_datetime(["2026-01-02"]), "quality_flag": ["PASS"]})
+
+    monkeypatch.setattr(ingest, "ingest_instrument", once)
+    runpy.run_path(script, run_name="__main__")  # no SystemExit: the retry got it
 
 
 @pytest.mark.parametrize("broken", ["paper_trade.py", "build_serving_artifacts.py", "paper_ledger", "macro"])
