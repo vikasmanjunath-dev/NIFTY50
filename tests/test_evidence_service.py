@@ -197,6 +197,8 @@ def test_latest_results_question_is_not_answered_from_years_old_filings(tmp_path
     ctx = DocsContext(d, ix, AuditLog(tmp_path / "a.jsonl"), now=lambda: NOW)
     found = lambda q: {e["doc_id"] for e in evidence(EvidenceRequest(query=q, instrument_id="NSE:TCS"), ctx).pack["evidence_items"]}
     assert found("which period did the last results cover") == {"new"}
+    everyone = evidence(EvidenceRequest(query="which period did the last results cover"), ctx)        # "All companies" too
+    assert {e["doc_id"] for e in everyone.pack["evidence_items"]} == {"new"}
     assert "old1" in found("results for FY23")                       # a named year still searches the past
     assert "old1" in found("any merger announced")                   # not a yearly filing: nothing is cut off
     ctx.now = lambda: pd.Timestamp("2028-01-01", tz=TZ)
