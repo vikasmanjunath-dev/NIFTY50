@@ -109,9 +109,11 @@ def evidence(req: EvidenceRequest, ctx: DocsContext) -> EvidenceResponse:
         # default: no explicit time reference => 'as of now' semantics => freshest information wins (prefer_recent=False/True override)
         rw = RECENCY_WEIGHT if (req.prefer_recent or (req.prefer_recent is None and (LATEST_RE.search(req.query) or (RECENCY_DEFAULT_ON and not explicit and req.instrument_id is not None)))) else 0.0
         kw["recency_weight"] = rw
-        if rw and anchor is None and req.instrument_id and PERIODIC_RE.search(req.query) and not NAMES_YEAR_RE.search(req.query):
+        if rw and anchor is None and PERIODIC_RE.search(req.query) and not NAMES_YEAR_RE.search(req.query):
             age = as_of - docs["available_time"]
-            recent = docs[(docs["instrument_id"] == req.instrument_id) & (age >= pd.Timedelta(0)) & (age < pd.Timedelta(days=PERIODIC_WINDOW_DAYS))]
+            recent = docs[(age >= pd.Timedelta(0)) & (age < pd.Timedelta(days=PERIODIC_WINDOW_DAYS))]
+            if req.instrument_id:
+                recent = recent[recent["instrument_id"] == req.instrument_id]
             if not recent.empty:                      # nothing that recent: search everything, as before
                 docs = kw["documents"] = recent
                 if "category" in recent:
