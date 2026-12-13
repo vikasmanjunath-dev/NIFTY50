@@ -558,7 +558,8 @@ async function ask() {
   // Say it is off before anyone types: the route answers 404 when the server was started without it.
   const off = await fetch("/v3/explain").then((r) => r.status === 404, () => false);
   if (off) { button.disabled = question.disabled = who.disabled = true; out.replaceChildren(card(ASK_OFF, " The ", h("a", { href: "#/filings" }, "Filings search"), " works without it.")); }
-  const examples = off ? "" : h("div", { class: "controls" }, ASK_EXAMPLES.map((text) => h("button", { type: "button", onclick: () => { question.value = text; question.focus(); } }, text)));
+  const examples = off ? "" : h("div", { class: "controls" }, ASK_EXAMPLES.map((text) => h("button", { type: "button", onclick: () => { question.value = text; (who.value ? question : who).focus(); } }, text)),
+    h("span", { class: "dim" }, "These examples are about one company: choose it first."));
   return [...header("Ask", "Questions answered only from company filings, by a model running on this computer"), form, examples, out,
     h("footer", {}, "Checks confirm the answer is supported by the filings shown; they cannot guarantee it is complete. Read the source before acting.")];
 }
