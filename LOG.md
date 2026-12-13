@@ -87,3 +87,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-11 B-61 fixed; both stocks refreshed to 11 Dec by hand (the 11 Dec forecast, already recorded with 48 names, left as it is); 490 tests
 - 2026-12-11 status: done T-061..T-064 (B-58..B-61), 490 tests, 59 routes ok; in progress: none; blocked: X-01..X-03 (owner); bugs open: none known; next: T-009 forecast dates (calendar), then T-011
 - 2026-12-13 B-62 fixed (Ask, All companies); 490 tests; page seen
+- 2026-12-13 audit: live site still serves data to 8 Dec (local 11 Dec); no local scheduled publish task found. Publishing waits for the owner
