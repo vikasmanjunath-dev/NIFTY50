@@ -639,6 +639,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-062 | M6 | Insurer results filed as board outcomes are read (B-59) | bug | P2 | 1 | ✅ | — | unit test; backfill not rerun, real PDFs not parsed | KR3.2 |
 | T-063 | M6 | Ask sample questions all answerable from filings (B-60) | bug | P2 | 1 | ✅ | — | checked through the local model; page seen | KR3.2 |
 | T-064 | M4 | Retry tickers the vendor refuses during a refresh (B-61) | bug | P1 | 1 | ✅ | — | unit test; both Adani stocks now at 11 Dec | KR2.1 |
+| T-065 | M6 | Ask with All companies uses recent filings (B-62) | bug | P1 | 1 | ✅ | — | returned dates within 400 days; page seen | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
