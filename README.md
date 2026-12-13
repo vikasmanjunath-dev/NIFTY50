@@ -811,7 +811,7 @@ vanishes when sector bets are removed — the faint ranking signal is mostly sec
 point-in-time, audited retrieval of company announcements as a citable evidence pack, with graceful degradation (BM25-only if the embedder is down, first-stage
 order if the reranker is down). Same guarantees as `/v3/analyse` (future `as_of` rejected, unknown instrument refused, every call in the hash-chained audit log).
 
-A company question about something filed at least yearly (results, dividend, record date, board meeting) that names no year searches only the last 400 days,
+A question about something filed at least yearly (results, dividend, record date, board meeting) that names no year searches only the last 400 days,
 and the retired NSE label "Financial Result Updates" is routed to "Outcome of Board Meeting" (2026-12-11). Without this the newest results filing was in the
 top 5 for 0 of 50 companies; with it, all 50 (45 ranked first). Newest dividend record date: 7 of 16 before, 16 of 16 after.
 
