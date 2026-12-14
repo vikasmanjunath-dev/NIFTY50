@@ -1,4 +1,8 @@
 """Figures shown about a company: growth is by date, losses give no percentage, unpublished rows are invisible."""
+import shutil
+import subprocess
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -35,3 +39,28 @@ def test_delivery_and_flows_use_only_published_rows():
     flows = pd.DataFrame({"event_time": days, "available_time": days, "quality_flag": "PASS", "net_investment_cr": 2.0})
     assert flow_summary({"Foreign": flows, "Domestic": None}, NOW) == [
         {"who": "Foreign", "date": str(days[-1].date()), "latest": 2.0, "sum": 40.0, "days": 20}]
+
+
+def test_no_growth_across_bases_no_empty_templates_and_stale_data_is_named():
+    from nifty_analyser.ops.company import behind_on_results
+    group = _results(("2025-09-30", "2025-10-10", 100.0, 5.0), ("2026-09-30", "2026-10-15", 150.0, 9.0))
+    group["consolidated"] = ["Non-Consolidated", "Consolidated"]
+    empty = _results(("2026-06-30", "2026-07-10", 0.0, 0.0))
+    table = results_table([(group, 1.0), (empty, 1.0)], NOW)
+    newest = quarter_history(table, "NSE:TCS")[0]
+    assert newest["revenue_yoy"] is None and newest["basis"] == "Consolidated" and len(table) == 2
+    assert behind_on_results(table, NOW) == {}
+    assert behind_on_results(table, ist("2027-03-01")) == {"NSE:TCS": "2026-09-30"}
+    old_flows = pd.DataFrame({"event_time": [ist("2026-09-01")], "available_time": [ist("2026-09-02")],
+                              "quality_flag": ["PASS"], "net_investment_cr": [1.0]})
+    assert flow_summary({"Foreign": old_flows}, NOW) == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_money_and_percentages_read_correctly_when_negative_or_zero():
+    source = (Path(__file__).resolve().parents[1] / "nifty_analyser/web/company.js").read_text()
+    body = source[source.index("const sign ="): source.index("const basisText")].replace("export ", "")
+    script = 'const pct = (v) => `${(v * 100).toFixed(1)}%`;\n' + body + (
+        "console.log([crore(-1.2e9), crore(-1), signed(-0.019), signed(0.05), signed(0), perShare(-3.2), flowText(-0.2), flowText(12.4)].join('|'))")
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "−₹120 cr|₹0 cr|−1.9%|+5.0%|0.0%|−₹3.2|₹0 cr|+₹12 cr"

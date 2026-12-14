@@ -5,6 +5,11 @@ from __future__ import annotations
 import pandas as pd
 
 
+COLUMNS = ["instrument_id", "event_time", "available_time", "revenue", "profit", "eps_basic", "basis"]
+STALE_QUARTER_DAYS = 140      # the next quarter's results are due well inside this
+STALE_FLOW_DAYS = 10
+
+
 def _date(value) -> str:
     return str(pd.Timestamp(value).date())
 
@@ -26,12 +31,14 @@ def results_table(frames: list[tuple[pd.DataFrame | None, float]], now: pd.Times
     for frame, unit in frames:
         if frame is None or frame.empty:
             continue
-        part = frame[(frame.quality_flag != "FAIL") & (frame.available_time <= now)][
-            ["instrument_id", "event_time", "available_time", "revenue", "profit", "eps_basic"]].copy()
+        part = frame[(frame.quality_flag != "FAIL") & (frame.available_time <= now)].copy()
+        part["basis"] = part["consolidated"] if "consolidated" in part else "Non-Consolidated"   # insurer PDFs
+        part = part[COLUMNS]
+        part = part[~((part.revenue == 0) & (part.profit == 0))].copy()     # an empty template, not a result
         part[["revenue", "profit"]] = part[["revenue", "profit"]].astype(float) * unit
         parts.append(part)
     if not parts:
-        return pd.DataFrame(columns=["instrument_id", "event_time", "available_time", "revenue", "profit", "eps_basic"])
+        return pd.DataFrame(columns=COLUMNS)
     out = pd.concat(parts, ignore_index=True).sort_values(["instrument_id", "event_time", "available_time"])
     return out.drop_duplicates(["instrument_id", "event_time"], keep="first").reset_index(drop=True)
 
@@ -44,11 +51,19 @@ def quarter_history(table: pd.DataFrame, instrument_id: str, quarters: int = 6) 
     for r in list(mine.itertuples())[::-1][:quarters]:
         year_ago = by_quarter.get(_date(pd.Timestamp(r.event_time) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0)))
         row = {"quarter": _date(r.event_time), "filed": _date(r.available_time), "revenue": _number(r.revenue),
-               "profit": _number(r.profit), "eps": _number(r.eps_basic)}
+               "profit": _number(r.profit), "eps": _number(r.eps_basic), "basis": r.basis}
+        if year_ago is not None and year_ago.basis != r.basis:     # company alone against group is not growth
+            year_ago = None
         for key, column in (("revenue_yoy", "revenue"), ("profit_yoy", "profit")):
             row[key] = _growth(row[column], _number(getattr(year_ago, column)) if year_ago is not None else None)
         out.append(row)
     return out
+
+
+def behind_on_results(table: pd.DataFrame, now: pd.Timestamp) -> dict[str, str]:
+    """Companies whose newest quarter on file is old enough that a later one should have been filed."""
+    newest = table.groupby("instrument_id").event_time.max()
+    return {iid: _date(end) for iid, end in newest.items() if (now - end).days > STALE_QUARTER_DAYS}
 
 
 def reported_recently(table: pd.DataFrame, ids: set, now: pd.Timestamp, days: int = 7) -> list[dict]:
@@ -81,7 +96,7 @@ def flow_summary(frames: dict[str, pd.DataFrame | None], now: pd.Timestamp) -> l
         if frame is None:
             continue
         rows = frame[(frame.quality_flag != "FAIL") & (frame.available_time <= now)].sort_values("event_time")
-        if rows.empty:
+        if rows.empty or now - rows.event_time.iloc[-1] > pd.Timedelta(days=STALE_FLOW_DAYS):
             continue
         last = rows.tail(20).net_investment_cr.astype(float)
         out.append({"who": who, "date": _date(rows.event_time.iloc[-1]), "latest": round(float(last.iloc[-1]), 1),
