@@ -52,5 +52,9 @@ def test_a_session_the_vendor_drops_later_is_kept_on_the_new_basis(tmp_path):
     new = bars(50.0, 51.0, 52.0, 53.0, start="2026-01-01").assign(quality_flag="PASS").drop(index=[2])  # halved basis, day 3 gone
     out = keep_dropped_sessions(new.reset_index(drop=True), path)
     assert list(out.close) == [50.0, 51.0, 52.0, 53.0] and str(out.event_time.dtype).startswith("datetime64")
+    blank = bars(50.0, 51.0, 52.0, 53.0, start="2026-01-01").assign(quality_flag="PASS")
+    blank.loc[2, ["open", "high", "low", "close"]], blank.loc[2, "quality_flag"] = float("nan"), "FAIL"
+    out = keep_dropped_sessions(blank, path)
+    assert list(out.close) == [50.0, 51.0, 52.0, 53.0] and list(out.quality_flag) == ["PASS"] * 4
     old_only = bars(*[1.0] * 3, start="2026-03-01").assign(quality_flag="PASS")
     assert len(keep_dropped_sessions(old_only, path)) == 3          # saved bars far older than the window are not revived

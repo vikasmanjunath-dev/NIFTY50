@@ -30,7 +30,7 @@ def add_missing_sessions(frame: pd.DataFrame, instrument_id: str, path=None) -> 
     added = []
     for r in extra[extra.instrument_id == instrument_id].itertuples():
         anchor = frame.close[days == r.anchor_day]
-        if r.day in set(days) or anchor.empty:
+        if r.day in set(days[frame.close.notna()]) or anchor.empty:
             continue
         factor = anchor.iloc[0] / r.anchor_close
         shares = factor if factor < 0.8 else 1.0                      # a split or bonus since; dividends leave volume alone
@@ -47,6 +47,7 @@ def add_missing_sessions(frame: pd.DataFrame, instrument_id: str, path=None) -> 
         else:
             new = new.drop(columns=c)
     new = new.reindex(columns=frame.columns)
+    frame = frame[~days.isin(new.event_time.dt.strftime("%Y-%m-%d"))]          # its blank bar, if it served one
     return pd.concat([frame, new], ignore_index=True).sort_values("event_time").reset_index(drop=True)
 
 
@@ -58,11 +59,12 @@ def keep_dropped_sessions(new: pd.DataFrame, path, window_days: int = 20) -> pd.
     old = pd.read_parquet(path)
     day = lambda f: pd.to_datetime(f.event_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
     old_days, new_days = day(old), day(new)
+    served = new.close.notna()
     floor = str((pd.Timestamp(new_days.max()) - pd.Timedelta(days=window_days)).date())
-    lost = old[(old_days >= floor) & ~old_days.isin(set(new_days)) & (old.quality_flag == "PASS")]
+    lost = old[(old_days >= floor) & ~old_days.isin(set(new_days[served])) & (old.quality_flag == "PASS")]
     rows = []
     for i, row in lost.iterrows():
-        before = new_days[(new_days < old_days[i]) & new_days.isin(set(old_days))]
+        before = new_days[served & (new_days < old_days[i]) & new_days.isin(set(old_days[old.close.notna()]))]
         if before.empty:
             continue
         factor = new.close[new_days == before.max()].iloc[0] / old.close[old_days == before.max()].iloc[0]
@@ -76,6 +78,7 @@ def keep_dropped_sessions(new: pd.DataFrame, path, window_days: int = 20) -> pd.
     for c in ("event_time", "available_time"):
         if c in new:
             back[c] = pd.to_datetime(back[c], utc=True).astype(pd.DatetimeTZDtype("ns", new.event_time.dt.tz))
+    new = new[~new_days.isin(set(old_days[lost.index]))]
     return pd.concat([new, back.astype({c: new[c].dtype for c in ("open", "high", "low", "close")})],
                      ignore_index=True).sort_values("event_time").reset_index(drop=True)
 
