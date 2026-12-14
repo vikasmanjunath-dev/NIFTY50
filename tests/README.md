@@ -7,6 +7,7 @@
 |---|---|
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_chunking.py](test_chunking.py) | 6 |
+| [test_company.py](test_company.py) | 2 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
 | [test_corrections.py](test_corrections.py) | 5 |
 | [test_day_range.py](test_day_range.py) | 3 |
@@ -22,11 +23,11 @@
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
 | [test_evidence_service.py](test_evidence_service.py) | 15 |
-| [test_export_static.py](test_export_static.py) | 3 |
+| [test_export_static.py](test_export_static.py) | 4 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
-| [test_fundamentals.py](test_fundamentals.py) | 12 |
+| [test_fundamentals.py](test_fundamentals.py) | 15 |
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
@@ -43,6 +44,7 @@
 | [test_planning.py](test_planning.py) | 2 |
 | [test_preopen.py](test_preopen.py) | 3 |
 | [test_publish_guard.py](test_publish_guard.py) | 4 |
+| [test_refresh_inputs.py](test_refresh_inputs.py) | 2 |
 | [test_reload.py](test_reload.py) | 2 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
@@ -59,4 +61,4 @@
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
-| [test_web.py](test_web.py) | 54 |
+| [test_web.py](test_web.py) | 55 |

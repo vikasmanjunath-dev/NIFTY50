@@ -7,6 +7,7 @@ Serving, audit, kill switch, ledgers and web data.
 |---|---|
 | [api.py](api.py) | FastAPI app for the v3 contract. |
 | [audit.py](audit.py) | Append-only, hash-chained audit log (Blueprint §5.6). |
+| [company.py](company.py) | Figures the pages show about a company and the market: quarterly results, delivery share, institution flows. |
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
