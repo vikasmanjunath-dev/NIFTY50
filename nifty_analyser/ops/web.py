@@ -351,7 +351,9 @@ class WebData:
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
-        out["results"] = company.quarter_history(self.results(), iid)
+        table = self.results()
+        out["results"] = company.quarter_history(table, iid)
+        out["results_old"] = iid in company.behind_on_results(table, self.ctx.now_fn())
         out["delivery"] = company.delivery_summary(self._parquet("delivery_nifty50.parquet"), iid, self.ctx.now_fn())
         meetings = self._parquet("board_meetings.parquet")
         if meetings is not None:
@@ -483,7 +485,7 @@ class WebData:
             newest = pd.to_datetime(frame[column], utc=True).max().tz_convert("Asia/Kolkata").date()
             out.append({"source": label, "newest": str(newest), "age_days": (today - newest).days, "limit_days": limit,
                         "late": (today - newest).days > limit, "refresh_with": how})
-        return out + self.lagging_stocks(today)
+        return out + self.lagging_stocks(today) + self.lagging_results()
 
     def lagging_stocks(self, today: date) -> list[dict]:
         """The index can be current while the vendor is late for some stocks (B-45): name those."""
@@ -499,6 +501,17 @@ class WebData:
         behind = sorted(i.split(":")[-1] for i, d in newest.items() if d < last)
         return [{"source": "Each stock's prices", "newest": str(last), "age_days": (today - last).days, "limit_days": 4,
                  "late": bool(behind) or (today - last).days > 4, "behind": behind, "refresh_with": "daily refresh"}]
+
+    def lagging_results(self) -> list[dict]:
+        """One company filing keeps the results file looking fresh: name the ones that have fallen behind."""
+        table = self.results()
+        if table.empty:
+            return []
+        now = self.ctx.now_fn()
+        behind = sorted(i.split(":")[-1] for i in company.behind_on_results(table, now))
+        newest = table.event_time.max().date()
+        return [{"source": "Each company's results", "newest": str(newest), "age_days": (now.date() - newest).days,
+                 "limit_days": company.STALE_QUARTER_DAYS, "late": bool(behind), "behind": behind, "refresh_with": "daily refresh"}]
 
     def missed(self) -> list[str]:
         index = self._parquet("NSE_NIFTY50_INDEX.parquet")
