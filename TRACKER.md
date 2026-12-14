@@ -683,10 +683,10 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-106 | M9 | Rebuild direction features on the corrected data | data | P1 | 1 | ✅ | — | build succeeds | KR2.1 |
 | T-107 | M9 | Tests, smoke, browser sweep, docs and tracker | quality | P1 | 1 | ✅ | — | 506 tests, 61 routes, 50 stock pages at 375 px | KR2.1 |
 | T-108 | M9 | One row per company and quarter; year-on-year features matched by date | bug | P1 | 1 | ✅ | — | 3 duplicated quarters removed; test | KR3.2 |
-| T-109 | M9 | Re-check stored quarters back to 2019 against the filings | quality | P0 | 1 | ⬜ | — | findings listed and corrected | KR5.2 |
+| T-109 | M9 | Re-check stored quarters back to 2019 against the filings | quality | P0 | 1 | ✅ | — | 38 quarters corrected (B-66); 6 cannot be re-derived and are unchanged | KR5.2 |
 | T-110 | M9 | Compare profit with a second provider for every company | quality | P1 | 1 | ✅ | — | 282 of 288 quarters agree; all 6 differences: ours equals the filing | KR5.2 |
 | T-111 | M9 | The comparison skips companies the provider states in another currency | bug | P2 | 1 | ✅ | — | Infosys skipped (USD); test | KR5.2 |
-| T-112 | M9 | Verifier lists quarters a company later restated (report only) | quality | P2 | 1 | ⬜ | — | listed by a run | KR5.2 |
+| T-112 | M9 | Verifier lists quarters a company later restated (report only) | quality | P2 | 1 | ✅ | — | --restated option | KR5.2 |
 | T-113 | M9 | Public copy: institution flows disappear once old | bug | P1 | 1 | ✅ | — | node test; seen with the clock moved 200 days | KR5.1 |
 | T-114 | M9 | Public copy: the last-7-days list ages out | bug | P1 | 1 | ✅ | — | node test; seen | KR5.1 |
 | T-115 | M9 | Public copy: stock page says when its quarter has become old | bug | P2 | 1 | ✅ | — | node test; seen | KR5.1 |
@@ -698,9 +698,9 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-121 | M9 | Check every stored foreign-flow day against NSDL | quality | P1 | 1 | ✅ | — | 1436 days equal | KR5.2 |
 | T-122 | M9 | Check delivery for all companies on more sample days | quality | P1 | 1 | ✅ | — | 2289 values on 40 days equal | KR5.2 |
 | T-123 | M9 | Measure page speed and transfer size | perf | P3 | 1 | ✅ | — | API 17-86 ms; app.js 20 KB compressed; no change needed | KR2.1 |
-| T-124 | M9 | Rebuild features if older figures change | data | P1 | 1 | ⬜ | — | build succeeds | KR2.1 |
+| T-124 | M9 | Rebuild features if older figures change | data | P1 | 1 | ✅ | — | live forecasts do not use these figures; research comparison re-run | KR2.1 |
 | T-125 | M9 | See the public copy of the new screens in the browser | quality | P1 | 1 | ✅ | — | public copy seen at 375 px | KR5.1 |
-| T-126 | M9 | Tests, smoke, docs, tracker | quality | P1 | 1 | ⬜ | — | all green | KR2.1 |
+| T-126 | M9 | Tests, smoke, docs, tracker | quality | P1 | 1 | ✅ | — | tests green; docs and tracker updated | KR2.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
