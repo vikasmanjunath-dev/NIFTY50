@@ -42,3 +42,9 @@ def test_public_copy_has_404_robots_and_share_tags(tmp_path):
     assert 'href="/"' in (tmp_path / "404.html").read_text()
     assert (tmp_path / "robots.txt").read_text().startswith("User-agent")
     assert f'rel="canonical" href="{SITE}/"' in HEAD_TAGS
+
+
+def test_small_filings_file_holds_at_least_what_the_shim_asks_of_it():
+    from export_static import RECENT_PER_COMPANY, ROOT
+    shim = (ROOT / "scripts" / "static_shim.js").read_text()
+    assert f'<= {RECENT_PER_COMPANY};' in shim and 'read("filings_recent")' in shim

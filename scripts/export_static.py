@@ -84,6 +84,9 @@ HEAD_TAGS = (f'<link rel="canonical" href="{SITE}/">\n<meta property="og:url" co
              '<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary">\n')
 
 
+RECENT_PER_COMPANY = 10
+
+
 def public_extras(out: Path) -> None:
     """Pages only a public site needs: a plain 404 and a robots file."""
     (out / "404.html").write_text(
@@ -129,6 +132,9 @@ def main():
     # newest 100 filings per company, so company filters keep working
     filings = [f for iid in ids for f in data.filings(instrument=iid, limit=100)]
     save("filings", sorted(filings, key=lambda f: f["date"], reverse=True))
+    # Today only asks for the few newest of the watched companies: a small file spares that visit the large one.
+    recent = [f for iid in ids for f in data.filings(instrument=iid, limit=RECENT_PER_COMPANY)]
+    save("filings_recent", sorted(recent, key=lambda f: f["date"], reverse=True))
 
     returns = {}
     for iid in ids:

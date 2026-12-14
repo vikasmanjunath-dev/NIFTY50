@@ -73,8 +73,11 @@
     const path = decodeURIComponent(url.pathname.slice(5)), q = url.searchParams;
     if (path === "portfolio") return portfolio(await read("portfolio"), q);
     if (path === "filings") {
-      let docs = await filings();
-      const category = q.get("category"), ids = q.get("instrument")?.split(",").map((i) => i.split(":").pop());
+      const category = q.get("category");
+      // the newest few (at most 10 per company are kept) need no search, so no large download
+      const few = !q.get("q") && !category && Number(q.get("limit") || 30) <= 10;
+      let docs = await (few ? read("filings_recent") : filings());
+      const ids = q.get("instrument")?.split(",").map((i) => i.split(":").pop());
       if (category) docs = docs.filter((d) => d.category === category);
       if (ids) docs = docs.filter((d) => ids.includes((d.id || d.symbol).split(":").pop()));
       for (const word of (q.get("q") || "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6))
