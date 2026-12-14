@@ -43,7 +43,7 @@
 | [test_paper.py](test_paper.py) | 6 |
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 2 |
-| [test_preopen.py](test_preopen.py) | 3 |
+| [test_preopen.py](test_preopen.py) | 4 |
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |

@@ -701,6 +701,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-124 | M9 | Rebuild features if older figures change | data | P1 | 1 | ✅ | — | ablation re-run on corrected and old data (AUC_PLAN.md) | KR2.1 |
 | T-125 | M9 | See the public copy of the new screens in the browser | quality | P1 | 1 | ✅ | — | public copy seen at 375 px | KR5.1 |
 | T-126 | M9 | Tests, smoke, docs, tracker | quality | P1 | 1 | ✅ | — | tests green; docs and tracker updated | KR2.1 |
+| T-127 | M7 | Keep the Mac awake while the pre-open list is built (B-69) | bug | P1 | 1 | ✅ | T-057 | test passes; next mornings' lists stamped before 09:00 | KR4.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -754,3 +755,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-11: B-58 fixed: Ask returned years-old results filings as the latest. Newest results filing in top 5: 0/54 before, 46/54 after; record date 7/16 before, 16/16 after; 489 tests.
 - 2026-12-14: T-066 to T-087: results, delivery and flows current again (B-63); company cards; public-copy extras; accessibility and phone sweeps.
 - 2026-12-14: T-088 to T-108: accuracy audit of the company figures; two wrong quarters and several display and safety defects fixed (B-65).
+- 2026-12-15 T-127 B-69: pre-open run holds off idle sleep. Not yet seen on a live morning.

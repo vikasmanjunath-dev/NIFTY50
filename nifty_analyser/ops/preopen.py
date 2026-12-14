@@ -1,5 +1,7 @@
 """What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session,
 each stock's own record of large opening gaps after similar US sessions, and its next-day range band. Never a direction."""
+import shutil
+import subprocess
 import time
 
 import numpy as np
@@ -20,6 +22,13 @@ def retry(fetch, tries: int = 4, wait: int = 240, sleep=time.sleep):
             if attempt == tries - 1:
                 raise
             sleep(wait)
+
+
+def keep_awake(pid: int, which=shutil.which, run=subprocess.Popen):
+    """A sleeping Mac pauses the retry waits, so a list could arrive after the open (B-69). Holds off idle sleep until `pid` exits."""
+    tool = which("caffeinate")
+    if tool:
+        run([tool, "-i", "-w", str(pid)])
 
 
 def us_state(spx: pd.DataFrame, as_of: pd.Timestamp) -> dict | None:

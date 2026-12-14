@@ -1,5 +1,6 @@
 """Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.data.timestamps import drop_unfinished
 from nifty_analyser.features.volatility_global import stamp
-from nifty_analyser.ops.preopen import build, gap_history, retry
+from nifty_analyser.ops.preopen import build, gap_history, keep_awake, retry
 from nifty_analyser.ops.vol_forecast import load_meetings
 
 
@@ -23,6 +24,7 @@ def main():
     if now.weekday() >= 5:
         print("weekend: no session today")   # exchange holidays are not detected
         return
+    keep_awake(os.getpid())
     spx = drop_unfinished(stamp(retry(lambda: fetch("^GSPC", "2008-01-01")), "spx"), now)
     bars = load_universe_bars()
     old = DATA_RAW_DIR / "history" / "bars.parquet"

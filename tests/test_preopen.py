@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from nifty_analyser.ops.preopen import build, gap_history, retry
+from nifty_analyser.ops.preopen import build, gap_history, keep_awake, retry
 
 ist = lambda s: pd.Timestamp(s, tz="Asia/Kolkata")
 
@@ -53,3 +53,11 @@ def test_a_failed_us_download_is_retried():
     assert retry(flaky, sleep=waits.append) == "ok" and waits == [240, 240]
     with pytest.raises(RuntimeError):
         retry(lambda: (_ for _ in ()).throw(RuntimeError("down")), sleep=waits.append)
+
+
+def test_the_mac_is_kept_awake_while_the_pre_open_list_is_built():
+    calls = []
+    keep_awake(1234, which=lambda name: "/usr/bin/caffeinate", run=calls.append)
+    assert calls == [["/usr/bin/caffeinate", "-i", "-w", "1234"]]
+    keep_awake(1234, which=lambda name: None, run=calls.append)   # not a Mac: nothing to do
+    assert len(calls) == 1
