@@ -279,3 +279,12 @@ def test_a_six_month_figure_named_as_the_quarter_is_not_read():
     good = context("OneD", "2026-07-01", "2026-09-30") + context("FourD", "2026-04-01", "2026-09-30")
     assert fundamentals_module.quarter_contexts(good, quarter) == {"OneD"}
     assert fundamentals_module.quarter_contexts("<a/>", quarter) is None
+
+
+def test_year_on_year_features_compare_the_same_quarter_even_with_a_gap():
+    from nifty_analyser.features.fundamentals import add_fundamental_ratios
+    ends = ["2024-03-31", "2024-09-30", "2024-12-31", "2025-03-31", "2025-06-30"]     # June 2024 is missing
+    frame = pd.DataFrame({"instrument_id": "NSE:X", "event_time": pd.to_datetime(ends).tz_localize("Asia/Kolkata"),
+                          "revenue": [100.0, 1.0, 1.0, 110.0, 120.0], "profit": 1.0, "eps_basic": 1.0})
+    got = add_fundamental_ratios(frame)
+    assert got.revenue_growth_yoy.iloc[3] == pytest.approx(0.10) and pd.isna(got.revenue_growth_yoy.iloc[4])

@@ -95,6 +95,7 @@ def load_combined_fundamentals(drop_fail: bool = True) -> pd.DataFrame:
             frame[["revenue", "profit"]] = frame[["revenue", "profit"]].astype(float) * unit
             frames.append(frame)
     df = _to_ist(pd.concat(frames, ignore_index=True))
-    if drop_fail:
-        df = df[df["quality_flag"] != "FAIL"]
+    if drop_fail:          # one row per company and quarter, the first filing: a re-filing is not another quarter
+        df = df[df["quality_flag"] != "FAIL"].sort_values("available_time")
+        df = df.drop_duplicates(["instrument_id", "event_time"], keep="first")
     return df.sort_values(["instrument_id", "event_time"]).reset_index(drop=True)

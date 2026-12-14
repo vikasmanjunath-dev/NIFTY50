@@ -29,6 +29,17 @@ FUNDAMENTAL_FEATURE_COLUMNS = [
 LEVEL_FUNDAMENTAL_COLUMNS = ["revenue", "profit", "eps_basic", "eps_ttm"]
 
 
+def _year_earlier(g: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    """For each row, the figures of the quarter ending one year before it, NaN if that quarter is not on file."""
+    ends = pd.to_datetime(g["event_time"], utc=True).dt.tz_convert("Asia/Kolkata").dt.tz_localize(None)
+    months = pd.PeriodIndex(ends, freq="M")
+    known = g[columns].set_index(months)
+    known = known[~known.index.duplicated(keep="first")]
+    out = known.reindex(months - 12).astype(float)
+    out.index = g.index
+    return out
+
+
 def add_fundamental_ratios(fundamentals: pd.DataFrame) -> pd.DataFrame:
     """Derived ratios computed per-instrument from the raw quarterly figures:
     profit margin (this quarter) and YoY growth (vs. the same quarter one year,
@@ -51,10 +62,11 @@ def add_fundamental_ratios(fundamentals: pd.DataFrame) -> pd.DataFrame:
     for _, g in fundamentals.groupby("instrument_id", sort=False):
         g = g.sort_values("event_time").reset_index(drop=True).copy()
         g["profit_margin"] = g["profit"] / g["revenue"].replace(0.0, np.nan)
-        g["eps_growth_yoy"] = g["eps_basic"] / g["eps_basic"].shift(4).replace(0.0, np.nan) - 1.0
-        g["revenue_growth_yoy"] = g["revenue"] / g["revenue"].shift(4).replace(0.0, np.nan) - 1.0
+        year_ago = _year_earlier(g, ["revenue", "profit", "eps_basic"])     # by date: a gap must not shift it
+        g["eps_growth_yoy"] = g["eps_basic"] / year_ago["eps_basic"].replace(0.0, np.nan) - 1.0
+        g["revenue_growth_yoy"] = g["revenue"] / year_ago["revenue"].replace(0.0, np.nan) - 1.0
         # growth vs a loss-making or zero base is not a meaningful ratio: NaN, never +/-inf or a sign flip
-        base = g["profit"].shift(4)
+        base = year_ago["profit"]
         g["profit_growth_yoy"] = (g["profit"] / base.where(base > 0)) - 1.0
         g["eps_ttm"] = g["eps_basic"].rolling(4, min_periods=4).sum()
         parts.append(g)
