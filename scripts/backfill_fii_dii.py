@@ -13,14 +13,32 @@ from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.fii_dii import ingest_dii_flow, ingest_fii_flow
 
 
+def merge(path, new: pd.DataFrame) -> pd.DataFrame:
+    """Stored rows plus newly fetched ones. A stored figure is replaced only by another figure, never by a gap,
+    so a failed download cannot erase history."""
+    if path.exists():
+        old = pd.read_parquet(path)
+        keep_old = old[~old.event_time.isin(new.loc[new.quality_flag != "FAIL", "event_time"])]
+        new = pd.concat([keep_old, new[~new.event_time.isin(keep_old.event_time)]], ignore_index=True)
+    return new.sort_values("event_time").reset_index(drop=True)
+
+
+def since(path, default: str) -> str:
+    """Forty days before the newest stored date (covers late publications), or ``default`` for a first run."""
+    if not path.exists():
+        return default
+    newest = pd.to_datetime(pd.read_parquet(path).event_time, utc=True).max()
+    return (newest - pd.Timedelta(days=40)).strftime("%Y-%m-%d")
+
+
 def run() -> None:
     today = pd.Timestamp.today().normalize().strftime("%Y-%m-%d")
-    fii = ingest_fii_flow("2021-01-01", today)
-    fii.to_parquet(DATA_RAW_DIR / "fii_flow_nifty50.parquet", index=False)
-    print("FII:", len(fii), fii["event_time"].min(), fii["event_time"].max(), fii["quality_flag"].value_counts().to_dict(), flush=True)
-    dii = ingest_dii_flow("2026-05-01", today)
-    dii.to_parquet(DATA_RAW_DIR / "dii_flow_nifty50.parquet", index=False)
-    print("DII:", len(dii), dii["event_time"].min() if len(dii) else None, dii["event_time"].max() if len(dii) else None, flush=True)
+    for label, name, fetch, first in (("FII", "fii_flow_nifty50.parquet", ingest_fii_flow, "2021-01-01"),
+                                      ("DII", "dii_flow_nifty50.parquet", ingest_dii_flow, "2026-05-01")):
+        path = DATA_RAW_DIR / name
+        out = merge(path, fetch(since(path, first), today))
+        out.to_parquet(path, index=False)
+        print(f"{label}: {len(out)} rows to {out.event_time.max()}", flush=True)
 
 
 if __name__ == "__main__":
