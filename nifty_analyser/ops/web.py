@@ -19,6 +19,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
+from nifty_analyser.ops import company
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.runlog import missed_days, recent_runs
@@ -78,6 +79,14 @@ class WebData:
         age = (self.ctx.now_fn().date() - date.fromisoformat(max(b["data_date"] for b in latest.values()))).days
         return ("STALE", {}) if age > self.ctx.stale_days else ("OK", latest)
 
+    def results(self) -> pd.DataFrame:
+        return company.results_table([(self._parquet("fundamentals_nifty50.parquet"), 1.0),
+                                      (self._parquet("insurance_fundamentals_nifty50.parquet"), 1e5)], self.ctx.now_fn())
+
+    def flows(self) -> list[dict]:
+        return company.flow_summary({"Foreign institutions": self._parquet("fii_flow_nifty50.parquet"),
+                                     "Domestic institutions": self._parquet("dii_flow_nifty50.parquet")}, self.ctx.now_fn())
+
     def overview(self):
         status, blocks = self.forecasts()
         rows = {}
@@ -88,7 +97,9 @@ class WebData:
         return {"status": status, "data_date": max((b["data_date"] for b in blocks.values()), default=None),
                 "rows": list(rows.values()),
                 "age_days": (self.ctx.now_fn().date() - date.fromisoformat(max(b["data_date"] for b in blocks.values()))).days if blocks else None,
-                "upcoming": self.upcoming(set(rows)), "market": self.market(), "changes": self.changes(blocks), "disclaimer": DISCLAIMER}
+                "upcoming": self.upcoming(set(rows)), "market": self.market(), "flows": self.flows(),
+                "reported": [{**r, "symbol": get_instrument(r["id"]).symbol}
+                             for r in company.reported_recently(self.results(), set(rows), self.ctx.now_fn())], "changes": self.changes(blocks), "disclaimer": DISCLAIMER}
 
     def changes(self, blocks: dict, top: int = 6) -> dict:
         """Largest moves in each chance since the previous recorded forecast date (from the forward ledger)."""
@@ -232,6 +243,8 @@ class WebData:
         rows = [r for r in view["rows"] if r["sector"] == name]
         if status == "OK" and not rows:
             raise HTTPException(404, "unknown sector")
+        table = self.results()
+        rows = [{**r, "results": next(iter(company.quarter_history(table, r["id"], 1)), None)} for r in rows]
         togetherness = None
         if len(rows) > 1:
             returns = {}
@@ -338,6 +351,8 @@ class WebData:
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
+        out["results"] = company.quarter_history(self.results(), iid)
+        out["delivery"] = company.delivery_summary(self._parquet("delivery_nifty50.parquet"), iid, self.ctx.now_fn())
         meetings = self._parquet("board_meetings.parquet")
         if meetings is not None:
             m = meetings[meetings.instrument_id == iid].sort_values("meeting_date").drop_duplicates("meeting_date").tail(5)
