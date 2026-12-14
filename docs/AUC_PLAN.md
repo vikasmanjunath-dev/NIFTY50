@@ -131,3 +131,14 @@ Budget dates not tested (the listing page has none).
 
 **Result (`reports/vol_fomc.json`): rejected.** On 2008-2020 the live features were better at both horizons (5-day 0.6669 vs 0.6667,
 20-day 0.6789 vs 0.6754), so 2021+ was not touched. One 2012 date missed by the first parse was added and the run repeated; same outcome.
+
+## 2026-12-15: fundamentals + FII/DII ablation re-run after B-66
+`scripts/run_phase2_fundamentals_fii_dii_ablation.py`, 63,880 rows, 4 purged folds. Mean gain from adding the 11 columns:
+
+| fundamentals file | accuracy | AUC | IC | log loss |
+|---|---|---|---|---|
+| corrected | +0.0087 | +0.0088 | +0.0169 | -0.0066 |
+| before correction (control) | +0.0081 | +0.0116 | +0.0209 | -0.0087 |
+
+The correction does not explain the gain (the control is as large). The script's own rule says "candidate for promotion"; it has
+**not** been confirmed out of sample or after costs, has no interval, and nothing in the live forecasts changed.
