@@ -1,5 +1,6 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
 import { pct, h, card, stat, header, chart, legend, meter, range, download } from "./ui.js";
+import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -141,7 +142,7 @@ async function today() {
       data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), h("div", { class: "tiles" }, data.upcoming.map((u) =>
         h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
           h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`))))] : [],
-      mood(data.market), watchlist(), news, moved, h("h2", {}, "By sector"), sectors, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", class: "primary", onclick: () => download(`volatility-${data.data_date}.csv`,
+      mood(data.market), flowsSection(data.flows), reportedSection(data.reported), watchlist(), news, moved, h("h2", {}, "By sector"), sectors, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", class: "primary", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list);
@@ -232,6 +233,7 @@ async function stock(id) {
     h("h2", {}, "Price"), priceCard(d.prices),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
+    resultsSection(d.symbol, d.results), deliverySection(d.delivery),
     Object.entries(d.record).map(([n, r]) => [h("h2", {}, `${n}-day volatility: forecast against what happened`),
       card(legend("Forecast", "Actual"), chart([{ name: "forecast", values: r.forecast }, { name: "actual", values: r.actual }], r.dates, (v) => pct(v, 0)),
         h("p", { class: "dim" }, "Past test forecasts, each made without seeing its outcome. Not the live record."))]),
@@ -257,7 +259,7 @@ async function stock(id) {
 
 const SHORT_NAMES = [[/^Next trading day/, "Next day"], [/^Position size/, "Position size"], [/^When in the day/, "Time of day"],
   [/^(\d+)-day volatility/, "$1-day history"], [/^Saved forecasts/, "Live record"], [/^How unusual/, "How unusual"], [/^Around past results/, "Results"],
-  [/^Announced board meetings/, "Meetings"], [/^Other /, "Sector"], [/^Latest filings/, "Filings"]];
+  [/^Latest quarterly results/, "Earnings"], [/^Delivery/, "Delivery"], [/^Announced board meetings/, "Meetings"], [/^Other /, "Sector"], [/^Latest filings/, "Filings"]];
 const shortName = (title) => { const hit = SHORT_NAMES.find(([pattern]) => pattern.test(title)); return hit ? title.match(hit[0])[0].replace(hit[0], hit[1]) : title; };
 
 // The stock page is long: one button per section, placed under the title block. (Plain anchors would change the route.)
@@ -453,7 +455,7 @@ async function sector(name) {
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 move")),
       d.rows.filter((r) => r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual).map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` },
         h("strong", {}, r.symbol), meter(r.h5.prob_above_usual), h("span", {}, pct(r.h5.forecast_vol_annualised)), h("span", { class: "dim" }, range(r.h5))))),
-    h("footer", {}, d.disclaimer)];
+    sectorResults(d.rows), h("footer", {}, d.disclaimer)];
 }
 
 const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ...items.map((x) => [x.symbol, x.date, x.category, x.text, x.url || ""])];
@@ -728,6 +730,7 @@ addEventListener("visibilitychange", () => {
 navigator.serviceWorker?.register("/sw.js").catch(() => { /* the app works without it */ });
 addEventListener("keydown", (e) => { // "/" focuses search, as on Apple's web apps
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); switcher().catch(() => {}); return; }
+  if (e.key === "?" && !e.target.closest?.("input, textarea, select")) { e.preventDefault(); shortcutHelp(); return; }
   const box = view.querySelector("input[type=search]");
   if (e.key === "/" && box && document.activeElement !== box) { e.preventDefault(); box.focus(); }
 });
