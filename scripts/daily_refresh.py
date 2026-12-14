@@ -58,6 +58,12 @@ def main():
         except RuntimeError as exc:
             failed.append(f"macro {name}")
             print(f"macro refresh failed, keeping cache: {exc}")
+    for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery"), ("backfill_fii_dii.py", [], "FII/DII"),
+                                ("refresh_fundamentals.py", [], "quarterly results")):
+        try:                                                    # inputs of the direction study, not of the forecast
+            run(script, *args, timeout=1800)
+        except subprocess.CalledProcessError as exc:
+            print(f"{what} refresh failed, keeping cache: {exc}")
     try:   # paper trading is a side study: its failure must never cost the day's forecast
         dates = sorted(str(d.date()) for d in load_universe_bars().event_time.unique())
         bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
