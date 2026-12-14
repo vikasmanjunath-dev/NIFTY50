@@ -63,6 +63,8 @@ _LIST_URL = "https://www.nseindia.com/api/corporates-financial-results?index=equ
 _INTEGRATED_URL = ("https://www.nseindia.com/api/integrated-filing-results?index=equities&period=Quarterly"
                    "&symbol={symbol}&size=100")
 _NAMESPACES = ("in-bse-fin", "in-capmkt")
+# The life insurers' earlier PDF figures are the company alone, so their later ones must be too.
+STANDALONE_FILERS = ("SBILIFE", "HDFCLIFE")
 
 # IND-AS XBRL tag names for the four fields the blueprint's fundamental-feature
 # table calls out (§2.4): revenue, profit, EPS. Debt/Equity and ROE are
@@ -172,15 +174,37 @@ def fetch_integrated_results_list(symbol: str) -> pd.DataFrame:
     df = df[df["type"].str.contains("Financials", na=False) & df["xbrl"].str.endswith(".xml", na=False)]
     if df.empty:
         return df
-    wanted = "Consolidated" if (df["consolidated"] == "Consolidated").any() else "Standalone"
+    first = "Standalone" if symbol in STANDALONE_FILERS else "Consolidated"
+    wanted = first if (df["consolidated"] == first).any() else {"Consolidated": "Standalone", "Standalone": "Consolidated"}[first]
     df = df[df["consolidated"] == wanted].copy()
     df["consolidated"] = "Consolidated" if wanted == "Consolidated" else "Non-Consolidated"
     df["to_date"] = pd.to_datetime(df["qe_Date"], format="%d-%b-%Y")
-    df["filing_timestamp"] = pd.to_datetime(df["broadcast_Date"], format="%d-%b-%Y %H:%M:%S")
+    stamp = df["broadcast_Date"]
+    if "creation_Date" in df:                 # a revision carries no broadcast time: use when NSE created it
+        stamp = stamp.fillna(df["creation_Date"])
+    df["filing_timestamp"] = pd.to_datetime(stamp, format="%d-%b-%Y %H:%M:%S")
+    df = df[df["filing_timestamp"].notna()]
     return df.sort_values(["to_date", "filing_timestamp"]).reset_index(drop=True)
 
 
-def _select_quarterly_value(xml_text: str, tag: str) -> float | None:
+def quarter_contexts(xml_text: str, quarter_end: pd.Timestamp) -> set[str] | None:
+    """Ids of the company-wide contexts that really cover the three months to ``quarter_end``; None if the file
+    defines no contexts. Some filings name a six-month figure "OneD" (B-65), so the dates decide, not the name."""
+    blocks = re.findall(r'<(?:xbrli:)?context id="([^"]+)"[^>]*>(.*?)</(?:xbrli:)?context>', xml_text, re.S)
+    if not blocks:
+        return None
+    out = set()
+    for name, body in blocks:
+        start, end = (re.search(rf"{edge}Date>\s*([\d-]+)", body) for edge in ("start", "end"))
+        if "Member" in body or not (start and end):      # a segment or other breakdown is not the company
+            continue
+        start, end = pd.Timestamp(start.group(1)), pd.Timestamp(end.group(1))
+        if end == quarter_end and 80 <= (end - start).days <= 100:
+            out.add(name)
+    return out
+
+
+def _select_quarterly_value(xml_text: str, tag: str, contexts: set[str] | None = None) -> float | None:
     """Extract one tag's "this quarter, not cumulative" value.
 
     See module docstring: when a tag appears under multiple contextRefs, the
@@ -192,6 +216,8 @@ def _select_quarterly_value(xml_text: str, tag: str) -> float | None:
     pattern = rf"<{re.escape(tag)}(?![\w-])([^>]*)>([^<]*)</{re.escape(tag)}>"
     found = re.findall(pattern, xml_text)
     # "OneD" is the filing's own name for the current quarter; use it whenever it is there.
+    if contexts is not None:
+        found = [(a, t) for a, t in found if any(f'contextRef="{c}"' in a for c in contexts)]
     values, current = [], []
     for attrs, text in found:
         try:
@@ -208,18 +234,24 @@ def _select_quarterly_value(xml_text: str, tag: str) -> float | None:
     return min(values, key=abs)
 
 
-def _select_first_matching_tag(xml_text: str, candidate_tags: list[str]) -> float | None:
+def _select_first_matching_tag(xml_text: str, candidate_tags: list[str],
+                               contexts: set[str] | None = None) -> float | None:
     for tag in candidate_tags:
         for namespace in _NAMESPACES:
-            value = _select_quarterly_value(xml_text, tag.replace("in-bse-fin", namespace))
+            value = _select_quarterly_value(xml_text, tag.replace("in-bse-fin", namespace), contexts)
             if value is not None:
                 return value
     return None
 
 
-def parse_xbrl_facts(xbrl_url: str) -> dict[str, float | None]:
+def parse_xbrl_facts(xbrl_url: str, quarter_end: pd.Timestamp | None = None) -> dict[str, float | None]:
+    """The quarter's figures. With ``quarter_end``, only figures dated to those three months count."""
     xml_text = _http_get(xbrl_url).decode("utf-8", errors="replace")
-    return {name: _select_first_matching_tag(xml_text, tags) for name, tags in _TAGS.items()}
+    contexts = None if quarter_end is None else quarter_contexts(xml_text, quarter_end)
+    facts = {name: _select_first_matching_tag(xml_text, tags, contexts) for name, tags in _TAGS.items()}
+    if facts["revenue"] == 0 and facts["profit"] == 0:       # an empty template, not a company that sold nothing
+        facts = {name: None for name in _TAGS}
+    return facts
 
 
 def ingest_fundamentals_for_instrument(instrument_id: str) -> pd.DataFrame:
@@ -238,9 +270,20 @@ def ingest_new_quarters(instrument_id: str, have: set[pd.Timestamp]) -> pd.DataF
     quarter is kept: it is what was knowable first, and one row per quarter keeps year-on-year growth correct."""
     filings = fetch_integrated_results_list(get_instrument(instrument_id).symbol)
     if not filings.empty:
-        filings = filings.drop_duplicates("to_date", keep="first")
         filings = filings[~filings["to_date"].isin(have)]
-    return _rows_from_filings(instrument_id, filings)
+    return first_usable_per_quarter(instrument_id, filings)
+
+
+def first_usable_per_quarter(instrument_id: str, filings: pd.DataFrame) -> pd.DataFrame:
+    """For each quarter, the earliest filing that states that quarter's own figures; later ones are not read."""
+    parts = []
+    for _, group in (filings.groupby("to_date") if not filings.empty else []):
+        for position in range(len(group)):
+            row = _rows_from_filings(instrument_id, group.iloc[[position]])
+            if row["quality_flag"].iloc[0] != QualityFlag.FAIL.value:
+                parts.append(row)
+                break
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=FUNDAMENTALS_COLUMNS)
 
 
 def _rows_from_filings(instrument_id: str, filings: pd.DataFrame) -> pd.DataFrame:
@@ -250,7 +293,7 @@ def _rows_from_filings(instrument_id: str, filings: pd.DataFrame) -> pd.DataFram
     rows = []
     for _, filing in filings.iterrows():
         try:
-            facts = parse_xbrl_facts(filing["xbrl"])
+            facts = parse_xbrl_facts(filing["xbrl"], filing["to_date"])
             quality, reason = QualityFlag.PASS, None
             if all(v is None for v in facts.values()):
                 quality, reason = QualityFlag.FAIL, "no target tags found in XBRL"

@@ -243,7 +243,7 @@ def test_new_quarters_skip_what_is_on_file_and_keep_the_first_filing(monkeypatch
                         row("30-JUN-2026", "10-Jul-2026 10:00:00"), row("30-JUN-2026", "10-Jul-2026 10:00:00", "Standalone")]}
     monkeypatch.setattr(fundamentals_module, "_http_get", lambda url, max_retries=3: json.dumps(listing).encode())
     monkeypatch.setattr(fundamentals_module, "parse_xbrl_facts",
-                        lambda url: {"revenue": 1.0, "profit": 1.0, "eps_basic": 1.0})
+                        lambda url, quarter_end=None: {"revenue": 1.0, "profit": 1.0, "eps_basic": 1.0})
     monkeypatch.setattr(fundamentals_module.time, "sleep", lambda s: None)
     got = fundamentals_module.ingest_new_quarters("NSE:TCS", {pd.Timestamp("2026-06-30")})
     assert len(got) == 1 and str(got.available_time.iloc[0])[:10] == "2026-04-10"
@@ -267,3 +267,15 @@ def test_loaded_times_have_one_resolution_whatever_the_file_used():
                           for c in ("event_time", "available_time")})
     got = store._to_ist(frame)
     assert {str(got[c].dtype) for c in got} == {"datetime64[ns, Asia/Kolkata]"}
+
+
+def test_a_six_month_figure_named_as_the_quarter_is_not_read():
+    def context(name, start, end, extra=""):
+        return f'<xbrli:context id="{name}"><p>{extra}<xbrli:startDate>{start}</xbrli:startDate><xbrli:endDate>{end}</xbrli:endDate></p></xbrli:context>'
+
+    quarter = pd.Timestamp("2026-09-30")
+    bad = context("OneD", "2026-04-01", "2026-09-30") + context("Seg", "2026-07-01", "2026-09-30", "explicitMember")
+    assert fundamentals_module.quarter_contexts(bad, quarter) == set()
+    good = context("OneD", "2026-07-01", "2026-09-30") + context("FourD", "2026-04-01", "2026-09-30")
+    assert fundamentals_module.quarter_contexts(good, quarter) == {"OneD"}
+    assert fundamentals_module.quarter_contexts("<a/>", quarter) is None
