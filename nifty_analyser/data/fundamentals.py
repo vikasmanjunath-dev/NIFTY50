@@ -187,6 +187,15 @@ def fetch_integrated_results_list(symbol: str) -> pd.DataFrame:
     return df.sort_values(["to_date", "filing_timestamp"]).reset_index(drop=True)
 
 
+def nse_url(url: str) -> str:
+    """The filing's address comes from a web response: only the exchange's own https hosts are fetched."""
+    parts = urllib.parse.urlparse(url)
+    host = parts.hostname or ""
+    if parts.scheme != "https" or not (host == "nseindia.com" or host.endswith(".nseindia.com")):
+        raise ValueError(f"not an NSE address: {url}")
+    return url
+
+
 def quarter_contexts(xml_text: str, quarter_end: pd.Timestamp) -> set[str] | None:
     """Ids of the company-wide contexts that really cover the three months to ``quarter_end``; None if the file
     defines no contexts. Some filings name a six-month figure "OneD" (B-65), so the dates decide, not the name."""
@@ -246,7 +255,7 @@ def _select_first_matching_tag(xml_text: str, candidate_tags: list[str],
 
 def parse_xbrl_facts(xbrl_url: str, quarter_end: pd.Timestamp | None = None) -> dict[str, float | None]:
     """The quarter's figures. With ``quarter_end``, only figures dated to those three months count."""
-    xml_text = _http_get(xbrl_url).decode("utf-8", errors="replace")
+    xml_text = _http_get(nse_url(xbrl_url)).decode("utf-8", errors="replace")
     contexts = None if quarter_end is None else quarter_contexts(xml_text, quarter_end)
     facts = {name: _select_first_matching_tag(xml_text, tags, contexts) for name, tags in _TAGS.items()}
     if facts["revenue"] == 0 and facts["profit"] == 0:       # an empty template, not a company that sold nothing

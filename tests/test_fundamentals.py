@@ -288,3 +288,11 @@ def test_year_on_year_features_compare_the_same_quarter_even_with_a_gap():
                           "revenue": [100.0, 1.0, 1.0, 110.0, 120.0], "profit": 1.0, "eps_basic": 1.0})
     got = add_fundamental_ratios(frame)
     assert got.revenue_growth_yoy.iloc[3] == pytest.approx(0.10) and pd.isna(got.revenue_growth_yoy.iloc[4])
+
+
+def test_filings_are_fetched_only_from_the_exchange():
+    from nifty_analyser.data.fundamentals import nse_url
+    assert nse_url("https://nsearchives.nseindia.com/corporate/x.xml")
+    for bad in ("file:///etc/passwd", "http://nsearchives.nseindia.com/x.xml", "https://nseindia.com.evil.test/x.xml"):
+        with pytest.raises(ValueError):
+            nse_url(bad)
