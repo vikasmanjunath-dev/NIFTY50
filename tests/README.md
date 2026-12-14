@@ -27,7 +27,7 @@
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
-| [test_fundamentals.py](test_fundamentals.py) | 17 |
+| [test_fundamentals.py](test_fundamentals.py) | 18 |
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
