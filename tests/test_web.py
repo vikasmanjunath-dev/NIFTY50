@@ -674,3 +674,16 @@ def test_freshness_covers_results_delivery_and_flows(tmp_path):
     names = " ".join(row[1] for row in WebData.SOURCES)
     for wanted in ("delivery_nifty50", "fii_flow_nifty50", "dii_flow_nifty50", "fundamentals_nifty50"):
         assert wanted in names
+
+
+def test_a_damaged_data_file_hides_its_section_not_the_page(site, tmp_path):
+    ctx, _ = site
+    folder = tmp_path / "damaged"
+    folder.mkdir()
+    for name in ("fundamentals_nifty50", "insurance_fundamentals_nifty50", "fii_flow_nifty50", "dii_flow_nifty50", "delivery_nifty50"):
+        (folder / f"{name}.parquet").write_bytes(b"not a parquet file")
+    data = WebData(ctx, folder, folder, folder)
+    assert data.overview()["flows"] == [] and data.overview()["reported"] == []
+    stock = data.stock("NSE:TCS")
+    assert not stock.get("delivery") and not stock.get("results")
+    assert data.sector("IT") and data.freshness()
