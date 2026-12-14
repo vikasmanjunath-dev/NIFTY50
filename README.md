@@ -953,6 +953,15 @@ Stock pages show past forecasts against outcomes; Model shows reliability. A pla
 (health, audit, forward scorecard). Code: `nifty_analyser/web/`, `ops/web.py`. The app shell works offline (data never cached). Portfolio swing figures are calibrated by `scripts/run_portfolio_backtest.py`
 (`reports/portfolio_backtest.json`): the bell-curve 1-in-10 figure held only 83% (5-day) / 88% (20-day), so the measured multiplier is used. No login: keep it on localhost.
 
+## Company figures (2026-12-14)
+
+Stock pages show the latest quarterly results (with year-on-year change) and delivery share; Today shows institution flows and
+results filed in the last week; sector pages compare results. All are descriptive and none feeds the volatility forecast.
+
+- Results after December 2024 come from NSE's Integrated Filing feed (`scripts/refresh_fundamentals.py`, B-63); insurer PDF
+  figures are in lakh and are converted to rupees when loaded.
+- The daily job now also refreshes delivery, FII/DII flows and quarterly results, and the System page shows each one's newest date.
+
 ## Keeping these docs current
 
 This README, [TRACKER.md](TRACKER.md), and [TRACKER.xlsx](TRACKER.xlsx) must be kept in sync
