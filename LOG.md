@@ -91,3 +91,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-14: T-066..T-087 done on main (local commits, not pushed or published). Open: T-009 T-011 (calendar).
 - 2026-12-14: published; B-64 (date resolution) found in that run and fixed.
 - 2026-12-14: T-088..T-108 done, 506 tests. Live site still shows the old Coal India and UPL figures until republished.
+- 2026-12-15: republished (first deploy hit a network error; retry ok). Live files match the export; Coal India corrected. UPL is not in the current 50, so its wrong quarter was never public.
