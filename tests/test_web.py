@@ -667,3 +667,10 @@ def test_a_slow_page_says_so_and_offers_a_retry():
     source = (WEB_DIR / "app.js").read_text()
     router = source[source.index("async function route()"):]
     assert "Still loading" in router and router.index("clearTimeout(stuck)") < router.index("if (mine !== visit) return;")
+
+
+def test_freshness_covers_results_delivery_and_flows(tmp_path):
+    from nifty_analyser.ops.web import WebData
+    names = " ".join(row[1] for row in WebData.SOURCES)
+    for wanted in ("delivery_nifty50", "fii_flow_nifty50", "dii_flow_nifty50", "fundamentals_nifty50"):
+        assert wanted in names

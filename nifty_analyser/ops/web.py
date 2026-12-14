@@ -446,7 +446,11 @@ class WebData:
     SOURCES = (("Prices", "NSE_NIFTY50_INDEX.parquet", "event_time", 4, "daily refresh"),
                ("India VIX", "macro_india_vix.parquet", "event_time", 5, "daily refresh"),
                ("Board meetings", "board_meetings.parquet", "available_time", 45, "daily refresh"),
-               ("Company filings", "announcements_nifty50.parquet", "available_time", 7, "daily refresh"))
+               ("Company filings", "announcements_nifty50.parquet", "available_time", 7, "daily refresh"),
+               ("Delivery share", "delivery_nifty50.parquet", "event_time", 7, "daily refresh"),
+               ("Foreign institution flows", "fii_flow_nifty50.parquet", "event_time", 7, "daily refresh"),
+               ("Domestic institution flows", "dii_flow_nifty50.parquet", "event_time", 7, "daily refresh"),
+               ("Quarterly results", "fundamentals_nifty50.parquet", "available_time", 100, "daily refresh"))
 
     def _usable(self, name):
         """A price file without its rejected rows: an empty bar from the vendor is not fresh data (B-56)."""
