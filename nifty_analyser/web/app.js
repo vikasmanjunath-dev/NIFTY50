@@ -233,7 +233,7 @@ async function stock(id) {
     h("h2", {}, "Price"), priceCard(d.prices),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
-    resultsSection(d.symbol, d.results), deliverySection(d.delivery),
+    resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),
     Object.entries(d.record).map(([n, r]) => [h("h2", {}, `${n}-day volatility: forecast against what happened`),
       card(legend("Forecast", "Actual"), chart([{ name: "forecast", values: r.forecast }, { name: "actual", values: r.actual }], r.dates, (v) => pct(v, 0)),
         h("p", { class: "dim" }, "Past test forecasts, each made without seeing its outcome. Not the live record."))]),
