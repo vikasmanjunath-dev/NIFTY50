@@ -1,6 +1,7 @@
 """Add quarterly results published since the last run (NSE integrated filings). Existing rows are never changed.
 Run: python3 scripts/refresh_fundamentals.py [NSE:TCS ...]"""
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -11,6 +12,9 @@ from nifty_analyser.data.fundamentals import cross_validate_eps_against_yfinance
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 
 PATHS = [DATA_RAW_DIR / "fundamentals_nifty50.parquet", DATA_RAW_DIR / "insurance_fundamentals_nifty50.parquet"]
+
+
+RETRY_AFTER_SECONDS = 30
 
 
 def quarters_on_file(paths) -> dict[str, set]:
@@ -39,16 +43,40 @@ def implausible(old: pd.DataFrame, new: pd.DataFrame, times: float = 2.0) -> lis
     return out
 
 
-def run(ids=None) -> int:
-    have, parts, failed = quarters_on_file(PATHS), [], []
-    for iid in ids or ingestible_instrument_ids():
+def up_to_date(have: set, today: pd.Timestamp) -> bool:
+    """True if every quarter since integrated filing began, up to the last one that has ended, is on file."""
+    last = today.normalize() - pd.offsets.QuarterEnd(1, startingMonth=3)
+    ends = pd.date_range("2024-12-31", last, freq=pd.offsets.QuarterEnd(startingMonth=3))
+    return len(ends) > 0 and set(ends) <= have
+
+
+def collect(ids, have) -> tuple[list, dict[str, str]]:
+    """New usable rows per company, and why each company that could not be read failed."""
+    parts, failed = [], {}
+    for iid in ids:
         try:
             new = ingest_new_quarters(iid, have.get(iid, set()))
             new = new[new.quality_flag != "FAIL"]
             if len(new):
                 parts.append(cross_validate_eps_against_yfinance(new, get_instrument(iid)))
         except Exception as exc:  # noqa: BLE001
-            failed.append(f"{iid}: {exc}")
+            failed[iid] = str(exc)
+    return parts, failed
+
+
+def run(ids=None) -> int:
+    have = quarters_on_file(PATHS)
+    if not ids:                                  # nothing can be new for a company with no quarter missing
+        today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
+        everyone = ingestible_instrument_ids()
+        ids = [i for i in everyone if not up_to_date(have.get(i, set()), today)]
+        print(f"{len(everyone) - len(ids)} companies already up to date, asking about {len(ids)}")
+    parts, failed = collect(ids, have)
+    if failed:                                   # one slow answer should not mark the whole day failed
+        time.sleep(RETRY_AFTER_SECONDS)
+        more, failed = collect(list(failed), have)
+        parts += more
+    failed = [f"{iid}: {why}" for iid, why in failed.items()]
     added = sum(map(len, parts))
     if added:
         old = [pd.read_parquet(PATHS[0])] if PATHS[0].exists() else []

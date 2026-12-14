@@ -37,3 +37,23 @@ def test_an_implausible_revenue_jump_is_reported():
     implausible = _script("refresh_fundamentals").implausible
     assert len(implausible(rows(("2026-06-30", 100.0)), rows(("2026-09-30", 205.0)))) == 1
     assert implausible(rows(("2026-06-30", 100.0)), rows(("2026-09-30", 130.0))) == []
+
+
+def test_only_companies_missing_a_quarter_are_asked_and_a_failure_is_retried(monkeypatch, capsys):
+    mod = _script("refresh_fundamentals")
+    ends = pd.date_range("2024-12-31", "2026-09-30", freq=pd.offsets.QuarterEnd(startingMonth=3))
+    assert mod.up_to_date(set(ends), pd.Timestamp("2026-12-15"))
+    assert not mod.up_to_date(set(ends[:-1]), pd.Timestamp("2026-12-15"))
+    assert not mod.up_to_date(set(ends), pd.Timestamp("2027-01-05"))        # December's quarter has ended
+    calls = []
+
+    def flaky(iid, have):
+        calls.append(iid)
+        if len(calls) == 1:
+            raise RuntimeError("slow exchange")
+        return pd.DataFrame(columns=["quality_flag"])
+
+    monkeypatch.setattr(mod, "ingest_new_quarters", flaky)
+    monkeypatch.setattr(mod, "RETRY_AFTER_SECONDS", 0)
+    monkeypatch.setattr(mod, "PATHS", [Path("/nonexistent/a"), Path("/nonexistent/b")])
+    assert mod.run(["NSE:TCS"]) == 0 and calls == ["NSE:TCS", "NSE:TCS"]
