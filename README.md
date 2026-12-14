@@ -960,6 +960,9 @@ results filed in the last week; sector pages compare results. All are descriptiv
 
 - Results after December 2024 come from NSE's Integrated Filing feed (`scripts/refresh_fundamentals.py`, B-63); insurer PDF
   figures are in lakh and are converted to rupees when loaded.
+- Figures are read by each filing's period dates, not by its context names (B-65); revisions replace a filing that lacks the
+  quarter; insurers are standalone, others consolidated where filed; no year-on-year figure is shown across the two.
+- `python3 scripts/verify_fundamentals.py [--fix]` re-checks every stored quarter against the filings (about 5 minutes).
 - The daily job now also refreshes delivery, FII/DII flows and quarterly results, and the System page shows each one's newest date.
 
 ## Keeping these docs current
