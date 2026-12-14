@@ -3,7 +3,7 @@
 ## Intended use
 The server is for one person on their own computer: it listens on `127.0.0.1` and **has no login**; do not expose it to a network.
 Separately, a **public read-only snapshot** is hosted at https://nifty-tremor.vercel.app (`scripts/export_static.py`). Everything in that export is visible to anyone.
-The app's security headers are set by the local server and have not been checked on the hosted copy.
+Hosted copy, checked with `curl -I` on 2026-12-14: Content-Security-Policy (same as local, no framing), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-cache`, and HSTS added by Vercel.
 
 ## Protections in place
 | Risk | Protection |
