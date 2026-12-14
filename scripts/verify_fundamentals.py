@@ -1,5 +1,5 @@
 """Re-read stored quarters from the filings themselves and report (or correct) any figure that disagrees.
-Run: python3 scripts/verify_fundamentals.py [--fix] [--since 2024-03-31] [NSE:TCS ...]
+Run: python3 scripts/verify_fundamentals.py [--fix] [--restated] [--since 2024-03-31] [NSE:TCS ...]
 With --fix the file is first copied to fundamentals_nifty50.before_verify.parquet."""
 import shutil
 import sys
@@ -23,14 +23,39 @@ def differs(stored, read) -> bool:
     return abs(stored - read) > 0.005 * max(abs(read), 1.0)
 
 
-def check(instrument_id: str, stored: pd.DataFrame, since: pd.Timestamp) -> tuple[pd.DataFrame, list[str]]:
-    """Rows to replace (re-read from the filing) and one line per disagreement or unverifiable quarter."""
+def filings_since(instrument_id: str, since: pd.Timestamp) -> pd.DataFrame:
+    """Both of NSE's lists for one company, oldest filing first within each quarter."""
     symbol = get_instrument(instrument_id).symbol
     lists = [f for f in (fetch_financial_results_list(symbol), fetch_integrated_results_list(symbol)) if not f.empty]
     if not lists:
-        return stored.iloc[0:0], []
+        return pd.DataFrame()
     filings = pd.concat([f[["to_date", "filing_timestamp", "consolidated", "xbrl"]] for f in lists], ignore_index=True)
-    filings = filings[filings.to_date >= since].sort_values(["to_date", "filing_timestamp"])
+    return filings[filings.to_date >= since].sort_values(["to_date", "filing_timestamp"])
+
+
+def restated(instrument_id: str, filings: pd.DataFrame) -> list[str]:
+    """Quarters where the latest filing states other figures than the first. The first stays on file: it is what
+    was known at the time."""
+    out = []
+    for end, group in (filings.groupby("to_date") if len(filings) else []):
+        if len(group) < 2:
+            continue
+        rows = [first_usable_per_quarter(instrument_id, group.iloc[[i]]) for i in range(len(group))]
+        rows = [r for r in rows if len(r)]
+        if len(rows) < 2:
+            continue
+        first, last = rows[0].iloc[0], rows[-1].iloc[0]
+        wrong = [f"{c} {first[c]:.6g} -> {last[c]:.6g}" for c in FIGURES if differs(first[c], last[c])]
+        if wrong:
+            out.append(f"{instrument_id} {str(end.date())} restated later: " + "; ".join(wrong))
+    return out
+
+
+def check(instrument_id: str, stored: pd.DataFrame, since: pd.Timestamp) -> tuple[pd.DataFrame, list[str]]:
+    """Rows to replace (re-read from the filing) and one line per disagreement or unverifiable quarter."""
+    filings = filings_since(instrument_id, since)
+    if filings.empty:
+        return stored.iloc[0:0], []
     read = first_usable_per_quarter(instrument_id, filings)
     ends = pd.to_datetime(read.event_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
     replace, notes = [], []
@@ -72,6 +97,8 @@ def run(argv) -> int:
             print(f"{iid}: could not check ({exc})", flush=True)
             continue
         total += len(notes)
+        if "--restated" in argv:
+            notes = notes + restated(iid, filings_since(iid, since))
         for line in notes:
             print(line, flush=True)
         if len(rows):
