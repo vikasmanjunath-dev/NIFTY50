@@ -13,14 +13,12 @@ Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot)
 
 | M7 Intraday risk | next-session range and sizing, if evidence holds | T-020…T-026 | KR4.1 passes, or K-4 recorded and track closed | 20 / 30 (36) | R-09 R-10 R-11 | band beside ATR on a stock page |
 
-## Round of 2026-12-14: M8 to M11 (22 tasks, T-066 to T-087)
+## Round of 2026-12-14: M8 and M9 (22 tasks, T-066 to T-087)
 
 | M | Goal | Tasks | Exit criteria (testable) | Why first |
 |---|---|---|---|---|
-| M8 Current data | no input silently stops updating | T-066 to T-072 | every source shows a current date or a stale flag | wrong inputs undermine everything built on them |
-| M9 Public copy | the hosted page is safe and shareable | T-073 to T-075 | export test passes | small and independent |
-| M10 Features | show the data already collected | T-076 to T-082 | each seen working in the browser | needs M8's data |
-| M11 Quality | every screen works on a phone and by keyboard | T-083 to T-087 | scripted sweeps pass | checks the finished screens |
+| M8 | Current data and a tidy public copy | T-066 to T-075 | every source shows a current date or a stale flag; export test passes | wrong inputs undermine everything built on them |
+| M9 | Show the collected data; every screen works on a phone and by keyboard | T-076 to T-087 | each feature seen in the browser; scripted sweeps pass | needs M8's data |
 
 Rules: one task, one or more small local commits on `main`; tests with each change; nothing is pushed or published without the owner's say-so.
 

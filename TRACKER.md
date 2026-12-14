@@ -647,21 +647,21 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-070 | M8 | System page: newest date of delivery, flows and results, flagged when stale | feature | P1 | 2 | ⬜ | — | page shows three dates; test | KR5.1 |
 | T-071 | M8 | Insurer results in the new format (SBI Life, HDFC Life) | bug | P2 | 3 | ⬜ | — | both have quarters after Dec 2024 | KR5.1 |
 | T-072 | M8 | README: remove the daily-publish task claim; refresh the current-state block | docs | P1 | 1 | ⬜ | — | no claim without a matching job | KR2.1 |
-| T-073 | M9 | Record the hosted copy security headers in SECURITY.md (checked with curl) | docs | P2 | 1 | ⬜ | — | headers listed with date | KR3.1 |
-| T-074 | M9 | Custom 404 page on the public copy | feature | P2 | 1 | ⬜ | — | export writes 404.html; test | KR3.1 |
-| T-075 | M9 | Share tags, canonical link and robots.txt on the public copy | feature | P3 | 1 | ⬜ | — | export test finds them | KR3.1 |
-| T-076 | M10 | Stock page: latest quarterly results (revenue, profit, EPS, year on year) | feature | P1 | 3 | ⬜ | — | card on stock page; tests; seen in browser | KR3.2 |
-| T-077 | M10 | Stock page: delivery share against its own recent average | feature | P2 | 2 | ⬜ | — | card; test; seen | KR3.2 |
-| T-078 | M10 | Today: foreign and domestic institution flows, latest and 20-day | feature | P2 | 2 | ⬜ | — | card; test; seen | KR3.2 |
-| T-079 | M10 | Today: results announced in the last 7 days | feature | P2 | 2 | ⬜ | — | list with filing links; test | KR3.2 |
-| T-080 | M10 | Sector page: results growth per company | feature | P3 | 2 | ⬜ | — | columns on sector page; test | KR3.2 |
-| T-081 | M10 | CSV export of quarterly results from the stock page | feature | P3 | 1 | ⬜ | — | file downloads; formula-safe | KR3.2 |
-| T-082 | M10 | Keyboard shortcut help (press ?) | feature | P3 | 1 | ⬜ | — | dialog opens and closes by keyboard | KR3.2 |
-| T-083 | M11 | Accessibility sweep of every route (names, headings, contrast) | quality | P2 | 3 | ⬜ | — | scripted check: 0 violations | KR3.1 |
-| T-084 | M11 | 375 px sweep of every route: no sideways scroll | quality | P1 | 2 | ⬜ | — | scrollWidth equals viewport on all routes | KR3.1 |
-| T-085 | M11 | Console and error sweep of the exported public copy | quality | P1 | 2 | ⬜ | — | 0 console errors on all routes | KR3.1 |
-| T-086 | M11 | Measure page weight and load time; cut the largest payload | quality | P3 | 2 | ⬜ | — | before and after sizes recorded | KR3.1 |
-| T-087 | M11 | Full test, smoke, docs and tracker pass | quality | P1 | 1 | ⬜ | — | all green | KR2.1 |
+| T-073 | M8 | Record the hosted copy security headers in SECURITY.md (checked with curl) | docs | P2 | 1 | ⬜ | — | headers listed with date | KR3.1 |
+| T-074 | M8 | Custom 404 page on the public copy | feature | P2 | 1 | ⬜ | — | export writes 404.html; test | KR3.1 |
+| T-075 | M8 | Share tags, canonical link and robots.txt on the public copy | feature | P3 | 1 | ⬜ | — | export test finds them | KR3.1 |
+| T-076 | M9 | Stock page: latest quarterly results (revenue, profit, EPS, year on year) | feature | P1 | 3 | ⬜ | — | card on stock page; tests; seen in browser | KR5.2 |
+| T-077 | M9 | Stock page: delivery share against its own recent average | feature | P2 | 2 | ⬜ | — | card; test; seen | KR5.2 |
+| T-078 | M9 | Today: foreign and domestic institution flows, latest and 20-day | feature | P2 | 2 | ⬜ | — | card; test; seen | KR5.2 |
+| T-079 | M9 | Today: results announced in the last 7 days | feature | P2 | 2 | ⬜ | — | list with filing links; test | KR5.2 |
+| T-080 | M9 | Sector page: results growth per company | feature | P3 | 2 | ⬜ | — | columns on sector page; test | KR5.2 |
+| T-081 | M9 | CSV export of quarterly results from the stock page | feature | P3 | 1 | ⬜ | — | file downloads; formula-safe | KR5.2 |
+| T-082 | M9 | Keyboard shortcut help (press ?) | feature | P3 | 1 | ⬜ | — | dialog opens and closes by keyboard | KR3.2 |
+| T-083 | M9 | Accessibility sweep of every route (names, headings, contrast) | quality | P2 | 3 | ⬜ | — | scripted check: 0 violations | KR3.1 |
+| T-084 | M9 | 375 px sweep of every route: no sideways scroll | quality | P1 | 2 | ⬜ | — | scrollWidth equals viewport on all routes | KR3.1 |
+| T-085 | M9 | Console and error sweep of the exported public copy | quality | P1 | 2 | ⬜ | — | 0 console errors on all routes | KR3.1 |
+| T-086 | M9 | Measure page weight and load time; cut the largest payload | quality | P3 | 2 | ⬜ | — | before and after sizes recorded | KR3.1 |
+| T-087 | M9 | Full test, smoke, docs and tracker pass | quality | P1 | 1 | ⬜ | — | all green | KR2.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
