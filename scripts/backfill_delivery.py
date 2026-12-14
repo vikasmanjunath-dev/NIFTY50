@@ -17,6 +17,13 @@ PATH = DATA_RAW_DIR / "delivery_nifty50.parquet"
 START = "2021-01-01"
 
 
+def save(frame: pd.DataFrame) -> None:
+    """Written beside the file and moved into place, so a reader or a killed run never sees half a file."""
+    tmp = PATH.with_suffix(".tmp")
+    frame.to_parquet(tmp, index=False)
+    tmp.replace(PATH)
+
+
 def pending_days(done: set[str], today: pd.Timestamp, recent: bool = False) -> list[pd.Timestamp]:
     """Weekdays with no stored rows. ``recent`` looks only from two weeks before the newest stored date, so the
     daily run does not ask for every old market holiday again."""
@@ -49,11 +56,11 @@ def run(recent: bool = False) -> None:
             parts.append(df)
             got += 1
         if i % 100 == 0:
-            pd.concat(parts, ignore_index=True).to_parquet(PATH, index=False)
+            save(pd.concat(parts, ignore_index=True))
             print(f"{i}/{len(days)} fetched={got} non-trading={skipped}", flush=True)
         time.sleep(0.25)
     out = pd.concat(parts, ignore_index=True)
-    out.to_parquet(PATH, index=False)
+    save(out)
     print("Unparseable dates:", bad)
     print(f"Wrote {len(out)} rows, {out['event_time'].nunique()} dates, quality: {out['quality_flag'].value_counts().to_dict()}")
 

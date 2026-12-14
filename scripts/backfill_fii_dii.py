@@ -37,7 +37,9 @@ def run() -> None:
                                       ("DII", "dii_flow_nifty50.parquet", ingest_dii_flow, "2026-05-01")):
         path = DATA_RAW_DIR / name
         out = merge(path, fetch(since(path, first), today))
-        out.to_parquet(path, index=False)
+        tmp = path.with_suffix(".tmp")          # moved into place: never half a file
+        out.to_parquet(tmp, index=False)
+        tmp.replace(path)
         print(f"{label}: {len(out)} rows to {out.event_time.max()}", flush=True)
 
 
