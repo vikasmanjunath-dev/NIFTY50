@@ -27,3 +27,13 @@ def test_merge_keeps_history_and_never_replaces_a_figure_with_a_gap(tmp_path):
 def test_recent_delivery_run_skips_old_holidays():
     pending = _script("backfill_delivery").pending_days({"2026-03-02", "2026-03-20"}, pd.Timestamp("2026-03-24"), True)
     assert str(pending[0].date()) == "2026-03-06" and pd.Timestamp("2026-03-23") in pending
+
+
+def test_an_implausible_revenue_jump_is_reported():
+    def rows(*items):
+        return pd.DataFrame([{"instrument_id": "NSE:X", "event_time": pd.Timestamp(q, tz="Asia/Kolkata"),
+                              "quality_flag": "PASS", "revenue": r} for q, r in items])
+
+    implausible = _script("refresh_fundamentals").implausible
+    assert len(implausible(rows(("2026-06-30", 100.0)), rows(("2026-09-30", 205.0)))) == 1
+    assert implausible(rows(("2026-06-30", 100.0)), rows(("2026-09-30", 130.0))) == []

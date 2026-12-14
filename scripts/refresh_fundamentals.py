@@ -24,6 +24,21 @@ def quarters_on_file(paths) -> dict[str, set]:
     return have
 
 
+def implausible(old: pd.DataFrame, new: pd.DataFrame, times: float = 2.0) -> list[str]:
+    """New quarters whose revenue is over ``times`` (or under 1/``times``) the quarter before: worth a look."""
+    out = []
+    both = pd.concat([old, new], ignore_index=True)
+    both["end"] = pd.to_datetime(both.event_time, utc=True)
+    for iid, g in both[both.quality_flag != "FAIL"].groupby("instrument_id"):
+        g = g.sort_values("end")
+        ratio = g.revenue.astype(float) / g.revenue.astype(float).shift(1)
+        fresh = g.end.isin(pd.to_datetime(new.loc[new.instrument_id == iid, "event_time"], utc=True))
+        for row, value in zip(g[fresh].itertuples(), ratio[fresh]):
+            if value > times or value < 1 / times:
+                out.append(f"{iid} quarter to {str(row.event_time)[:10]}: revenue x{value:.1f} on the quarter before")
+    return out
+
+
 def run(ids=None) -> int:
     have, parts, failed = quarters_on_file(PATHS), [], []
     for iid in ids or ingestible_instrument_ids():
@@ -37,12 +52,15 @@ def run(ids=None) -> int:
     added = sum(map(len, parts))
     if added:
         old = [pd.read_parquet(PATHS[0])] if PATHS[0].exists() else []
+        fresh = pd.concat(parts, ignore_index=True)
+        for line in implausible(old[0] if old else fresh.iloc[0:0], fresh):
+            print(f"CHECK {line}")
         out = pd.concat(old + parts, ignore_index=True)
         tmp = PATHS[0].with_suffix(".tmp")
         out.to_parquet(tmp, index=False)
         tmp.replace(PATHS[0])
     print(f"quarterly results: {added} new, {len(failed)} companies failed", *failed[:5], sep="\n")
-    return 1 if failed and not added else 0
+    return 1 if failed else 0          # the daily log must show a company that could not be read
 
 
 if __name__ == "__main__":
