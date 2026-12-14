@@ -7,8 +7,12 @@ see the module docstring in fundamentals.py for the full story).
 """
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 import pytest
+
+from nifty_analyser.data import fundamentals as fundamentals_module
 
 from nifty_analyser.data.fundamentals import (
     _select_first_matching_tag,
@@ -222,3 +226,24 @@ def test_cross_validation_passes_matching_value(monkeypatch):
     )
     assert result.iloc[0]["quality_flag"] == "PASS"
     assert result.iloc[0]["yf_cross_check"] == "MATCH"
+
+
+def test_current_quarter_context_and_new_namespace_are_read():
+    xml = ('<in-capmkt:RevenueFromOperations contextRef="FourD">5</in-capmkt:RevenueFromOperations>'
+           '<in-capmkt:RevenueFromOperations contextRef="OneD">9</in-capmkt:RevenueFromOperations>')
+    assert fundamentals_module._select_first_matching_tag(xml, ["in-bse-fin:RevenueFromOperations"]) == 9
+
+
+def test_new_quarters_skip_what_is_on_file_and_keep_the_first_filing(monkeypatch):
+    def row(quarter, filed, basis="Consolidated"):
+        return {"type": "Integrated Filing- Financials", "consolidated": basis, "qe_Date": quarter,
+                "broadcast_Date": filed, "xbrl": "https://x/a.xml"}
+
+    listing = {"data": [row("31-MAR-2026", "10-Apr-2026 10:00:00"), row("31-MAR-2026", "20-Apr-2026 10:00:00"),
+                        row("30-JUN-2026", "10-Jul-2026 10:00:00"), row("30-JUN-2026", "10-Jul-2026 10:00:00", "Standalone")]}
+    monkeypatch.setattr(fundamentals_module, "_http_get", lambda url, max_retries=3: json.dumps(listing).encode())
+    monkeypatch.setattr(fundamentals_module, "parse_xbrl_facts",
+                        lambda url: {"revenue": 1.0, "profit": 1.0, "eps_basic": 1.0})
+    monkeypatch.setattr(fundamentals_module.time, "sleep", lambda s: None)
+    got = fundamentals_module.ingest_new_quarters("NSE:TCS", {pd.Timestamp("2026-06-30")})
+    assert len(got) == 1 and str(got.available_time.iloc[0])[:10] == "2026-04-10"

@@ -53,6 +53,11 @@ def run() -> None:
 
     all_fundamentals = pd.concat(parts, ignore_index=True)
     path = DATA_RAW_DIR / "fundamentals_nifty50.parquet"
+    if path.exists():                       # quarters this list does not carry (integrated filings) stay
+        old = pd.read_parquet(path)
+        key = ["instrument_id", "event_time"]
+        kept = old[~old.set_index(key).index.isin(all_fundamentals.set_index(key).index)]
+        all_fundamentals = pd.concat([all_fundamentals, kept], ignore_index=True)
     all_fundamentals.to_parquet(path, index=False)
     print(f"\nWrote {len(all_fundamentals)} rows to {path}")
     print(all_fundamentals["quality_flag"].value_counts())

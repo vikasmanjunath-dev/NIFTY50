@@ -58,6 +58,12 @@ _HEADERS = {
 }
 _LIST_URL = "https://www.nseindia.com/api/corporates-financial-results?index=equities&symbol={symbol}&period=Quarterly"
 
+# Since the quarter ending December 2024 results are published as "Integrated Filing - Financials" (B-63);
+# the list above stops there. Same tag names, under the in-capmkt namespace.
+_INTEGRATED_URL = ("https://www.nseindia.com/api/integrated-filing-results?index=equities&period=Quarterly"
+                   "&symbol={symbol}&size=100")
+_NAMESPACES = ("in-bse-fin", "in-capmkt")
+
 # IND-AS XBRL tag names for the four fields the blueprint's fundamental-feature
 # table calls out (§2.4): revenue, profit, EPS. Debt/Equity and ROE are
 # deliberately NOT extracted from XBRL in this first pass -- a spot check
@@ -154,6 +160,23 @@ def fetch_financial_results_list(symbol: str, preferred_consolidation: str = "Co
     return df.sort_values("to_date").reset_index(drop=True)
 
 
+def fetch_integrated_results_list(symbol: str) -> pd.DataFrame:
+    """Integrated-filing results for one symbol: consolidated if the company files it, else standalone."""
+    url = _INTEGRATED_URL.format(symbol=urllib.parse.quote(symbol, safe=""))
+    df = pd.DataFrame(json.loads(_http_get(url)).get("data") or [])
+    if df.empty:
+        return df
+    df = df[df["type"].str.contains("Financials", na=False) & df["xbrl"].str.endswith(".xml", na=False)]
+    if df.empty:
+        return df
+    wanted = "Consolidated" if (df["consolidated"] == "Consolidated").any() else "Standalone"
+    df = df[df["consolidated"] == wanted].copy()
+    df["consolidated"] = "Consolidated" if wanted == "Consolidated" else "Non-Consolidated"
+    df["to_date"] = pd.to_datetime(df["qe_Date"], format="%d-%b-%Y")
+    df["filing_timestamp"] = pd.to_datetime(df["broadcast_Date"], format="%d-%b-%Y %H:%M:%S")
+    return df.sort_values(["to_date", "filing_timestamp"]).reset_index(drop=True)
+
+
 def _select_quarterly_value(xml_text: str, tag: str) -> float | None:
     """Extract one tag's "this quarter, not cumulative" value.
 
@@ -163,14 +186,20 @@ def _select_quarterly_value(xml_text: str, tag: str) -> float | None:
     year-to-date figures are always larger in magnitude for a profitable,
     growing line item).
     """
-    pattern = rf"<{re.escape(tag)}[^>]*>([^<]*)</{re.escape(tag)}>"
-    matches = re.findall(pattern, xml_text)
-    values = []
-    for m in matches:
+    pattern = rf"<{re.escape(tag)}(?![\w-])([^>]*)>([^<]*)</{re.escape(tag)}>"
+    found = re.findall(pattern, xml_text)
+    # "OneD" is the filing's own name for the current quarter; use it whenever it is there.
+    values, current = [], []
+    for attrs, text in found:
         try:
-            values.append(float(m))
+            value = float(text)
         except ValueError:
             continue
+        values.append(value)
+        if 'contextRef="OneD"' in attrs:
+            current.append(value)
+    if current:
+        return current[0]
     if not values:
         return None
     return min(values, key=abs)
@@ -178,9 +207,10 @@ def _select_quarterly_value(xml_text: str, tag: str) -> float | None:
 
 def _select_first_matching_tag(xml_text: str, candidate_tags: list[str]) -> float | None:
     for tag in candidate_tags:
-        value = _select_quarterly_value(xml_text, tag)
-        if value is not None:
-            return value
+        for namespace in _NAMESPACES:
+            value = _select_quarterly_value(xml_text, tag.replace("in-bse-fin", namespace))
+            if value is not None:
+                return value
     return None
 
 
@@ -197,7 +227,20 @@ def ingest_fundamentals_for_instrument(instrument_id: str) -> pd.DataFrame:
     assume a publication-time cutoff because NSE does not expose one).
     """
     instrument = get_instrument(instrument_id)
-    filings = fetch_financial_results_list(instrument.symbol)
+    return _rows_from_filings(instrument_id, fetch_financial_results_list(instrument.symbol))
+
+
+def ingest_new_quarters(instrument_id: str, have: set[pd.Timestamp]) -> pd.DataFrame:
+    """Integrated-filing quarters not in ``have`` (quarter-end dates, no time zone). Only the first filing of a
+    quarter is kept: it is what was knowable first, and one row per quarter keeps year-on-year growth correct."""
+    filings = fetch_integrated_results_list(get_instrument(instrument_id).symbol)
+    if not filings.empty:
+        filings = filings.drop_duplicates("to_date", keep="first")
+        filings = filings[~filings["to_date"].isin(have)]
+    return _rows_from_filings(instrument_id, filings)
+
+
+def _rows_from_filings(instrument_id: str, filings: pd.DataFrame) -> pd.DataFrame:
     if filings.empty:
         return pd.DataFrame(columns=FUNDAMENTALS_COLUMNS)
 
