@@ -116,3 +116,4 @@ Run from the project root with `python3 scripts/<name>`.
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
+| [verify_fundamentals.py](verify_fundamentals.py) | Re-read stored quarters from the filings themselves and report (or correct) any figure that disagrees. |
