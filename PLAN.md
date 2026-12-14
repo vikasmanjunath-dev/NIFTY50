@@ -13,6 +13,17 @@ Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot)
 
 | M7 Intraday risk | next-session range and sizing, if evidence holds | T-020…T-026 | KR4.1 passes, or K-4 recorded and track closed | 20 / 30 (36) | R-09 R-10 R-11 | band beside ATR on a stock page |
 
+## Round of 2026-12-14: M8 to M11 (22 tasks, T-066 to T-087)
+
+| M | Goal | Tasks | Exit criteria (testable) | Why first |
+|---|---|---|---|---|
+| M8 Current data | no input silently stops updating | T-066 to T-072 | every source shows a current date or a stale flag | wrong inputs undermine everything built on them |
+| M9 Public copy | the hosted page is safe and shareable | T-073 to T-075 | export test passes | small and independent |
+| M10 Features | show the data already collected | T-076 to T-082 | each seen working in the browser | needs M8's data |
+| M11 Quality | every screen works on a phone and by keyboard | T-083 to T-087 | scripted sweeps pass | checks the finished screens |
+
+Rules: one task, one or more small local commits on `main`; tests with each change; nothing is pushed or published without the owner's say-so.
+
 ## Dates
 M3 by 2026-12-05 · M4 by 2026-12-19 · M5 review 2027-01-31 (interim), 2027-03-31 (final) · M6 any time after M4.
 Capacity `[A]` A-04: ~5 h/week → M3 alone is 18 h against 1 week to 2026-12-05, and M3+M4 are 43 h ≈ 9 weeks. The dates hold **only if** assistant sessions do the build tasks and the owner does T-001, T-002, T-007 (4 h) in time.
