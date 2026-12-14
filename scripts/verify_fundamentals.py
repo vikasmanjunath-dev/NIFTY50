@@ -42,6 +42,8 @@ def check(instrument_id: str, stored: pd.DataFrame, since: pd.Timestamp) -> tupl
             continue
         old, new = rows.sort_values("available_time").iloc[0], match.iloc[0]
         wrong = [f"{c} {old[c]:.6g} -> {new[c]:.6g}" for c in FIGURES if differs(old[c], new[c])]
+        if old.consolidated != new.consolidated:
+            wrong.append(f"basis {old.consolidated} -> {new.consolidated}")
         if wrong:
             notes.append(f"{instrument_id} {end}: " + "; ".join(wrong))
             replace.append(match.iloc[[0]])
