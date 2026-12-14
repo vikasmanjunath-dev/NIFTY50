@@ -187,30 +187,37 @@ def fetch_integrated_results_list(symbol: str) -> pd.DataFrame:
     return df.sort_values(["to_date", "filing_timestamp"]).reset_index(drop=True)
 
 
+NSE_DOMAINS = ("nseindia.com", "nseindia.in")     # filings up to 2024 are served from .in
+
+
 def nse_url(url: str) -> str:
     """The filing's address comes from a web response: only the exchange's own https hosts are fetched."""
     parts = urllib.parse.urlparse(url)
     host = parts.hostname or ""
-    if parts.scheme != "https" or not (host == "nseindia.com" or host.endswith(".nseindia.com")):
+    if parts.scheme != "https" or not any(host == d or host.endswith("." + d) for d in NSE_DOMAINS):
         raise ValueError(f"not an NSE address: {url}")
     return url
 
 
 def quarter_contexts(xml_text: str, quarter_end: pd.Timestamp) -> set[str] | None:
     """Ids of the company-wide contexts that really cover the three months to ``quarter_end``; None if the file
-    defines no contexts. Some filings name a six-month figure "OneD" (B-65), so the dates decide, not the name."""
-    blocks = re.findall(r'<(?:xbrli:)?context id="([^"]+)"[^>]*>(.*?)</(?:xbrli:)?context>', xml_text, re.S)
-    if not blocks:
-        return None
-    out = set()
-    for name, body in blocks:
+    dates none of them. Some filings name a six-month figure "OneD" (B-65), so the dates decide, not the name.
+    Older filings define only their breakdown contexts and state the main periods as facts, so both are read."""
+    periods, breakdowns = {}, set()
+    for name, body in re.findall(r'<(?:xbrli:)?context id="([^"]+)"[^>]*>(.*?)</(?:xbrli:)?context>', xml_text, re.S):
         start, end = (re.search(rf"{edge}Date>\s*([\d-]+)", body) for edge in ("start", "end"))
-        if "Member" in body or not (start and end):      # a segment or other breakdown is not the company
-            continue
-        start, end = pd.Timestamp(start.group(1)), pd.Timestamp(end.group(1))
-        if end == quarter_end and 80 <= (end - start).days <= 100:
-            out.add(name)
-    return out
+        if "Member" in body:                             # a segment or other breakdown is not the company
+            breakdowns.add(name)
+        elif start and end:
+            periods[name] = (start.group(1), end.group(1))
+    stated = [dict(re.findall(rf':DateOf{edge}OfReportingPeriod\s[^>]*contextRef="([^"]+)"[^>]*>\s*(\d{{4}}-\d\d-\d\d)',
+                              xml_text)) for edge in ("Start", "End")]
+    for name in stated[0].keys() & stated[1].keys() - breakdowns:
+        periods.setdefault(name, (stated[0][name], stated[1][name]))
+    if not periods:
+        return None
+    return {name for name, (start, end) in periods.items()
+            if pd.Timestamp(end) == quarter_end and 80 <= (pd.Timestamp(end) - pd.Timestamp(start)).days <= 100}
 
 
 def _select_quarterly_value(xml_text: str, tag: str, contexts: set[str] | None = None) -> float | None:

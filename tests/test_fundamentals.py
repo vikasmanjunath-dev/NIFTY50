@@ -293,6 +293,20 @@ def test_year_on_year_features_compare_the_same_quarter_even_with_a_gap():
 def test_filings_are_fetched_only_from_the_exchange():
     from nifty_analyser.data.fundamentals import nse_url
     assert nse_url("https://nsearchives.nseindia.com/corporate/x.xml")
+    assert nse_url("https://nsearchives.nseindia.in/corporate/x.xml")          # the older filings' host
     for bad in ("file:///etc/passwd", "http://nsearchives.nseindia.com/x.xml", "https://nseindia.com.evil.test/x.xml"):
         with pytest.raises(ValueError):
             nse_url(bad)
+
+
+def test_older_filings_date_their_main_periods_in_facts_not_contexts():
+    from nifty_analyser.data.fundamentals import quarter_contexts
+
+    def fact(edge, context, date):
+        return f'<in-bse-fin:DateOf{edge}OfReportingPeriod contextRef="{context}">{date}</in-bse-fin:DateOf{edge}OfReportingPeriod>'
+
+    xml = ('<xbrli:context id="Segment1D"><xbrli:period><xbrli:startDate>2019-07-01</xbrli:startDate>'
+           '<xbrli:endDate>2019-09-30</xbrli:endDate></xbrli:period><x:explicitMember>aMember</x:explicitMember></xbrli:context>'
+           + fact("Start", "OneD", "2019-07-01") + fact("End", "OneD", "2019-09-30")
+           + fact("Start", "FourD", "2019-04-01") + fact("End", "FourD", "2019-09-30"))
+    assert quarter_contexts(xml, pd.Timestamp("2019-09-30")) == {"OneD"}
