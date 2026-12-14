@@ -79,6 +79,21 @@ def page_redirects() -> list[dict]:
             {"source": f"/:page({'|'.join(PAGES_WITH_ARGUMENT)})/:arg", "destination": "/#/:page/:arg", "permanent": False}]
 
 
+SITE = "https://nifty-tremor.vercel.app"
+HEAD_TAGS = (f'<link rel="canonical" href="{SITE}/">\n<meta property="og:url" content="{SITE}/">\n'
+             '<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary">\n')
+
+
+def public_extras(out: Path) -> None:
+    """Pages only a public site needs: a plain 404 and a robots file."""
+    (out / "404.html").write_text(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>Page not found · {NAME}</title><style>:root{{color-scheme:light dark}}'
+        'body{font:17px/1.5 -apple-system,system-ui,sans-serif;margin:20vh auto;max-width:32ch;padding:0 20px}</style>'
+        '<h1>Page not found</h1><p>Nothing is published at this address.</p><p><a href="/">Go to Today</a></p></html>')
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n")
+
+
 def main():
     ctx = build_context()
     ctx = ctx[0] if isinstance(ctx, tuple) else ctx
@@ -132,6 +147,8 @@ def main():
     page = OUT / "index.html"
     shutil.copy(WEB_DIR / "index.html", page)
     edit(page, '<script src="/static/app.js"', '<script src="/static/shim.js"></script>\n<script src="/static/app.js"')
+    edit(page, "<title>", HEAD_TAGS + "<title>")
+    public_extras(OUT)
     shutil.copy(ROOT / "scripts" / "static_shim.js", OUT / "static" / "shim.js")
     shutil.copy(WEB_DIR / "sw.js", OUT / "sw.js")
     app = OUT / "static" / "app.js"

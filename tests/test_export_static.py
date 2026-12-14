@@ -34,3 +34,11 @@ def test_published_app_has_no_local_only_instructions():
     # the pre-open states are never reached on the hosted copy, which publishes LOCAL_ONLY
     left = [line for line in app.splitlines() if ("scripts/" in line or "serve.py" in line) and "NOT_RUN" not in line]
     assert left == [], left
+
+
+def test_public_copy_has_404_robots_and_share_tags(tmp_path):
+    from export_static import HEAD_TAGS, SITE, public_extras
+    public_extras(tmp_path)
+    assert 'href="/"' in (tmp_path / "404.html").read_text()
+    assert (tmp_path / "robots.txt").read_text().startswith("User-agent")
+    assert f'rel="canonical" href="{SITE}/"' in HEAD_TAGS
