@@ -109,6 +109,7 @@ Run from the project root with `python3 scripts/<name>`.
 | Script | What it does |
 |---|---|
 | [backup_ledgers.py](backup_ledgers.py) | Copy the forward ledgers (they cannot be recreated) to a folder outside the project, verify the copies, keep the last 12. |
+| [cross_check_results.py](cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
