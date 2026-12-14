@@ -8,6 +8,7 @@ import pandas as pd
 COLUMNS = ["instrument_id", "event_time", "available_time", "revenue", "profit", "eps_basic", "basis"]
 STALE_QUARTER_DAYS = 140      # the next quarter's results are due well inside this
 STALE_FLOW_DAYS = 10
+STALE_DELIVERY_DAYS = 10
 
 
 def _date(value) -> str:
@@ -82,7 +83,7 @@ def delivery_summary(frame: pd.DataFrame | None, instrument_id: str, now: pd.Tim
         return None
     mine = frame[(frame.instrument_id == instrument_id) & (frame.quality_flag != "FAIL") & (frame.available_time <= now)]
     mine = mine.sort_values("event_time").tail(250)
-    if len(mine) < 20:
+    if len(mine) < 20 or now - mine.event_time.iloc[-1] > pd.Timedelta(days=STALE_DELIVERY_DAYS):
         return None
     share = mine.delivery_pct / 100.0
     return {"date": _date(mine.event_time.iloc[-1]), "latest": round(float(share.iloc[-1]), 4),

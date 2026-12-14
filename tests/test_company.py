@@ -64,3 +64,12 @@ def test_money_and_percentages_read_correctly_when_negative_or_zero():
         "console.log([crore(-1.2e9), crore(-1), signed(-0.019), signed(0.05), signed(0), perShare(-3.2), flowText(-0.2), flowText(12.4)].join('|'))")
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
     assert out == "−₹120 cr|₹0 cr|−1.9%|+5.0%|0.0%|−₹3.2|₹0 cr|+₹12 cr"
+
+
+def test_delivery_share_is_hidden_once_it_is_old():
+    from nifty_analyser.ops.company import delivery_summary
+    days = pd.bdate_range("2026-08-01", periods=30, tz="Asia/Kolkata")
+    frame = pd.DataFrame({"instrument_id": "NSE:TCS", "event_time": days, "available_time": days,
+                          "quality_flag": "PASS", "delivery_pct": 50.0})
+    assert delivery_summary(frame, "NSE:TCS", days[-1] + pd.Timedelta(days=3))["latest"] == 0.5
+    assert delivery_summary(frame, "NSE:TCS", days[-1] + pd.Timedelta(days=11)) is None
