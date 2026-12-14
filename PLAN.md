@@ -22,6 +22,8 @@ Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot)
 
 Accuracy audit of 2026-12-14 (T-088 to T-107, under M9): every figure the new screens show is checked against its source; order is correctness, then staleness, then wording, then upkeep.
 
+Second audit round (T-109 to T-126, under M9): older history, a second provider, the public copy ageing, refresh efficiency and damaged inputs.
+
 Rules: one task, one or more small local commits on `main`; tests with each change; nothing is pushed or published without the owner's say-so.
 
 ## Dates
