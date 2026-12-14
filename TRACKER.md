@@ -662,26 +662,27 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-085 | M9 | Console and error sweep of the exported public copy | quality | P1 | 2 | ✅ | — | public copy: no console errors | KR3.1 |
 | T-086 | M9 | Measure page weight and load time; cut the largest payload | quality | P3 | 2 | ✅ | — | Today watchlist now loads 170 KB instead of 1.7 MB (26 vs 245 KB gzipped) | KR3.1 |
 | T-087 | M9 | Full test, smoke, docs and tracker pass | quality | P1 | 1 | ✅ | — | full tests, smoke, docs | KR2.1 |
-| T-088 | M9 | Read a filing's figures by its period dates, not the context name (B-65) | bug | P0 | 1 | ⬜ | — | a six-month figure is never stored as a quarter; test | KR3.2 |
-| T-089 | M9 | Use the revised filing when the first lacks quarter figures (timestamp from creation date) | bug | P0 | 1 | ⬜ | — | Coal India Sep 2026 reads the quarter | KR3.2 |
-| T-090 | M9 | `scripts/verify_fundamentals.py`: re-check stored quarters against filings and correct them | quality | P0 | 1 | ⬜ | — | all 59 companies checked; findings listed | KR5.2 |
-| T-091 | M9 | Insurers read on the standalone basis, matching their PDF history | bug | P1 | 1 | ⬜ | — | no consolidated rows for the two insurers | KR5.2 |
-| T-092 | M9 | No year-on-year figure across different accounting bases | bug | P1 | 1 | ⬜ | — | test | KR3.2 |
-| T-093 | M9 | Ignore empty-template rows (zero revenue and profit) | bug | P2 | 1 | ⬜ | — | test | KR3.2 |
-| T-094 | M9 | System page names companies whose latest results are behind | feature | P1 | 1 | ⬜ | — | row with names; test | KR5.1 |
-| T-095 | M9 | Stock page says when its latest quarter is old | feature | P2 | 1 | ⬜ | — | note shown past 140 days | KR5.1 |
-| T-096 | M9 | Flows: say the date is the NSDL report date and what it covers | bug | P1 | 1 | ⬜ | — | wording on Today | KR3.2 |
-| T-097 | M9 | Hide flows that have gone stale (over 10 days) | bug | P2 | 1 | ⬜ | — | test | KR5.1 |
-| T-098 | M9 | Negative rupees and signed percentages read correctly | bug | P1 | 1 | ⬜ | — | node test of formatting | KR3.2 |
-| T-099 | M9 | Say that bank revenue is interest earned, and show the accounting basis | bug | P2 | 1 | ⬜ | — | seen on a bank page | KR5.2 |
-| T-100 | M9 | Results CSV carries the basis | feature | P3 | 1 | ⬜ | — | column present | KR5.2 |
-| T-101 | M9 | Atomic writes for delivery and flow files | bug | P1 | 1 | ⬜ | — | write to temp then replace | KR2.1 |
-| T-102 | M9 | A partly failed results refresh is logged as failed | bug | P2 | 1 | ⬜ | — | exit code test | KR2.1 |
-| T-103 | M9 | Refresh warns on an implausible jump in revenue | quality | P2 | 1 | ⬜ | — | test | KR3.2 |
-| T-104 | M9 | Check delivery figures against the exchange file for sample days | quality | P1 | 1 | ⬜ | — | values equal | KR5.2 |
-| T-105 | M9 | Check flow figures against NSDL tables | quality | P1 | 1 | ⬜ | — | values equal | KR5.2 |
-| T-106 | M9 | Rebuild direction features on the corrected data | data | P1 | 1 | ⬜ | — | build succeeds | KR2.1 |
-| T-107 | M9 | Tests, smoke, browser sweep, docs and tracker | quality | P1 | 1 | ⬜ | — | all green | KR2.1 |
+| T-088 | M9 | Read a filing's figures by its period dates, not the context name (B-65) | bug | P0 | 1 | ✅ | — | Coal India reads the quarter | KR3.2 |
+| T-089 | M9 | Use the revised filing when the first lacks quarter figures (timestamp from creation date) | bug | P0 | 1 | ✅ | — | revision used, timed 10 Dec | KR3.2 |
+| T-090 | M9 | `scripts/verify_fundamentals.py`: re-check stored quarters against filings and correct them | quality | P0 | 1 | ✅ | — | 59 companies checked: 2 wrong quarters (Coal India, UPL) corrected | KR5.2 |
+| T-091 | M9 | Insurers read on the standalone basis, matching their PDF history | bug | P1 | 1 | ✅ | — | 7 HDFC Life quarters re-read standalone | KR5.2 |
+| T-092 | M9 | No year-on-year figure across different accounting bases | bug | P1 | 1 | ✅ | — | test | KR3.2 |
+| T-093 | M9 | Ignore empty-template rows (zero revenue and profit) | bug | P2 | 1 | ✅ | — | test | KR3.2 |
+| T-094 | M9 | System page names companies whose latest results are behind | feature | P1 | 1 | ✅ | — | row on System page | KR5.1 |
+| T-095 | M9 | Stock page says when its latest quarter is old | feature | P2 | 1 | ✅ | — | note in code; no company is that far behind today, so not seen live | KR5.1 |
+| T-096 | M9 | Flows: say the date is the NSDL report date and what it covers | bug | P1 | 1 | ✅ | — | seen on Today | KR3.2 |
+| T-097 | M9 | Hide flows that have gone stale (over 10 days) | bug | P2 | 1 | ✅ | — | test | KR5.1 |
+| T-098 | M9 | Negative rupees and signed percentages read correctly | bug | P1 | 1 | ✅ | — | node test | KR3.2 |
+| T-099 | M9 | Say that bank revenue is interest earned, and show the accounting basis | bug | P2 | 1 | ✅ | — | seen on HDFCBANK | KR5.2 |
+| T-100 | M9 | Results CSV carries the basis | feature | P3 | 1 | ✅ | — | column added | KR5.2 |
+| T-101 | M9 | Atomic writes for delivery and flow files | bug | P1 | 1 | ✅ | — | temp file then replace | KR2.1 |
+| T-102 | M9 | A partly failed results refresh is logged as failed | bug | P2 | 1 | ✅ | — | exit code 1 on any failure | KR2.1 |
+| T-103 | M9 | Refresh warns on an implausible jump in revenue | quality | P2 | 1 | ✅ | — | test | KR3.2 |
+| T-104 | M9 | Check delivery figures against the exchange file for sample days | quality | P1 | 1 | ✅ | — | 75 of 75 sample figures equal | KR5.2 |
+| T-105 | M9 | Check flow figures against NSDL tables | quality | P1 | 1 | ✅ | — | 60 foreign and 5 domestic sample days equal | KR5.2 |
+| T-106 | M9 | Rebuild direction features on the corrected data | data | P1 | 1 | ✅ | — | build succeeds | KR2.1 |
+| T-107 | M9 | Tests, smoke, browser sweep, docs and tracker | quality | P1 | 1 | ✅ | — | 506 tests, 61 routes, 50 stock pages at 375 px | KR2.1 |
+| T-108 | M9 | One row per company and quarter; year-on-year features matched by date | bug | P1 | 1 | ✅ | — | 3 duplicated quarters removed; test | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -734,3 +735,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-09: 10/60 dates. Graded 5-day: 240 over 5 dates, 62% right, AUC 0.62, 97% inside the 90% range. 00:47 run: India VIX download failed once (19:07 run was clean). T-057 live run not yet observed.
 - 2026-12-11: B-58 fixed: Ask returned years-old results filings as the latest. Newest results filing in top 5: 0/54 before, 46/54 after; record date 7/16 before, 16/16 after; 489 tests.
 - 2026-12-14: T-066 to T-087: results, delivery and flows current again (B-63); company cards; public-copy extras; accessibility and phone sweeps.
+- 2026-12-14: T-088 to T-108: accuracy audit of the company figures; two wrong quarters and several display and safety defects fixed (B-65).
