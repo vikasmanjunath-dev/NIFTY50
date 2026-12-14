@@ -23,6 +23,13 @@
     if (path === "overview") {
       if (body.data_date) body.age_days = age(body.data_date);
       body.upcoming = (body.upcoming || []).filter((u) => u.date >= today());
+      // same limits as ops/company.py
+      body.flows = (body.flows || []).filter((f) => age(f.date) <= 10);
+      body.reported = (body.reported || []).filter((r) => age(r.filed) <= 7);
+    }
+    if (path.startsWith("stock/")) {
+      if (body.results?.length && age(body.results[0].quarter) > 140) body.results_old = true;
+      if (body.delivery && age(body.delivery.date) > 10) delete body.delivery;
     }
     if (path === "system") {
       for (const s of body.sources || []) if (s.newest) { s.age_days = age(s.newest); s.late = s.late || s.age_days > s.limit_days; }
