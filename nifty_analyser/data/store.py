@@ -44,7 +44,8 @@ def assert_no_lookahead(df: pd.DataFrame, decision_time: pd.Timestamp, time_col:
 
 def _to_ist(df: pd.DataFrame) -> pd.DataFrame:
     for c in ("event_time", "available_time"):
-        df[c] = pd.to_datetime(df[c], utc=True).dt.tz_convert("Asia/Kolkata")
+        # one resolution for every source: files written by different runs differ, and merge_asof rejects a mix (B-64)
+        df[c] = pd.to_datetime(df[c], utc=True).dt.tz_convert("Asia/Kolkata").astype("datetime64[ns, Asia/Kolkata]")
     return df
 
 

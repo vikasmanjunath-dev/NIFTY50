@@ -259,3 +259,11 @@ def test_insurer_lakh_figures_are_loaded_as_rupees(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DATA_RAW_DIR", tmp_path)
     got = store.load_combined_fundamentals().iloc[0]
     assert got.revenue == pytest.approx(248275400000.0) and got.eps_basic == 5.5
+
+
+def test_loaded_times_have_one_resolution_whatever_the_file_used():
+    from nifty_analyser.data import store
+    frame = pd.DataFrame({c: pd.to_datetime(["2026-01-02"]).tz_localize("Asia/Kolkata").as_unit("us")
+                          for c in ("event_time", "available_time")})
+    got = store._to_ist(frame)
+    assert {str(got[c].dtype) for c in got} == {"datetime64[ns, Asia/Kolkata]"}
