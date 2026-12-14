@@ -83,14 +83,17 @@ _TAGS = {
     "revenue": [
         "in-bse-fin:RevenueFromOperations",
         "in-bse-fin:InterestEarned",  # banking taxonomy
+        "in-bse-fin:NetPremiumIncome",  # life insurers
     ],
     "profit": [
         "in-bse-fin:ProfitLossForPeriod",
         "in-bse-fin:ProfitLossForThePeriod",  # banking taxonomy (note "ForThePeriod")
+        "in-bse-fin:ProfitLossAfterTaxAndExtraordinaryItems",  # life insurers
     ],
     "eps_basic": [
         "in-bse-fin:BasicEarningsLossPerShareFromContinuingAndDiscontinuedOperations",
         "in-bse-fin:BasicEarningsPerShareBeforeExtraordinaryItems",  # banking taxonomy
+        "in-bse-fin:BasicAndDilutedEPSAfterExtraordinaryItemsNetOfTaxExpenseForThePeriodNotToBeAnnualized",  # insurers
     ],
 }
 

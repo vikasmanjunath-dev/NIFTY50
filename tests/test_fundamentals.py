@@ -247,3 +247,15 @@ def test_new_quarters_skip_what_is_on_file_and_keep_the_first_filing(monkeypatch
     monkeypatch.setattr(fundamentals_module.time, "sleep", lambda s: None)
     got = fundamentals_module.ingest_new_quarters("NSE:TCS", {pd.Timestamp("2026-06-30")})
     assert len(got) == 1 and str(got.available_time.iloc[0])[:10] == "2026-04-10"
+
+
+def test_insurer_lakh_figures_are_loaded_as_rupees(tmp_path, monkeypatch):
+    from nifty_analyser.data import store
+    row = {c: None for c in store._FUND_COLS}
+    row.update(instrument_id="NSE:SBILIFE", event_time=pd.Timestamp("2024-12-31", tz="Asia/Kolkata"),
+               available_time=pd.Timestamp("2025-01-20", tz="Asia/Kolkata"), quality_flag="PASS",
+               revenue=2482754.0, profit=55082.0, eps_basic=5.5)
+    pd.DataFrame([row]).to_parquet(tmp_path / "insurance_fundamentals_nifty50.parquet")
+    monkeypatch.setattr(store, "DATA_RAW_DIR", tmp_path)
+    got = store.load_combined_fundamentals().iloc[0]
+    assert got.revenue == pytest.approx(248275400000.0) and got.eps_basic == 5.5

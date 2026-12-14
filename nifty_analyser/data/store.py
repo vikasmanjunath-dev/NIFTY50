@@ -87,8 +87,12 @@ _FUND_COLS = ["instrument_id", "event_time", "available_time", "source_id", "rev
 
 def load_combined_fundamentals(drop_fail: bool = True) -> pd.DataFrame:
     """General XBRL fundamentals + insurance PDF fundamentals (disjoint instruments by construction)."""
-    frames = [pd.read_parquet(DATA_RAW_DIR / fn)[_FUND_COLS]
-              for fn in ("fundamentals_nifty50.parquet", "insurance_fundamentals_nifty50.parquet") if (DATA_RAW_DIR / fn).exists()]
+    frames = []
+    for fn, unit in (("fundamentals_nifty50.parquet", 1.0), ("insurance_fundamentals_nifty50.parquet", 1e5)):
+        if (DATA_RAW_DIR / fn).exists():          # the insurer PDFs state rupees in lakh; everything else is in rupees
+            frame = pd.read_parquet(DATA_RAW_DIR / fn)[_FUND_COLS].copy()
+            frame[["revenue", "profit"]] = frame[["revenue", "profit"]].astype(float) * unit
+            frames.append(frame)
     df = _to_ist(pd.concat(frames, ignore_index=True))
     if drop_fail:
         df = df[df["quality_flag"] != "FAIL"]
