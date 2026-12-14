@@ -17,10 +17,17 @@ PATH = DATA_RAW_DIR / "delivery_nifty50.parquet"
 START = "2021-01-01"
 
 
-def run() -> None:
+def pending_days(done: set[str], today: pd.Timestamp, recent: bool = False) -> list[pd.Timestamp]:
+    """Weekdays with no stored rows. ``recent`` looks only from two weeks before the newest stored date, so the
+    daily run does not ask for every old market holiday again."""
+    start = max(pd.Timestamp(START), pd.Timestamp(max(done)) - pd.Timedelta(days=14)) if recent and done else START
+    return [d for d in pd.bdate_range(start, today) if d.strftime("%Y-%m-%d") not in done]
+
+
+def run(recent: bool = False) -> None:
     parts = [pd.read_parquet(PATH)] if PATH.exists() else []
     done = set(pd.to_datetime(parts[0]["event_time"], utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")) if parts else set()
-    days = [d for d in pd.bdate_range(START, pd.Timestamp.today().normalize()) if d.strftime("%Y-%m-%d") not in done]
+    days = pending_days(done, pd.Timestamp.today().normalize(), recent)
     print(f"{len(days)} weekdays to fetch ({len(done)} dates already cached)")
     got = skipped = 0
     bad: list[str] = []
@@ -52,4 +59,4 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    run(recent="--recent" in sys.argv[1:])
