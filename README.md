@@ -11,8 +11,9 @@ replacement for, **[TRACKER.md](TRACKER.md)** (the line-item build log — every
 real bug found and fixed, every honestly-reported result) and **[TRACKER.xlsx](TRACKER.xlsx)**
 (the same tracker as a structured, filterable spreadsheet).
 
-> **Current state (2026-11-27).** Direction forecasting shows **no edge** (AUC about 0.50). **Volatility** forecasting works: AUC **0.691** (5-day) and
-> **0.750** (20-day) on 2021+ out-of-sample rows. A local web app serves it. Start with [docs/PLAN.md](docs/PLAN.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+> **Current state (2026-12-14).** Direction forecasting shows **no edge** (AUC about 0.50). **Volatility** forecasting works: AUC **0.691** (5-day) and
+> **0.750** (20-day) on 2021+ out-of-sample rows. A local web app serves it, and the daily job keeps prices, filings, delivery,
+> institution flows and quarterly results current. Start with [docs/PLAN.md](docs/PLAN.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 > [docs/OPERATIONS.md](docs/OPERATIONS.md) and [docs/API.md](docs/API.md). Older sections below record how the project got here; their numbers are historical.
 
 ## Live site: Nifty Tremor
@@ -24,8 +25,7 @@ Update it after a data refresh (forecasts are withheld once they are more than 5
 python3 scripts/export_static.py && vercel deploy dist/nifty-tremor --prod --yes
 ```
 
-The desktop app task `nifty-tremor-daily-publish` runs `scripts/daily_publish.sh` daily at about 19:00 while the app is open
-(a launchd job cannot read `~/Desktop` on macOS).
+Publishing is manual: run `scripts/daily_publish.sh` (no scheduled publish job is set up).
 
 Keep the Vercel project disconnected from Git: a push-triggered build has no site and serves 404.
 
