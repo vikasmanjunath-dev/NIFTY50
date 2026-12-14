@@ -20,6 +20,8 @@ Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot)
 | M8 | Current data and a tidy public copy | T-066 to T-075 | every source shows a current date or a stale flag; export test passes | wrong inputs undermine everything built on them |
 | M9 | Show the collected data; every screen works on a phone and by keyboard | T-076 to T-087 | each feature seen in the browser; scripted sweeps pass | needs M8's data |
 
+Accuracy audit of 2026-12-14 (T-088 to T-107, under M9): every figure the new screens show is checked against its source; order is correctness, then staleness, then wording, then upkeep.
+
 Rules: one task, one or more small local commits on `main`; tests with each change; nothing is pushed or published without the owner's say-so.
 
 ## Dates
