@@ -640,28 +640,28 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-063 | M6 | Ask sample questions all answerable from filings (B-60) | bug | P2 | 1 | ✅ | — | checked through the local model; page seen | KR3.2 |
 | T-064 | M4 | Retry tickers the vendor refuses during a refresh (B-61) | bug | P1 | 1 | ✅ | — | unit test; both Adani stocks now at 11 Dec | KR2.1 |
 | T-065 | M6 | Ask with All companies uses recent filings (B-62) | bug | P1 | 1 | ✅ | — | returned dates within 400 days; page seen | KR3.2 |
-| T-066 | M8 | Read results from NSE integrated filings (B-63): `data/fundamentals.py`, `scripts/refresh_fundamentals.py` | bug | P0 | 3 | 🟦 | — | quarters after Dec 2024 on file; tests | KR5.1 |
-| T-067 | M8 | Delivery % in the daily refresh | data | P1 | 2 | ⬜ | — | newest delivery date matches price date | KR5.1 |
-| T-068 | M8 | FII/DII flows in the daily refresh | data | P1 | 2 | ⬜ | — | newest flow date within 2 sessions | KR5.1 |
-| T-069 | M8 | Quarterly results in the daily refresh | data | P1 | 1 | ⬜ | — | refresh log lists the step | KR5.1 |
-| T-070 | M8 | System page: newest date of delivery, flows and results, flagged when stale | feature | P1 | 2 | ⬜ | — | page shows three dates; test | KR5.1 |
-| T-071 | M8 | Insurer results in the new format (SBI Life, HDFC Life) | bug | P2 | 3 | ⬜ | — | both have quarters after Dec 2024 | KR5.1 |
-| T-072 | M8 | README: remove the daily-publish task claim; refresh the current-state block | docs | P1 | 1 | ⬜ | — | no claim without a matching job | KR2.1 |
-| T-073 | M8 | Record the hosted copy security headers in SECURITY.md (checked with curl) | docs | P2 | 1 | ⬜ | — | headers listed with date | KR3.1 |
-| T-074 | M8 | Custom 404 page on the public copy | feature | P2 | 1 | ⬜ | — | export writes 404.html; test | KR3.1 |
-| T-075 | M8 | Share tags, canonical link and robots.txt on the public copy | feature | P3 | 1 | ⬜ | — | export test finds them | KR3.1 |
-| T-076 | M9 | Stock page: latest quarterly results (revenue, profit, EPS, year on year) | feature | P1 | 3 | ⬜ | — | card on stock page; tests; seen in browser | KR5.2 |
-| T-077 | M9 | Stock page: delivery share against its own recent average | feature | P2 | 2 | ⬜ | — | card; test; seen | KR5.2 |
-| T-078 | M9 | Today: foreign and domestic institution flows, latest and 20-day | feature | P2 | 2 | ⬜ | — | card; test; seen | KR5.2 |
-| T-079 | M9 | Today: results announced in the last 7 days | feature | P2 | 2 | ⬜ | — | list with filing links; test | KR5.2 |
-| T-080 | M9 | Sector page: results growth per company | feature | P3 | 2 | ⬜ | — | columns on sector page; test | KR5.2 |
-| T-081 | M9 | CSV export of quarterly results from the stock page | feature | P3 | 1 | ⬜ | — | file downloads; formula-safe | KR5.2 |
-| T-082 | M9 | Keyboard shortcut help (press ?) | feature | P3 | 1 | ⬜ | — | dialog opens and closes by keyboard | KR3.2 |
-| T-083 | M9 | Accessibility sweep of every route (names, headings, contrast) | quality | P2 | 3 | ⬜ | — | scripted check: 0 violations | KR3.1 |
-| T-084 | M9 | 375 px sweep of every route: no sideways scroll | quality | P1 | 2 | ⬜ | — | scrollWidth equals viewport on all routes | KR3.1 |
-| T-085 | M9 | Console and error sweep of the exported public copy | quality | P1 | 2 | ⬜ | — | 0 console errors on all routes | KR3.1 |
-| T-086 | M9 | Measure page weight and load time; cut the largest payload | quality | P3 | 2 | ⬜ | — | before and after sizes recorded | KR3.1 |
-| T-087 | M9 | Full test, smoke, docs and tracker pass | quality | P1 | 1 | ⬜ | — | all green | KR2.1 |
+| T-066 | M8 | Read results from NSE integrated filings (B-63): `data/fundamentals.py`, `scripts/refresh_fundamentals.py` | bug | P0 | 3 | ✅ | — | 59 of 59 companies to Jun 2026 or later; 385 quarters added | KR5.1 |
+| T-067 | M8 | Delivery % in the daily refresh | data | P1 | 2 | ✅ | — | delivery to 14 Dec | KR5.1 |
+| T-068 | M8 | FII/DII flows in the daily refresh | data | P1 | 2 | ✅ | — | flows to 14 Dec | KR5.1 |
+| T-069 | M8 | Quarterly results in the daily refresh | data | P1 | 1 | ✅ | — | step added to daily_refresh.py | KR5.1 |
+| T-070 | M8 | System page: newest date of delivery, flows and results, flagged when stale | feature | P1 | 2 | ✅ | — | seen on System page | KR5.1 |
+| T-071 | M8 | Insurer results in the new format (SBI Life, HDFC Life) | bug | P2 | 3 | ✅ | — | SBI Life and HDFC Life to Sep 2026; insurer lakh figures loaded in rupees | KR5.1 |
+| T-072 | M8 | README: remove the daily-publish task claim; refresh the current-state block | docs | P1 | 1 | ✅ | — | README corrected | KR2.1 |
+| T-073 | M8 | Record the hosted copy security headers in SECURITY.md (checked with curl) | docs | P2 | 1 | ✅ | — | SECURITY.md updated | KR3.1 |
+| T-074 | M8 | Custom 404 page on the public copy | feature | P2 | 1 | ✅ | — | export test | KR3.1 |
+| T-075 | M8 | Share tags, canonical link and robots.txt on the public copy | feature | P3 | 1 | ✅ | — | export test | KR3.1 |
+| T-076 | M9 | Stock page: latest quarterly results (revenue, profit, EPS, year on year) | feature | P1 | 3 | ✅ | — | seen on TCS | KR5.2 |
+| T-077 | M9 | Stock page: delivery share against its own recent average | feature | P2 | 2 | ✅ | — | seen on TCS | KR5.2 |
+| T-078 | M9 | Today: foreign and domestic institution flows, latest and 20-day | feature | P2 | 2 | ✅ | — | seen on Today | KR5.2 |
+| T-079 | M9 | Today: results announced in the last 7 days | feature | P2 | 2 | ✅ | — | code and unit test; none filed in the last 7 days, so not seen live | KR5.2 |
+| T-080 | M9 | Sector page: results growth per company | feature | P3 | 2 | ✅ | — | seen on IT sector | KR5.2 |
+| T-081 | M9 | CSV export of quarterly results from the stock page | feature | P3 | 1 | ✅ | — | button present; rows from same data as the card | KR5.2 |
+| T-082 | M9 | Keyboard shortcut help (press ?) | feature | P3 | 1 | ✅ | — | opens with ?, closes | KR3.2 |
+| T-083 | M9 | Accessibility sweep of every route (names, headings, contrast) | quality | P2 | 3 | ✅ | — | 16 routes, light and dark: names, one h1, text contrast clean (own script, not axe) | KR3.1 |
+| T-084 | M9 | 375 px sweep of every route: no sideways scroll | quality | P1 | 2 | ✅ | — | 16 routes at 375 px: no sideways scroll | KR3.1 |
+| T-085 | M9 | Console and error sweep of the exported public copy | quality | P1 | 2 | ✅ | — | public copy: no console errors | KR3.1 |
+| T-086 | M9 | Measure page weight and load time; cut the largest payload | quality | P3 | 2 | ✅ | — | Today watchlist now loads 170 KB instead of 1.7 MB (26 vs 245 KB gzipped) | KR3.1 |
+| T-087 | M9 | Full test, smoke, docs and tracker pass | quality | P1 | 1 | ✅ | — | full tests, smoke, docs | KR2.1 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7. **Blockers:** none.
 **Decision log:** D-001…D-006 taken. **Risk log:** R-01…R-11; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
@@ -713,3 +713,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-08 T-057 B-55: pre-open retry. Scorecard at 7 Dec: 190 graded 5-day, 4 dates, 63% right, AUC 0.61, 97% inside the 90% range; too few dates to judge.
 - 2026-12-09: 10/60 dates. Graded 5-day: 240 over 5 dates, 62% right, AUC 0.62, 97% inside the 90% range. 00:47 run: India VIX download failed once (19:07 run was clean). T-057 live run not yet observed.
 - 2026-12-11: B-58 fixed: Ask returned years-old results filings as the latest. Newest results filing in top 5: 0/54 before, 46/54 after; record date 7/16 before, 16/16 after; 489 tests.
+- 2026-12-14: T-066 to T-087: results, delivery and flows current again (B-63); company cards; public-copy extras; accessibility and phone sweeps.
