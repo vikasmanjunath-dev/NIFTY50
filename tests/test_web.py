@@ -676,8 +676,13 @@ def test_freshness_covers_results_delivery_and_flows(tmp_path):
         assert wanted in names
 
 
-def test_a_damaged_data_file_hides_its_section_not_the_page(site, tmp_path):
+def test_a_damaged_data_file_hides_its_section_not_the_page(site, tmp_path, monkeypatch):
     ctx, _ = site
+    from nifty_analyser.ops import web
+
+    days = pd.bdate_range("2025-12-01", periods=5, tz="Asia/Kolkata")          # no price cache needed: CI has no data
+    monkeypatch.setattr(web, "cache_path", lambda i: WEB_DIR / "index.html")
+    monkeypatch.setattr(web, "load_cached", lambda i: pd.DataFrame({"event_time": days, "close": 100.0, "quality_flag": "PASS"}))
     folder = tmp_path / "damaged"
     folder.mkdir()
     for name in ("fundamentals_nifty50", "insurance_fundamentals_nifty50", "fii_flow_nifty50", "dii_flow_nifty50", "delivery_nifty50"):
