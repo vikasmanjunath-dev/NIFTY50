@@ -104,10 +104,10 @@ async function today() {
     for (const r of data.rows) if (r[key]) groups.set(r.sector, [...(groups.get(r.sector) || []), r[key].prob_above_usual]);
     sectors.replaceChildren(...[...groups].map(([name, v]) => [name, v.reduce((a, b) => a + b, 0) / v.length, v.length]).sort((a, b) => b[1] - a[1])
       .map(([name, mean, n]) => h("button", { class: "tile", type: "button", style: `--heat:${Math.max(0, Math.min(1, (mean - 0.35) / 0.35))}`,
-        onclick: () => { state.query = state.query === name ? "" : name; search.value = state.query; draw(); } },
+        onclick: () => { state.query = state.query === name ? "" : name; search.value = state.query; draw(); board.scrollIntoView(); } },
         h("strong", {}, name || "Other"), h("span", {}, `${pct(mean, 0)} · ${n}`))));
   };
-  const sectors = h("div", { class: "tiles" }), moved = h("div");
+  const sectors = h("div", { class: "tiles" }), moved = h("div"), board = h("h2", {}, "All stocks");
   const which = h("div", { class: "segmented", role: "group", "aria-label": "Show" }, [["all", "All"], ["watch", "Watchlist"]].map(([v, t]) =>
     h("button", { "data-w": v, type: "button", onclick: () => { state.only = v; draw(); } }, t)));
   const seg = h("div", { class: "segmented", role: "group", "aria-label": "Horizon" }, ["5", "20"].map((n) =>
@@ -142,7 +142,7 @@ async function today() {
       data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), h("div", { class: "tiles" }, data.upcoming.map((u) =>
         h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
           h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`))))] : [],
-      mood(data.market), flowsSection(data.flows), reportedSection(data.reported), watchlist(), news, moved, h("h2", {}, "By sector"), sectors, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", class: "primary", onclick: () => download(`volatility-${data.data_date}.csv`,
+      mood(data.market), flowsSection(data.flows), reportedSection(data.reported), watchlist(), news, moved, h("h2", {}, "By sector"), sectors, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", class: "primary", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list);
