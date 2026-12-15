@@ -49,6 +49,28 @@ Use: **risk sizing for the next session**, not signals. Intraday direction was t
 
 K-4: KR4.1 missed → drop the intraday track; keep ATR on screen, clearly labelled.
 
+## Expansion: Nifty 500 (added 2026-12-15)
+Universe: Nifty 500 = Nifty 100 + Midcap 150 + Smallcap 250 `[F]`; the three asked-for lists are one universe with segment tags.
+
+| ID | Objective / key result | Baseline → target | By | Measured by |
+|---|---|---|---|---|
+| O6 | Cover the Nifty 500 without losing correctness | | | |
+| KR6.1 | members with a current forecast | 50 → ≥475 | 2027-01-31 | coverage check (T-134) |
+| KR6.2 | daily refresh time, 95th percentile | unmeasured for 500 → ≤45 min | 2027-02-15 | run log (T-135) |
+| KR6.3 | adjusted daily returns within 0.5 point of a second source | unmeasured → ≥99% of 2,000 sampled stock-days | 2027-01-15 | `reports/price_check500.json` (T-131) |
+| O7 | More accurate, and explain each day's move | | | |
+| KR7.1 | frozen Nifty 50 model, 5-day AUC on stocks never used to build it, per segment | unknown → ≥0.65 | 2027-01-31 | `reports/vol_unseen.json` (T-137) |
+| KR7.2 | accuracy candidates judged under a rule written first | 0 → 6 | 2027-03-15 | `docs/AUC_PLAN.md` (T-138…T-143) |
+| KR7.3 | 90% range coverage, each segment, walk-forward | unmeasured → 88–92% | 2027-03-15 | T-141 |
+| KR7.4 | descriptive daily-move measures on every covered stock | 2 → 8 | 2027-02-15 | stock page (T-144…T-148) |
+
+| ID | Rule |
+|---|---|
+| K-5 | a segment's KR7.1 AUC < 0.55 → show no forecast for it, descriptions only |
+| K-6 | KR6.3 missed → no forecast is computed from the new price store |
+
+Direction on mid and small caps: one gated study after costs (T-150); nothing is shown as a signal. The Nifty 50 model, ledger and KR1.x forward test stay frozen (D-009).
+
 ## Guardrails (must not get worse)
 No direction signal shown as usable · forecasts withheld when data > 5 days old · all tests pass before any push · no secrets or holdings in the repo.
 

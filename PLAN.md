@@ -26,6 +26,18 @@ Second audit round (T-109 to T-126, under M9): older history, a second provider,
 
 Rules: one task, one or more small local commits on `main`; tests with each change; nothing is pushed or published without the owner's say-so.
 
+## Round of 2026-12-15: Nifty 500 (M10 to M13, T-128 to T-156)
+| M | Goal | Tasks | Exit criteria (testable) | P50 / P90 h (+20%) | Risks | Demo |
+|---|---|---|---|---|---|---|
+| M10 Data | correct prices for every member | T-128…T-134 | KR6.3 and KR6.1 data half met | 30 / 45 (54) | R-12 R-13 R-15 | price check report |
+| M11 Unseen test | how good is today's model on 450 new stocks | T-135…T-137, T-156 | KR7.1 reported per segment | 10 / 15 (18) | R-14 R-16 | one table |
+| M12 Accuracy | improve, or record that nothing did | T-138…T-143 | KR7.2 KR7.3 | 24 / 40 (48) | R-16 | AUC_PLAN rounds |
+| M13 Daily insight | explain the day, across 500 | T-144…T-155 | KR6.1 KR6.2 KR7.4 | 34 / 50 (60) | R-09 R-15 R-17 | screener, breadth, stock page |
+
+Red-team (fixed): 1 the 5-day model needs results dates, held only for 50 names → T-156 · 2 "never used" stocks share dates and market with the training set → report as cross-sectional evidence, not forward proof · 3 filings search over 500 names is 10× embedding work → out of scope; the Ask page stays on Nifty 50 · 4 a 2019 start covers one crash only → say so beside every long-run figure · 5 the second source can share the same adjustment error → T-129 also checks the NSE action list.
+
+Order: M10 → M11 → (M12 and M13 in parallel; M13 descriptions need only M10). Gates: K-6 after M10, K-5 after M11. Targets: M10 2027-01-15, M11 2027-01-31, M12 2027-03-15, M13 2027-03-31. Rollback: the 500 track is separate files behind one switch; removing it leaves the Nifty 50 app unchanged. Slip > 20% → ADR and re-plan. Capacity: A-04; about 98–150 h of build, assistant-built.
+
 ## Dates
 M3 by 2026-12-05 · M4 by 2026-12-19 · M5 review 2027-01-31 (interim), 2027-03-31 (final) · M6 any time after M4.
 Capacity `[A]` A-04: ~5 h/week → M3 alone is 18 h against 1 week to 2026-12-05, and M3+M4 are 43 h ≈ 9 weeks. The dates hold **only if** assistant sessions do the build tasks and the owner does T-001, T-002, T-007 (4 h) in time.

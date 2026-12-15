@@ -130,6 +130,10 @@ pytest: unit, route, point-in-time, doc-freshness, static checks; `scripts/smoke
 Reversibility: all cheap except published data (D-005: cannot be recalled).
 
 | D-006 | quant/intraday scope: next-session risk from daily data first (weights: evidence .4, effort .3, risk .3) | next-day range 4.5 · live intraday feed 2.1 · intraday direction signals 1.4 · time-of-day profile 3.2 | no live prices, no signals, no orders | KR4.1 passes and owner funds a feed |
+| D-007 | universe: point-in-time liquidity universe (top 750 by 6-month traded value) for research, official index tags for display. Scores (accuracy .4, effort .3, risk .3): liquidity rank 4.3 · today's members backfilled 2.4 · bought historical lists 3.0 | no survivorship bias; tags before the first saved list are unknown | a free dated constituent archive is found |
+| D-008 | prices from NSE `sec_bhavdata_full`, one file a day for all stocks. Scores (coverage .4, effort .3, risk .3): bhavcopy 4.4 · Yahoo per ticker 2.6 · paid feed 2.9 | own adjustment factors needed (R-12); adds VWAP, trade count, delivery | A-08 false, or files withdrawn |
+| D-009 | two tracks: Nifty 50 model and ledger frozen; Nifty 500 gets its own model tag and ledger. Scores (evidence .5, effort .2, risk .3): two tracks 4.6 · one retrained model 2.4 · 500 only 1.9 | forward test stays valid; two things to run | after 2027-03-31 verdict |
+| D-010 | public copy stays Nifty 50 until the licence and advice risks are reviewed. Scores (risk .5, value .3, effort .2): Nifty 50 4.2 · all 500 2.3 · summaries only 3.4 | 450 stocks are local only | owner asks to publish |
 
 ## 14b. Intraday risk design
 | Part | Design |
@@ -156,6 +160,12 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-09 | publishing per-stock levels or sizing could count as investment research or advice (SEBI) `[A]`, not legally checked | 2×5=10 | keep sizing local; keep it out of the public export; no buy/sell words | owner | before any public intraday page |
 | R-10 | range band mistaken for a stop-loss guarantee; gaps jump past it | 4×3=12 | show coverage and gap caveat next to every band | dev | coverage < 75% |
 | R-11 | no live intraday data: band is stale once the session moves | 5×2=10 | label as fixed at the previous close | dev | owner asks for live use |
+| R-12 | splits, bonuses, demergers misadjusted: false volatility spikes | 4×4=16 | factor from PREV_CLOSE, NSE action list, second-source sample, quarantine > 25% jumps | dev | KR6.3 < 99% |
+| R-13 | survivorship or look-ahead in the universe inflates skill | 4×4=16 | D-007, membership test on dead names | dev | a delisted name missing from history |
+| R-14 | circuit limits and thin trading distort range estimators, worst in small caps | 4×3=12 | flag limit days, liquidity floor, report by segment | dev | range coverage outside 80–97% |
+| R-15 | ten times the names breaks refresh time or disk (volume 96% full) | 3×3=9 | one file a day, incremental features, 2 GB cap | dev | refresh > 45 min or < 5 GB free |
+| R-16 | many new studies on the new data find luck | 3×4=12 | rule first, last 12 months untouched, Holm correction | dev | gain seen in study but not in holdout |
+| R-17 | small-cap outputs are easier to misread as tips | 3×4=12 | no direction, liquidity warning, D-010 | owner | per-stock small-cap page published |
 | R-08 | public repo had no licence file (closed, T-013) | 3×2=6 | choose one | owner | outside use |
 
 ## 14. Assumptions and open questions
@@ -170,6 +180,10 @@ Decided: backup to iCloud Drive; licence all rights reserved. Open: A-06, A-07.
 
 | A-06 | daily-data volatility skill carries to the one-day range | `[F]` in back-test (T-020); forward check KR4.2 |
 | A-07 | planning defaults for intraday: Nifty 50 cash equities, decisions before the open, no broker integration, ₹0 data budget, personal use only | owner corrects |
+| A-08 | bhavcopy PREV_CLOSE is restated on split and bonus ex-dates | T-129: five known actions |
+| A-09 | NSE Indices constituent CSVs for Nifty 500 and its parts can be downloaded | T-130 |
+| A-10 | full bhavcopy exists in one format from 2020; older days need the old archive | T-128 |
+| A-11 | the owner's 2 GB data limit still applies: prices for all names from 2019 fit in ≤1 GB | T-128 size report |
 
 ## Pre-mortem (dead by 2027-05)
 Laptop asleep at 19:00 so the record has holes → R-06. Disk lost → R-02. Takedown notice → R-03. Numbers read as buy signals → guardrail in goals. Forward AUC near 0.5 → K-1.
@@ -177,3 +191,30 @@ Laptop asleep at 19:00 so the record has holes → R-06. Disk lost → R-02. Tak
 
 ## Glossary
 AUC: chance a busy period is ranked above a calm one. Ledger: append-only hash-chained forecasts. Coverage: share of outcomes inside the predicted range.
+
+## 15. Nifty 500 design
+```mermaid
+flowchart LR
+  B[NSE bhavcopy, 1 file/day] --> S[(price store, partitioned by year)]
+  C[corporate actions + PREV_CLOSE] --> A[adjustment factors] --> S
+  I[index lists, saved dated] --> T[segment tags]
+  S --> U[liquidity universe per date] --> F[features] --> M[pooled models] --> L[(ledger 500)]
+  S --> D[daily-move measures] --> W[web: screener, breadth, stock page]
+  T --> W
+```
+Scale rules: vectorised per-date jobs, incremental features (last 260 sessions), one Parquet file per year, lists paged in the UI, no per-ticker network calls.
+
+### Quant methods (candidate = must pass T-136's rule before it changes a number)
+| Method | Definition | Use here | Kind |
+|---|---|---|---|
+| Parkinson (1980) | σ² = ln(H/L)² / (4 ln 2) | volatility input | candidate |
+| Rogers–Satchell (1991), Yang–Zhang (2000) | drift-robust range; overnight + intraday + RS | handles gaps and trends | candidate |
+| HAR (Corsi 2009) with semivariance | daily, weekly, monthly; down and up moves apart | falls predict more volatility | candidate |
+| Factor volatility | market and sector volatility, average pairwise correlation | shared risk across 500 names | candidate |
+| Pooled cross-section | one model, 10× rows, segment and liquidity as inputs | more data for the same structure | candidate |
+| Microstructure | trades count, close − VWAP, delivery %, Amihud \|r\|/value | liquidity-driven volatility | candidate (delivery alone was rejected on 50 names) |
+| QLIKE (Patton 2011) | σ²/h − ln(σ²/h) − 1 | second score beside AUC | measurement |
+| Adaptive conformal (Gibbs–Candès 2021) | widen or narrow ranges from recent misses | coverage near 90% | candidate |
+| Return split | move = β·market + sector + own | explains each day | description |
+| Surprise | return ÷ forecast daily σ; volume and trades ÷ 20-day median | "how unusual was today" | description |
+| Breadth and dispersion | advancers, % above 50/200-day, new highs and lows, cross-section σ | market state per segment | description |

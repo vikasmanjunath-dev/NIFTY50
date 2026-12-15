@@ -24,7 +24,7 @@ def test_ids_trace_across_goals_blueprint_plan_and_tracker():
     assert set(re.findall(r"\bR-\d\d\b", everything)) <= set(risks)
     assert set(re.findall(r"T-\d{3}", everything)) <= set(tasks)
     assert set(re.findall(r"D-\d{3}", everything)) <= set(re.findall(r"^\| (D-\d{3}) ", blueprint, re.M))
-    assert {r[2].strip() for r in rows} <= set(re.findall(r"^\| (M\d)[ ]", plan, re.M))
+    assert {r[2].strip() for r in rows} <= set(re.findall(r"^\| (M\d+)[ ]", plan, re.M))
     assert "TBD" not in everything
 
 
