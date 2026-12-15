@@ -94,6 +94,7 @@ a.card,.tile,.links a,a.row,nav a,button{transition:background-color .15s,filter
 a.card:hover,.tile:hover,.links a:hover,button:hover:not(:disabled){filter:brightness(.96)}
 a.card:active,.tile:active,.links a:active,button:active:not(:disabled){transform:scale(.98)}
 nav a:hover{background:var(--fill)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{:root{--bg:#fff;--card:#fff;--text:#000;--dim:#555;--line:#bbb}nav,.noprint,.skip{display:none!important}main{margin:0;padding:0;animation:none}.card{box-shadow:none;padding:0}}
 .bar{display:grid;grid-template-columns:56px 1fr 52px;gap:10px;align-items:center}.bar .meter{font-size:0}
 footer{color:var(--dim);font-size:12px;margin-top:28px}
