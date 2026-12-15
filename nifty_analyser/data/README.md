@@ -5,6 +5,8 @@ Ingestion and the point-in-time data layer.
 
 | Module | What it does |
 |---|---|
+| [adjust.py](adjust.py) | Split, bonus and consolidation factors from NSE's corporate-action list (T-129, R-12). |
+| [bhav500.py](bhav500.py) | Whole-market daily bars from NSE's ``sec_bhavdata_full`` file: one request per date covers every stock (D-008). |
 | [bhavcopy.py](bhavcopy.py) | NSE delivery-position data from the official ``sec_bhavdata_full`` archive (Blueprint §2.2). |
 | [corrections.py](corrections.py) | Known corporate-action breaks that the price vendor leaves in its adjusted series (B-43). |
 | [fii_dii.py](fii_dii.py) | FII/DII cash-equity net flow from NSDL's official FPI Monitor archive (Blueprint §2.5). |
@@ -17,3 +19,4 @@ Ingestion and the point-in-time data layer.
 | [schemas.py](schemas.py) | Point-in-time data contract (Blueprint §3.2). |
 | [store.py](store.py) | Point-in-time feature store (Blueprint §3.2, §5.1): as_of / latest_as_of / assert_no_lookahead. |
 | [timestamps.py](timestamps.py) | IST timestamp helpers implementing the point-in-time "as-of" rule (Blueprint §3.2). |
+| [universe500.py](universe500.py) | Who is covered (D-007): official index lists saved with their date for tags and sectors, and a point-in-time liquidity universe for research, so that stocks which later fell out or delisted stay in their past. |

@@ -5,6 +5,8 @@
 
 | File | Tests |
 |---|---|
+| [test_adjust.py](test_adjust.py) | 3 |
+| [test_bhav500.py](test_bhav500.py) | 3 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_chunking.py](test_chunking.py) | 6 |
 | [test_company.py](test_company.py) | 5 |
@@ -61,6 +63,7 @@
 | [test_static_shim.py](test_static_shim.py) | 5 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
+| [test_universe500.py](test_universe500.py) | 3 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_web.py](test_web.py) | 56 |

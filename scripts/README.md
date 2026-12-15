@@ -9,6 +9,7 @@ Run from the project root with `python3 scripts/<name>`.
 |---|---|
 | [backfill_announcements.py](backfill_announcements.py) | One-time backfill of NSE corporate announcements across the full Nifty 50 universe. |
 | [backfill_bars.py](backfill_bars.py) | Ingest OHLCV for the full survivorship-bias-free pool + the Nifty 50 index. |
+| [backfill_bhav500.py](backfill_bhav500.py) | Download NSE daily files for every date not yet held and store all stocks by year (T-128, T-134). |
 | [backfill_board_meetings.py](backfill_board_meetings.py) | NSE board-meeting intimations (2010 onwards) for the instrument pool, with the exchange's publication timestamp. |
 | [backfill_delivery.py](backfill_delivery.py) | One-time backfill of NSE delivery data: one request per weekday covers the whole exchange. |
 | [backfill_fii_dii.py](backfill_fii_dii.py) | Backfill FII (2021-01 -> today, ~70 monthly requests) and DII (2026-06 -> today) net equity flow. |
@@ -26,6 +27,7 @@ Run from the project root with `python3 scripts/<name>`.
 | Script | What it does |
 |---|---|
 | [build_alt_indexes.py](build_alt_indexes.py) | Embed the corpus with alternative Ollama embedding models into separate indexes (resumable). |
+| [build_bars500.py](build_bars500.py) | Adjusted bars for every stock that was ever in the liquidity universe or is an index member today, with segment, sector, limit-day and quarantine flags: data/processed/bars500.parquet (T-129, T-130, T-132, T-133). |
 | [build_chronos_history.py](build_chronos_history.py) | Chronos zero-shot volatility features for the pre-2021 rows. |
 | [build_docs.py](build_docs.py) | Generate the folder READMEs, the report index and the API reference from the code itself, so they cannot drift. |
 | [build_final_stats_pdf.py](build_final_stats_pdf.py) | Builds reports/FINAL_STATS.pdf (all headline results, with the honest verdict). |
@@ -109,8 +111,11 @@ Run from the project root with `python3 scripts/<name>`.
 | Script | What it does |
 |---|---|
 | [backup_ledgers.py](backup_ledgers.py) | Copy the forward ledgers (they cannot be recreated) to a folder outside the project, verify the copies, keep the last 12. |
+| [check_prices500.py](check_prices500.py) | Compare 2,000 sampled stock-days of our adjusted returns with Yahoo's split-adjusted, dividend-unadjusted closes (T-131, KR6.3, K-6). |
 | [cross_check_results.py](cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |
+| [fetch_corporate_actions.py](fetch_corporate_actions.py) | Save NSE's corporate actions since 2020 and its symbol-change list (T-129). |
+| [fetch_index_lists.py](fetch_index_lists.py) | Save today's official index member lists under data/raw/index_lists/<date>/ (T-130, T-132). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
