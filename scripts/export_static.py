@@ -61,7 +61,7 @@ APP_EDITS = [
     ("No forecasts yet. Run scripts/forecast_volatility.py.", "This hosted snapshot has no forecasts yet."),
     ("The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up.", "The site cannot be reached. Check your connection and try again."),
     # the pre-open list is never published, so do not link to it
-    (', " · ", h("a", { href: "#/preopen" }, "Before the open")', ""),
+    ('h("a", { href: "#/preopen" }, "Before the open"), ', ""),
     ('h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."'),
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),

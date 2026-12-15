@@ -118,7 +118,7 @@ async function today() {
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const high = data.rows.filter((r) => r.h5 && r.h5.prob_above_usual >= 0.6).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("p", {}, h("a", { href: "#/guide" }, "What do these numbers mean?"), " · ", h("a", { href: "#/summary" }, "My printable summary"), " · ", h("a", { href: "#/preopen" }, "Before the open"), " · ", h("a", { href: "#/meetings" }, "Meetings calendar")), notice(data.status)];
+    h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const hits = data.rows.filter((r) => watch.has(r.id)).map((r) => ({ r, chance: r.h5?.prob_above_usual, meeting: data.upcoming.find((u) => u.id === r.id) }))
