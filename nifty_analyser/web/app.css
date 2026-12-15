@@ -96,6 +96,7 @@ a.card:active,.tile:active,.links a:active,button:active:not(:disabled){transfor
 nav a:hover{background:var(--fill)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (forced-colors:active){.meter i b{background:Highlight}.segmented button[aria-pressed=true],nav a[aria-current]{outline:2px solid Highlight}}
+@media (min-width:761px){.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px;margin-block:8px 4px}h2{scroll-margin-top:72px}}
 @media print{:root{--bg:#fff;--card:#fff;--text:#000;--dim:#555;--line:#bbb}nav,.noprint,.skip{display:none!important}main{margin:0;padding:0;animation:none}.card{box-shadow:none;padding:0}}
 .bar{display:grid;grid-template-columns:56px 1fr 52px;gap:10px;align-items:center}.bar .meter{font-size:0}
 footer{color:var(--dim);font-size:12px;margin-top:28px}
