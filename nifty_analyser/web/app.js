@@ -137,15 +137,17 @@ async function today() {
     parts.push(h("div", { class: "card notice" }, `These figures use data from ${data.age_days} days ago. `, h("a", { href: "#/system" }, "Refresh on the System page")));
   }
   if (data.rows.length) {
-    parts.push(h("div", { class: "grid" }, stat("Stocks covered", data.rows.length, "Current index members"),
-      stat("Likely busier than usual", high, "5-day chance of 60% or more"), stat("Direction signal", "None", "Up or down is not predictable here")),
+    parts.push(h("div", { class: "card hero" }, h("b", {}, `${high} of ${data.rows.length}`),
+      h("p", {}, "stocks have a 60% or higher chance of a busier week than usual."),
+      h("p", { class: "dim" }, "Size of moves only. Up or down is not predictable here.")),
+      watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
+        [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
+          ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
+            f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
       data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), h("div", { class: "tiles" }, data.upcoming.map((u) =>
         h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
           h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`))))] : [],
-      mood(data.market), flowsSection(data.flows), reportedSection(data.reported), watchlist(), news, moved, h("h2", {}, "By sector"), sectors, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", class: "primary", onclick: () => download(`volatility-${data.data_date}.csv`,
-        [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
-          ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
-            f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list);
+      reportedSection(data.reported), flowsSection(data.flows), mood(data.market));
     draw();
   }
   parts.push(h("footer", {}, data.disclaimer));
