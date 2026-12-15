@@ -21,7 +21,7 @@ def factor(subject: str) -> float | None:
     One subject can carry both a bonus and a split, so the parts multiply."""
     out, found = 1.0, False
     bonus = _BONUS.search(subject)
-    if bonus and "debenture" not in subject.lower() and "preference" not in subject.lower():
+    if bonus and "debenture" not in subject.lower() and not re.search(r"preference|ncrps", subject, re.I):
         new, held = int(bonus[1]), int(bonus[2])
         out, found = out * held / (new + held), True
     split = _SPLIT.search(subject)
@@ -31,14 +31,15 @@ def factor(subject: str) -> float | None:
 
 
 def factors(actions: list[dict]) -> pd.DataFrame:
-    """symbol, ex_date, factor from the raw NSE records."""
+    """symbol, ex_date, factor from the raw NSE records; separate actions on one day multiply."""
     rows = []
-    for a in actions:
+    for a in {(a["symbol"].strip(), a.get("exDate"), " ".join((a.get("subject") or "").split()).lower()): a for a in actions}.values():
         value = factor(a.get("subject") or "")
         date = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
         if value and value != 1 and pd.notna(date):
             rows.append((a["symbol"].strip(), date, value))
-    return pd.DataFrame(rows, columns=["symbol", "ex_date", "factor"]).drop_duplicates()
+    table = pd.DataFrame(rows, columns=["symbol", "ex_date", "factor"])
+    return table.groupby(["symbol", "ex_date"], as_index=False).factor.prod()
 
 
 def rename(bars: pd.DataFrame, changes: dict[str, str]) -> pd.DataFrame:

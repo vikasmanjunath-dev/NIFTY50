@@ -46,6 +46,7 @@ def main() -> int:
     tmp = out.with_suffix(".tmp")
     bars.to_parquet(tmp, index=False, compression="zstd")
     tmp.replace(out)
+    bars[bars.suspect][["symbol", "event_time", "ret", "segment"]].to_csv(DATA_PROCESSED_DIR / "suspect500.csv", index=False)   # quarantined days
     now = members(DATA_RAW_DIR / "index_lists")
     share, missing = coverage(bars, now.symbol)
     print(f"rows {len(bars)} stocks {bars.symbol.nunique()} latest {bars.event_time.max().date()} suspect {int(bars.suspect.sum())} "

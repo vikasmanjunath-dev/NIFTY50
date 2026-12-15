@@ -160,7 +160,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-09 | publishing per-stock levels or sizing could count as investment research or advice (SEBI) `[A]`, not legally checked | 2×5=10 | keep sizing local; keep it out of the public export; no buy/sell words | owner | before any public intraday page |
 | R-10 | range band mistaken for a stop-loss guarantee; gaps jump past it | 4×3=12 | show coverage and gap caveat next to every band | dev | coverage < 75% |
 | R-11 | no live intraday data: band is stale once the session moves | 5×2=10 | label as fixed at the previous close | dev | owner asks for live use |
-| R-12 | splits, bonuses, demergers misadjusted: false volatility spikes | 4×4=16 | factor from PREV_CLOSE, NSE action list, second-source sample, quarantine > 25% jumps | dev | KR6.3 < 99% |
+| R-12 | splits, bonuses, demergers misadjusted: false volatility spikes | 4×4=16 | factor from the NSE action list, second-source sample, quarantine > 25% jumps | dev | KR6.3 < 99% |
 | R-13 | survivorship or look-ahead in the universe inflates skill | 4×4=16 | D-007, membership test on dead names | dev | a delisted name missing from history |
 | R-14 | circuit limits and thin trading distort range estimators, worst in small caps | 4×3=12 | flag limit days, liquidity floor, report by segment | dev | range coverage outside 80–97% |
 | R-15 | ten times the names breaks refresh time or disk (volume 96% full) | 3×3=9 | one file a day, incremental features, 2 GB cap | dev | refresh > 45 min or < 5 GB free |
@@ -180,9 +180,9 @@ Decided: backup to iCloud Drive; licence all rights reserved. Open: A-06, A-07.
 
 | A-06 | daily-data volatility skill carries to the one-day range | `[F]` in back-test (T-020); forward check KR4.2 |
 | A-07 | planning defaults for intraday: Nifty 50 cash equities, decisions before the open, no broker integration, ₹0 data budget, personal use only | owner corrects |
-| A-08 | bhavcopy PREV_CLOSE is restated on split and bonus ex-dates | T-129: five known actions |
+| A-08 | bhavcopy PREV_CLOSE is restated on split and bonus ex-dates | **false** (2026-12-15, six actions): factors come from NSE's corporate-action and symbol-change lists |
 | A-09 | NSE Indices constituent CSVs for Nifty 500 and its parts can be downloaded | T-130 |
-| A-10 | full bhavcopy exists in one format from 2020; older days need the old archive | T-128 |
+| A-10 | full bhavcopy exists in one format from 2020; older days need the old archive | held: 2020 on stored; 2019 returns no file |
 | A-11 | the owner's 2 GB data limit still applies: prices for all names from 2019 fit in ≤1 GB | T-128 size report |
 
 ## Pre-mortem (dead by 2027-05)
@@ -196,7 +196,7 @@ AUC: chance a busy period is ranked above a calm one. Ledger: append-only hash-c
 ```mermaid
 flowchart LR
   B[NSE bhavcopy, 1 file/day] --> S[(price store, partitioned by year)]
-  C[corporate actions + PREV_CLOSE] --> A[adjustment factors] --> S
+  C[corporate actions + symbol changes] --> A[adjustment factors] --> S
   I[index lists, saved dated] --> T[segment tags]
   S --> U[liquidity universe per date] --> F[features] --> M[pooled models] --> L[(ledger 500)]
   S --> D[daily-move measures] --> W[web: screener, breadth, stock page]

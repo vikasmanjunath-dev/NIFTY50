@@ -1,0 +1,124 @@
+{
+ "stock_days": 2057,
+ "stocks": 100,
+ "skipped": [],
+ "agree": 0.9932,
+ "action_days": 58,
+ "action_days_agree": 1.0,
+ "target": 0.99,
+ "passes": true,
+ "worst": [
+  {
+   "symbol": "WELSPUNLIV",
+   "date": "2025-03-18",
+   "ours": 0.10432918988426909,
+   "theirs": 0.0,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "WAAREEENER",
+   "date": "2025-03-19",
+   "ours": 0.03506517348999427,
+   "theirs": 0.06633886013831836,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "IPCALAB",
+   "date": "2020-02-03",
+   "ours": -0.01980767650201376,
+   "theirs": -0.05081776279778227,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "VBL",
+   "date": "2024-03-04",
+   "ours": -0.010077653149266452,
+   "theirs": 0.011496206100243933,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-02-02",
+   "ours": -0.021560728140853525,
+   "theirs": -0.04298016883008027,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "ANANTRAJ",
+   "date": "2021-11-08",
+   "ours": 0.0426179604261796,
+   "theirs": 0.02162560599919572,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "JUBLINGREA",
+   "date": "2026-02-02",
+   "ours": -0.01252408477841993,
+   "theirs": -0.031877213695395534,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "IGL",
+   "date": "2025-03-18",
+   "ours": 0.015564202334630295,
+   "theirs": 0.0,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "SYRMA",
+   "date": "2024-01-16",
+   "ours": 0.02337490707854961,
+   "theirs": 0.009039804027395792,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "date": "2025-03-18",
+   "ours": 0.011905108765959405,
+   "theirs": 0.0,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "LLOYDSME",
+   "date": "2024-05-21",
+   "ours": 0.014323193646741839,
+   "theirs": 0.005553229684830185,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "AUBANK",
+   "date": "2025-05-02",
+   "ours": -0.003241968759210234,
+   "theirs": 0.002726255065801153,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "DOMS",
+   "date": "2024-01-23",
+   "ours": -0.00828099231551982,
+   "theirs": -0.01374878843391758,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "date": "2026-11-09",
+   "ours": -0.015622833371851219,
+   "theirs": -0.021052654023500317,
+   "action_day": false,
+   "suspect": false
+  }
+ ]
+}

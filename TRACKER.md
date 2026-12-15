@@ -702,13 +702,13 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-125 | M9 | See the public copy of the new screens in the browser | quality | P1 | 1 | ✅ | — | public copy seen at 375 px | KR5.1 |
 | T-126 | M9 | Tests, smoke, docs, tracker | quality | P1 | 1 | ✅ | — | tests green; docs and tracker updated | KR2.1 |
 | T-127 | M7 | Keep the Mac awake while the pre-open list is built (B-69) | bug | P1 | 1 | ✅ | T-057 | test passes; next mornings' lists stamped before 09:00 | KR4.1 |
-| T-128 | M10 | Backfill bhavcopy OHLC, volume, VWAP, trades, delivery from 2019 (`scripts/backfill_bhav500.py`) | build | P0 | 6 | ⬜ | — | one Parquet per year; size report ≤1 GB; rerun adds 0 rows | KR6.1 R-15 |
-| T-129 | M10 | Adjustment factors and quarantine (`data/adjust.py`) | build | P0 | 8 | ⬜ | T-128 | tests on five real splits or bonuses; jumps > 25% listed | KR6.3 R-12 |
-| T-130 | M10 | Dated index lists and segment tags; liquidity universe per date | build | P0 | 6 | ⬜ | T-128 | a delisted name stays in past universes; test | KR6.1 R-13 |
-| T-131 | M10 | Price check against a second source, 2,000 stock-days | quality | P0 | 4 | ⬜ | T-129 | `reports/price_check500.json`; K-6 decided | KR6.3 R-12 |
-| T-132 | M10 | Sector map for 500 names | build | P1 | 3 | ⬜ | T-130 | no member without a sector | KR7.4 |
-| T-133 | M10 | Liquidity and circuit-limit flags | build | P1 | 4 | ⬜ | T-128 | limit days marked; test | KR7.3 R-14 |
-| T-134 | M10 | Daily incremental update and coverage check | build | P0 | 4 | ⬜ | T-129 | one file a day; fails below 95% coverage | KR6.1 R-05 |
+| T-128 | M10 | Backfill bhavcopy OHLC, volume, VWAP, trades, delivery from 2020 (`scripts/backfill_bhav500.py`) | build | P0 | 6 | ✅ | — | one Parquet per year; size report ≤1 GB; rerun adds 0 rows | KR6.1 R-15 |
+| T-129 | M10 | Adjustment factors and quarantine (`data/adjust.py`) | build | P0 | 8 | ✅ | T-128 | tests on five real splits or bonuses; jumps > 25% listed | KR6.3 R-12 |
+| T-130 | M10 | Dated index lists and segment tags; liquidity universe per date | build | P0 | 6 | ✅ | T-128 | a delisted name stays in past universes; test | KR6.1 R-13 |
+| T-131 | M10 | Price check against a second source, 2,000 stock-days | quality | P0 | 4 | ✅ | T-129 | `reports/price_check500.json`; K-6 decided | KR6.3 R-12 |
+| T-132 | M10 | Sector map for 500 names | build | P1 | 3 | ✅ | T-130 | no member without a sector | KR7.4 |
+| T-133 | M10 | Liquidity and circuit-limit flags | build | P1 | 4 | ✅ | T-128 | limit days marked; test | KR7.3 R-14 |
+| T-134 | M10 | Daily incremental update and coverage check | build | P0 | 4 | ✅ | T-129 | one file a day; fails below 95% coverage | KR6.1 R-05 |
 | T-135 | M11 | Incremental features for 750 names; time and memory budget | build | P0 | 6 | ⬜ | T-134 | full run ≤45 min, incremental ≤10 min, printed | KR6.2 R-15 |
 | T-136 | M11 | Write the adoption rule, holdout (last 12 months) and Holm correction before any run | decision | P0 | 2 | ⬜ | T-131 | committed before T-137 output exists | KR7.2 R-16 |
 | T-137 | M11 | Score the frozen Nifty 50 model on never-used stocks, by segment | research | P0 | 5 | ⬜ | T-135 T-136 | `reports/vol_unseen.json` with date-block intervals; K-5 decided | KR7.1 R-01 |
@@ -732,9 +732,9 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-155 | M13 | Docs, API, smoke, accessibility sweep | quality | P1 | 5 | ⬜ | T-149 | all tests and smoke pass | KR2.1 |
 | T-156 | M11 | Board-meeting (results) dates for every universe name, needed by the 5-day model | build | P0 | 5 | ⬜ | T-130 | share of names with dates printed; unseen test run with and without | KR7.1 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 0/7 · M11 0/4 · M12 0/6 · M13 0/12. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 0/4 · M12 0/6 · M13 0/12. **Blockers:** none.
 **Decision log:** D-001…D-010 taken (D-010 default, owner may change). **Risk log:** R-01…R-17; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-128, T-129, T-130, T-131, T-136 (T-009 and T-011 continue on their dates).
+**Next 5 actions:** T-136, T-156, T-135, T-137, T-151 (T-009 and T-011 continue on their dates).
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -786,3 +786,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-14: T-088 to T-108: accuracy audit of the company figures; two wrong quarters and several display and safety defects fixed (B-65).
 - 2026-12-15 T-127 B-69: pre-open run holds off idle sleep. Not yet seen on a live morning.
 - 2026-12-15: planned the Nifty 500 expansion (M10–M13, T-128…T-155, D-007…D-010, R-12…R-17); owner asked for wider coverage, more daily insight and better accuracy.
+- 2026-12-15 M10 done: 3.64M rows 2020 to 14 Dec (106 MB), 99.4% of members current (missing: 3 REITs, not equity series). Price check 99.32% of 2,057 stock-days, 58/58 action days (KR6.3 met, K-6 passed). A-08 false, so adjustment uses NSE's action list. Fixed while checking: split and bonus on one day counted once; preference-share bonus applied to the share price. 175 days quarantined.

@@ -30,3 +30,13 @@ def test_history_before_a_bonus_is_scaled_and_unexplained_jumps_are_flagged():
 def test_renamed_companies_keep_one_history():
     bars = pd.DataFrame({"symbol": ["OLD", "MID", "NEW", "X"]})
     assert rename(bars, {"OLD": "MID", "MID": "NEW"}).symbol.tolist() == ["NEW", "NEW", "NEW", "X"]
+
+
+def test_a_split_and_a_bonus_listed_separately_on_one_day_both_count():
+    records = [{"symbol": "C", "exDate": "05-Mar-2024", "subject": s} for s in
+               ("Face Value Split (Sub-Division) - From Rs 2/- Per Share To Re 1/- Per Share", "Bonus 1:1", "Bonus 1:1")]
+    assert factors(records).factor.tolist() == [0.25]   # the repeated record counts once
+
+
+def test_a_bonus_of_preference_shares_does_not_scale_the_share_price():
+    assert factor("Scheme Of Arrangement - Bonus Ncrps 4:1") is None
