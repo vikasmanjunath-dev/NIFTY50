@@ -1,0 +1,101 @@
+{
+ "rule": "docs/UNSEEN_RULE.md",
+ "variant": "A",
+ "horizon_days": 5,
+ "window": [
+  "2022-01-03",
+  "2025-12-15"
+ ],
+ "train_rows": 167232,
+ "train_to": "2021-12-16",
+ "segments": {
+  "large": {
+   "rows": 39401,
+   "stocks": 41,
+   "base_rate": 0.469,
+   "auc": 0.6737,
+   "limit_day_share": 0.0049,
+   "ci95": [
+    0.6495,
+    0.6951
+   ],
+   "p_raw": 0.0,
+   "p_holm": 0.0,
+   "decision": "forecast: KR7.1 met"
+  },
+  "mid": {
+   "rows": 122110,
+   "stocks": 137,
+   "base_rate": 0.467,
+   "auc": 0.662,
+   "limit_day_share": 0.0026,
+   "ci95": [
+    0.638,
+    0.6803
+   ],
+   "p_raw": 0.0,
+   "p_holm": 0.0,
+   "decision": "forecast: KR7.1 met"
+  },
+  "small": {
+   "rows": 188240,
+   "stocks": 231,
+   "base_rate": 0.473,
+   "auc": 0.6566,
+   "limit_day_share": 0.0058,
+   "ci95": [
+    0.6353,
+    0.6735
+   ],
+   "p_raw": 0.0,
+   "p_holm": 0.0,
+   "decision": "forecast: KR7.1 met"
+  },
+  "other": {
+   "rows": 312054,
+   "stocks": 759,
+   "base_rate": 0.456,
+   "auc": 0.6608,
+   "limit_day_share": 0.0127
+  }
+ },
+ "variant_B": {
+  "run": true,
+  "coverage": 0.968,
+  "segments": {
+   "large": {
+    "auc_A": 0.6737,
+    "auc_B": 0.6854,
+    "gain_ci95": [
+     0.0061,
+     0.0189
+    ],
+    "adopt_B": true
+   },
+   "mid": {
+    "auc_A": 0.662,
+    "auc_B": 0.6777,
+    "gain_ci95": [
+     0.0104,
+     0.0214
+    ],
+    "adopt_B": true
+   },
+   "small": {
+    "auc_A": 0.6566,
+    "auc_B": 0.6694,
+    "gain_ci95": [
+     0.0086,
+     0.018
+    ],
+    "adopt_B": true
+   }
+  }
+ },
+ "seconds": {
+  "train_frame": 7,
+  "test_features": 132,
+  "total": 140
+ },
+ "peak_memory_gb": 2.18
+}

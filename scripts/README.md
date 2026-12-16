@@ -18,6 +18,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [backfill_history.py](backfill_history.py) | Pre-2021 daily bars and India VIX (Yahoo), kept in data/raw/history/ so the live caches and ledgers are untouched. |
 | [backfill_insurance_fundamentals.py](backfill_insurance_fundamentals.py) | Extract SBILIFE/HDFCLIFE fundamentals from their filing PDFs (found via the cached announcements). |
 | [backfill_intraday.py](backfill_intraday.py) | Daily intraday-volatility summaries from the public 1-minute NSE dataset on Hugging Face (MIT, sourced from Upstox). |
+| [backfill_meetings500.py](backfill_meetings500.py) | NSE board-meeting dates for every non-Nifty-50 stock that was ever in the liquidity universe (T-156). |
 | [backfill_missing_session.py](backfill_missing_session.py) | Fetch from NSE a trading session the price vendor omits (B-44) into data/raw/missing_sessions.parquet. |
 | [backfill_options.py](backfill_options.py) | Stream NSE daily F&O bhavcopy zips (2021 onwards), keep only a per-symbol option summary. |
 | [backfill_time_of_day.py](backfill_time_of_day.py) | T-025: stream the public 1-minute NSE data again (approved) and keep only each symbol's half-hour variance shares. |
@@ -105,6 +106,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_vol_options.py](run_vol_options.py) | Round 8 (docs/AUC_PLAN.md): option-implied volatility. |
 | [run_vol_ranges.py](run_vol_ranges.py) | Calibrated expected-move ranges and whether the volatility forecast helps a portfolio. |
 | [run_vol_recency.py](run_vol_recency.py) | Round 9 (docs/AUC_PLAN.md): weight recent training rows more. |
+| [run_vol_unseen.py](run_vol_unseen.py) | Score the frozen Nifty 50 5-day volatility classifier on stocks it never trained on (T-135, T-137). |
 
 ## Other
 

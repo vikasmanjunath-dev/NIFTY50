@@ -709,9 +709,9 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-132 | M10 | Sector map for 500 names | build | P1 | 3 | ✅ | T-130 | no member without a sector | KR7.4 |
 | T-133 | M10 | Liquidity and circuit-limit flags | build | P1 | 4 | ✅ | T-128 | limit days marked; test | KR7.3 R-14 |
 | T-134 | M10 | Daily incremental update and coverage check | build | P0 | 4 | ✅ | T-129 | one file a day; fails below 95% coverage | KR6.1 R-05 |
-| T-135 | M11 | Incremental features for 750 names; time and memory budget | build | P0 | 6 | ⬜ | T-134 | full run ≤45 min, incremental ≤10 min, printed | KR6.2 R-15 |
-| T-136 | M11 | Write the adoption rule, holdout (last 12 months) and Holm correction before any run | decision | P0 | 2 | ⬜ | T-131 | committed before T-137 output exists | KR7.2 R-16 |
-| T-137 | M11 | Score the frozen Nifty 50 model on never-used stocks, by segment | research | P0 | 5 | ⬜ | T-135 T-136 | `reports/vol_unseen.json` with date-block intervals; K-5 decided | KR7.1 R-01 |
+| T-135 | M11 | Incremental features for 750 names; time and memory budget | build | P0 | 6 | ✅ | T-134 | full run ≤45 min, incremental ≤10 min, printed | KR6.2 R-15 |
+| T-136 | M11 | Write the adoption rule, holdout (last 12 months) and Holm correction before any run | decision | P0 | 2 | ✅ | T-131 | committed before T-137 output exists | KR7.2 R-16 |
+| T-137 | M11 | Score the frozen Nifty 50 model on never-used stocks, by segment | research | P0 | 5 | ✅ | T-135 T-136 | `reports/vol_unseen.json` with date-block intervals; K-5 decided | KR7.1 R-01 |
 | T-138 | M12 | Candidate: pooled training on 750 names | research | P1 | 6 | ⬜ | T-137 | adopted or rejected by T-136 | KR7.2 |
 | T-139 | M12 | Candidate: range estimators and HAR semivariance | research | P1 | 6 | ⬜ | T-137 | same | KR7.2 |
 | T-140 | M12 | Candidate: market, sector and correlation volatility | research | P1 | 6 | ⬜ | T-137 | same | KR7.2 |
@@ -730,11 +730,11 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-153 | M13 | Export keeps the public copy on Nifty 50 | build | P0 | 2 | ⬜ | T-148 | test: no other ticker in `dist/` | R-17 R-03 |
 | T-154 | M13 | Keep-or-drop review of each segment against K-5 | decision | P1 | 2 | ⬜ | T-151 | written verdict with numbers | KR7.1 R-14 |
 | T-155 | M13 | Docs, API, smoke, accessibility sweep | quality | P1 | 5 | ⬜ | T-149 | all tests and smoke pass | KR2.1 |
-| T-156 | M11 | Board-meeting (results) dates for every universe name, needed by the 5-day model | build | P0 | 5 | ⬜ | T-130 | share of names with dates printed; unseen test run with and without | KR7.1 |
+| T-156 | M11 | Board-meeting (results) dates for every universe name, needed by the 5-day model | build | P0 | 5 | ✅ | T-130 | share of names with dates printed; unseen test run with and without | KR7.1 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 0/4 · M12 0/6 · M13 0/12. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 0/6 · M13 0/12. **Blockers:** none.
 **Decision log:** D-001…D-010 taken (D-010 default, owner may change). **Risk log:** R-01…R-17; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-136, T-156, T-135, T-137, T-151 (T-009 and T-011 continue on their dates).
+**Next 5 actions:** T-138, T-139, T-140, T-144, T-145
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -788,3 +788,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-15: planned the Nifty 500 expansion (M10–M13, T-128…T-155, D-007…D-010, R-12…R-17); owner asked for wider coverage, more daily insight and better accuracy.
 - 2026-12-15 M10 done: 3.64M rows 2020 to 14 Dec (106 MB), 99.4% of members current (missing: 3 REITs, not equity series). Price check 99.32% of 2,057 stock-days, 58/58 action days (KR6.3 met, K-6 passed). A-08 false, so adjustment uses NSE's action list. Fixed while checking: split and bonus on one day counted once; preference-share bonus applied to the share price. 175 days quarantined.
 - 2026-12-16 M10 audit (B-70): date-aware renames, funds out of the universe (1,515 names, 736-750 a day), real crashes kept, 72 days quarantined. Price check 99.42%.
+- 2026-12-17 M11 done: frozen Nifty 50 5-day model on 409 unseen stocks, 2022-01 to 2025-12-15 (rule `docs/UNSEEN_RULE.md` committed first). AUC large 0.674, mid 0.662, small 0.657 (intervals all above 0.635): KR7.1 met, K-5 removes no segment. Announced dates (97% of names found) add 0.009 to 0.014, intervals above zero: adopted for the 500 track. Full feature build 64 s, 3.5 GB peak. Last 12 months still unopened.
