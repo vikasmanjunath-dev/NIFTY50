@@ -787,3 +787,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-15 T-127 B-69: pre-open run holds off idle sleep. Not yet seen on a live morning.
 - 2026-12-15: planned the Nifty 500 expansion (M10–M13, T-128…T-155, D-007…D-010, R-12…R-17); owner asked for wider coverage, more daily insight and better accuracy.
 - 2026-12-15 M10 done: 3.64M rows 2020 to 14 Dec (106 MB), 99.4% of members current (missing: 3 REITs, not equity series). Price check 99.32% of 2,057 stock-days, 58/58 action days (KR6.3 met, K-6 passed). A-08 false, so adjustment uses NSE's action list. Fixed while checking: split and bonus on one day counted once; preference-share bonus applied to the share price. 175 days quarantined.
+- 2026-12-16 M10 audit (B-70): date-aware renames, funds out of the universe (1,515 names, 736-750 a day), real crashes kept, 72 days quarantined. Price check 99.42%.

@@ -5,7 +5,7 @@
 
 | File | Tests |
 |---|---|
-| [test_adjust.py](test_adjust.py) | 5 |
+| [test_adjust.py](test_adjust.py) | 8 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |

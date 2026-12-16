@@ -23,6 +23,14 @@ def main() -> None:
     for name, text in texts.items():
         (folder / f"{name}.csv").write_text(text)
         print(name, len(text.splitlines()) - 1)
+    for name, url in (("equity_list.csv", "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"),
+                      ("etf_list.csv", "https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv")):
+        with urllib.request.urlopen(urllib.request.Request(url, headers=_HEADERS), timeout=30) as r:
+            text = r.read().decode("utf-8-sig")
+        if "ISIN" not in text.splitlines()[0].upper():
+            sys.exit(f"{name}: unexpected file")
+        (DATA_RAW_DIR / name).write_text(text)
+        print(name, len(text.splitlines()) - 1)
 
 
 if __name__ == "__main__":

@@ -42,6 +42,31 @@ def factors(actions: list[dict]) -> pd.DataFrame:
     return table.groupby(["symbol", "ex_date"], as_index=False).factor.prod()
 
 
+_UNPRICED = re.compile(r"demerger|arrangement|amalgamation|merger|rights|capital reduction|reduction of capital|spin", re.I)
+
+
+def events(actions: list[dict]) -> set[tuple[str, pd.Timestamp]]:
+    """(symbol, ex-date) of actions that change the share price but cannot be priced from the subject."""
+    out = set()
+    for a in actions:
+        subject = a.get("subject") or ""
+        date = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
+        if pd.notna(date) and factor(subject) is None and _UNPRICED.search(subject) and "dividend" not in subject.lower():
+            out.add((a["symbol"].strip(), date))
+    return out
+
+
+def rename_dated(df: pd.DataFrame, changes: pd.DataFrame, date_column: str) -> pd.DataFrame:
+    """``changes``: old, new, effective. A row takes the new symbol only if it is dated before the change, so an old symbol
+    that a different company later took over keeps that company's rows. Applied in date order, so chains resolve."""
+    out = df.copy()
+    when = out[date_column].dt.tz_localize(None).dt.normalize() if out[date_column].dt.tz is not None else out[date_column].dt.normalize()
+    for old, new, effective in changes.sort_values("effective").itertuples(index=False):
+        if old != new:
+            out.loc[(out.symbol == old) & (when < effective), "symbol"] = new
+    return out
+
+
 def rename(bars: pd.DataFrame, changes: dict[str, str]) -> pd.DataFrame:
     """Old symbols take their current name, so a renamed company keeps one history. Chains are followed."""
     def current(symbol: str) -> str:
@@ -53,8 +78,9 @@ def rename(bars: pd.DataFrame, changes: dict[str, str]) -> pd.DataFrame:
     return bars.assign(symbol=bars.symbol.map({s: current(s) for s in bars.symbol.unique()}))
 
 
-def adjust(bars: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
-    """Back-adjusted copy with ``ret`` (close to previous close) and ``suspect`` (unexplained move above 25%)."""
+def adjust(bars: pd.DataFrame, table: pd.DataFrame, marked: set | None = None) -> pd.DataFrame:
+    """Back-adjusted copy with ``ret`` (close to previous close), ``big_move`` (above 25%, kept: crashes are real) and
+    ``suspect`` (a big move on a day with an unpriced action, or a one-day spike that reverses next day: excluded)."""
     out = bars.sort_values(["symbol", "event_time"]).reset_index(drop=True)
     day = out.event_time.dt.tz_localize(None).dt.normalize()
     mult, volume = np.ones(len(out)), np.ones(len(out))
@@ -73,5 +99,9 @@ def adjust(bars: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
     # prev_close stays raw on an ex-date, so it is replaced by the adjusted previous close
     out["prev_close"] = previous.fillna(out.prev_close)
     out["ret"] = out.close / previous - 1
-    out["suspect"] = out.ret.abs() > JUMP
+    out["big_move"] = out.ret.abs() > JUMP
+    follow = out.groupby("symbol").ret.shift(-1)
+    reverses = out.big_move & (follow * out.ret < 0) & (((1 + out.ret) * (1 + follow) - 1).abs() < 0.3 * out.ret.abs())
+    event = pd.MultiIndex.from_arrays([out.symbol, day]).isin(list(marked or ()))
+    out["suspect"] = out.big_move & (reverses | event)
     return out

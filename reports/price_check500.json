@@ -2,7 +2,7 @@
  "stock_days": 2057,
  "stocks": 100,
  "skipped": [],
- "agree": 0.9932,
+ "agree": 0.9942,
  "action_days": 58,
  "action_days_agree": 1.0,
  "target": 0.99,
@@ -10,17 +10,17 @@
  "worst": [
   {
    "symbol": "WELSPUNLIV",
-   "date": "2025-03-18",
-   "ours": 0.10432918988426909,
-   "theirs": 0.0,
+   "date": "2025-03-19",
+   "ours": 0.01575842260518545,
+   "theirs": 0.12173171360384805,
    "action_day": false,
    "suspect": false
   },
   {
-   "symbol": "WAAREEENER",
-   "date": "2025-03-19",
-   "ours": 0.03506517348999427,
-   "theirs": 0.06633886013831836,
+   "symbol": "COCHINSHIP",
+   "date": "2025-03-18",
+   "ours": 0.03488461835301382,
+   "theirs": 0.0,
    "action_day": false,
    "suspect": false
   },
@@ -33,42 +33,34 @@
    "suspect": false
   },
   {
-   "symbol": "VBL",
-   "date": "2024-03-04",
-   "ours": -0.010077653149266452,
-   "theirs": 0.011496206100243933,
-   "action_day": false,
-   "suspect": false
-  },
-  {
-   "symbol": "AXISBANK",
+   "symbol": "LLOYDSME",
    "date": "2026-02-02",
-   "ours": -0.021560728140853525,
-   "theirs": -0.04298016883008027,
+   "ours": 0.022913561847988317,
+   "theirs": -0.0050734711075574035,
    "action_day": false,
    "suspect": false
   },
   {
-   "symbol": "ANANTRAJ",
-   "date": "2021-11-08",
-   "ours": 0.0426179604261796,
-   "theirs": 0.02162560599919572,
+   "symbol": "BEL",
+   "date": "2025-03-19",
+   "ours": 0.016438260138095462,
+   "theirs": 0.03597330613973182,
    "action_day": false,
    "suspect": false
   },
   {
-   "symbol": "JUBLINGREA",
-   "date": "2026-02-02",
-   "ours": -0.01252408477841993,
-   "theirs": -0.031877213695395534,
-   "action_day": false,
-   "suspect": false
-  },
-  {
-   "symbol": "IGL",
+   "symbol": "JSWINFRA",
    "date": "2025-03-18",
-   "ours": 0.015564202334630295,
+   "ours": 0.016619452313503258,
    "theirs": 0.0,
+   "action_day": false,
+   "suspect": false
+  },
+  {
+   "symbol": "CONCOR",
+   "date": "2024-01-23",
+   "ours": -0.055018034006984684,
+   "theirs": -0.038896033468332813,
    "action_day": false,
    "suspect": false
   },
@@ -82,25 +74,25 @@
   },
   {
    "symbol": "BAJFINANCE",
-   "date": "2025-03-18",
-   "ours": 0.011905108765959405,
-   "theirs": 0.0,
+   "date": "2025-03-19",
+   "ours": 0.005655053268068144,
+   "theirs": 0.01762748660998037,
    "action_day": false,
    "suspect": false
   },
   {
-   "symbol": "LLOYDSME",
-   "date": "2024-05-21",
-   "ours": 0.014323193646741839,
-   "theirs": 0.005553229684830185,
+   "symbol": "LGEINDIA",
+   "date": "2026-11-09",
+   "ours": 0.01218824060489787,
+   "theirs": 0.022632731198189537,
    "action_day": false,
    "suspect": false
   },
   {
-   "symbol": "AUBANK",
-   "date": "2025-05-02",
-   "ours": -0.003241968759210234,
-   "theirs": 0.002726255065801153,
+   "symbol": "ATGL",
+   "date": "2026-11-09",
+   "ours": -0.007080562991105932,
+   "theirs": -0.0007820858323555058,
    "action_day": false,
    "suspect": false
   },
@@ -109,14 +101,6 @@
    "date": "2024-01-23",
    "ours": -0.00828099231551982,
    "theirs": -0.01374878843391758,
-   "action_day": false,
-   "suspect": false
-  },
-  {
-   "symbol": "BAJFINANCE",
-   "date": "2026-11-09",
-   "ours": -0.015622833371851219,
-   "theirs": -0.021052654023500317,
    "action_day": false,
    "suspect": false
   }

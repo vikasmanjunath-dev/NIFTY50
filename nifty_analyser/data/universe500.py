@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import re
+
 import pandas as pd
 
 LISTS = ("nifty100", "niftymidcap150", "niftysmallcap250")
@@ -24,6 +26,17 @@ def members(folder: Path, as_of: str | None = None) -> pd.DataFrame:
         frames.append(pd.DataFrame({"symbol": df["Symbol"].str.strip(), "segment": SEGMENT[name], "sector": df["Industry"].str.strip(),
                                     "isin": df["ISIN Code"].str.strip(), "list_date": day}))
     return pd.concat(frames, ignore_index=True).drop_duplicates("symbol")
+
+
+_DEAD_FUND = re.compile(r"BEES|ETF|GOLD|SILVER|NIFTY|SENSEX|SETF|LOVOL|LIQUID|GILT")
+
+
+def is_fund(symbol: str, etf_symbols: set[str], isin: dict[str, str]) -> bool:
+    """ETFs and funds trade as equity but are not companies. NSE's ETF list and ISIN codes (INF…) decide for current names;
+    a name no longer listed (so absent from both lists) is judged by its name."""
+    if symbol in etf_symbols or isin.get(symbol, "").startswith("INF"):
+        return True
+    return symbol not in isin and bool(_DEAD_FUND.search(symbol))
 
 
 def liquid_universe(bars: pd.DataFrame, top: int = 750, window: int = 126, min_days: int = 63) -> pd.DataFrame:
