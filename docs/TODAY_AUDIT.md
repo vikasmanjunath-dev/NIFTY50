@@ -53,4 +53,7 @@ Scope: the Today page as committed on 2026-12-15 (hero count, quick-link pills, 
 | TA-20 | Pass: the two headline sentences match `prob_above_usual` and the no-direction finding. |
 | TA-21 | Fixed: quick-link pills and the search and sort controls are hidden in print. |
 | TA-22 | Pass: `.links`, `.hero`, `.tile` and `a.card` selectors are all used. |
-| Open | TA-10 (emulation), TA-23 (docs wording), TA-24 (more frontend tests). |
+| TA-10 | Browser cannot emulate forced colours; rules are guarded by a test instead (reduced motion, forced colours, hover, print). |
+| TA-23 | Pass: README already describes the new order; `docs/ARCHITECTURE.md` does not describe Today. |
+| TA-24 | Done: 4 tests added (threshold, CSV, headline, media rules). |
+| Open | none. Residual: forced-colours look never seen on screen. |

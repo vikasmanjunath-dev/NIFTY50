@@ -715,3 +715,11 @@ def test_today_headline_counts_only_scored_stocks_and_handles_none():
     assert "scored.filter((r) => r.h5.prob_above_usual >= BUSY)" in app
     assert '`${high} of ${scored.length}`' in app and "No forecasts yet" in app
     assert 'h("h2", { tabindex: "-1" }, "All stocks")' in app and "board.focus(" in app
+
+
+def test_accessibility_media_rules_stay_in_the_stylesheet():
+    css = (WEB_DIR / "app.css").read_text()
+    for rule in ("@media (prefers-reduced-motion:reduce)", "@media (forced-colors:active)", "@media (hover:hover)", "@media print"):
+        assert rule in css, rule
+    assert "transition:none!important" in css
+    assert ".links,.controls{display:none!important}" in css.replace("nav,.noprint,.skip,", "")
