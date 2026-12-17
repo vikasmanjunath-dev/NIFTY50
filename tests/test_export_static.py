@@ -48,3 +48,17 @@ def test_small_filings_file_holds_at_least_what_the_shim_asks_of_it():
     from export_static import RECENT_PER_COMPANY, ROOT
     shim = (ROOT / "scripts" / "static_shim.js").read_text()
     assert f'<= {RECENT_PER_COMPANY};' in shim and 'read("filings_recent")' in shim
+
+
+def test_the_public_copy_drops_the_nifty_500_link_and_has_no_500_data():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("export_static", Path(__file__).resolve().parents[1] / "scripts" / "export_static.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    app = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "app.js").read_text()
+    published = app
+    for old, new in module.APP_EDITS:
+        published = published.replace(old, new)
+    assert 'href: "#/markets"' in app and 'href: "#/markets"' not in published
+    assert not [p for p in ("m500_days", "m500_breadth", "m500_forecast") if p in Path(module.__file__).read_text().split("APP_EDITS")[0]]

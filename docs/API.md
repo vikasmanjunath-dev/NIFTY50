@@ -12,6 +12,10 @@ Local server only; there is no login.
 | `GET /api/filings` | search filings (`q`, `category`, `instrument` one or comma-separated, `limit`) |
 | `GET /api/filings/categories` | most common filing categories |
 | `GET /api/portfolio` | risk of a mix (`holdings=NSE:INFY:50000,...`, `horizon`) |
+| `GET /api/m500/day` | Nifty 500: breadth by segment, biggest moves and unusually large moves, described without causes |
+| `GET /api/m500/stock/{symbol}` | Nifty 500: one stock's move split into market, sector and own, with the measures and a segment warning |
+| `GET /api/m500/screen` | Nifty 500: filter by segment and sector, sort by a measure, 50 a page |
+| `GET /api/m500/screen.csv` | the same screen as a CSV file |
 | `GET /api/sector/{name}` | one sector's stocks and how they move together |
 | `GET /api/preopen` | today's pre-open risk list, if it was generated today |
 | `GET /api/record` | saved forecasts by date, graded as they mature |

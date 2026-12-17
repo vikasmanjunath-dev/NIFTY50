@@ -11,6 +11,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
+| [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
 | [overnight.py](overnight.py) | Pre-open direction signal for the Nifty from the US close (point-in-time: the US session closes ~02:00 IST, before the Indian open). |
 | [paper.py](paper.py) | Forward paper-trading ledger: the only evidence that cannot have been tuned on is data that did not exist yet. |
 | [preopen.py](preopen.py) | What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session, each stock's own record of large opening gaps after similar US sessions, and its next-day range band. |

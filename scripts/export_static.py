@@ -63,6 +63,8 @@ APP_EDITS = [
     # the pre-open list is never published, so do not link to it
     ('h("a", { href: "#/preopen" }, "Before the open"), ', ""),
     ('h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."'),
+    # the 500-stock pages need the local data and are never published (D-010)
+    ('h("a", { href: "#/markets" }, "Nifty 500"), ', ""),
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
 ]

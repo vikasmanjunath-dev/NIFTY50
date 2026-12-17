@@ -14,6 +14,7 @@
 | [test_core_layer.py](test_core_layer.py) | 23 |
 | [test_corrections.py](test_corrections.py) | 5 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
+| [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
 | [test_docs.py](test_docs.py) | 2 |
@@ -27,7 +28,7 @@
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
 | [test_evidence_service.py](test_evidence_service.py) | 15 |
-| [test_export_static.py](test_export_static.py) | 5 |
+| [test_export_static.py](test_export_static.py) | 6 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
@@ -41,6 +42,7 @@
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
 | [test_longshort.py](test_longshort.py) | 6 |
+| [test_market500.py](test_market500.py) | 3 |
 | [test_ops.py](test_ops.py) | 25 |
 | [test_overnight.py](test_overnight.py) | 2 |
 | [test_paper.py](test_paper.py) | 6 |
@@ -68,4 +70,4 @@
 | [test_unseen.py](test_unseen.py) | 2 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
-| [test_web.py](test_web.py) | 56 |
+| [test_web.py](test_web.py) | 59 |
