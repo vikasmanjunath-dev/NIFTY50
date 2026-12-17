@@ -1,3 +1,4 @@
+from pathlib import Path
 import re
 import sys
 
@@ -85,3 +86,9 @@ def test_front_end_guards_missing_values_and_stale_answers():
     js = (WEB_DIR / "market500.js").read_text()
     assert "l.surprise == null ? null : Math.abs(l.surprise)" in js
     assert "mine !== latest" in js and "split(\",\")" not in js
+
+
+def test_the_coverage_line_names_the_real_rule_for_leaving_stocks_out():
+    page = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "market500.js").read_text()
+    rule = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "data" / "universe500.py").read_text()
+    assert "750 most traded" in page and "top: int = 750" in rule and "window: int = 126" in rule   # ~six months of sessions
