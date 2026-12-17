@@ -1,7 +1,7 @@
 """Stock-level pre-open model v2: adds per-stock trailing betas (60 prior days, current day excluded) of the stock's own gap to S&P, Nasdaq, dollar index, Brent and USD/INR,
 beta x same-night driver interaction terms, sector code, weekday, and the stock's trailing 20-day mean gap. Same walk-forward by year as run_preopen_direction.py.
 Targets: gap, close-to-close, open-to-close. Pooled over 59 stocks."""
-import json, sys, warnings
+import json, warnings
 from pathlib import Path
 import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
