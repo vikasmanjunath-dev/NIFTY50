@@ -31,3 +31,22 @@ def test_segments_the_unseen_test_removed_get_no_forecast(monkeypatch, tmp_path)
 def test_the_daily_refresh_runs_the_500_steps_after_the_nifty_50_forecast():
     text = (ROOT / "scripts" / "daily_refresh.py").read_text()
     assert text.index('run("forecast_volatility.py")') < text.index("forecast_500.py") and "timeout=limit" in text
+
+
+def test_a_500_ledger_entry_is_graded_from_bars_in_the_500_schema(tmp_path):
+    import numpy as np
+    import pandas as pd
+
+    from nifty_analyser.ops.audit import AuditLog
+    from nifty_analyser.ops.vol_forecast import score
+    days = pd.bdate_range("2026-10-01", periods=40, tz="Asia/Kolkata")
+    rows, forecasts = [], []
+    for k, sym in enumerate(("AAA", "BBB", "CCC", "DDD")):
+        close = 100 * np.cumprod(1 + np.where(np.arange(40) % 2, 0.03 * (k + 1), -0.03 * (k + 1)) * 0.5)
+        rows += [dict(instrument_id=f"NSE:{sym}", event_time=d, available_time=d + pd.Timedelta(hours=21), open=c, high=c * 1.01, low=c * 0.99, close=c, volume=1.0)
+                 for d, c in zip(days, close)]
+        forecasts.append({"instrument_id": f"NSE:{sym}", "prob": 0.4 + 0.15 * k, "med_rv": 0.03, "forecast_vol": 0.3, "low_90": -0.1, "high_90": 0.1})
+    ledger = AuditLog(tmp_path / "vol_ledger500.jsonl")
+    ledger.append("vol_forecast", {"date": str(days[10].date()), "horizon_days": 5, "model": "v500-1", "forecasts": forecasts})
+    result = score(ledger, pd.DataFrame(rows))
+    assert result["5"]["n"] == 4 and "coverage_90" in result["5"]

@@ -31,7 +31,7 @@
 | [test_export_static.py](test_export_static.py) | 6 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
-| [test_forecast500.py](test_forecast500.py) | 3 |
+| [test_forecast500.py](test_forecast500.py) | 4 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
 | [test_fundamentals.py](test_fundamentals.py) | 20 |
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
