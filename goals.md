@@ -71,6 +71,25 @@ Universe: Nifty 500 = Nifty 100 + Midcap 150 + Smallcap 250 `[F]`; the three ask
 
 Direction on mid and small caps: one gated study after costs (T-150); nothing is shown as a signal. The Nifty 50 model, ledger and KR1.x forward test stay frozen (D-009).
 
+## Intraday track (added 2026-12-18)
+Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md). Scope: equities in the Nifty 50, Midcap 150 and Nifty 500; volume, candlesticks, 3/5/15-minute and daily bars, time of day. Use: **context and measured statistics for a day trader, never a signal** (the line in the lens above stands: no buy/sell, entry, exit or order routing). New: read-only intraday bars from one source (D-011).
+
+| ID | Objective / key result | Baseline → target | By | Measured by |
+|---|---|---|---|---|
+| O8 | Intraday context that is measured, cost-aware and honest | | | |
+| KR8.1 | names with ≥99.5% of expected 5-minute bars over the last 60 sessions | 59 (research set only) → ≥450 of 500 | 2027-02-15 | `reports/intraday_quality.json` (T-164, T-170) |
+| KR8.2 | 80% interval for full-day volume made at 10:30 | none → covers 75–85% per segment, and absolute error ≥10% below ADV × static profile | 2027-03-01 | `reports/intraday_volume.json` (T-172) |
+| KR8.3 | pinball loss of remaining-day range quantiles vs the best of time-profile × ATR and EWMA | none → ≥3% lower at 10:30 and 13:00, walk-forward | 2027-03-01 | `reports/intraday_range.json` (T-173) |
+| KR8.4 | candlestick, opening-range and VWAP rules studied under one rule written first, all results published with class E0–E3 | 0 → ≥20 patterns × 4 timeframes | 2027-03-12 | `reports/pattern_evidence.json` (T-184) |
+| KR8.5 | features that pass the no-look-ahead truncation test | none → 100% | 2027-02-12 | T-178, T-193 |
+| KR8.6 | working local product: stock panels, breadth, scanner, journal, replay | none → all five, p95 snapshot ≤20 s, scanner ≤1 s | 2027-03-31 | T-179, T-190, T-200 |
+
+| ID | Rule |
+|---|---|
+| K-7 | KR8.1 below 450 names on 2027-02-15 → no live panels; intraday stays a research track on the 59-name set |
+| K-8 | no pattern or opening-range rule reaches class E3 on the holdout → ship the ledger as "no measurable edge after costs" (education, not signals); drop any rule-based output |
+Guardrail added: no screen shows a stock-level intraday statistic without its n and interval. K-4 stays: the next-day range band is a separate, met result.
+
 ## Guardrails (must not get worse)
 No direction signal shown as usable · forecasts withheld when data > 5 days old · all tests pass before any push · no secrets or holdings in the repo.
 
