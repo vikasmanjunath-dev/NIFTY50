@@ -61,7 +61,9 @@ export function chart(series, labels, format) {
 export const legend = (a, b) => h("div", { class: "legend" }, h("span", {}, h("i", { style: "background:var(--accent)" }), a),
   h("span", {}, h("i", { style: "background:var(--orange)" }), b));
 
-export const meter = (p) => h("span", { class: "meter" }, h("i", {}, h("b", { class: p >= 0.6 ? "high" : "", style: `width:${p * 100}%` })), pct(p, 0));
+// A chance at or above this counts as "busier than usual" everywhere: the meter, the Today headline and its wording.
+export const BUSY = 0.6;
+export const meter = (p) => h("span", { class: "meter" }, h("i", {}, h("b", { class: p >= BUSY ? "high" : "", style: `width:${p * 100}%` })), pct(p, 0));
 
 export const range = (f) => (f && f.move_low_90 != null ? `${pct(f.move_low_90)} to +${pct(f.move_high_90)}` : "–");
 

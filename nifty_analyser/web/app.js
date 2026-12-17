@@ -1,5 +1,6 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
-import { pct, h, card, stat, header, chart, legend, meter, range, download } from "./ui.js";
+import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY } from "./ui.js";
+import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
 
 const view = document.getElementById("view");
@@ -104,10 +105,10 @@ async function today() {
     for (const r of data.rows) if (r[key]) groups.set(r.sector, [...(groups.get(r.sector) || []), r[key].prob_above_usual]);
     sectors.replaceChildren(...[...groups].map(([name, v]) => [name, v.reduce((a, b) => a + b, 0) / v.length, v.length]).sort((a, b) => b[1] - a[1])
       .map(([name, mean, n]) => h("button", { class: "tile", type: "button", style: `--heat:${Math.max(0, Math.min(1, (mean - 0.35) / 0.35))}`,
-        onclick: () => { state.query = state.query === name ? "" : name; search.value = state.query; draw(); board.scrollIntoView(); } },
+        onclick: () => { state.query = state.query === name ? "" : name; search.value = state.query; draw(); board.focus({ preventScroll: true }); board.scrollIntoView(); } },
         h("strong", {}, name || "Other"), h("span", {}, `${pct(mean, 0)} · ${n}`))));
   };
-  const sectors = h("div", { class: "tiles" }), moved = h("div"), board = h("h2", {}, "All stocks");
+  const sectors = h("div", { class: "tiles" }), moved = h("div"), board = h("h2", { tabindex: "-1" }, "All stocks");
   const which = h("div", { class: "segmented", role: "group", "aria-label": "Show" }, [["all", "All"], ["watch", "Watchlist"]].map(([v, t]) =>
     h("button", { "data-w": v, type: "button", onclick: () => { state.only = v; draw(); } }, t)));
   const seg = h("div", { class: "segmented", role: "group", "aria-label": "Horizon" }, ["5", "20"].map((n) =>
@@ -116,9 +117,9 @@ async function today() {
     [["prob", "Highest chance"], ["calm", "Lowest chance"], ["jump", "Furthest above own usual"], ["vol", "Most volatile"], ["name", "Name"]].map(([v, t]) => h("option", { value: v, selected: state.sort === v }, t)));
   const search = h("input", { type: "search", placeholder: "Search stock or sector", value: state.query, "aria-label": "Search",
     oninput: (e) => { state.query = e.target.value; draw(); } });
-  const high = data.rows.filter((r) => r.h5 && r.h5.prob_above_usual >= 0.6).length;
+  const scored = data.rows.filter((r) => r.h5), high = scored.filter((r) => r.h5.prob_above_usual >= BUSY).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
+    h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const hits = data.rows.filter((r) => watch.has(r.id)).map((r) => ({ r, chance: r.h5?.prob_above_usual, meeting: data.upcoming.find((u) => u.id === r.id) }))
@@ -137,8 +138,8 @@ async function today() {
     parts.push(h("div", { class: "card notice" }, `These figures use data from ${data.age_days} days ago. `, h("a", { href: "#/system" }, "Refresh on the System page")));
   }
   if (data.rows.length) {
-    parts.push(h("div", { class: "card hero" }, h("b", {}, `${high} of ${data.rows.length}`),
-      h("p", {}, "stocks have a 60% or higher chance of a busier week than usual."),
+    parts.push(h("div", { class: "card hero" }, h("b", {}, scored.length ? `${high} of ${scored.length}` : "No forecasts yet"),
+      h("p", {}, scored.length ? `stocks have a ${pct(BUSY, 0)} or higher chance of a busier week than usual.` : "Forecasts appear here once the daily refresh has run."),
       h("p", { class: "dim" }, "Size of moves only. Up or down is not predictable here.")),
       watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
@@ -684,7 +685,7 @@ async function shared(arg) {
     h("footer", {}, data.disclaimer)];
 }
 
-const routes = { preopen, record, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
+const routes = { markets, m500, preopen, record, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
@@ -702,7 +703,7 @@ async function route() {
   const page = routes[name] || today;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "shared", "meetings", "guide", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "markets", "m500", "shared", "meetings", "guide", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;
