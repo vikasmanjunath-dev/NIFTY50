@@ -39,6 +39,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [calibrate_drift.py](calibrate_drift.py) | Calibrate drift-alert thresholds to this model's own history and save them next to the model. |
 | [calibrate_impact.py](calibrate_impact.py) | Fit ImpactCostModel from real fills: python3 scripts/calibrate_impact.py fills.csv [--fee-bps 10] [--capital 1e8] Writes reports/impact_calibration.json. `--dry-run` uses SYNTHETIC fills (pipeline check only; results are meaningless). |
 | [daily_refresh.py](daily_refresh.py) | One command to keep the forward test accruing (safe to run daily; books are only added at rebalances): Yahoo bars refresh -> rebuild serving features (and refit the model only when a rebalance is due: >= hold_days trading days since the last book) -> paper_trade -> forecasts. |
+| [forecast_500.py](forecast_500.py) | Forecast 5-day volatility for current non-Nifty-50 index stocks, record in their own ledger, score matured ones (T-151). |
 | [forecast_volatility.py](forecast_volatility.py) | Forecast 5- and 20-day volatility for current index members, record them in the forward ledger, score matured ones. |
 | [human_agreement.py](human_agreement.py) | After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist), plus how much the retrieval ranking conclusions change when human grades override model grades on the labelled pairs. |
 | [label_cli.py](label_cli.py) | Blind human relevance labelling (model grades are NOT shown). |

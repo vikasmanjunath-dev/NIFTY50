@@ -23,6 +23,9 @@ def main() -> int:
     from run_vol_unseen import n50_symbols
     names = sorted(set(bars[bars.in_universe].symbol) - n50_symbols())
     done = json.loads(DONE.read_text()) if DONE.exists() else {}
+    if "--members" in sys.argv:   # daily: look again at today's index members only, so new announcements arrive
+        now = set(pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "segment"]).dropna().symbol)
+        names, done = sorted(set(names) & now), {}
     parts = [pd.read_parquet(OUT)] if OUT.exists() else []
     today, failed = pd.Timestamp.now(tz="Asia/Kolkata").strftime("%d-%m-%Y"), []
     for i, symbol in enumerate(n for n in names if n not in done):
@@ -42,7 +45,8 @@ def main() -> int:
             print(f"{len(done)}/{len(names)} failed {len(failed)}", flush=True)
     if parts:
         write_parquet_atomic(pd.concat(parts, ignore_index=True).drop_duplicates(), OUT)
-    DONE.write_text(json.dumps(done))
+    if "--members" not in sys.argv:
+        DONE.write_text(json.dumps(done))
     have = sum(1 for v in done.values() if v)
     print(f"names {len(names)} with dates {have} ({have / len(names):.0%}) failed {len(failed)} {failed[:3]}")
     return 1 if failed else 0

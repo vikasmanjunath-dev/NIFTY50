@@ -9,6 +9,8 @@ from backup_ledgers import backup
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs
 
+NIFTY_500_STEPS = {"backfill_bhav500.py", "fetch_index_lists.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py"}
+
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):
     path = tmp_path / "r.jsonl"
@@ -70,6 +72,7 @@ def test_daily_refresh_logs_the_run_and_failed_steps_without_touching_real_data(
     monkeypatch.setattr(paper, "is_due", lambda *a: False)
     (tmp_path / "backup_dir.txt").write_text("/somewhere\n")
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
+    ran = [r for r in ran if r not in NIFTY_500_STEPS]   # the 500-stock track follows the Nifty 50 steps and their backup
     assert ran[0] == "backfill_bars.py" and ran[-2:] == ["forecast_volatility.py", "backup_ledgers.py"]
     (run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
     assert run["ok"] is False and run["failed"] == ["refresh_announcements.py"]
@@ -174,6 +177,7 @@ def test_a_failing_forecast_step_still_backs_up_the_ledgers(tmp_path, monkeypatc
     monkeypatch.setattr(paper, "is_due", lambda *a: False)
     (tmp_path / "backup_dir.txt").write_text("/somewhere")
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
+    ran = [r for r in ran if r not in NIFTY_500_STEPS]
     assert ran[-1] == "backup_ledgers.py" and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["forecast_volatility.py"]
 
 

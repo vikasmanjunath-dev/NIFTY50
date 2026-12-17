@@ -3,7 +3,7 @@ Yahoo bars refresh -> rebuild serving features (and refit the model only when a 
 since the last book) -> paper_trade -> forecasts.
 Run: python3 scripts/daily_refresh.py      Cron (weekdays 19:00 IST):  0 19 * * 1-5 cd /Users/vkm/Desktop/STM && python3 scripts/daily_refresh.py >> data/processed/refresh.log 2>&1"""
 import subprocess, sys, time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
 from nifty_analyser.config import DATA_PROCESSED_DIR
@@ -94,6 +94,14 @@ def main():
             run("backup_ledgers.py", destination.read_text().strip())
         except subprocess.CalledProcessError as exc:
             print(f"ledger backup failed: {exc}")
+    # the 500-stock track runs after the Nifty 50 forecast and its ledger backup are safe; each step has its own time limit, and one failing never stops the next
+    for script, args, limit in (("backfill_bhav500.py", ["--start", str((datetime.now() - timedelta(days=14)).date())], 1200), ("fetch_index_lists.py", [], 300),
+                                ("build_bars500.py", [], 900), ("backfill_meetings500.py", ["--members"], 900), ("build_m500.py", [], 600),
+                                ("forecast_500.py", [], 1500)):
+        try:
+            run(script, *args, timeout=limit)
+        except subprocess.CalledProcessError as exc:
+            print(f"Nifty 500 step {script} failed: {exc}")
 
 
 # --wait (used by the daily publish): queue behind a refresh that is already running instead of failing

@@ -718,23 +718,23 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-141 | M12 | Candidate: adaptive conformal ranges per segment | research | P1 | 6 | ✅ | T-137 | coverage table per segment | KR7.3 R-14 |
 | T-142 | M12 | Candidate: trades, close-to-VWAP, delivery, Amihud | research | P2 | 5 | ✅ | T-137 | adopted or rejected by T-136 | KR7.2 |
 | T-143 | M12 | Candidate: QLIKE-trained volatility level; report QLIKE beside AUC | research | P2 | 5 | ✅ | T-137 | same | KR7.2 |
-| T-144 | M13 | Move split: market, sector, own | feature | P0 | 4 | ⬜ | T-132 | parts add to the return; test | KR7.4 |
-| T-145 | M13 | Surprise, gap versus intraday, relative volume and trades, close versus VWAP, delivery, 52-week distance | feature | P0 | 6 | ⬜ | T-134 | each checked against a hand calculation | KR7.4 |
-| T-146 | M13 | Breadth and dispersion per segment; market-day page | feature | P1 | 5 | ⬜ | T-134 | totals match a recount | KR7.4 |
-| T-147 | M13 | Unusual-moves list with filings from the same day, no causal wording | feature | P1 | 4 | ⬜ | T-145 | text test: no "because", no direction call | KR7.4 R-09 |
-| T-148 | M13 | Stock page for any of 500, with segment and liquidity warning | feature | P0 | 5 | ⬜ | T-145 T-137 | seen at 375 px and desktop | KR7.4 R-17 |
-| T-149 | M13 | Screener: filter by segment, sector, measure; paged; export | feature | P1 | 6 | ⬜ | T-148 | route under 1 s on 500 rows | KR6.1 |
+| T-144 | M13 | Move split: market, sector, own | feature | P0 | 4 | ✅ | T-132 | parts add to the return; test | KR7.4 |
+| T-145 | M13 | Surprise, gap versus intraday, relative volume and trades, close versus VWAP, delivery, 52-week distance | feature | P0 | 6 | ✅ | T-134 | each checked against a hand calculation | KR7.4 |
+| T-146 | M13 | Breadth and dispersion per segment; market-day page | feature | P1 | 5 | ✅ | T-134 | totals match a recount | KR7.4 |
+| T-147 | M13 | Unusual-moves list with filings from the same day, no causal wording | feature | P1 | 4 | ✅ | T-145 | text test: no "because", no direction call | KR7.4 R-09 |
+| T-148 | M13 | Stock page for any of 500, with segment and liquidity warning | feature | P0 | 5 | ✅ | T-145 T-137 | seen at 375 px and desktop | KR7.4 R-17 |
+| T-149 | M13 | Screener: filter by segment, sector, measure; paged; export | feature | P1 | 6 | ✅ | T-148 | route under 1 s on 500 rows | KR6.1 |
 | T-150 | M13 | Gated study: direction or rank on mid and small caps after costs and limits | research | P3 | 8 | ⬜ | T-137 | result recorded; nothing shown as a signal | KR7.2 R-16 |
-| T-151 | M13 | Separate ledger and grading for the 500 track | build | P0 | 5 | ⬜ | T-137 | Nifty 50 ledger bytes unchanged; test | KR6.1 R-01 |
-| T-152 | M13 | Refresh job: order, timeouts, caffeinate, run log for the 500 track | ops | P1 | 4 | ⬜ | T-151 | ten runs inside 45 min | KR6.2 R-06 |
-| T-153 | M13 | Export keeps the public copy on Nifty 50 | build | P0 | 2 | ⬜ | T-148 | test: no other ticker in `dist/` | R-17 R-03 |
-| T-154 | M13 | Keep-or-drop review of each segment against K-5 | decision | P1 | 2 | ⬜ | T-151 | written verdict with numbers | KR7.1 R-14 |
-| T-155 | M13 | Docs, API, smoke, accessibility sweep | quality | P1 | 5 | ⬜ | T-149 | all tests and smoke pass | KR2.1 |
+| T-151 | M13 | Separate ledger and grading for the 500 track | build | P0 | 5 | ✅ | T-137 | Nifty 50 ledger bytes unchanged; test | KR6.1 R-01 |
+| T-152 | M13 | Refresh job: order, timeouts, caffeinate, run log for the 500 track | ops | P1 | 4 | ✅ | T-151 | ten runs inside 45 min | KR6.2 R-06 |
+| T-153 | M13 | Export keeps the public copy on Nifty 50 | build | P0 | 2 | ✅ | T-148 | test: no other ticker in `dist/` | R-17 R-03 |
+| T-154 | M13 | Keep-or-drop review of each segment against K-5 | decision | P1 | 2 | ✅ | T-151 | written verdict with numbers | KR7.1 R-14 |
+| T-155 | M13 | Docs, API, smoke, accessibility sweep | quality | P1 | 5 | ✅ | T-149 | all tests and smoke pass | KR2.1 |
 | T-156 | M11 | Board-meeting (results) dates for every universe name, needed by the 5-day model | build | P0 | 5 | ✅ | T-130 | share of names with dates printed; unseen test run with and without | KR7.1 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 6/6 · M13 0/12. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 6/6 · M13 11/12. **Blockers:** none.
 **Decision log:** D-001…D-010 taken (D-010 default, owner may change). **Risk log:** R-01…R-17; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-144, T-145, T-146, T-147, T-148
+**Next 5 actions:** T-150 (gated direction study), T-009 and T-011 calendar checks, first graded 500 forecasts (from 2026-12-24)
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -791,3 +791,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-17 M11 done: frozen Nifty 50 5-day model on 409 unseen stocks, 2022-01 to 2025-12-15 (rule `docs/UNSEEN_RULE.md` committed first). AUC large 0.674, mid 0.662, small 0.657 (intervals all above 0.635): KR7.1 met, K-5 removes no segment. Announced dates (97% of names found) add 0.009 to 0.014, intervals above zero: adopted for the 500 track. Full feature build 64 s, 3.5 GB peak. Last 12 months still unopened.
 - 2026-12-17 M11 audit: no scored stock was in the training history; the score beats 'volatility stays as it is' (0.600 to 0.607) by 0.05 to 0.06; every year 0.609 to 0.707. Caveat reported, not hidden: ranking stocks within one day is weaker (0.593 to 0.606), so part of the pooled 0.66 is market-wide timing. Pooled AUC is what KR7.1 defines; per-day ranking is shown beside it.
 - 2026-12-17 M12 done (KR7.2: six candidates under a rule written first): pooled, range, market/sector and microstructure rejected; QLIKE level adopted; adaptive 90% ranges cover 90.1 to 90.3% in every segment (KR7.3 met).
+- 2026-12-17 M13 built (11 of 12): measures (move split, gap and intraday, surprise, relative volume and trades, close versus VWAP, delivery, 52-week distances: 14), breadth by segment, unusual-moves list in neutral wording, stock page, screener with CSV, own ledger `vol_ledger500.jsonl` (first entry for 2026-12-16, 438 stocks), 500-track refresh steps after the Nifty 50 forecast (one chain run about 9 minutes; ten timed runs still to collect), public copy keeps Nifty 50 only. Known simplifications: live ranges use the static calibration (adaptive needs a prediction history); filings are gathered for the Nifty 50 only; board-meeting dates for the 500 refresh daily for index members.

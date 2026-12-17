@@ -31,6 +31,7 @@
 | [test_export_static.py](test_export_static.py) | 6 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
+| [test_forecast500.py](test_forecast500.py) | 3 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
 | [test_fundamentals.py](test_fundamentals.py) | 20 |
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
@@ -70,4 +71,4 @@
 | [test_unseen.py](test_unseen.py) | 2 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
-| [test_web.py](test_web.py) | 59 |
+| [test_web.py](test_web.py) | 60 |
