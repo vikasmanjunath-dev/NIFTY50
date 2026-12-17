@@ -94,3 +94,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-15: republished (first deploy hit a network error; retry ok). Live files match the export; Coal India corrected. UPL is not in the current 50, so its wrong quarter was never public.
 - 2026-12-15: T-109..T-126: older history re-checked, 38 quarters corrected (B-66, B-67).
 - 2026-12-18 T-157; daily publish refused on 16 and 17 Dec because another session had uncommitted files (guard worked); 64 pages clean
+- 2026-12-18 T-158 B-75; audit: counted and tracked match the tiles (470) and screener (470); excluded 27 are 23 small and 4 mid caps below the liquidity cut
