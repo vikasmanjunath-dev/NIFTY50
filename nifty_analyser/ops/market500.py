@@ -95,7 +95,7 @@ class Market500:
         if sector:
             d = d[d.sector == sector]
         key = d[sort].abs() if sort in ("surprise", "own_part") else d[sort]
-        d = d.assign(_k=key).sort_values("_k", ascending=not desc and sort != "symbol", na_position="last")
+        d = d.assign(_k=key).sort_values("_k", ascending=(sort == "symbol") or not desc, na_position="last")
         rows = [self._row(r) for _, r in d.iterrows()]
         if csv:
             return rows

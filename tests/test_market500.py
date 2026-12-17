@@ -58,3 +58,8 @@ def test_screen_filters_pages_sorts_and_exports(client):
     assert client.get("/api/m500/screen", params={"sector": "IT", "sort": "ret"}).json()["total"] == 2
     csv = client.get("/api/m500/screen.csv").text.splitlines()
     assert csv[0].startswith("symbol,") and len(csv) == 4
+
+
+def test_name_sort_runs_a_to_z_and_measures_run_largest_first(client):
+    assert [r["symbol"] for r in client.get("/api/m500/screen", params={"sort": "symbol"}).json()["rows"]] == ["AAA", "BBB", "CCC"]
+    assert client.get("/api/m500/screen", params={"sort": "ret"}).json()["rows"][0]["symbol"] == "CCC"

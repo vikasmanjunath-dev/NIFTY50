@@ -23,16 +23,16 @@ function screener(day) {
     ...options.map(([v, t]) => h("option", { value: v }, t))));
   const query = () => new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort, page: q.page }).toString();
   async function draw() {
-    const d = await api(`/api/m500/screen?${query()}`);
+    const d = await api(`/api/m500/screen?${query()}`).catch((e) => ({ rows: [], total: 0, page: 0, page_size: 50, sectors: [], error: e.message }));
+    if (d.error) { out.replaceChildren(card(d.error)); return; }
     out.replaceChildren(...(d.rows.length ? d.rows.map(row) : [card("No stocks match.")]));
     count.textContent = `${d.total} stocks · page ${d.page + 1} of ${Math.max(1, Math.ceil(d.total / d.page_size))}`;
     pager.replaceChildren(
       h("button", { type: "button", disabled: q.page === 0, onclick: () => { q.page--; draw(); } }, "Previous"),
       h("button", { type: "button", disabled: (q.page + 1) * d.page_size >= d.total, onclick: () => { q.page++; draw(); } }, "Next"),
       h("button", { type: "button", onclick: async () => {
-        const rows = (await api(`/api/m500/screen?${new URLSearchParams({ ...q, page: 0 })}`)).total;
         const text = await (await fetch(`/api/m500/screen.csv?${new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort })}`)).text();
-        download("nifty500-screen.csv", text.split("\n").map((l) => l.split(","))); return rows;
+        download("nifty500-screen.csv", text.split("\n").map((l) => l.split(",")));
       } }, "Export CSV"));
     if (!screener.sectors) { screener.sectors = d.sectors; sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v }, t))); }
   }
