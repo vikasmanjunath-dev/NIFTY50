@@ -1,6 +1,5 @@
 """The second-provider comparison."""
 import importlib.util
-import sys
 from pathlib import Path
 
 import pandas as pd
