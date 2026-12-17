@@ -31,7 +31,7 @@
 | [test_export_static.py](test_export_static.py) | 6 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
-| [test_forecast500.py](test_forecast500.py) | 4 |
+| [test_forecast500.py](test_forecast500.py) | 5 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
 | [test_fundamentals.py](test_fundamentals.py) | 20 |
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
@@ -43,7 +43,7 @@
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
 | [test_longshort.py](test_longshort.py) | 6 |
-| [test_market500.py](test_market500.py) | 4 |
+| [test_market500.py](test_market500.py) | 7 |
 | [test_ops.py](test_ops.py) | 25 |
 | [test_overnight.py](test_overnight.py) | 2 |
 | [test_paper.py](test_paper.py) | 6 |
@@ -58,7 +58,7 @@
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_robustness.py](test_robustness.py) | 14 |
-| [test_runlog_backup.py](test_runlog_backup.py) | 8 |
+| [test_runlog_backup.py](test_runlog_backup.py) | 9 |
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_size.py](test_size.py) | 2 |

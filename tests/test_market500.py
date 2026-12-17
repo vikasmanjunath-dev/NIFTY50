@@ -63,3 +63,22 @@ def test_screen_filters_pages_sorts_and_exports(client):
 def test_name_sort_runs_a_to_z_and_measures_run_largest_first(client):
     assert [r["symbol"] for r in client.get("/api/m500/screen", params={"sort": "symbol"}).json()["rows"]] == ["AAA", "BBB", "CCC"]
     assert client.get("/api/m500/screen", params={"sort": "ret"}).json()["rows"][0]["symbol"] == "CCC"
+
+
+def test_screen_rejects_bad_segment_and_page(client):
+    assert client.get("/api/m500/screen", params={"segment": "huge"}).status_code == 400
+    assert client.get("/api/m500/screen", params={"page": -1}).status_code == 422
+    assert client.get("/api/m500/screen", params={"page": 99}).json()["rows"] == []
+
+
+def test_csv_quotes_commas_and_defuses_formulas():
+    from nifty_analyser.ops.web import _csv
+    out = _csv([{"symbol": "=X", "sector": "Oil, Gas & \"Fuel\"", "ret": -0.05, "gap": None}])
+    assert out == 'symbol,sector,ret,gap\n\'=X,"Oil, Gas & ""Fuel""",-0.05,\n'
+
+
+def test_front_end_guards_missing_values_and_stale_answers():
+    from nifty_analyser.ops.web import WEB_DIR
+    js = (WEB_DIR / "market500.js").read_text()
+    assert "l.surprise == null ? null : Math.abs(l.surprise)" in js
+    assert "mine !== latest" in js and "split(\",\")" not in js
