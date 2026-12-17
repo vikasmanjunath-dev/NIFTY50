@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
@@ -21,12 +21,18 @@ from nifty_analyser.data.instrument_master import get_instrument, ingestible_ins
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import company
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.market500 import Market500
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.runlog import missed_days, recent_runs
 from nifty_analyser.ops.vol_forecast import grade, score
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 DISCLAIMER = "Forecasts the size of price moves, not their direction. Research output, not investment advice."
+
+
+def _csv(rows: list[dict]) -> str:
+    cols = list(rows[0]) if rows else []
+    return "\n".join([",".join(cols)] + [",".join("" if r[c] is None else str(r[c]) for c in cols) for r in rows])
 
 
 def _json(path: Path):
@@ -558,11 +564,12 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("today", "summary", "preopen", "meetings", "guide", "record", "filings", "ask", "model", "system", "portfolio", "compare")
-PAGES_WITH_ARGUMENT = ("stock", "sector", "compare")
+PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "filings", "ask", "model", "system", "portfolio", "compare")
+PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
 
 
-def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refresher | None = None, hosts=LOCAL_HOSTS) -> FastAPI:
+def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refresher | None = None, hosts=LOCAL_HOSTS,
+               market500: Market500 | None = None) -> FastAPI:
     data, refresher = data or WebData(ctx), refresher or Refresher()
     # Rejects requests that reach the server under another site's name (DNS rebinding).
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts))
@@ -589,6 +596,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/backup")(data.backup)
     app.get("/api/model")(data.model)
     app.get("/api/system")(data.system)
+    m500 = market500 or Market500()
+    app.get("/api/m500/day")(m500.day)
+    app.get("/api/m500/stock/{symbol}")(m500.stock)
+    app.get("/api/m500/screen")(m500.screen)
+    app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))
     app.get("/", include_in_schema=False)(lambda: FileResponse(WEB_DIR / "index.html"))
     for page in PAGES:
         app.get(f"/{page}", include_in_schema=False)(lambda page=page: RedirectResponse(f"/#/{page}"))

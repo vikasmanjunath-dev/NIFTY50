@@ -1,0 +1,60 @@
+import re
+import sys
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from nifty_analyser.features.daily_move import breadth, measures
+from nifty_analyser.ops.api import create_app
+from nifty_analyser.ops.market500 import Market500
+from nifty_analyser.ops.refresh import Refresher
+from nifty_analyser.ops.web import WebData, attach_web
+from tests.test_web import Ctx
+
+
+@pytest.fixture
+def client(tmp_path):
+    days = pd.date_range("2026-01-01", periods=45, freq="B", tz="Asia/Kolkata")
+    rows = []
+    for sym, seg, sec in (("AAA", "large", "IT"), ("BBB", "mid", "IT"), ("CCC", "small", "Power")):
+        close = 100.0
+        for i, d in enumerate(days):
+            prev, close = close, close * (1.2 if (sym == "CCC" and i == 44) else 1 + 0.002 * ((i * 7) % 5 - 2))
+            rows.append(dict(symbol=sym, segment=seg, sector=sec, event_time=d, in_universe=True, suspect=False, limit_day=sym == "CCC" and i == 44,
+                             open=prev, high=close * 1.01, low=prev * 0.99, close=close, vwap=close, volume=1000.0 * (5 if i == 44 else 1), trades=10.0,
+                             delivery_pct=50.0))
+    m = measures(pd.DataFrame(rows))
+    m[["symbol", "segment", "sector", "event_time", "close", "in_universe", "limit_day", "suspect", "ret", "market_part", "sector_part", "own_part", "gap",
+       "intraday", "surprise", "rel_volume", "rel_trades", "close_vs_vwap", "delivery_pct", "delivery_vs_usual", "dist_52w_high", "dist_52w_low"]
+      ].to_parquet(tmp_path / "m500_days.parquet")
+    breadth(m).to_parquet(tmp_path / "m500_breadth.parquet")
+    ctx = Ctx(tmp_path)
+    app = attach_web(create_app(ctx), ctx, WebData(ctx, tmp_path, tmp_path, tmp_path), Refresher([sys.executable, "-c", "print(1)"]),
+                     market500=Market500(tmp_path, tmp_path))
+    return TestClient(app, base_url="http://127.0.0.1")
+
+
+def test_day_page_counts_and_neutral_wording(client):
+    d = client.get("/api/m500/day").json()
+    assert {s["segment"]: s["stocks"] for s in d["segments"]} == {"large": 1, "mid": 1, "small": 1}
+    texts = " ".join(u["text"] for u in d["unusual"]) + d["note"]
+    assert d["unusual"][0]["symbol"] == "CCC" and "times its usual daily move" in texts
+    assert not re.search(r"because|due to|caused|will rise|will fall|buy|sell|bullish|bearish", texts, re.I)
+
+
+def test_stock_page_warns_for_small_caps_and_rejects_unknown(client):
+    s = client.get("/api/m500/stock/ccc").json()
+    assert "price limits" in s["warning"] and s["latest"]["limit_day"] and len(s["series"]) == 45
+    assert client.get("/api/m500/stock/AAA").json()["warning"] is None
+    assert client.get("/api/m500/stock/NOPE").status_code == 404
+
+
+def test_screen_filters_pages_sorts_and_exports(client):
+    r = client.get("/api/m500/screen", params={"segment": "small"}).json()
+    assert r["total"] == 1 and r["rows"][0]["symbol"] == "CCC"
+    assert client.get("/api/m500/screen", params={"sort": "evil"}).status_code == 400
+    assert client.get("/api/m500/screen", params={"sector": "IT", "sort": "ret"}).json()["total"] == 2
+    csv = client.get("/api/m500/screen.csv").text.splitlines()
+    assert csv[0].startswith("symbol,") and len(csv) == 4
