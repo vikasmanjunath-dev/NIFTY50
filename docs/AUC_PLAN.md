@@ -142,3 +142,22 @@ Budget dates not tested (the listing page has none).
 
 The correction does not explain the gain (the control is as large). The script's own rule says "candidate for promotion"; it has
 **not** been confirmed out of sample or after costs, has no interval, and nothing in the live forecasts changed.
+
+## Round of 2026-12-17: Nifty 500 candidates (`reports/vol_500.json`, rule `docs/M12_RULE.md`, committed before the run)
+
+5-day, three segments pooled, unseen stocks, 211k rows in dev (2022-01 to 2024-06) and 139k in confirm (2024-07 to 2025-12-15). Base = frozen model with announced dates.
+
+| Candidate | AUC base, candidate (dev) | Dev gain (95% interval) | Confirm gain (95% interval) | Outcome |
+|---|---|---|---|---|
+| 1 pooled training | 0.6603, 0.6627 | +0.0024 (-0.0020, 0.0074) | -0.0110 (-0.0200, -0.0018) | rejected: worse in confirm |
+| 2 range and semivariance | 0.6603, 0.6641 | +0.0038 (0.0025, 0.0061) | +0.0012 (-0.0012, 0.0047) | rejected: not clear in confirm |
+| 3 market and sector | 0.6603, 0.6599 | -0.0004 | -0.0009 | rejected |
+| 4 microstructure | 0.6603, 0.6585 | -0.0018 (-0.0035, -0.0005) | -0.0003 | rejected |
+| 6 QLIKE-trained level | QLIKE 0.805, 0.629 | diff (-0.206, -0.154) | QLIKE 0.653, 0.508; diff (-0.179, -0.117) | adopted for the variance level |
+| 5 adaptive ranges | coverage static 89.4 to 90.6% | adaptive 90.1 to 90.1% | static 89.4 to 91.6%; adaptive 90.1 to 90.3% | passes 88 to 92% everywhere; adaptive adopted |
+
+No classifier candidate cleared the rule, so nothing was combined and the 500 track keeps the frozen classifier (with announced dates). Notes:
+QLIKE gains come from a variance-mean target that sits above the median forecast, so it is used for the variance level shown, not for the
+median that scales the ranges. The first QLIKE run (QLIKE 79) failed because the custom loss started its trees at zero; fixed by starting at the mean
+before any valid result was seen. Candidates 2 to 4 train with missing values for pre-2020 rows (no exchange files then): a limit, not a flaw.
+

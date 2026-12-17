@@ -712,12 +712,12 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-135 | M11 | Incremental features for 750 names; time and memory budget | build | P0 | 6 | ✅ | T-134 | full run ≤45 min, incremental ≤10 min, printed | KR6.2 R-15 |
 | T-136 | M11 | Write the adoption rule, holdout (last 12 months) and Holm correction before any run | decision | P0 | 2 | ✅ | T-131 | committed before T-137 output exists | KR7.2 R-16 |
 | T-137 | M11 | Score the frozen Nifty 50 model on never-used stocks, by segment | research | P0 | 5 | ✅ | T-135 T-136 | `reports/vol_unseen.json` with date-block intervals; K-5 decided | KR7.1 R-01 |
-| T-138 | M12 | Candidate: pooled training on 750 names | research | P1 | 6 | ⬜ | T-137 | adopted or rejected by T-136 | KR7.2 |
-| T-139 | M12 | Candidate: range estimators and HAR semivariance | research | P1 | 6 | ⬜ | T-137 | same | KR7.2 |
-| T-140 | M12 | Candidate: market, sector and correlation volatility | research | P1 | 6 | ⬜ | T-137 | same | KR7.2 |
-| T-141 | M12 | Candidate: adaptive conformal ranges per segment | research | P1 | 6 | ⬜ | T-137 | coverage table per segment | KR7.3 R-14 |
-| T-142 | M12 | Candidate: trades, close-to-VWAP, delivery, Amihud | research | P2 | 5 | ⬜ | T-137 | adopted or rejected by T-136 | KR7.2 |
-| T-143 | M12 | Candidate: QLIKE-trained volatility level; report QLIKE beside AUC | research | P2 | 5 | ⬜ | T-137 | same | KR7.2 |
+| T-138 | M12 | Candidate: pooled training on 750 names | research | P1 | 6 | ✅ | T-137 | adopted or rejected by T-136 | KR7.2 |
+| T-139 | M12 | Candidate: range estimators and HAR semivariance | research | P1 | 6 | ✅ | T-137 | same | KR7.2 |
+| T-140 | M12 | Candidate: market, sector and correlation volatility | research | P1 | 6 | ✅ | T-137 | same | KR7.2 |
+| T-141 | M12 | Candidate: adaptive conformal ranges per segment | research | P1 | 6 | ✅ | T-137 | coverage table per segment | KR7.3 R-14 |
+| T-142 | M12 | Candidate: trades, close-to-VWAP, delivery, Amihud | research | P2 | 5 | ✅ | T-137 | adopted or rejected by T-136 | KR7.2 |
+| T-143 | M12 | Candidate: QLIKE-trained volatility level; report QLIKE beside AUC | research | P2 | 5 | ✅ | T-137 | same | KR7.2 |
 | T-144 | M13 | Move split: market, sector, own | feature | P0 | 4 | ⬜ | T-132 | parts add to the return; test | KR7.4 |
 | T-145 | M13 | Surprise, gap versus intraday, relative volume and trades, close versus VWAP, delivery, 52-week distance | feature | P0 | 6 | ⬜ | T-134 | each checked against a hand calculation | KR7.4 |
 | T-146 | M13 | Breadth and dispersion per segment; market-day page | feature | P1 | 5 | ⬜ | T-134 | totals match a recount | KR7.4 |
@@ -732,9 +732,9 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-155 | M13 | Docs, API, smoke, accessibility sweep | quality | P1 | 5 | ⬜ | T-149 | all tests and smoke pass | KR2.1 |
 | T-156 | M11 | Board-meeting (results) dates for every universe name, needed by the 5-day model | build | P0 | 5 | ✅ | T-130 | share of names with dates printed; unseen test run with and without | KR7.1 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 0/6 · M13 0/12. **Blockers:** none.
+**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 6/6 · M13 0/12. **Blockers:** none.
 **Decision log:** D-001…D-010 taken (D-010 default, owner may change). **Risk log:** R-01…R-17; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-138, T-139, T-140, T-144, T-145
+**Next 5 actions:** T-144, T-145, T-146, T-147, T-148
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -790,3 +790,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-16 M10 audit (B-70): date-aware renames, funds out of the universe (1,515 names, 736-750 a day), real crashes kept, 72 days quarantined. Price check 99.42%.
 - 2026-12-17 M11 done: frozen Nifty 50 5-day model on 409 unseen stocks, 2022-01 to 2025-12-15 (rule `docs/UNSEEN_RULE.md` committed first). AUC large 0.674, mid 0.662, small 0.657 (intervals all above 0.635): KR7.1 met, K-5 removes no segment. Announced dates (97% of names found) add 0.009 to 0.014, intervals above zero: adopted for the 500 track. Full feature build 64 s, 3.5 GB peak. Last 12 months still unopened.
 - 2026-12-17 M11 audit: no scored stock was in the training history; the score beats 'volatility stays as it is' (0.600 to 0.607) by 0.05 to 0.06; every year 0.609 to 0.707. Caveat reported, not hidden: ranking stocks within one day is weaker (0.593 to 0.606), so part of the pooled 0.66 is market-wide timing. Pooled AUC is what KR7.1 defines; per-day ranking is shown beside it.
+- 2026-12-17 M12 done (KR7.2: six candidates under a rule written first): pooled, range, market/sector and microstructure rejected; QLIKE level adopted; adaptive 90% ranges cover 90.1 to 90.3% in every segment (KR7.3 met).

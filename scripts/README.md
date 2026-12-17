@@ -90,6 +90,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_scale_free_validation.py](run_scale_free_validation.py) | Does replacing level-type inputs with scale-free ones cost predictive information? Paired, identical folds. |
 | [run_stat_rigor.py](run_stat_rigor.py) | Selection-aware evidence for the faint cross-sectional signal: seed-averaged tree blend (3 seeds x LightGBM+CatBoost), market-neutral vs SECTOR-neutral long/short, Rs 10 cr impact costs, deflated Sharpe over n_trials in {10,50,100,500}, effective sample size, stationary-bootstrap CI. |
 | [run_survivorship_comparison.py](run_survivorship_comparison.py) | Survivorship-bias-free vs. biased universe: same features, labels, folds, models (Blueprint §3.4). |
+| [run_vol_500.py](run_vol_500.py) | Six accuracy candidates for the Nifty 500 track under docs/M12_RULE.md (T-138 to T-143). |
 | [run_vol_ablation.py](run_vol_ablation.py) | Does any other cached data layer improve the volatility blend? Paired, identical-row walk-forward. |
 | [run_vol_auc.py](run_vol_auc.py) | Search for higher volatility AUC without fooling ourselves. |
 | [run_vol_auc2.py](run_vol_auc2.py) | Second AUC search, now with 2008-2020 training history. |
