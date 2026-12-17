@@ -93,3 +93,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-14: T-088..T-108 done, 506 tests. Live site still shows the old Coal India and UPL figures until republished.
 - 2026-12-15: republished (first deploy hit a network error; retry ok). Live files match the export; Coal India corrected. UPL is not in the current 50, so its wrong quarter was never public.
 - 2026-12-15: T-109..T-126: older history re-checked, 38 quarters corrected (B-66, B-67).
+- 2026-12-18 T-157; daily publish refused on 16 and 17 Dec because another session had uncommitted files (guard worked); 64 pages clean

@@ -731,6 +731,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-154 | M13 | Keep-or-drop review of each segment against K-5 | decision | P1 | 2 | ✅ | T-151 | written verdict with numbers | KR7.1 R-14 |
 | T-155 | M13 | Docs, API, smoke, accessibility sweep | quality | P1 | 5 | ✅ | T-149 | all tests and smoke pass | KR2.1 |
 | T-156 | M11 | Board-meeting (results) dates for every universe name, needed by the 5-day model | build | P0 | 5 | ✅ | T-130 | share of names with dates printed; unseen test run with and without | KR7.1 |
+| T-157 | M13 | Nifty 500 page says how many tracked stocks its figures leave out (470 of 497) | feature | P3 | 1 | ✅ | — | line seen on the page; counted/tracked in the day API; test_market500 | KR3.2 |
 
 **Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 6/6 · M13 12/12. **Blockers:** none.
 **Decision log:** D-001…D-010 taken (D-010 default, owner may change). **Risk log:** R-01…R-17; R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
