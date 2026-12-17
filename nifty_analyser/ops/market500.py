@@ -79,7 +79,7 @@ class Market500:
         latest = s.iloc[-1]
         forecast = self._forecast().get("stocks", {}).get(symbol.upper())
         return {"symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
-                "latest": self._row(latest), "warning": WARNING[latest.segment], "forecast": forecast,
+                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast,
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
 
@@ -87,9 +87,13 @@ class Market500:
                csv: bool = False):
         if sort not in SORTS:
             raise HTTPException(400, f"sort must be one of {SORTS}")
-        d = self._days()
-        d = d[d.event_time == d.event_time.max()]
-        d = d[d.in_universe.fillna(False).astype(bool)]
+        if segment and segment not in WARNING:
+            raise HTTPException(400, f"segment must be one of {tuple(WARNING)}")
+        if not isinstance(page, int) or page < 0:
+            raise HTTPException(422, "page must be 0 or more")
+        every = self._days()
+        d = every[every.event_time == every.event_time.max()]
+        d = d[d.in_universe.fillna(False).astype(bool) & ~d.suspect.fillna(False).astype(bool)]
         if segment:
             d = d[d.segment == segment]
         if sector:
@@ -100,4 +104,4 @@ class Market500:
         if csv:
             return rows
         return {"total": len(rows), "page": page, "page_size": PAGE, "rows": rows[page * PAGE:(page + 1) * PAGE],
-                "sectors": sorted(self._days().sector.dropna().unique())}
+                "sectors": sorted(every.sector.dropna().unique())}
