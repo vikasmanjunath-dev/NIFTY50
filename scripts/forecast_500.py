@@ -1,7 +1,7 @@
 """Forecast 5-day volatility for current non-Nifty-50 index stocks, record in their own ledger, score matured ones (T-151).
 
 Model: the frozen Nifty 50 classifier with announced dates (docs/UNSEEN_RULE.md, variant B); level from the QLIKE model; 90% range from
-standardised 5-day moves of past rows (static; the adaptive rule of docs/M12_RULE.md passed too but needs a prediction history, see docs/AUC_PLAN.md).
+standardised 5-day moves of past rows, widened or narrowed per segment by the adaptive rule of docs/M12_RULE.md.
 Segments the unseen test removed (K-5) get no forecast. The Nifty 50 ledger is never touched."""
 import json
 import sys
@@ -12,7 +12,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_vol_500 import fit_predict_regressors, fit_qlike_level
+from run_vol_500 import adaptive_path, fit_predict_regressors, fit_qlike_level
 from run_vol_unseen import HORIZON, n50_symbols
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, PROJECT_ROOT
 from nifty_analyser.data.index_membership import membership_mask
@@ -70,6 +70,10 @@ def main() -> int:
     level = fit_predict_regressors(train[cols].to_numpy(float), np.log(train.fwd_rv.to_numpy()), np.vstack([known[cols].to_numpy(float), live[cols].to_numpy(float)]))["blend"]
     lo_q, hi_q = np.quantile(known.ret5.to_numpy() / np.exp(level[:len(known)]), [0.05, 0.95])
     scale = np.exp(level[len(known):])
+    # adaptive width per segment: the multiplier the recent misses of these unseen stocks call for (docs/M12_RULE.md, candidate 5)
+    hist = known.assign(logrv=level[:len(known)], segment=known.instrument_id.map(members)).dropna(subset=["segment"]).sort_values("event_time")
+    mult = {seg: adaptive_path(g, lo_q, hi_q)[1] for seg, g in hist.groupby("segment")}
+    scale = scale * live.instrument_id.map(members).map(mult).fillna(1.0).to_numpy()
     out = live[["instrument_id", "event_time", "med_rv"]].copy()
     out["horizon_days"] = HORIZON
     out["prob_above_usual"] = prob
@@ -89,7 +93,11 @@ def main() -> int:
     tmp = DATA_PROCESSED_DIR / "m500_forecast.tmp"
     tmp.write_text(json.dumps({"date": str(last.date()), "model": "v500-1", "stocks": stocks}))
     tmp.replace(DATA_PROCESSED_DIR / "m500_forecast.json")
-    print(f"data {last.date()} stocks {len(out)} recorded {new} chain ok {ledger.verify()[0]} range z {lo_q:.2f} {hi_q:.2f}")
+    print(f"data {last.date()} stocks {len(out)} recorded {new} chain ok {ledger.verify()[0]} range z {lo_q:.2f} {hi_q:.2f} width multipliers { {k: round(v, 3) for k, v in mult.items()} }")
+    destination = DATA_PROCESSED_DIR / "backup_dir.txt"
+    if destination.exists():   # the day's backup ran before this job; add the 500 ledger to it
+        from backup_ledgers import add_to_latest
+        print("ledger backup:", add_to_latest(LEDGER, destination.read_text().strip()))
     graded = un[["instrument_id", "event_time", "available_time", "open", "high", "low", "close", "volume"]]
     print("forward scorecard:", json.dumps(score(ledger, graded)) or "{}")
     return 0

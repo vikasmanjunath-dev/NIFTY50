@@ -50,3 +50,17 @@ def test_a_500_ledger_entry_is_graded_from_bars_in_the_500_schema(tmp_path):
     ledger.append("vol_forecast", {"date": str(days[10].date()), "horizon_days": 5, "model": "v500-1", "forecasts": forecasts})
     result = score(ledger, pd.DataFrame(rows))
     assert result["5"]["n"] == 4 and "coverage_90" in result["5"]
+
+
+def test_the_adaptive_width_grows_after_misses_and_shrinks_after_hits_using_only_known_outcomes():
+    import numpy as np
+    import pandas as pd
+    run = load("run_vol_500")
+    days = pd.bdate_range("2026-01-01", periods=80)
+    def frame(r):
+        return pd.DataFrame({"event_time": days, "outcome_time": days + pd.Timedelta(days=7), "logrv": np.log(0.05), "ret5": r})
+    _, miss_mult = run.adaptive_path(frame(0.20), -1.6, 1.6)      # every move is outside the +-8% range
+    _, hit_mult = run.adaptive_path(frame(0.0), -1.6, 1.6)
+    assert miss_mult > 1.0 > hit_mult
+    mults, _ = run.adaptive_path(frame(0.20), -1.6, 1.6)
+    assert (mults[:6] == 1.0).all()     # nothing is known for the first week, so nothing has moved

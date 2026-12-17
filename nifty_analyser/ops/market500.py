@@ -49,18 +49,35 @@ class Market500:
         top = lambda s, n=8, asc=False: [self._row(r) for _, r in s.sort_values("ret", ascending=asc).head(n).iterrows()]
         unusual = today[today.surprise.abs() >= 3].assign(_a=lambda f: f.surprise.abs()).sort_values("_a", ascending=False).head(25)
         meetings = self._meetings(str(last.date()))
+        filings = self._filings(str(last.date()))
         rows = []
         for _, r in unusual.iterrows():
             row = self._row(r)
             row["text"] = (f"{r.symbol} moved {r.ret * 100:+.1f}%, {abs(r.surprise):.1f} times its usual daily move"
                            + (f", on {r.rel_volume:.1f} times its usual volume" if np.isfinite(r.rel_volume) else "") + ".")
             row["board_meeting"] = r.symbol in meetings
+            row["filings"] = filings.get(r.symbol, [])[:4]
             rows.append(row)
         return {"date": str(last.date()), "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
                 "history": json.loads(breadth[breadth.segment.notna()].assign(date=lambda f: f.event_time.dt.strftime("%Y-%m-%d"))
                                       [["date", "segment", "up", "down", "stocks", "median_ret", "dispersion"]].to_json(orient="records")),
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,
-                "note": "Descriptions of what happened. Exchange filings are gathered for the Nifty 50 only; a board meeting on the day is shown where one was announced."}
+                "note": "Descriptions of what happened. Filings and board meetings are listed when they fall on the same day; being listed does not mean they moved the price."}
+
+    def _filings(self, date: str) -> dict[str, list[str]]:
+        """Filing categories published that day, by symbol (the Nifty 50 from its own file, the rest from the 500 file)."""
+        out: dict[str, list[str]] = {}
+        for name in ("announcements500.parquet", "announcements_nifty50.parquet"):
+            path = self.raw / name
+            if path.exists():
+                col = "event_time" if name.startswith("announcements500") else "available_time"
+                f = pd.read_parquet(path, columns=["instrument_id", col, "category"])
+                f = f[pd.to_datetime(f[col], utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d") == date]
+                for iid, cat in zip(f.instrument_id, f.category):
+                    cats = out.setdefault(iid.split(":")[-1], [])
+                    if cat not in cats:
+                        cats.append(cat)
+        return out
 
     def _meetings(self, date: str) -> set[str]:
         out = set()

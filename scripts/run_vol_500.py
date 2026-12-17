@@ -76,28 +76,37 @@ def qlike(logrv_true, logrv_pred):
     return np.exp(d) - d - 1
 
 
+def adaptive_path(s: pd.DataFrame, lo_q: float, hi_q: float, level: float = 0.10, gamma: float = 0.02):
+    """Multiplier on the range width for each row of ``s`` (columns event_time, outcome_time, logrv, ret5; sorted by event_time) and its
+    final value. Moves up after misses and down after hits, using only outcomes already known at each date."""
+    scale = np.exp(s.logrv.to_numpy())
+    lo, hi, r = lo_q * scale, hi_q * scale, s.ret5.to_numpy()
+    days, out_time = s.event_time.to_numpy(), s.outcome_time.to_numpy()
+    mult, mults = 1.0, np.empty(len(s))
+    udays = np.unique(days)
+    start = np.searchsorted(days, udays)
+    end = np.r_[start[1:], len(s)]
+    resolved = np.zeros(len(s), bool)
+    for a, b in zip(start, end):
+        mults[a:b] = mult
+        known = (~resolved) & (out_time <= days[a])
+        if known.any():   # rows resolved by now: how many missed, using the multiplier they were given
+            miss = 1 - ((r[known] >= lo[known] * mults[known]) & (r[known] <= hi[known] * mults[known])).mean()
+            mult = float(np.clip(mult * np.exp(gamma * (miss - level) / level), 0.5, 3.0))
+            resolved |= known
+    return mults, mult
+
+
 def conformal_coverage(d, lo_q, hi_q, level=0.10, gamma=0.02):
-    """Static versus adaptive coverage of the 90% 5-day return range, per segment. Adaptation uses only outcomes already known."""
+    """Static versus adaptive coverage of the 90% 5-day return range, per segment."""
     res = {}
     for seg in SEGMENTS:
         s = d[d.segment == seg].sort_values("event_time")
         scale = np.exp(s.logrv.to_numpy())
-        lo, hi, r = lo_q * scale, hi_q * scale, s.ret5.to_numpy()
-        inside = (r >= lo) & (r <= hi)
-        days, out_time = s.event_time.to_numpy(), s.outcome_time.to_numpy()
-        mult, mults = 1.0, np.empty(len(s))
-        udays = np.unique(days)
-        start = np.searchsorted(days, udays)
-        end = np.r_[start[1:], len(s)]
-        resolved = np.zeros(len(s), bool)
-        for a, b in zip(start, end):
-            mults[a:b] = mult
-            known = (~resolved) & (out_time <= days[a])
-            if known.any():   # rows resolved by now: how many of them missed, using the multiplier they were given
-                miss = 1 - ((r[known] >= lo[known] * mults[known]) & (r[known] <= hi[known] * mults[known])).mean()
-                mult = float(np.clip(mult * np.exp(gamma * (miss - level) / level), 0.5, 3.0))
-                resolved |= known
-        adapt = (r >= lo * mults) & (r <= hi * mults)
+        r = s.ret5.to_numpy()
+        inside = (r >= lo_q * scale) & (r <= hi_q * scale)
+        mults, _ = adaptive_path(s, lo_q, hi_q, level, gamma)
+        adapt = (r >= lo_q * scale * mults) & (r <= hi_q * scale * mults)
         res[seg] = {"static": round(float(inside.mean()), 4), "adaptive": round(float(adapt.mean()), 4)}
     return res
 

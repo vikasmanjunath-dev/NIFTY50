@@ -32,6 +32,20 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
     return [ledger.name for ledger in ledgers]
 
 
+def add_to_latest(ledger: Path, target: Path, project: Path = ROOT) -> str | None:
+    """Put one ledger written after the day's backup into that backup, verified. No new folder, so the 12 kept copies stay 12 days."""
+    target = Path(target).expanduser().resolve()
+    if target == project or project in target.parents:
+        raise ValueError("choose a folder outside the project: a copy beside the original is not a backup")
+    folders = sorted(target.glob("nifty-ledgers-*"))
+    if not folders or not Path(ledger).exists():
+        return None
+    shutil.copy2(ledger, folders[-1] / Path(ledger).name)
+    if not AuditLog(folders[-1] / Path(ledger).name).verify()[0]:
+        raise ValueError(f"copied, but the hash chain does not verify: {Path(ledger).name}")
+    return folders[-1].name
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)

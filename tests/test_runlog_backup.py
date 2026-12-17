@@ -9,7 +9,7 @@ from backup_ledgers import backup
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs
 
-NIFTY_500_STEPS = {"backfill_bhav500.py", "fetch_index_lists.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py"}
+NIFTY_500_STEPS = {"backfill_bhav500.py", "fetch_index_lists.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py"}
 
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):
@@ -221,3 +221,20 @@ def test_late_prices_are_retried_and_a_hung_step_is_cut_off(tmp_path, monkeypatc
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
     assert ran.count("backfill_bars.py") == 3 and naps == [300, 300]
     assert "forecast_volatility.py" in ran and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["refresh_announcements.py"]
+
+
+def test_a_late_ledger_joins_the_latest_backup_without_a_new_folder(tmp_path):
+    import importlib.util
+    from pathlib import Path
+    from nifty_analyser.ops.audit import AuditLog
+    spec = importlib.util.spec_from_file_location("backup_ledgers", Path(__file__).resolve().parents[1] / "scripts" / "backup_ledgers.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    late = AuditLog(tmp_path / "src" / "vol_ledger500.jsonl")
+    late.append("k", {"a": 1})
+    target = tmp_path / "out"
+    (target / "nifty-ledgers-20260101-000000").mkdir(parents=True)
+    (target / "nifty-ledgers-20260102-000000").mkdir()
+    assert module.add_to_latest(late.path if hasattr(late, "path") else tmp_path / "src" / "vol_ledger500.jsonl", target, project=tmp_path / "proj") == "nifty-ledgers-20260102-000000"
+    assert (target / "nifty-ledgers-20260102-000000" / "vol_ledger500.jsonl").exists() and len(list(target.glob("nifty-ledgers-*"))) == 2
+    assert module.add_to_latest(tmp_path / "src" / "missing.jsonl", target, project=tmp_path / "proj") is None

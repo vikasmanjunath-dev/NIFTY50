@@ -30,6 +30,8 @@ def client(tmp_path):
        "intraday", "surprise", "rel_volume", "rel_trades", "close_vs_vwap", "delivery_pct", "delivery_vs_usual", "dist_52w_high", "dist_52w_low"]
       ].to_parquet(tmp_path / "m500_days.parquet")
     breadth(m).to_parquet(tmp_path / "m500_breadth.parquet")
+    pd.DataFrame({"instrument_id": ["NSE:CCC", "NSE:CCC", "NSE:AAA"], "doc_id": ["1", "2", "3"], "event_time": [days[44]] * 2 + [days[0]],
+                  "category": ["Outcome of Board Meeting", "Outcome of Board Meeting", "Other"], "headline": ["a", "b", "c"]}).to_parquet(tmp_path / "announcements500.parquet")
     ctx = Ctx(tmp_path)
     app = attach_web(create_app(ctx), ctx, WebData(ctx, tmp_path, tmp_path, tmp_path), Refresher([sys.executable, "-c", "print(1)"]),
                      market500=Market500(tmp_path, tmp_path))
@@ -41,6 +43,7 @@ def test_day_page_counts_and_neutral_wording(client):
     assert {s["segment"]: s["stocks"] for s in d["segments"]} == {"large": 1, "mid": 1, "small": 1}
     texts = " ".join(u["text"] for u in d["unusual"]) + d["note"]
     assert d["unusual"][0]["symbol"] == "CCC" and "times its usual daily move" in texts
+    assert d["unusual"][0]["filings"] == ["Outcome of Board Meeting"] and "Filed" not in texts   # listed once, never as a cause
     assert not re.search(r"because|due to|caused|will rise|will fall|buy|sell|bullish|bearish", texts, re.I)
 
 

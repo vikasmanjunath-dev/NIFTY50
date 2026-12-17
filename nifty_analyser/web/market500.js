@@ -61,7 +61,7 @@ export async function markets() {
     h("h2", {}, "Biggest rises"), h("div", { class: "list" }, d.gainers.map(row)),
     h("h2", {}, "Biggest falls"), h("div", { class: "list" }, d.losers.map(row)),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>
-      h("a", { class: "filing", href: link(u.symbol) }, u.text, u.board_meeting ? " A board meeting was held that day." : ""))) : card("None today."),
+      h("a", { class: "filing", href: link(u.symbol) }, u.text, u.board_meeting ? " A board meeting was held that day." : "", u.filings?.length ? ` Filed that day: ${u.filings.join("; ")}.` : ""))) : card("None today."),
     ...screener(d), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
     h("footer", {}, "Large = Nifty 100, mid = Midcap 150, small = Smallcap 250, by today's official lists.")];
 }
