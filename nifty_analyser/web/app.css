@@ -91,7 +91,7 @@ h2{margin-top:36px}
 .hero{padding:24px}.hero b{display:block;font-size:48px;line-height:1.1;letter-spacing:-.03em}.hero p{font-size:17px;margin-top:4px}.hero p.dim{font-size:13px}
 a.card{color:inherit}
 a.card,.tile,.links a,a.row,nav a,button{transition:background-color .15s,filter .15s,transform .15s}
-a.card:hover,.tile:hover,.links a:hover,button:hover:not(:disabled){filter:brightness(.96)}
+@media (hover:hover){a.card:hover,.tile:hover,.links a:hover,button:hover:not(:disabled){filter:brightness(.96)}}
 a.card:active,.tile:active,.links a:active,button:active:not(:disabled){transform:scale(.98)}
 nav a:hover{background:var(--fill)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
