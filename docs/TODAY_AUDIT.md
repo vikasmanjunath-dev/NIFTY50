@@ -45,4 +45,12 @@ Scope: the Today page as committed on 2026-12-15 (hero count, quick-link pills, 
 | TA-14 | Cache bumped to v75 with the code change. |
 | TA-15, TA-16 | Pass: DOM ready 16 ms, 0 long tasks, 0.24 ms per search keystroke. No debounce needed. |
 | TA-17 | Pass: CSV cells quote commas, quotes and newlines and neutralise leading `= + - @`. Test added. |
-| Open | TA-05, TA-07 (another session is editing the sticky rule), TA-10, TA-18 to TA-23. |
+| TA-05 | Pass: order is hero, watchlist, filings, table, changes, sectors, meetings, results, flows, mood; each block appears once. |
+| TA-07 | Handled by the session editing `app.css`: sticky controls only from 1280 px, with `scroll-padding-top` on `html`. Not committed by this audit. |
+| TA-10 | Rules present (`forced-colors`, `prefers-reduced-motion`); not emulated in a browser. |
+| TA-18 | Pass by reading: stale notice (3+ days) sits above the headline; no rows gives header, status notice and footer only. |
+| TA-19 | Not applicable: Today stays Nifty 50 (R-17); the 500 pages are separate. |
+| TA-20 | Pass: the two headline sentences match `prob_above_usual` and the no-direction finding. |
+| TA-21 | Fixed: quick-link pills and the search and sort controls are hidden in print. |
+| TA-22 | Pass: `.links`, `.hero`, `.tile` and `a.card` selectors are all used. |
+| Open | TA-10 (emulation), TA-23 (docs wording), TA-24 (more frontend tests). |
