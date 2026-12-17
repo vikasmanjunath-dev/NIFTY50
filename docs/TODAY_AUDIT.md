@@ -28,3 +28,21 @@ Scope: the Today page as committed on 2026-12-15 (hero count, quick-link pills, 
 | TA-22 | P3 | Dead CSS and duplicate rules after the reorder (`.links`, `.hero`, `a.card`) | selector usage count |
 | TA-23 | P3 | Docs: README, `docs/ARCHITECTURE.md` and TRACKER entries match the final page | diff reviewed |
 | TA-24 | P3 | Add frontend tests (hero, pills, jump, sort, CSV) to `tests/test_web.py` or a node test | all run in the normal suite |
+
+## Results (2026-12-17, local server, 50 rows)
+
+| ID | Result |
+|---|---|
+| TA-01 | Fixed: headline counts stocks that have a 5-day forecast; "No forecasts yet" when none. Test added. |
+| TA-02 | Fixed: one `BUSY` constant in `ui.js` drives the meter, the count and the sentence. Test added. |
+| TA-03, TA-04 | Already covered: `test_published_app_has_no_local_only_instructions` applies all 8 edits and scans for local-only text; it caught the pills bug on 15 Dec. |
+| TA-06 | Fixed: jump moves focus to the "All stocks" heading (`tabindex=-1`) as well as scrolling. |
+| TA-08 | Pass: no horizontal overflow at 320, 375, 414 px (`scrollWidth` equals width). |
+| TA-09 | Pass, all at least 4.5:1. Light: dim on card 5.23, accent 5.57, red 5.38. Dark: dim 5.94, accent 4.66, red 4.99. |
+| TA-11 | Pass: 130 focusable controls on Today, none with negative tab index; DOM order is visual order. |
+| TA-12 | Pass: one h1, then h2 sections, no skipped level. |
+| TA-13 | Fixed: hover darkening wrapped in `@media (hover:hover)`. |
+| TA-14 | Cache bumped to v75 with the code change. |
+| TA-15, TA-16 | Pass: DOM ready 16 ms, 0 long tasks, 0.24 ms per search keystroke. No debounce needed. |
+| TA-17 | Pass: CSV cells quote commas, quotes and newlines and neutralise leading `= + - @`. Test added. |
+| Open | TA-05, TA-07 (another session is editing the sticky rule), TA-10, TA-18 to TA-23. |
