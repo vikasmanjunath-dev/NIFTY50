@@ -4,7 +4,6 @@ from __future__ import annotations
 import pytest
 
 from nifty_analyser.documents.eval import (
-    RetrievalMetrics,
     evaluate_ranking,
     mean_recall_at_k,
     mean_reciprocal_rank,
