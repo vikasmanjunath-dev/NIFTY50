@@ -60,6 +60,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [query_study_qwen3-embedding.json](query_study_qwen3-embedding.json) | run_query_study.py |
 | [range_study.json](range_study.json) | run_range_study.py |
 | [range_width_study.json](range_width_study.json) | run_range_width_study.py |
+| [rank_study500.json](rank_study500.json) | run_rank_study.py |
 | [rater3_vs_judges.json](rater3_vs_judges.json) | - |
 | [recency_retrieval.json](recency_retrieval.json) | run_recency_retrieval.py |
 | [replay_recent.json](replay_recent.json) | replay_recent.py |

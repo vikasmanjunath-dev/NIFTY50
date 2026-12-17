@@ -161,3 +161,17 @@ QLIKE gains come from a variance-mean target that sits above the median forecast
 median that scales the ranges. The first QLIKE run (QLIKE 79) failed because the custom loss started its trees at zero; fixed by starting at the mean
 before any valid result was seen. Candidates 2 to 4 train with missing values for pre-2020 rows (no exchange files then): a limit, not a flaw.
 
+
+
+## Gated ranking study (T-150, `reports/rank_study500.json`, rule `docs/GATED_STUDY_RULE.md` committed first)
+
+Weekly top-tenth minus equal-weight group, gross / net of costs. Dev 2020-07 to 2024-06, confirm 2024-07 to 2025-12-15, holdout unopened.
+
+| Test | Dev gross / net | Confirm gross / net | Turnover |
+|---|---|---|---|
+| mid/momentum_126 | +0.33% / +0.19% | -0.28% / -0.43% | 0.25 |
+| mid/reversal_20 | -0.19% / -0.50% | -0.11% / -0.41% | 0.51 |
+| small/momentum_126 | +0.09% / -0.22% | -0.13% / -0.44% | 0.26 |
+| small/reversal_20 | -0.19% / -0.83% | -0.16% / -0.80% | 0.53 |
+
+**Result: no evidence.** No test had a net interval above zero in both windows; four of four net-negative in confirm. Nothing is built or shown as a signal. Direction and ranking on mid and small caps stay closed until a new, separately pre-registered idea.

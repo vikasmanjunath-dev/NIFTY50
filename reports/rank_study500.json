@@ -1,0 +1,127 @@
+{
+ "rule": "docs/GATED_STUDY_RULE.md",
+ "windows": {
+  "dev": [
+   "2020-07-01",
+   "2024-06-28"
+  ],
+  "confirm": [
+   "2024-07-01",
+   "2025-12-15"
+  ]
+ },
+ "tests": {
+  "mid/momentum_126": {
+   "dev": {
+    "weeks": 198,
+    "net_excess_weekly": 0.00189,
+    "ci95": [
+     -0.00108,
+     0.00465
+    ],
+    "gross_excess_weekly": 0.00333,
+    "turnover": 0.241,
+    "share_positive": 0.535,
+    "p": 0.102
+   },
+   "confirm": {
+    "weeks": 73,
+    "net_excess_weekly": -0.00429,
+    "ci95": [
+     -0.00841,
+     -0.00092
+    ],
+    "gross_excess_weekly": -0.00281,
+    "turnover": 0.248,
+    "share_positive": 0.384,
+    "p": 0.99
+   },
+   "p_holm_confirm": 1.0,
+   "evidence": false
+  },
+  "mid/reversal_20": {
+   "dev": {
+    "weeks": 199,
+    "net_excess_weekly": -0.00504,
+    "ci95": [
+     -0.0068,
+     -0.00289
+    ],
+    "gross_excess_weekly": -0.00186,
+    "turnover": 0.53,
+    "share_positive": 0.332,
+    "p": 1.0
+   },
+   "confirm": {
+    "weeks": 73,
+    "net_excess_weekly": -0.00414,
+    "ci95": [
+     -0.0069,
+     -0.00104
+    ],
+    "gross_excess_weekly": -0.00111,
+    "turnover": 0.505,
+    "share_positive": 0.384,
+    "p": 0.996
+   },
+   "p_holm_confirm": 1.0,
+   "evidence": false
+  },
+  "small/momentum_126": {
+   "dev": {
+    "weeks": 198,
+    "net_excess_weekly": -0.00218,
+    "ci95": [
+     -0.00421,
+     -0.00056
+    ],
+    "gross_excess_weekly": 0.00093,
+    "turnover": 0.259,
+    "share_positive": 0.46,
+    "p": 0.996
+   },
+   "confirm": {
+    "weeks": 73,
+    "net_excess_weekly": -0.0044,
+    "ci95": [
+     -0.00676,
+     -0.00154
+    ],
+    "gross_excess_weekly": -0.00131,
+    "turnover": 0.257,
+    "share_positive": 0.384,
+    "p": 1.0
+   },
+   "p_holm_confirm": 1.0,
+   "evidence": false
+  },
+  "small/reversal_20": {
+   "dev": {
+    "weeks": 199,
+    "net_excess_weekly": -0.00835,
+    "ci95": [
+     -0.00973,
+     -0.00673
+    ],
+    "gross_excess_weekly": -0.00192,
+    "turnover": 0.536,
+    "share_positive": 0.191,
+    "p": 1.0
+   },
+   "confirm": {
+    "weeks": 73,
+    "net_excess_weekly": -0.00799,
+    "ci95": [
+     -0.00953,
+     -0.00628
+    ],
+    "gross_excess_weekly": -0.00159,
+    "turnover": 0.533,
+    "share_positive": 0.178,
+    "p": 1.0
+   },
+   "p_holm_confirm": 1.0,
+   "evidence": false
+  }
+ }
+}

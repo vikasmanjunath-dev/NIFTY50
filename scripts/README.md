@@ -86,6 +86,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_query_study.py](run_query_study.py) | BM25-weight grid beyond 4 and deterministic query rewrites, tune/holdout (100/100, fresh seed). |
 | [run_range_study.py](run_range_study.py) | T-020: does a next-session range band beat the best simple rule? The rule is in docs/AUC_PLAN.md, written before the first run. |
 | [run_range_width_study.py](run_range_width_study.py) | T-038: the 20-day 90% range held 85% in the replayed year. |
+| [run_rank_study.py](run_rank_study.py) | Gated ranking study on mid and small caps after costs (T-150). |
 | [run_recency_retrieval.py](run_recency_retrieval.py) | Retrieval hit-rate (gold filing in top-5) with and without a recency boost, no LLM. |
 | [run_retrieval_ablation.py](run_retrieval_ablation.py) | Full-corpus retrieval ablation (no LLM): component and depth/instrument-filter levers. |
 | [run_robustness.py](run_robustness.py) | Robustness suite on real point-in-time data: (1) cost realism, (2) CPCV distribution, (3) learned-regime ablation. |
