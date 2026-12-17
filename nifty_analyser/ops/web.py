@@ -1,5 +1,6 @@
 """Read-only JSON for the web app, plus the static files. All data comes from files the pipeline already writes.
 Forecasts are withheld while the kill switch is tripped or when they are stale."""
+import csv
 import io
 import json
 import threading
@@ -31,8 +32,14 @@ DISCLAIMER = "Forecasts the size of price moves, not their direction. Research o
 
 
 def _csv(rows: list[dict]) -> str:
+    """RFC 4180 quoting; text that starts like a formula is prefixed with an apostrophe so spreadsheets show it as text."""
     cols = list(rows[0]) if rows else []
-    return "\n".join([",".join(cols)] + [",".join("" if r[c] is None else str(r[c]) for c in cols) for r in rows])
+    cell = lambda v: "" if v is None else ("'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v)
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(cols)
+    writer.writerows([cell(r[c]) for c in cols] for r in rows)
+    return out.getvalue()
 
 
 def _json(path: Path):
