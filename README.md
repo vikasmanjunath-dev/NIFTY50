@@ -743,6 +743,9 @@ looked good by chance.
 
 ---
 
+## Intraday track (planned, 2026-12-18)
+A three-month plan (M14–M17, T-159…T-204) for day traders on the Nifty 50, Midcap 150 and Nifty 500, built only from volume, candlestick patterns, 3/5/15-minute and daily bars, and time of day. Principle: **measured context, never a signal**: every stock-level number shows its sample size and interval, patterns are graded E0–E3 after false-discovery control, costs and a personal trade journal sit beside them (SEBI found 71% of individual intraday equity traders lost money in FY23). Nothing is built yet; the first gate is the data source (D-011). Full plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md); goals O8 and KR8.x in [goals.md](goals.md); design in [blueprint.md](blueprint.md) §16.
+
 ## Phase 4 — operations (`nifty_analyser/ops/`)
 
 `python3 scripts/build_serving_artifacts.py` builds a point-in-time serving feature store and a checksummed model registry entry;
