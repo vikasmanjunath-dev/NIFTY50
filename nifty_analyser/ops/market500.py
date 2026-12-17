@@ -58,7 +58,7 @@ class Market500:
             row["board_meeting"] = r.symbol in meetings
             row["filings"] = filings.get(r.symbol, [])[:4]
             rows.append(row)
-        return {"date": str(last.date()), "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
+        return {"date": str(last.date()), "counted": len(today), "tracked": int((d.event_time == last).sum()), "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
                 "history": json.loads(breadth[breadth.segment.notna()].assign(date=lambda f: f.event_time.dt.strftime("%Y-%m-%d"))
                                       [["date", "segment", "up", "down", "stocks", "median_ret", "dispersion"]].to_json(orient="records")),
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,

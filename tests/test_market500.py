@@ -40,6 +40,7 @@ def client(tmp_path):
 def test_day_page_counts_and_neutral_wording(client):
     d = client.get("/api/m500/day").json()
     assert {s["segment"]: s["stocks"] for s in d["segments"]} == {"large": 1, "mid": 1, "small": 1}
+    assert 0 < d["counted"] <= d["tracked"]   # the page says how many tracked stocks its figures leave out
     texts = " ".join(u["text"] for u in d["unusual"]) + d["note"]
     assert d["unusual"][0]["symbol"] == "CCC" and "times its usual daily move" in texts
     assert d["unusual"][0]["filings"] == ["Outcome of Board Meeting"] and "Filed" not in texts   # listed once, never as a cause
