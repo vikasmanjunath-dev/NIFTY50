@@ -13,10 +13,10 @@
    "rows": 39401,
    "stocks": 41,
    "base_rate": 0.469,
-   "auc": 0.6737,
+   "auc": 0.6738,
    "limit_day_share": 0.0049,
    "ci95": [
-    0.6495,
+    0.6496,
     0.6951
    ],
    "p_raw": 0.0,
@@ -44,7 +44,7 @@
    "auc": 0.6566,
    "limit_day_share": 0.0058,
    "ci95": [
-    0.6353,
+    0.6354,
     0.6735
    ],
    "p_raw": 0.0,
@@ -55,8 +55,47 @@
    "rows": 312054,
    "stocks": 759,
    "base_rate": 0.456,
-   "auc": 0.6608,
+   "auc": 0.6609,
    "limit_day_share": 0.0127
+  }
+ },
+ "audit": {
+  "stocks_also_in_training_history": [],
+  "n_overlap": 0,
+  "segments": {
+   "large": {
+    "naive_auc": 0.6071,
+    "within_date_auc": 0.5933,
+    "by_year": {
+     "2022": 0.6712,
+     "2023": 0.6295,
+     "2024": 0.6246,
+     "2025": 0.7068
+    },
+    "worst_year": 0.6246
+   },
+   "mid": {
+    "naive_auc": 0.6006,
+    "within_date_auc": 0.5943,
+    "by_year": {
+     "2022": 0.6624,
+     "2023": 0.6185,
+     "2024": 0.6152,
+     "2025": 0.7012
+    },
+    "worst_year": 0.6152
+   },
+   "small": {
+    "naive_auc": 0.6061,
+    "within_date_auc": 0.6064,
+    "by_year": {
+     "2022": 0.6423,
+     "2023": 0.6086,
+     "2024": 0.6318,
+     "2025": 0.6934
+    },
+    "worst_year": 0.6086
+   }
   }
  },
  "variant_B": {
@@ -64,38 +103,38 @@
   "coverage": 0.968,
   "segments": {
    "large": {
-    "auc_A": 0.6737,
+    "auc_A": 0.6738,
     "auc_B": 0.6854,
     "gain_ci95": [
-     0.0061,
-     0.0189
+     0.006,
+     0.0188
     ],
     "adopt_B": true
    },
    "mid": {
     "auc_A": 0.662,
-    "auc_B": 0.6777,
+    "auc_B": 0.6776,
     "gain_ci95": [
-     0.0104,
+     0.0103,
      0.0214
     ],
     "adopt_B": true
    },
    "small": {
     "auc_A": 0.6566,
-    "auc_B": 0.6694,
+    "auc_B": 0.6693,
     "gain_ci95": [
-     0.0086,
-     0.018
+     0.0084,
+     0.0179
     ],
     "adopt_B": true
    }
   }
  },
  "seconds": {
-  "train_frame": 7,
-  "test_features": 132,
-  "total": 140
+  "train_frame": 2,
+  "test_features": 110,
+  "total": 112
  },
- "peak_memory_gb": 2.18
+ "peak_memory_gb": 3.57
 }

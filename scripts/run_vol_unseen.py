@@ -45,6 +45,21 @@ def block_auc(dates, y, p, reps=REPS, block=BLOCK, seed=0):
     return np.array(vals)
 
 
+def audit(test, history):
+    """Diagnostics, not decisions: does the score beat 'volatility stays as it is', does it hold inside a day, year by year and by liquidity,
+    and did any scored stock appear in the training history."""
+    seen = set(history.instrument_id) & set(test.instrument_id)
+    naive = np.log(test.cur_rv / test.med_rv)
+    res = {"stocks_also_in_training_history": sorted(seen)[:10], "n_overlap": len(seen), "segments": {}}
+    for seg in SEGMENTS:
+        t, n = test[test.segment == seg], naive[test.segment == seg]
+        within = [roc_auc_score(g.y, g.prob) for _, g in t.groupby("event_time") if g.y.nunique() == 2 and len(g) >= 10]
+        year = {str(y): round(float(roc_auc_score(g.y, g.prob)), 4) for y, g in t.groupby(t.event_time.dt.year)}
+        res["segments"][seg] = {"naive_auc": round(float(roc_auc_score(t.y, n)), 4), "within_date_auc": round(float(np.mean(within)), 4),
+                                "by_year": year, "worst_year": min(year.values())}
+    return res
+
+
 def variant_b(own, cols, test, train_end, y_test, prob_a):
     """Same model with announced board-meeting dates (rule: run only if >=80% of scored stocks have dates)."""
     path = DATA_RAW_DIR / "board_meetings500.parquet"
@@ -129,6 +144,7 @@ def main() -> int:
         e["p_holm"] = round(running, 4)
         e["decision"] = ("forecast: KR7.1 met" if e["auc"] >= 0.65 and running < 0.05 else
                          "no forecast (K-5)" if e["auc"] < BASE or e["ci95"][0] < BASE else "forecast, labelled weaker")
+    out["audit"] = audit(test, old)
     out["variant_B"] = variant_b(own, cols, test, train_end=TRAIN_END, y_test=test.y.to_numpy(), prob_a=test.prob.to_numpy())
     out["seconds"] = {"train_frame": round(t1 - t0), "test_features": round(time.time() - t1), "total": round(time.time() - t0)}
     out["peak_memory_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)
