@@ -692,3 +692,26 @@ def test_a_damaged_data_file_hides_its_section_not_the_page(site, tmp_path, monk
     stock = data.stock("NSE:TCS")
     assert not stock.get("delivery") and not stock.get("results")
     assert data.sector("IT") and data.freshness()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_busy_threshold_has_one_home():
+    app = (WEB_DIR / "app.js").read_text()
+    assert "prob_above_usual >= 0.6" not in app and "60% or higher" not in app
+    script = f"import('{(WEB_DIR / 'ui.js').as_uri()}').then((m) => console.log(JSON.stringify([m.BUSY, m.pct(m.BUSY, 0)])))"
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == [0.6, "60%"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_csv_cell_quotes_and_blocks_formulas():
+    cases = ["a,b", 'say "hi"', "=SUM(A1)", "-1+2", "@x", None, 3.5, "line\nbreak"]
+    script = f"import('{(WEB_DIR / 'ui.js').as_uri()}').then((m) => console.log(JSON.stringify({json.dumps(cases)}.map(m.csvCell))))"
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert out == ['"a,b"', '"say ""hi"""', '"\'=SUM(A1)"', '"\'-1+2"', '"\'@x"', '""', '"3.5"', '"line\nbreak"']
+
+
+def test_today_headline_counts_only_scored_stocks_and_handles_none():
+    app = (WEB_DIR / "app.js").read_text()
+    assert "scored.filter((r) => r.h5.prob_above_usual >= BUSY)" in app
+    assert '`${high} of ${scored.length}`' in app and "No forecasts yet" in app
+    assert 'h("h2", { tabindex: "-1" }, "All stocks")' in app and "board.focus(" in app
