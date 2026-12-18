@@ -1,0 +1,10 @@
+{
+ "task": "T-205",
+ "checked": "2026-12-18",
+ "sessions": 60,
+ "first_fully_complete_day": "2026-12-07",
+ "complete_share_before": 0.558,
+ "complete_share_from": 1.0,
+ "finding": "1m bars cover only the last 7 sessions and those already have all closing 5m slots, so nothing is refillable; older days stay source-limited",
+ "rule": "closing-phase features carry closing_complete=False for those (symbol, day) pairs and are excluded from closing studies"
+}
