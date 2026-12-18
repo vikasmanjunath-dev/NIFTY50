@@ -122,6 +122,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |
 | [fetch_corporate_actions.py](fetch_corporate_actions.py) | Save NSE's corporate actions since 2020 and its symbol-change list (T-129). |
 | [fetch_index_lists.py](fetch_index_lists.py) | Save today's official index member lists under data/raw/index_lists/<date>/ (T-130, T-132). |
+| [fetch_intraday_yahoo.py](fetch_intraday_yahoo.py) | Fetch intraday bars for every Nifty 500 stock from Yahoo Finance (via yfinance) into monthly Parquet files (T-163, D-011, D-012). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
