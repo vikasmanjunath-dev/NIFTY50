@@ -9,6 +9,7 @@ const api = async (path) => {
 const signed = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${(Math.abs(v) * 100).toFixed(d)}%`);
 const times = (v) => (v == null ? "–" : `${v.toFixed(1)}×`);
 const LABEL = { large: "Large", mid: "Mid", small: "Small" };
+const TAP = "min-height:44px;min-width:44px"; // touch targets of at least 44 px
 const link = (sym) => `#/m500/${encodeURIComponent(sym)}`;
 const back = () => h("a", { href: "#/today" }, "‹ Today");
 
@@ -20,7 +21,7 @@ function screener(day) {
   const q = { segment: "", sector: "", sort: "surprise", page: 0 };
   let latest = 0; // a slow answer to an older choice must not overwrite a newer one
   const out = h("div", { class: "list" }), pager = h("p", { class: "links" }), count = h("p", { class: "dim", role: "status" });
-  const select = (label, key, options) => h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, `${label} `, h("select", { onchange: (e) => { q[key] = e.target.value; q.page = 0; draw(); } },
+  const select = (label, key, options) => h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, `${label} `, h("select", { style: TAP, onchange: (e) => { q[key] = e.target.value; q.page = 0; draw(); } },
     ...options.map(([v, t]) => h("option", { value: v }, t))));
   const query = () => new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort, page: q.page }).toString();
   async function draw() {
@@ -31,9 +32,9 @@ function screener(day) {
     out.replaceChildren(...(d.rows.length ? d.rows.map(row) : [card("No stocks match.")]));
     count.textContent = `${d.total} stocks · page ${d.page + 1} of ${Math.max(1, Math.ceil(d.total / d.page_size))}`;
     pager.replaceChildren(
-      h("button", { type: "button", disabled: q.page === 0, onclick: () => { q.page--; draw(); } }, "Previous"),
-      h("button", { type: "button", disabled: (q.page + 1) * d.page_size >= d.total, onclick: () => { q.page++; draw(); } }, "Next"),
-      h("button", { type: "button", onclick: async () => {
+      h("button", { type: "button", style: TAP, disabled: q.page === 0, onclick: () => { q.page--; draw(); } }, "Previous"),
+      h("button", { type: "button", style: TAP, disabled: (q.page + 1) * d.page_size >= d.total, onclick: () => { q.page++; draw(); } }, "Next"),
+      h("button", { type: "button", style: TAP, onclick: async () => {
         const res = await fetch(`/api/m500/screen.csv?${new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort })}`).catch(() => null);
         if (!res || !res.ok) { count.textContent = "The export is not available right now."; return; }
         const a = document.createElement("a"); // the server already quotes every cell, so the text is saved as it came
@@ -42,7 +43,7 @@ function screener(day) {
       } }, "Export CSV"));
     if (!screener.sectors) { screener.sectors = d.sectors; sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v }, t))); }
   }
-  const sectorBox = h("select", { onchange: (e) => { q.sector = e.target.value; q.page = 0; draw(); } }, h("option", { value: "" }, "All sectors"));
+  const sectorBox = h("select", { style: TAP, onchange: (e) => { q.sector = e.target.value; q.page = 0; draw(); } }, h("option", { value: "" }, "All sectors"));
   const controls = h("div", { class: "links", style: "display:flex;flex-wrap:wrap;gap:8px 16px" },
     select("Size", "segment", [["", "All"], ["large", "Large"], ["mid", "Mid"], ["small", "Small"]]),
     h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, "Sector ", sectorBox),
