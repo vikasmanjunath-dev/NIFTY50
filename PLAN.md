@@ -42,11 +42,11 @@ Order: M10 → M11 → (M12 and M13 in parallel; M13 descriptions need only M10)
 Detail and weekly schedule: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md) §10. Goals O8, KR8.1–KR8.6, K-7, K-8.
 | M | Goal | Tasks | Exit criteria (testable) | P50 / P90 h (+20%) | Risks | Demo |
 |---|---|---|---|---|---|---|
-| M14 Data | bars for 500 names and a research harness | T-159…T-170 | 20-name pilot complete; synthetic null ≤5% false discoveries; rule committed before any study | 58 / 87 (104) | R-19 R-20 R-22 | quality report |
+| M14 Data | bars for 500 names and a research harness | T-159…T-170, T-205, T-206 | 497-name bars collected daily; synthetic null ≤5% false discoveries; rule committed before any study | 65 / 98 (117) | R-19 R-20 R-22 | quality report |
 | M15 Engine | volume and range clocks, look-ahead suite, snapshot job | T-171…T-182 | KR8.2, KR8.3 reported; KR8.5 at 100%; snapshot p95 ≤20 s | 84 / 126 (151) | R-21 R-24 | volume and range study tables |
 | M16 Patterns | pattern ledger, timeframes, scanner, journal, replay | T-183…T-194 | KR8.4 published with classes; scanner p95 ≤1 s | 84 / 126 (151) | R-20 R-23 | evidence ledger |
 | M17 Launch | panels, hardening, ten graded sessions | T-195…T-204 | KR8.6; K-7 and K-8 verdicts written | 57 / 86 (103) | R-18 R-23 | local product walk-through |
-Totals 283 / 425 (509) h. Order: M14 → M15 → M16 → M17 (T-160, the owner's source decision, is the critical path; fallback is the 59-name research set). Targets: M14 2027-01-15, M15 2027-02-12, M16 2027-03-12, M17 2027-03-31. Gates: K-7 on 2027-02-15, K-8 at T-204. Rollback: everything lives in new `intraday` files behind one switch; the daily tracks and the public copy are untouched (D-014).
+Totals 290 / 435 (522) h. Order: M14 → M15 → M16 → M17 (the owner's source decision is off the critical path: Yahoo bars are already collected; a broker token only adds depth). Targets: M14 2027-01-15, M15 2027-02-12, M16 2027-03-12, M17 2027-03-31. Gates: K-7 on 2027-02-15, K-8 at T-204. Rollback: everything lives in new `intraday` files behind one switch; the daily tracks and the public copy are untouched (D-014).
 
 ## Dates
 M3 by 2026-12-05 · M4 by 2026-12-19 · M5 review 2027-01-31 (interim), 2027-03-31 (final) · M6 any time after M4.

@@ -134,7 +134,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | D-008 | prices from NSE `sec_bhavdata_full`, one file a day for all stocks. Scores (coverage .4, effort .3, risk .3): bhavcopy 4.4 · Yahoo per ticker 2.6 · paid feed 2.9 | own adjustment factors needed (R-12); adds VWAP, trade count, delivery | A-08 false, or files withdrawn |
 | D-009 | two tracks: Nifty 50 model and ledger frozen; Nifty 500 gets its own model tag and ledger. Scores (evidence .5, effort .2, risk .3): two tracks 4.6 · one retrained model 2.4 · 500 only 1.9 | forward test stays valid; two things to run | after 2027-03-31 verdict |
 | D-010 | public copy stays Nifty 50 until the licence and advice risks are reviewed. Scores (risk .5, value .3, effort .2): Nifty 50 4.2 · all 500 2.3 · summaries only 3.4 | 450 stocks are local only | owner asks to publish |
-| D-011 | intraday source: broker API under the owner's own account (read-only data). Scores (coverage .30, depth .15, terms .20, owner effort .15, cost .20): broker API 3.80 · paid vendor or exchange licence 3.75 · free chart feed 3.30 · public minute dataset (59 names) 3.05 | local storage only; owner supplies credential once (T-160); order routing stays out | broker history under 2 years for 5-minute bars, or terms forbid local storage → paid licence |
+| D-011 | intraday source: Yahoo through yfinance now (measured 2026-12-18: 497 of 497 names, 5m and 15m for 60 sessions, 1m for 7), plus a free broker API for depth when the owner supplies a token (Fyers Standard first). Scores (coverage .30, depth .15, terms .20, owner effort .15, cost .20): free broker API 4.15 · Yahoo 3.95 · paid licence 3.75 · public minute dataset (59 names) 3.05 | personal and local use only; a daily fetch builds the archive; volume compared only with Yahoo volume (it sums to 95.3% of NSE daily volume); order routing stays out | Yahoo blocks or breaks, or use goes beyond personal analysis → paid licence |
 | D-012 | bars: 1-minute kept 90 days, 5-minute 3 years, 15-minute and daily derived; 3-minute from 1-minute. Scores (storage .4, research power .4, effort .2): this 4.2 · 1-minute for 3 years 2.9 · 5-minute only 3.3 | ≤1.2 GB; 3-minute studies on 500 names reach 90 days back, on the 59 names to 2022 | owner raises the 2 GB cap |
 | D-013 | outputs are conditional statistics with evidence classes E0–E3; direction only at E3. Scores (honesty .4, risk .4, value .2): this 4.4 · pattern signals with hit rates 2.0 · no patterns at all 3.2 | nulls are published; the product value is evidence, costs and the journal | an E3 result appears and the owner reviews wording |
 | D-014 | intraday data and statistics are local only, extending D-010 | export test must find no intraday file in `dist/` | licence reviewed and owner asks to publish |
@@ -171,7 +171,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-16 | many new studies on the new data find luck | 3×4=12 | rule first, last 12 months untouched, Holm correction | dev | gain seen in study but not in holdout |
 | R-17 | small-cap outputs are easier to misread as tips | 3×4=12 | no direction, liquidity warning, D-010 | owner | per-stock small-cap page published |
 | R-18 | stock-level intraday output read as advice, or as research needing registration under SEBI rules | 3×5=15 | descriptive only, local, no buy/sell wording, no order routing; wording test T-198 and review T-201 | owner | any screen with a bare call |
-| R-19 | source terms forbid storing or showing the feed | 3×4=12 | read terms first (T-159); local only (D-014) | dev | terms forbid local storage |
+| R-19 | source terms forbid storing or showing the feed; Yahoo's endpoint is unofficial and personal-use only | 4×4=16 | local only (D-014), one chunked request set a day, second source via a broker API | dev | Yahoo refuses the daily load, or terms forbid local storage |
 | R-20 | thousands of pattern cells produce luck | 4×4=16 | FDR 5%, untouched 12-month holdout, rule first, publish nulls | dev | sample gain absent in holdout |
 | R-21 | incomplete-bar or future-data leak in multi-timeframe features | 3×5=15 | completed bars only, truncation test T-178, replay T-193 | dev | any truncation mismatch |
 | R-22 | intraday storage or refresh time breaks the 2 GB cap | 3×3=9 | rolling 1-minute window, monthly partitions | dev | > 1.2 GB |
@@ -196,8 +196,8 @@ Decided: backup to iCloud Drive; licence all rights reserved. Open: A-06, A-07.
 | A-09 | NSE Indices constituent CSVs for Nifty 500 and its parts can be downloaded | T-130 |
 | A-10 | full bhavcopy exists in one format from 2020; older days need the old archive | held: 2020 on stored; 2019 returns no file |
 | A-11 | the owner's 2 GB data limit still applies: prices for all names from 2019 fit in ≤1 GB | T-128 size report |
-| A-12 | the chosen source returns ≥2 years of 5-minute bars for 500 names | T-159 probe, T-170 coverage |
-| A-13 | the owner has or can open an API-enabled broker account | T-160 |
+| A-12 | the chosen source returns ≥2 years of 5-minute bars for 500 names | **false for Yahoo** (60 sessions, T-159); test a broker API |
+| A-13 | the owner can open an API-enabled broker account for depth (optional) | T-160 |
 | A-14 | intraday charge rates are copied from current official schedules with their date | T-168 cites source and date |
 | A-15 | agent sessions deliver ~22 h a week; owner time ≤12 h in 13 weeks | weekly hours in the tracker |
 | A-16 | five-minute snapshots are fast enough for planning (not scalping) | feedback after T-203 |
@@ -240,7 +240,7 @@ Scale rules: vectorised per-date jobs, incremental features (last 260 sessions),
 ## 16. Intraday design (added 2026-12-18; full text in [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md))
 | Part | Design |
 |---|---|
-| Source | one adapter behind an interface: backfill with checkpoints, live poll or stream; read-only; credential in the environment (D-011) |
+| Source | one adapter behind an interface: Yahoo fetch after each close (`scripts/fetch_intraday_yahoo.py`), broker API for depth, live poll later; read-only; any credential in the environment (D-011) |
 | Store | monthly Parquet: 1-minute 90 days, 5-minute 3 years; session calendar 09:15–15:30 IST, 375 one-minute bars (125 three-, 75 five-, 25 fifteen-minute) |
 | Aggregation | completed bars only; split and bonus factors from the daily store |
 | Features | volume clock, range clock, VWAP and bands, 20 patterns, trend state, opening range, breadth, in-play rank |

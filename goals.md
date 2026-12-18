@@ -77,7 +77,7 @@ Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md). Scope: equities in the Nif
 | ID | Objective / key result | Baseline → target | By | Measured by |
 |---|---|---|---|---|
 | O8 | Intraday context that is measured, cost-aware and honest | | | |
-| KR8.1 | names with ≥99.5% of expected 5-minute bars over the last 60 sessions | 59 (research set only) → ≥450 of 500 | 2027-02-15 | `reports/intraday_quality.json` (T-164, T-170) |
+| KR8.1 | names with ≥99.5% of expected 5-minute bars outside the last 15 minutes, last 60 sessions | 59 (research set) → **482 of 497 measured 2026-12-18** → keep ≥450 | 2027-02-15 | `reports/intraday_quality.json` (T-164, T-206) |
 | KR8.2 | 80% interval for full-day volume made at 10:30 | none → covers 75–85% per segment, and absolute error ≥10% below ADV × static profile | 2027-03-01 | `reports/intraday_volume.json` (T-172) |
 | KR8.3 | pinball loss of remaining-day range quantiles vs the best of time-profile × ATR and EWMA | none → ≥3% lower at 10:30 and 13:00, walk-forward | 2027-03-01 | `reports/intraday_range.json` (T-173) |
 | KR8.4 | candlestick, opening-range and VWAP rules studied under one rule written first, all results published with class E0–E3 | 0 → ≥20 patterns × 4 timeframes | 2027-03-12 | `reports/pattern_evidence.json` (T-184) |
@@ -86,7 +86,7 @@ Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md). Scope: equities in the Nif
 
 | ID | Rule |
 |---|---|
-| K-7 | KR8.1 below 450 names on 2027-02-15 → no live panels; intraday stays a research track on the 59-name set |
+| K-7 | KR8.1 below 450 names on 2027-02-15, or Yahoo unusable with no second source → no live panels; intraday stays a research track on the 59-name set |
 | K-8 | no pattern or opening-range rule reaches class E3 on the holdout → ship the ledger as "no measurable edge after costs" (education, not signals); drop any rule-based output |
 Guardrail added: no screen shows a stock-level intraday statistic without its n and interval. K-4 stays: the next-day range band is a separate, met result.
 

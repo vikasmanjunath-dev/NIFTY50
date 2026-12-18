@@ -1,6 +1,6 @@
 # Intraday track: plan (2026-12-18)
 
-Status: **planning only. Nothing here is built.** IDs continue the project's scheme: O8, KR8.1–KR8.6, K-7, K-8, D-011–D-014, R-18–R-25, A-12–A-17, M14–M17, T-159–T-204. Owners of each fact: goals in [goals.md](../goals.md), design in [blueprint.md](../blueprint.md) §16, order in [PLAN.md](../PLAN.md), state in [TRACKER.md](../TRACKER.md).
+Status: **plan; data collection started 2026-12-18 (T-159, T-160, T-163, T-170 done); no features built yet.** IDs continue the project's scheme: O8, KR8.1–KR8.6, K-7, K-8, D-011–D-014, R-18–R-25, A-12–A-17, M14–M17, T-159–T-204. Owners of each fact: goals in [goals.md](../goals.md), design in [blueprint.md](../blueprint.md) §16, order in [PLAN.md](../PLAN.md), state in [TRACKER.md](../TRACKER.md).
 Tags: `[F]` fact checked, `[A]` assumption, `[R]` risk.
 
 ## 1. Where the project stands
@@ -10,10 +10,11 @@ Tags: `[F]` fact checked, `[A]` assumption, `[R]` risk.
 | Daily-move measures, screener, breadth (M13) | `[F]` built, local only (D-010) |
 | Intraday direction | `[F]` hourly bars, AUC 0.51: no tradable direction (`reports/intraday_direction.json`) |
 | Minute data | `[F]` 59 names, 2022-01-03 to 2026-11-13, monthly update, from a public dataset (`data/raw/intraday/`); **not** 500 names |
-| Live intraday feed | `[F]` none; end-of-day only |
+| Intraday bars, 500 names | `[F]` fetched 2026-12-18 from Yahoo: 5m and 15m for 60 sessions, 1m for 7, 64 MB; 482 of 497 names have ≥99.5% of 5-minute bars outside the last 15 minutes ([INTRADAY_SOURCES.md](INTRADAY_SOURCES.md)) |
+| Live feed | `[F]` none yet; end-of-day jobs only |
 | Spread estimators, hash-chained ledgers, walk-forward harness, evidence-rule habit | `[F]` exist and are reused |
 
-Gap that decides everything: **no source yet for 3/5/15-minute bars on 500 names** (D-011, T-159, T-160).
+Gap that remains: **history depth**. Yahoo serves 5m and 15m for 60 sessions and 1m for 7 and has no 3-minute interval, so long-history studies use the 59-name set (2022+) while a daily archive grows; a free broker API can add a year (D-011).
 
 ## 2. What the references say
 | Evidence | Finding | Consequence here |
@@ -28,7 +29,7 @@ Gap that decides everything: **no source yet for 3/5/15-minute bars on 500 names
 | Opening-range breakout on NSE | **no source found** | `[A]` untested here; study T-175 decides, nulls kept |
 | SEBI retail algo framework (circulars 4 Feb 2025, extended; [SEBI](https://www.sebi.gov.in/legal/circulars/sep-2025/extension-of-timeline-for-implementation-of-sebi-circular-dated-february-04-2025-on-safer-participation-of-retail-investors-in-algorithmic-trading-_96979.html)) | brokers must register algos with the exchange; vendors act as agents | `[R]` no order routing, ever (R-18) |
 | SEBI Research Analysts Regulations and 2025 amendment: [SEBI](https://www.sebi.gov.in/legal/regulations/aug-2025/securities-and-exchange-board-of-india-research-analysts-amendment-regulations-2025_95990.html) | registration applies to entities doing research and recommendations | `[R]` descriptive statistics, local only, wording checklist (T-201) |
-| Kite Connect limits (forum, not official docs): [kite.trade](https://kite.trade/forum/discussion/8899/rate-limit-of-kite-connect-historical-data-api-and-lookback) | 1-minute 60 days per call, 5-minute 100 days, 3 requests per second | `[A]` plan with these; T-159 checks the official docs |
+| Broker and Yahoo limits, probed 2026-12-18 ([INTRADAY_SOURCES.md](INTRADAY_SOURCES.md)) | Yahoo: all 497 names, 5m/15m 60 sessions, 1m 7 sessions, summed volume 95.3% of NSE daily volume; Fyers free: 1 year intraday; Upstox: from 2022, conflicting per-request limits; Kite: paid `[A]` | `[F]` Yahoo now, broker for depth; volume only compared with Yahoo volume |
 
 ## 3. The trader we serve
 Persona P1 (day trader, one to a few positions at a time, equities only: Nifty 50, Midcap 150, Nifty 500). A Bloomberg or quant-desk habit is: **context first, numbers with error bars, costs always visible, nothing without a baseline.** Jobs:
@@ -136,14 +137,14 @@ Top 8 by score: IF-20 (4.80), IF-01 (4.60), IF-22 (4.60), IF-21 (4.45), IF-25 (4
 | Deflated Sharpe, probability of backtest overfitting | only if a rule is ever shown as a strategy | measurement |
 
 ## 7. Data and decisions
-D-011 intraday source (criteria: coverage .30, history depth .15, redistribution and terms .20, owner effort and credentials .15, cost .20; scores 1–5 `[A]`):
+D-011 intraday source (criteria: coverage .30, history depth .15, terms .20, owner effort and credentials .15, cost .20; scores 1–5 `[A]`, revised 2026-12-18 after probing):
 | Option | Cov | Depth | Terms | Effort | Cost | Score |
 |---|---|---|---|---|---|---|
 | A. Public minute dataset (59 names, monthly) | 1 | 4 | 2 | 5 | 5 | 3.05 |
-| B. Broker API under the owner's own account | 5 | 3 | 3 | 3 | 4 | **3.80** |
+| B. Free broker API under the owner's own account | 5 | 4 | 3 | 3 | 5 | **4.15** |
 | C. Paid vendor or exchange data licence | 5 | 5 | 5 | 2 | 1 | 3.75 |
-| D. Free web chart feed, 5-minute, about 60 days | 4 | 1 | 1 | 5 | 5 | 3.30 |
-Pick B; A stays as the research set while B is set up. Revisit if B's history is under 2 years for 5-minute bars or its terms forbid local storage → C. **Needs the owner once** (T-160): which broker, and a token kept only in the environment. Default if no answer: A only (59 names, no live panels).
+| D. Yahoo through yfinance (measured: 497/497, 60 sessions of 5m) | 5 | 2 | 2 | 5 | 5 | 3.95 |
+Pick **D now** (no credential, already collecting) **and B for depth** (Fyers Standard first: 1 year, 100 days per request) when the owner supplies a token; A stays the long-history research set. Revisit if Yahoo's endpoint breaks or refuses the daily load, or use goes beyond personal analysis → C. T-160 is accepted as D with B optional (owner may change).
 D-012 timeframes and storage: 1-minute kept 90 days, 5-minute 3 years, 15-minute and daily derived. 500 names × 75 bars × 250 days ≈ 9.4M five-minute rows a year; one-minute for 90 days ≈ 7M rows `[A]`; target ≤ 1.2 GB total (A-11 keeps the 2 GB cap). Consequence: **3-minute studies reach back only as far as 1-minute data**: 90 days for 500 names, 2022 onward for the 59.
 D-013 evidence policy: conditional statistics with classes E0–E3 (section 4); no direction output unless E3; the daily forecast ledgers stay as they are.
 D-014 local only: extends D-010. Intraday data never enters `dist/`; export test (T-201).
@@ -181,8 +182,8 @@ flowchart LR
 | R-23 | traders over-trade on statistics, which is how most lose | 4×4=16 | cost always shown, n and interval rule, journal shows over-trading | tests T-198 fail |
 | R-24 | 500-name recompute is too slow | 3×3=9 | vectorised per bar, incremental state | p95 > 20 s |
 | R-25 | split, bonus or circuit days create false bars | 3×3=9 | daily factors applied to intraday, frozen-bar flag | quality report flags |
-| A-12 | the chosen source returns ≥ 2 years of 5-minute bars for 500 names | | | T-159 probe |
-| A-13 | the owner can open or already has an API-enabled account | | | T-160 |
+| A-12 | the chosen source returns ≥ 2 years of 5-minute bars for 500 names | | | **false for Yahoo (60 sessions)**; open for a broker API |
+| A-13 | the owner can open an API-enabled broker account for depth (optional) | | | T-160 |
 | A-14 | charge rates are copied from current official schedules | | | T-168 cites source and date |
 | A-15 | agent sessions deliver ~22 h a week; owner time ≤ 12 h in 13 weeks | | | weekly tracker hours |
 | A-16 | 5-minute polling latency is acceptable for planning, not scalping | | | user feedback after T-203 |
@@ -191,17 +192,17 @@ flowchart LR
 ## 10. Three-month roadmap (14 weeks, 2026-12-21 to 2027-03-31)
 | M | Goal | Weeks | Tasks | Exit criteria | P50 h | P90 h (+20%) |
 |---|---|---|---|---|---|---|
-| M14 | data and research harness | W1–W4, to 2027-01-15 | T-159…T-170 | 20-name pilot complete; harness passes synthetic null; rule committed | 58 | 87 (104) |
+| M14 | data and research harness | W1–W4, to 2027-01-15 | T-159…T-170, T-205, T-206 | 497-name bars collected daily; harness passes synthetic null; rule committed | 65 | 98 (117) |
 | M15 | volume and range engine | W5–W8, to 2027-02-12 | T-171…T-182 | KR8.2 and KR8.3 studies reported; look-ahead suite green; snapshot p95 ≤ 20 s | 84 | 126 (151) |
 | M16 | patterns, timeframes, scanner, journal | W9–W12, to 2027-03-12 | T-183…T-194 | KR8.4 grid published; scanner p95 ≤ 1 s | 84 | 126 (151) |
 | M17 | UI, hardening, launch | W13–W14, to 2027-03-31 | T-195…T-204 | KR8.6; ten graded sessions; K-7 and K-8 verdicts | 57 | 86 (103) |
-Total 283 h P50, 425 h P90, 509 h with the buffer. Critical path: T-159 → **T-160 (owner)** → T-163 → T-170 → T-172/T-173 → T-179 → T-182 → T-195. If T-160 slips past 2027-01-08, M14 falls back to the 59-name set and the live panels move to a second release (re-baseline rule: slip over 20% needs an ADR).
-Week plan: W1 T-159 T-161 · W2 T-160 T-166 T-167 · W3 T-162 T-163 · W4 T-164 T-165 T-168 T-169 T-170 · W5 T-171 T-172 · W6 T-173 T-174 · W7 T-175 T-176 T-177 · W8 T-178 T-179 T-180 T-181 T-182 · W9 T-183 T-184 · W10 T-185 T-186 T-187 · W11 T-188 T-189 T-190 T-191 · W12 T-192 T-193 T-194 · W13 T-195 T-196 T-197 T-198 T-199 · W14 T-200 T-201 T-202 T-203 T-204.
+Total 290 h P50, 435 h P90, 522 h with the buffer. Critical path: T-206 (daily collection, running from W1) → T-171 → T-172/T-173 → T-179 → T-182 → T-195; the owner is off the critical path (T-160 default accepted). Risk: only ~60 sessions exist when M15 starts, so volume and range studies carry wide intervals until the archive or a broker backfill grows (re-baseline rule: slip over 20% needs an ADR).
+Week plan: W1 T-159 T-161 T-163 T-170 (done 2026-12-18) · W2 T-160 T-166 T-167 · W3 T-162 T-206 · W4 T-164 T-165 T-168 T-169 T-205 · W5 T-171 T-172 · W6 T-173 T-174 · W7 T-175 T-176 T-177 · W8 T-178 T-179 T-180 T-181 T-182 · W9 T-183 T-184 · W10 T-185 T-186 T-187 · W11 T-188 T-189 T-190 T-191 · W12 T-192 T-193 T-194 · W13 T-195 T-196 T-197 T-198 T-199 · W14 T-200 T-201 T-202 T-203 T-204.
 Definition of ready: dependencies done, acceptance written. Definition of done: test written and passing, seen working, bug and tracker updated, small commit.
 Success and kill rules live in goals.md (O8, K-7, K-8).
 
 ## 11. Pre-mortem and red-team
-Dead by 2027-06 because: (1) no usable 500-name source, so only the 59-name research set exists (K-7); (2) every pattern is a null after costs and the product feels empty, which is why the evidence ledger, cost model and journal are the product and the patterns are one input; (3) users treat a 52% hit rate as an edge; (4) regulatory reading changes (R-18).
+Dead by 2027-06 because: (1) Yahoo changes or blocks its endpoint and no second source is in place, leaving the 59-name research set (K-7); (2) every pattern is a null after costs and the product feels empty, which is why the evidence ledger, cost model and journal are the product and the patterns are one input; (3) users treat a 52% hit rate as an edge; (4) regulatory reading changes (R-18).
 Five gaps found and fixed in this plan: 1 3-minute history is only 90 days for 500 names → D-012 states it · 2 owner decision on the critical path → fallback fixed · 3 pattern grid size → FDR plus holdout in the rule · 4 SEBI wording → T-198 and T-201 · 5 refresh load → rolling 1-minute window and T-179 budget.
 Top assumptions to falsify first: A-12 (T-159, week 1), A-14 (T-168), volume-profile stability (T-172).
 
