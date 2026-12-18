@@ -15,6 +15,7 @@ Ingestion and the point-in-time data layer.
 | [ingest.py](ingest.py) | yfinance OHLCV ingestion with row-level quality tagging and Parquet caching (Blueprint §5.2). |
 | [instrument_master.py](instrument_master.py) | Instrument master: the survivorship-bias-free POOL of every symbol that was a real Nifty 50 constituent at any point in this project's data window (Blueprint §3.4). |
 | [insurance_fundamentals.py](insurance_fundamentals.py) | Insurance-sector fundamentals via PDF table extraction (SBILIFE, HDFCLIFE). |
+| [intraday_bars.py](intraday_bars.py) | Session calendar and bar schema for intraday equity bars (T-161, KR8.1, R-21). |
 | [macro.py](macro.py) | Macro series ingestion (Blueprint §2.5): India VIX, USD-INR, Brent crude. |
 | [schemas.py](schemas.py) | Point-in-time data contract (Blueprint §3.2). |
 | [store.py](store.py) | Point-in-time feature store (Blueprint §3.2, §5.1): as_of / latest_as_of / assert_no_lookahead. |

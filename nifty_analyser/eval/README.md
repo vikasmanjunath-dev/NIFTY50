@@ -8,6 +8,7 @@ Metrics, costs and statistical checks.
 | [calibrate_impact.py](calibrate_impact.py) | Calibrate ``ImpactCostModel`` from real execution records (the one input this project cannot fabricate). |
 | [costs.py](costs.py) | Cost-aware backtest (Blueprint §3.9): turnover-proportional blended cost+slippage with a 1x/2x/5x stress table. |
 | [dataset.py](dataset.py) | Fast labelled point-in-time dataset: join labels onto the serving feature store (already membership-filtered, unlabelled) instead of rebuilding ~100 features from bars -- seconds instead of ~10 minutes. |
+| [intraday_stats.py](intraday_stats.py) | Research harness for every intraday rule (T-166, R-20, KR8.4). |
 | [longshort.py](longshort.py) | Market-neutral cross-sectional long/short test (the quantity a daily cross-sectional IC suggests): on each rebalance date go long the top-q and short the bottom-q names by score (each leg 50% of capital), hold ``hold`` days, charge the impact-cost model on every weight change. |
 | [metrics.py](metrics.py) | Evaluation metrics (Blueprint §3.1): accuracy, balanced accuracy, log loss, Brier, ROC-AUC, and the Spearman Information Coefficient (implemented on ranks -- no scipy.stats dependency). |
 | [spread_estimators.py](spread_estimators.py) | Bid-ask spread estimated from public daily OHLC (Corwin & Schultz 2012; Abdi & Ranaldo 2017) - the only spread evidence available without tick data. |

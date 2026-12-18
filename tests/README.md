@@ -39,7 +39,9 @@
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
+| [test_intraday_bars.py](test_intraday_bars.py) | 6 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
+| [test_intraday_stats.py](test_intraday_stats.py) | 5 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
