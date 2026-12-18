@@ -92,3 +92,9 @@ def test_the_coverage_line_names_the_real_rule_for_leaving_stocks_out():
     page = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "market500.js").read_text()
     rule = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "data" / "universe500.py").read_text()
     assert "750 most traded" in page and "top: int = 750" in rule and "window: int = 126" in rule   # ~six months of sessions
+
+
+def test_stale_data_is_flagged_and_a_half_written_forecast_file_does_not_break_the_page(client, tmp_path):
+    assert client.get("/api/m500/day").json()["age_days"] > 3          # the fixture's last day is long past
+    (tmp_path / "m500_forecast.json").write_text("{not json")
+    assert client.get("/api/m500/stock/AAA").status_code == 200

@@ -37,10 +37,11 @@ def fetch(date: pd.Timestamp):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2020-01-01")
+    ap.add_argument("--again", action="store_true", help="ask for dates already held too (after a parser change); stored rows are replaced, never duplicated")
     args = ap.parse_args()
     now = pd.Timestamp.now(tz="Asia/Kolkata")
     last = (now - pd.Timedelta(hours=21)).tz_localize(None).normalize()   # a day's file is used only once published
-    have = done_dates(STORE)
+    have = set() if args.again else done_dates(STORE)
     todo = [d for d in pd.date_range(args.start, last) if d.strftime("%Y-%m-%d") not in have]
     print(f"{len(todo)} dates to request")
     none_path, failed, added = STORE / "no_session.json", [], 0

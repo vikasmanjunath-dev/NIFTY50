@@ -32,7 +32,10 @@ class Market500:
 
     def _forecast(self) -> dict:
         path = self.processed / "m500_forecast.json"
-        return json.loads(path.read_text()) if path.exists() else {}
+        try:
+            return json.loads(path.read_text()) if path.exists() else {}
+        except (json.JSONDecodeError, UnicodeDecodeError):   # caught mid-write: the page then simply has no forecast
+            return {}
 
     @staticmethod
     def _row(r) -> dict:
@@ -58,7 +61,8 @@ class Market500:
             row["board_meeting"] = r.symbol in meetings
             row["filings"] = filings.get(r.symbol, [])[:4]
             rows.append(row)
-        return {"date": str(last.date()), "counted": len(today), "tracked": int((d.event_time == last).sum()), "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
+        age = (pd.Timestamp.now(tz="Asia/Kolkata").normalize() - last.normalize()).days
+        return {"date": str(last.date()), "age_days": age, "counted": len(today), "tracked": int((d.event_time == last).sum()), "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
                 "history": json.loads(breadth[breadth.segment.notna()].assign(date=lambda f: f.event_time.dt.strftime("%Y-%m-%d"))
                                       [["date", "segment", "up", "down", "stocks", "median_ret", "dispersion"]].to_json(orient="records")),
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,

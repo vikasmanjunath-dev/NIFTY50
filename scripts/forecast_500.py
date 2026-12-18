@@ -54,6 +54,8 @@ def main() -> int:
     last = next((pd.Timestamp(d) for d in reversed(days) if df[df.event_time == d].instrument_id.isin(members.index).sum() >= COVERAGE * len(members)), None)
     if last is None:
         sys.exit("no recent date has bars for enough index stocks")
+    if (pd.Timestamp.now(tz="Asia/Kolkata").normalize() - last.normalize()).days > 4:
+        sys.exit(f"latest complete day is {last.date()}: the price data is stale, nothing recorded")
     live = df[(df.event_time == last) & df.instrument_id.isin(members.index) & df.med_rv.notna() & df.har_66.notna()].copy()
     live, _ = add_event_features(live, men, HORIZON)
     live["ev_market_results_share"] = live.available_time.map(share)

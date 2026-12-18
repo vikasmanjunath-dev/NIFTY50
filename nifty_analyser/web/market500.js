@@ -57,7 +57,8 @@ export async function markets() {
   if (d.error) return [back(), ...header("Nifty 500", "Every stock in the index"), card(d.error)];
   const tiles = d.segments.map((s) => stat(`${LABEL[s.segment]} caps`, `${s.down} fell · ${s.up} rose`,
     `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low`));
-  return [back(), ...header("Nifty 500", `What happened on ${d.date}`), h("div", { class: "grid" }, tiles),
+  return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
+    h("div", { class: "grid" }, tiles),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked. The other ${d.tracked - d.counted} trade too thinly (outside the 750 most traded stocks over the past six months) and are left out of these figures.`) : "",
     h("h2", {}, "Biggest rises"), h("div", { class: "list" }, d.gainers.map(row)),
     h("h2", {}, "Biggest falls"), h("div", { class: "list" }, d.losers.map(row)),

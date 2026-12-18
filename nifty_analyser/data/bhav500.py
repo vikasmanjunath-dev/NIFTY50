@@ -11,7 +11,7 @@ import pandas as pd
 
 from nifty_analyser.data.timestamps import to_ist
 
-SERIES = ("EQ", "BE", "BZ")   # normal and trade-to-trade; small caps move between them, so all three are needed
+SERIES = ("EQ", "BE", "BZ", "RR", "IV")   # normal, trade-to-trade (small caps move between them), and REITs / InvITs that sit in the index
 REPORT_HOUR_IST = 21
 _COLUMNS = {"PREV_CLOSE": "prev_close", "OPEN_PRICE": "open", "HIGH_PRICE": "high", "LOW_PRICE": "low", "CLOSE_PRICE": "close",
             "AVG_PRICE": "vwap", "TTL_TRD_QNTY": "volume", "TURNOVER_LACS": "turnover_lacs", "NO_OF_TRADES": "trades",

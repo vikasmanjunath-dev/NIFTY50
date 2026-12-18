@@ -24,17 +24,26 @@ def main() -> int:
     split = sorted(set(acted.symbol) & set(names))
     picked = list(rng.choice(split, min(40, len(split)), replace=False))
     picked += list(rng.choice([n for n in names if n not in picked], STOCKS - len(picked), replace=False))
-    rows, skipped = [], []
+    rows, skipped, skipped_unaligned = [], [], 0
     for symbol in picked:
         theirs = yf.Ticker(f"{symbol}.NS").history(start="2020-01-01", auto_adjust=False)
         if len(theirs) < 2:
             skipped.append(symbol)
             continue
+        theirs = theirs[theirs.Volume > 0]   # a bar with no volume is a carried-forward price, not a trade
         ret = theirs.Close.pct_change()
         ret.index = ret.index.tz_localize(None).normalize()
+        gap_ok = pd.Series(theirs.index.tz_localize(None).normalize(), index=ret.index)   # their previous bar's date
+        gap_ok = gap_ok.shift(1)
         ours = bars[bars.symbol == symbol].dropna(subset=["ret"]).copy()
         ours["date"] = ours.event_time.dt.tz_localize(None).dt.normalize()
         ours = ours[ours.date.isin(ret.dropna().index)]
+        # compare only where both sides' return spans the same two sessions (a missing bar on their side widens their return)
+        prev_ours = bars[bars.symbol == symbol].sort_values("event_time").assign(d=lambda f: f.event_time.dt.tz_localize(None).dt.normalize())
+        prev_ours = pd.Series(prev_ours.d.shift(1).to_numpy(), index=prev_ours.d.to_numpy())
+        aligned = [bool(gap_ok.get(d) == prev_ours.get(d)) for d in ours.date]
+        skipped_unaligned += int((~np.array(aligned, dtype=bool)).sum())
+        ours = ours[aligned]
         take = ours.iloc[rng.choice(len(ours), min(DAYS, len(ours)), replace=False)] if len(ours) else ours
         action_days = ours[ours.date.isin(acted[acted.symbol == symbol].ex_date)]   # the days adjustment can get wrong
         for r in pd.concat([take, action_days]).drop_duplicates("date").itertuples():
@@ -42,7 +51,7 @@ def main() -> int:
                          "action_day": bool(r.date in set(action_days.date)), "suspect": bool(r.suspect)})
     frame = pd.DataFrame(rows)
     agree = (frame.ours - frame.theirs).abs() <= TOLERANCE
-    report = {"stock_days": len(frame), "stocks": int(frame.symbol.nunique()), "skipped": skipped,
+    report = {"stock_days": len(frame), "stocks": int(frame.symbol.nunique()), "skipped": skipped, "excluded_unaligned_days": skipped_unaligned,
               "agree": round(float(agree.mean()), 4), "action_days": int(frame.action_day.sum()),
               "action_days_agree": round(float(agree[frame.action_day].mean()), 4) if frame.action_day.any() else None,
               "target": 0.99, "passes": bool(agree.mean() >= 0.99),
