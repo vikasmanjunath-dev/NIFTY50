@@ -33,6 +33,12 @@ def test_the_daily_refresh_runs_the_500_steps_after_the_nifty_50_forecast():
     assert text.index('run("forecast_volatility.py")') < text.index("forecast_500.py") and "timeout=limit" in text
 
 
+def test_the_daily_refresh_collects_all_three_minute_intervals_last():
+    text = (ROOT / "scripts" / "daily_refresh.py").read_text()
+    assert text.index("forecast_500.py") < text.index("fetch_intraday_yahoo.py")
+    assert all(f'"--interval", "{iv}"' in text for iv in ("1m", "5m", "15m"))
+
+
 def test_a_500_ledger_entry_is_graded_from_bars_in_the_500_schema(tmp_path):
     import numpy as np
     import pandas as pd

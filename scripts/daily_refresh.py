@@ -97,7 +97,10 @@ def main():
     # the 500-stock track runs after the Nifty 50 forecast and its ledger backup are safe; each step has its own time limit, and one failing never stops the next
     for script, args, limit in (("backfill_bhav500.py", ["--start", str((datetime.now() - timedelta(days=14)).date())], 1200), ("fetch_index_lists.py", [], 300),
                                 ("build_bars500.py", [], 900), ("backfill_meetings500.py", ["--members"], 900), ("refresh_filings500.py", [], 600), ("build_m500.py", [], 600),
-                                ("forecast_500.py", [], 1500)):
+                                ("forecast_500.py", [], 1500),
+                                # minute bars from Yahoo (no 3-minute interval exists; 1m keeps only 7 sessions, so a missed day is the one that cannot be refilled)
+                                ("fetch_intraday_yahoo.py", ["--interval", "1m", "--period", "7d"], 600), ("fetch_intraday_yahoo.py", ["--interval", "5m", "--period", "60d"], 600),
+                                ("fetch_intraday_yahoo.py", ["--interval", "15m", "--period", "60d"], 600)):
         try:
             run(script, *args, timeout=limit)
         except subprocess.CalledProcessError as exc:
