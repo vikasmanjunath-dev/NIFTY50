@@ -757,7 +757,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-180 | M15 | Hash-chained intraday ledger for volume and range projections, graded at the close | build | P1 | 6 | ⬜ | T-172 T-173 | chain verifies; grading test | KR8.2 KR8.3 |
 | T-181 | M15 | Live feed adapter behind one interface (poll or stream), stale flags, local only | build | P0 | 8 | ⬜ | T-160 T-163 | simulated feed test; bar-to-snapshot p95 ≤ 10 s | KR8.6 R-19 |
 | T-182 | M15 | Read-only API `/api/i500/*` and contract tests | build | P1 | 6 | ⬜ | T-179 | schema tests; 4xx on bad input | KR8.6 |
-| T-183 | M16 | Pattern detectors (20 single-, two- and three-bar plus inside/outside, NR4/NR7), ATR-normalised, definitions in `docs/PATTERNS.md` | build | P0 | 8 | 🟦 | T-162 | each has a positive and a negative hand-built fixture | KR8.4 |
+| T-183 | M16 | Pattern detectors (20 single-, two- and three-bar plus inside/outside, NR4/NR7), ATR-normalised, definitions in `docs/PATTERNS.md` | build | P0 | 8 | ✅ | T-162 | each has a positive and a negative hand-built fixture | KR8.4 |
 | T-184 | M16 | Pattern evidence grid: pattern × timeframe × time bucket × segment under the rule; FDR 5%, holdout, net of cost | research | P0 | 8 | ⬜ | T-167 T-183 T-170 | `reports/pattern_evidence.json`; every cell has n, interval, class | KR8.4 |
 | T-185 | M16 | Context filters in the grid: volume z, side of VWAP, trend state, at day high or low | research | P1 | 6 | ⬜ | T-184 | second grid report; same rule | KR8.4 |
 | T-186 | M16 | Trend state and 3m/5m/15m/daily alignment score; forward range and persistence study | build | P1 | 8 | ⬜ | T-162 T-170 | fixtures; study report | KR8.4 |
