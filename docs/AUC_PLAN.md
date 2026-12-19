@@ -186,3 +186,7 @@ Yahoo 5m/15m store (about 60 sessions, ~500 names) plus daily bars from earlier 
 | 15m state unchanged 6 bars later | Higher when aligned (+9 to +19 points, intervals above 0), but partly by definition: aligned needs a non-zero 15m state, mixed includes zero states. Not read as information. |
 
 Nothing is shown as a signal. 3-minute bars left out (7 sessions of 1-minute data). Re-run when the archive holds a year (K-8 applies to rules, not this context feature).
+
+## Duplicate alignment run, discarded (T-186, 2026-12-20)
+
+A second session ran the same question on the same store with a different outcome: at 11:00, alignment of 5m, 15m and daily states (score ±1) against the rest-of-day range as log(range / the stock's earlier median), 29,231 stock-days, 497 stocks, 59 sessions. Aligned mornings had a **narrower** rest-of-day range (−0.047, day-block interval −0.085 to −0.010; not aligned +0.011, −0.028 to +0.056; permutation p 0.004, one test, no FDR). Same-sign share of the rest-of-day return was 0.480 (Wilson 0.468 to 0.492) against an up-day base rate of 0.455. This does not match `reports/intraday_trend.json` (no evidence in bps by time bucket); the two differ in normalisation and buckets, and a narrower range after a trending morning is the usual decay of morning volatility, not a finding. The script and report were removed so `scripts/run_trend_study.py` stays the single source; the result is kept here because a failed or contradicting run is still a run.
