@@ -17,6 +17,7 @@ Ingestion and the point-in-time data layer.
 | [insurance_fundamentals.py](insurance_fundamentals.py) | Insurance-sector fundamentals via PDF table extraction (SBILIFE, HDFCLIFE). |
 | [intraday_bars.py](intraday_bars.py) | Session calendar and bar schema for intraday equity bars (T-161, KR8.1, R-21). |
 | [intraday_quality.py](intraday_quality.py) | Data-quality checks for intraday bars (T-164, KR8.1, R-25). |
+| [intraday_storage.py](intraday_storage.py) | Storage plan for intraday bars (T-165, A-11, R-22): monthly Parquet files per interval, 1-minute kept 90 days, 5- and 15-minute 3 years. `size_report` measures what is stored and projects the full-retention size; `plan` lists what retention would trim and never changes a file; `apply` (run only with an explicit flag in the script) rewrites a month without its expired rows, or removes a file that has none left. |
 | [intraday_tags.py](intraday_tags.py) | Segment and liquidity tags for intraday names (T-169, KR8.1). |
 | [macro.py](macro.py) | Macro series ingestion (Blueprint §2.5): India VIX, USD-INR, Brent crude. |
 | [schemas.py](schemas.py) | Point-in-time data contract (Blueprint §3.2). |

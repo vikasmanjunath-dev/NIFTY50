@@ -38,6 +38,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [intraday_closing_gap.json](intraday_closing_gap.json) | - |
 | [intraday_direction.json](intraday_direction.json) | run_intraday_direction.py |
 | [intraday_quality.json](intraday_quality.json) | check_intraday_quality.py |
+| [intraday_storage.json](intraday_storage.json) | check_intraday_storage.py |
 | [judged_cache.json](judged_cache.json) | run_judged_eval.py |
 | [judged_eval.json](judged_eval.json) | run_judged_eval.py |
 | [label_study.json](label_study.json) | run_label_study.py |

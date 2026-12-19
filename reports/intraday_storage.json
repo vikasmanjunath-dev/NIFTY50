@@ -1,0 +1,30 @@
+{
+ "1m": {
+  "files": 1,
+  "bytes": 19598001,
+  "sessions": 8,
+  "bytes_per_session": 2449750,
+  "keep_days": 90,
+  "projected_bytes": 151011994
+ },
+ "5m": {
+  "files": 4,
+  "bytes": 35458006,
+  "sessions": 61,
+  "bytes_per_session": 581279,
+  "keep_days": 1095,
+  "projected_bytes": 435959090
+ },
+ "15m": {
+  "files": 4,
+  "bytes": 15080156,
+  "sessions": 61,
+  "bytes_per_session": 247216,
+  "keep_days": 1095,
+  "projected_bytes": 185411754
+ },
+ "projected_total_bytes": 772382838,
+ "budget_bytes": 1288490188,
+ "within_budget": true,
+ "retention_would": []
+}
