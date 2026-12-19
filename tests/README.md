@@ -40,6 +40,7 @@
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_bars.py](test_intraday_bars.py) | 10 |
+| [test_intraday_costs.py](test_intraday_costs.py) | 8 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
 | [test_intraday_quality.py](test_intraday_quality.py) | 11 |
 | [test_intraday_stats.py](test_intraday_stats.py) | 5 |

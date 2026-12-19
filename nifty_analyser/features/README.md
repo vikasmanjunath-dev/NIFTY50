@@ -13,6 +13,7 @@ Feature families; each uses only what was known at the time.
 | [events.py](events.py) | RAG -> ML fusion: late fusion of document-derived event features (Blueprint §4.8). |
 | [fii_dii_features.py](fii_dii_features.py) | FII/DII flow features, scale-free: net flow (and its 5/20-day sums) in units of the series' own typical daily size (trailing 60-day mean absolute flow). |
 | [fundamentals.py](fundamentals.py) | Fundamental feature engineering (Blueprint §2.4). |
+| [intraday_costs.py](intraday_costs.py) | Intraday equity cost model (T-168, A-14, R-23). |
 | [macro_features.py](macro_features.py) | Macro features (Blueprint §2.5), scale-free only: 1/5/20-day log returns, log deviation from the 252-day mean (the level, detrended), and the 252-day rolling percentile. |
 | [price_volume.py](price_volume.py) | Price/volume features (Blueprint §2.2): every value at row t uses data up to and including t only. |
 | [regime.py](regime.py) | Rule-based market regime (Blueprint §3.8, the blueprint's own "acceptable design (a)"). |

@@ -184,7 +184,7 @@ flowchart LR
 | R-25 | split, bonus or circuit days create false bars | 3×3=9 | daily factors applied to intraday, frozen-bar flag | quality report flags |
 | A-12 | the chosen source returns ≥ 2 years of 5-minute bars for 500 names | | | **false for Yahoo (60 sessions)**; open for a broker API |
 | A-13 | the owner can open an API-enabled broker account for depth (optional) | | | T-160 |
-| A-14 | charge rates are copied from current official schedules | | | T-168 cites source and date |
+| A-14 | charge rates are copied from current official schedules | | | T-168 done: rates copied from the Zerodha charges page (a broker copy, no effective date) and dated 2026-12-20; replace with the NSE, SEBI and income-tax circulars when read |
 | A-15 | agent sessions deliver ~22 h a week; owner time ≤ 12 h in 13 weeks | | | weekly tracker hours |
 | A-16 | 5-minute polling latency is acceptable for planning, not scalping | | | user feedback after T-203 |
 | A-17 | NSE monthly derivatives expiry weekday is read from the exchange calendar, not assumed | | | T-161 calendar |
