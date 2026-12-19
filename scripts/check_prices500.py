@@ -2,6 +2,7 @@
 (T-131, KR6.3, K-6). Writes reports/price_check500.json."""
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,20 @@ from nifty_analyser.data.universe500 import members
 STOCKS, DAYS, TOLERANCE = 100, 20, 0.005
 
 
+def fetch(symbol: str, tries: int = 4) -> pd.DataFrame:
+    """Yahoo rate-limits bursts; wait and ask again so a skip means the symbol has no data, not that we asked too fast."""
+    theirs = pd.DataFrame()
+    for attempt in range(tries):
+        try:
+            theirs = yf.Ticker(f"{symbol}.NS").history(start="2020-01-01", auto_adjust=False)
+        except Exception:
+            theirs = pd.DataFrame()
+        if len(theirs) >= 2:
+            break
+        time.sleep(3 * (attempt + 1))
+    return theirs
+
+
 def main() -> int:
     rng = np.random.default_rng(500)
     bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "event_time", "ret", "suspect"])
@@ -26,7 +41,7 @@ def main() -> int:
     picked += list(rng.choice([n for n in names if n not in picked], STOCKS - len(picked), replace=False))
     rows, skipped, skipped_unaligned = [], [], 0
     for symbol in picked:
-        theirs = yf.Ticker(f"{symbol}.NS").history(start="2020-01-01", auto_adjust=False)
+        theirs = fetch(symbol)
         if len(theirs) < 2:
             skipped.append(symbol)
             continue
