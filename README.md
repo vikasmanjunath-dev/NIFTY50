@@ -743,6 +743,13 @@ looked good by chance.
 
 ---
 
+## Nifty 500 track (M10–M13, 2026-12)
+Local app only (the public site stays Nifty 50, D-010). Universe: Nifty 100 + Midcap 150 + Smallcap 250 (500 members, 1,523 stocks with history).
+- **Data:** NSE daily files from 2020 (`scripts/backfill_bhav500.py`, 3.66 M rows, 112 MB), adjusted for splits and bonuses from NSE's corporate-action list because NSE does not restate prior closes (`data/adjust.py`). Move days with no priced action (demerger, rights) or a one-day reversing spike are quarantined; other large moves are kept and flagged. Coverage of current members: 500 of 500. Second-source price check: 2,057 of 2,057 stock-days and 58 of 58 action days agree (`scripts/check_prices500.py`).
+- **Model:** the frozen Nifty 50 5-day volatility model holds on unseen stocks, AUC 0.674 large, 0.662 mid, 0.657 small (`docs/UNSEEN_RULE.md`); announced board-meeting dates add 0.009 to 0.014; a QLIKE model sets the volatility level; adaptive 90% ranges cover 90.1 to 90.3% (`docs/M12_RULE.md`). Direction and ranking on mid and small caps found no evidence after costs (`docs/GATED_STUDY_RULE.md`), so none is shown.
+- **App:** `#/markets` (breadth, biggest moves, unusual moves with same-day filings, screener with CSV) and `#/m500/SYMBOL`. Forecasts go to their own ledger, `vol_ledger500.jsonl`. Daily refresh runs the 500 steps after the Nifty 50 forecast and backup.
+- **Open:** first graded 500 forecasts from about 2026-12-24; ten timed refresh runs; interim review T-011 (2027-01-31).
+
 ## Intraday track (planned, 2026-12-18)
 A three-month plan (M14–M17, T-159…T-204) for day traders on the Nifty 50, Midcap 150 and Nifty 500, built only from volume, candlestick patterns, 3/5/15-minute and daily bars, and time of day. Principle: **measured context, never a signal**: every stock-level number shows its sample size and interval, patterns are graded E0–E3 after false-discovery control, costs and a personal trade journal sit beside them (SEBI found 71% of individual intraday equity traders lost money in FY23). Nothing is built yet; the first gate is the data source (D-011). Full plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md); goals O8 and KR8.x in [goals.md](goals.md); design in [blueprint.md](blueprint.md) §16.
 
