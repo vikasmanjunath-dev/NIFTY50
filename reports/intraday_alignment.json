@@ -1,0 +1,30 @@
+{
+ "task": "T-186",
+ "observations": 29231,
+ "aligned": 6366,
+ "stocks": 497,
+ "sessions": 59,
+ "range_log_vs_typical": {
+  "aligned": [
+   -0.0472,
+   -0.085,
+   -0.0095
+  ],
+  "not_aligned": [
+   0.0114,
+   -0.0284,
+   0.056
+  ],
+  "p": 0.003992015968063872
+ },
+ "direction": {
+  "aligned_n": 6328,
+  "same_sign_share": 0.4799,
+  "wilson": [
+   0.4676,
+   0.4922
+  ],
+  "up_day_base_rate": 0.4552
+ },
+ "note": "state uses the same EMA rule as the live panel; direction agreement is partly by construction (trend persistence); store < 12 months so context only"
+}
