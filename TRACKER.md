@@ -752,7 +752,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-175 | M15 | Opening range and gap study: OR15/OR30 width, breakout, fakeout, retest, gap fill; after costs; FDR | research | P1 | 8 | ⬜ | T-167 T-168 T-170 | report with intervals; nulls kept | KR8.4 |
 | T-176 | M15 | VWAP toolkit: session and anchored VWAP, bands, Ornstein–Uhlenbeck half-life of close − VWAP by bucket | build | P1 | 6 | ✅ | T-170 | fixture; half-life study written up | KR8.4 |
 | T-177 | M15 | Volume spike and absorption flags; next-bar range-expansion statistics | research | P1 | 6 | ⬜ | T-171 | FDR table with n and interval for each row | KR8.4 |
-| T-178 | M15 | Look-ahead suite: recompute every feature on data cut at each bar; values must be identical | quality | P0 | 6 | ⬜ | T-171 T-173 | 100% of features pass; one planted leak is caught | KR8.5 R-21 |
+| T-178 | M15 | Look-ahead suite: recompute every feature on data cut at each bar; values must be identical | quality | P0 | 6 | 🟦 guard built; VWAP, bands, anchored VWAP, 20 candlestick detectors pass, 2 planted leaks caught; volume clock, range clock, spikes still to register | T-171 T-173 | 100% of features pass; one planted leak is caught | KR8.5 R-21 |
 | T-179 | M15 | Snapshot job: all states for 500 names after each 5-minute bar | build | P0 | 8 | ⬜ | T-171 T-173 | p95 ≤ 20 s over 20 timed runs (printed) | KR8.6 R-24 |
 | T-180 | M15 | Hash-chained intraday ledger for volume and range projections, graded at the close | build | P1 | 6 | ⬜ | T-172 T-173 | chain verifies; grading test | KR8.2 KR8.3 |
 | T-181 | M15 | Live feed adapter behind one interface (poll or stream), stale flags, local only | build | P0 | 8 | ⬜ | T-160 T-163 | simulated feed test; bar-to-snapshot p95 ≤ 10 s | KR8.6 R-19 |
