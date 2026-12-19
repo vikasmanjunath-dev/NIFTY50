@@ -50,3 +50,48 @@ def test_closing_complete_flags_days_with_a_missing_closing_slot():
     gap = five[five.event_time.dt.strftime("%H:%M") != "15:20"].assign(symbol="BBB")
     flags = ib.closing_complete(pd.concat([five, gap])).set_index("symbol").closing_complete
     assert bool(flags["AAA"]) is True and bool(flags["BBB"]) is False
+
+
+def _min_bars(symbol, day, start, n, price=100.0, volume=10):
+    t = pd.date_range(f"{day} {start}", periods=n, freq="min", tz="Asia/Kolkata")
+    return pd.DataFrame({"symbol": symbol, "event_time": t, "open": price, "high": price + 1, "low": price - 1, "close": price + 0.5, "volume": volume})
+
+
+def test_an_open_bar_never_appears():
+    from nifty_analyser.data.intraday_bars import aggregate
+    bars = _min_bars("AAA", "2026-12-14", "09:15", 12)            # 09:15 to 09:26
+    now = pd.Timestamp("2026-12-14 09:26:30", tz="Asia/Kolkata")  # the 09:25 five-minute bar is still open
+    out = aggregate(bars, "5m", now=now)
+    assert [t.strftime("%H:%M") for t in out.event_time] == ["09:15", "09:20"]
+    out3 = aggregate(bars, "3m", now=now)   # the 09:24 bar ends 09:27, after now, so it is open
+    assert [t.strftime("%H:%M") for t in out3.event_time] == ["09:15", "09:18", "09:21"]
+
+
+def test_aggregate_values_match_a_hand_calculation():
+    from nifty_analyser.data.intraday_bars import aggregate
+    t = pd.date_range("2026-12-14 09:15", periods=5, freq="min", tz="Asia/Kolkata")
+    bars = pd.DataFrame({"symbol": "AAA", "event_time": t, "open": [10, 11, 12, 11, 13], "high": [11, 12, 14, 12, 15],
+                         "low": [9, 10, 11, 10, 12], "close": [11, 12, 11, 13, 14], "volume": [1, 2, 3, 4, 5]})
+    row = aggregate(bars, "5m").iloc[0]
+    assert (row.open, row.high, row.low, row.close, row.volume) == (10, 15, 9, 14, 15)
+
+
+def test_split_adjustment_scales_earlier_days_only_and_keeps_traded_value():
+    from nifty_analyser.data.intraday_bars import aggregate
+    before = _min_bars("AAA", "2026-12-10", "09:15", 5, price=200.0, volume=10)
+    after = _min_bars("AAA", "2026-12-14", "09:15", 5, price=100.0, volume=20)
+    other = _min_bars("BBB", "2026-12-10", "09:15", 5, price=50.0, volume=7)
+    table = pd.DataFrame({"symbol": ["AAA"], "ex_date": [pd.Timestamp("2026-12-14")], "factor": [0.5]})   # 1:2 split
+    out = aggregate(pd.concat([before, after, other]), "5m", table=table)
+    a = out[out.symbol == "AAA"].sort_values("event_time")
+    assert list(a.open) == [100.0, 100.0] and list(a.volume) == [100.0, 100.0]   # 200*0.5, 50/0.5 ; the ex-date bar is untouched
+    assert out[out.symbol == "BBB"].iloc[0].open == 50.0
+    assert a.iloc[0].close * a.iloc[0].volume == 200.5 * 50   # value traded before the split is unchanged
+
+
+def test_two_later_actions_multiply():
+    from nifty_analyser.data.intraday_bars import adjust_for_actions
+    bars = _min_bars("AAA", "2026-12-01", "09:15", 1, price=400.0, volume=10)
+    table = pd.DataFrame({"symbol": ["AAA", "AAA"], "ex_date": pd.to_datetime(["2026-12-05", "2026-12-09"]), "factor": [0.5, 0.5]})
+    out = adjust_for_actions(bars, table)
+    assert out.open.iloc[0] == 100.0 and out.volume.iloc[0] == 40.0

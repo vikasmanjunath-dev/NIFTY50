@@ -82,3 +82,37 @@ def closing_complete(bars5: pd.DataFrame) -> pd.DataFrame:
     out = (x == len(CLOSING)).rename("closing_complete").reset_index()
     every = bars5.assign(day=t.dt.strftime("%Y-%m-%d"))[["symbol", "day"]].drop_duplicates()
     return every.merge(out, how="left", on=["symbol", "day"]).fillna({"closing_complete": False}).astype({"closing_complete": bool})
+
+
+def complete_only(bars: pd.DataFrame, interval: str, now) -> pd.DataFrame:
+    """Drop bars still open at `now` (T-162, R-25): a bar stamped at its start is complete only once start + length <= now.
+    `now` must be timezone-aware. Nothing downstream may see a half-formed bar, so every live reader goes through this."""
+    end = pd.to_datetime(bars.event_time).dt.tz_convert(IST) + pd.Timedelta(minutes=INTERVALS[interval])
+    return bars[end <= pd.Timestamp(now).tz_convert(IST)].reset_index(drop=True)
+
+
+def adjust_for_actions(bars: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+    """Express history in today's share terms using the M10 factor table (symbol, ex_date, factor; `adjust.factors`).
+    A bar dated before an ex-date has its prices multiplied by that action's factor and its volume divided by it, so the
+    traded value stays the same. Several actions after a bar multiply. The bar on the ex-date itself is already post-action."""
+    out = bars.copy()
+    day = pd.to_datetime(out.event_time).dt.tz_convert(IST).dt.tz_localize(None).dt.normalize()
+    mult = pd.Series(1.0, index=out.index)
+    for symbol, rows in table.groupby("symbol"):
+        mine = out.symbol == symbol
+        if not mine.any():
+            continue
+        for ex_date, value in zip(pd.to_datetime(rows.ex_date), rows.factor):
+            mult[mine & (day < ex_date)] *= value
+    for col in ("open", "high", "low", "close"):
+        out[col] = out[col] * mult
+    out["volume"] = out["volume"] / mult
+    return out
+
+
+def aggregate(bars1m: pd.DataFrame, interval: str, now=None, table: pd.DataFrame | None = None) -> pd.DataFrame:
+    """1m -> `interval` (T-162): adjust first when a factor table is given, then resample, then keep only completed bars when
+    `now` is given. Adjusting the 1m bars first means every interval sees the same corrected prices."""
+    x = adjust_for_actions(bars1m, table) if table is not None and len(table) else bars1m
+    out = resample(x, interval) if interval != "1m" else x[COLS].copy()
+    return complete_only(out, interval, now) if now is not None else out
