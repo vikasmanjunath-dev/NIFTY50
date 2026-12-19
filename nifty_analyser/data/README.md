@@ -17,6 +17,7 @@ Ingestion and the point-in-time data layer.
 | [insurance_fundamentals.py](insurance_fundamentals.py) | Insurance-sector fundamentals via PDF table extraction (SBILIFE, HDFCLIFE). |
 | [intraday_bars.py](intraday_bars.py) | Session calendar and bar schema for intraday equity bars (T-161, KR8.1, R-21). |
 | [intraday_quality.py](intraday_quality.py) | Data-quality checks for intraday bars (T-164, KR8.1, R-25). |
+| [intraday_tags.py](intraday_tags.py) | Segment and liquidity tags for intraday names (T-169, KR8.1). |
 | [macro.py](macro.py) | Macro series ingestion (Blueprint §2.5): India VIX, USD-INR, Brent crude. |
 | [schemas.py](schemas.py) | Point-in-time data contract (Blueprint §3.2). |
 | [store.py](store.py) | Point-in-time feature store (Blueprint §3.2, §5.1): as_of / latest_as_of / assert_no_lookahead. |
