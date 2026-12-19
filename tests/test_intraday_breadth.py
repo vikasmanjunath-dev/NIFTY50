@@ -20,3 +20,12 @@ def test_manual_count_on_one_snapshot():
 def test_missing_columns_are_rejected():
     with pytest.raises(ValueError):
         br.breadth(_snap().drop(columns=["vwap"]))
+
+
+def test_two_more_hand_counted_snapshots():
+    a = pd.DataFrame([("A", "large", 101, 100, 100, 101, 100, 101, 100.5)], columns=br.NEED)   # one name up 1%, above VWAP, at its day high
+    r = br.breadth(a)["all"]
+    assert (r["advancers"], r["above_vwap_share"], r["new_day_highs"], r["new_day_lows"], r["dispersion_pct"]) == (1, 1.0, 1, 0, None)
+    b = pd.DataFrame([("A", "mid", 99, 100, 100, 101, 99, 100, 99), ("B", "mid", 99, 100, 100, 101, 98, 100, 98)], columns=br.NEED)   # both down 1%
+    r = br.breadth(b)["all"]
+    assert (r["decliners"], r["advancers"], r["above_vwap_share"], r["new_day_lows"], r["dispersion_pct"]) == (2, 0, 0.0, 2, 0.0)
