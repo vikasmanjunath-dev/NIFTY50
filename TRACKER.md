@@ -750,7 +750,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-173 | M15 | Range clock study: remaining high–low range quantiles (10/50/90) at 10:30, 11:30, 13:00; quantile boosting + conformal vs time-profile × ATR and EWMA | research | P0 | 8 | ⬜ | T-167 T-170 | `reports/intraday_range.json`: pinball loss and coverage per segment | KR8.3 |
 | T-174 | M15 | Day-type classifier from the first 30 minutes (trend, range, reversal) and intraday HAR-RV candidate | research | P1 | 8 | ⬜ | T-173 | Brier score and AUC against base rate; result recorded either way | KR8.3 R-20 |
 | T-175 | M15 | Opening range and gap study: OR15/OR30 width, breakout, fakeout, retest, gap fill; after costs; FDR | research | P1 | 8 | ⬜ | T-167 T-168 T-170 | report with intervals; nulls kept | KR8.4 |
-| T-176 | M15 | VWAP toolkit: session and anchored VWAP, bands, Ornstein–Uhlenbeck half-life of close − VWAP by bucket | build | P1 | 6 | ⬜ | T-170 | fixture; half-life study written up | KR8.4 |
+| T-176 | M15 | VWAP toolkit: session and anchored VWAP, bands, Ornstein–Uhlenbeck half-life of close − VWAP by bucket | build | P1 | 6 | ✅ | T-170 | fixture; half-life study written up | KR8.4 |
 | T-177 | M15 | Volume spike and absorption flags; next-bar range-expansion statistics | research | P1 | 6 | ⬜ | T-171 | FDR table with n and interval for each row | KR8.4 |
 | T-178 | M15 | Look-ahead suite: recompute every feature on data cut at each bar; values must be identical | quality | P0 | 6 | ⬜ | T-171 T-173 | 100% of features pass; one planted leak is caught | KR8.5 R-21 |
 | T-179 | M15 | Snapshot job: all states for 500 names after each 5-minute bar | build | P0 | 8 | ⬜ | T-171 T-173 | p95 ≤ 20 s over 20 timed runs (printed) | KR8.6 R-24 |

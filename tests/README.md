@@ -48,6 +48,7 @@
 | [test_intraday_storage.py](test_intraday_storage.py) | 4 |
 | [test_intraday_tags.py](test_intraday_tags.py) | 3 |
 | [test_intraday_volume.py](test_intraday_volume.py) | 7 |
+| [test_intraday_vwap.py](test_intraday_vwap.py) | 8 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
