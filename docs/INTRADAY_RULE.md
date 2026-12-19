@@ -53,3 +53,20 @@ today; names delisted before 2026 are absent, so results describe survivors.
 
 ## 8. Reporting
 Every cell, null included, goes to `reports/pattern_evidence.json` with n, stocks, share of stock-days, interval and class. Counting rule: cells tested = cells published.
+
+## 9. T-184 pattern grid and T-187 direction gate: specifics (added 2026-12-20, before the first run of either; sections 1 to 8 unchanged)
+**Data actually available.** Only daily summaries of the 59-name minute set were saved (`scripts/backfill_intraday.py` writes nothing else), so no fit, confirm or holdout split exists locally.
+Both studies therefore run on the Yahoo 5m and 15m store (every session present at run time, ~500 names, daily bars for tags, ADV and volatility) as one window. By section 4 **no cell can pass E3**:
+the best class is E2. Re-run unchanged on the 59-name minute data (needs a new download, owner's decision) or once the archive holds 12 months, with sections 1 and 4 applied.
+**Grid (T-184).** 20 patterns of `docs/PATTERNS.md` × timeframe 5m and 15m (3m: 7 sessions of 1-minute data, left out and counted) × the five buckets of section 2 (by signal-bar start) × segment Nifty 50, Midcap 150, other
+(`data/intraday_tags.py`). A signal needs a 20-bar yardstick. Bars failing `data/intraday_quality` (bad OHLC, duplicates, frozen runs) are dropped and counted; a bar starting 15:15 to 15:25 is never a signal or an exit (source-limited, T-205).
+**Outcome.** Return from the signal bar's close to the close of the bar that starts three bars later (+15 minutes on 5m, +45 on 15m) in the same session; that bar must exist. Net = ±return − cost, long and short reported separately.
+**Cost per round trip** = statutory charges for a ₹1,00,000 order (`features/intraday_costs.charges`, table as of 2026-12-20) + the stock's Corwin–Schultz spread (per-session mean over the store) + 2 × impact (coef 0.5, 20-session daily volatility and median traded value). One constant per stock.
+**Test per eligible cell** (n ≥ 100 signals on ≥ 30 stocks; else E0, published). Excess = flagged return minus the mean of all bars in the same timeframe, bucket, segment and volatility tercile (yardstick ÷ close).
+Stage 1: day-clustered t-test of the excess, two-sided, screen p < 0.01. Stage 2: for screened cells the section 3 permutation (2,000 shuffles, seed 0); final p = that p, else 1 (a screen can only make the family more conservative).
+BH-FDR 5% over all eligible cells, one two-sided test per cell (long and short share the same gross excess). Class: E1 not significant · E2 significant. A 95% day-block bootstrap interval (1,000 resamples) of net return is published for both sides, with a flag when the favoured side's interval is above zero.
+**Direction gate (T-187).** Bullish = hammer, dragonfly_doji, bull_marubozu, bull_engulfing, bull_harami, piercing, morning_star, three_soldiers; bearish = shooting_star, bear_marubozu, bear_engulfing, bear_harami, dark_cloud, evening_star, three_crows
+(others carry no direction). Tests, on the same outcome: **D1** bars with exactly one direction among flagged patterns (5m and 15m); **D2** 5m bars with |alignment score| ≥ 0.75, direction = its sign; **D3** 5m bars where D1 and D2 agree.
+Metrics per test: AUC of the direction against the sign of the return (gross), and against the net-decisive sign (long wins net if return > cost, short if < −cost, other bars dropped), day-block bootstrap interval (1,000), and the net win rate of the signalled side. BH-FDR 5% over the four tests on the gross AUC.
+Verdict per section 6: nothing renders unless E3. On this store the verdict is fixed in advance as "no evidence, E3 unreachable"; numbers are published for the record and for the K-4 comparison (earlier AUC 0.51).
+**Look-ahead gate.** `eval/lookahead.check` must pass on `detect` (real store sample) before the grid runs; the alignment score is covered by its truncation test.
