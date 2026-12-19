@@ -1,0 +1,143 @@
+{
+ "rule": "docs/INTRADAY_RULE.md",
+ "store": "Yahoo 5m/15m, 61 sessions, 499 names",
+ "daily": "bars500, previous sessions only",
+ "timeframes": [
+  "5m",
+  "15m",
+  "daily"
+ ],
+ "note_persistence": "aligned needs a non-zero 15m state, mixed includes zero states, so the persistence rows partly reflect state definition, not information",
+ "note_3m": "3m only has 7 sessions of 1-minute bars: left out",
+ "cells_tested": 8,
+ "cells": [
+  {
+   "bucket": "09:15-10:00",
+   "outcome": "rest_bps",
+   "n_aligned": 120380,
+   "n_mixed": 147387,
+   "stocks": 497,
+   "mean_aligned": 245.5422970455037,
+   "mean_mixed": 240.33607400953062,
+   "diff": 5.206223035973068,
+   "diff_ci95": [
+    -0.27166650334659775,
+    11.070236065622995
+   ],
+   "p": 0.008991008991008992,
+   "class": "E1"
+  },
+  {
+   "bucket": "09:15-10:00",
+   "outcome": "same15",
+   "n_aligned": 120380,
+   "n_mixed": 147387,
+   "stocks": 497,
+   "mean_aligned": 0.899667718890181,
+   "mean_mixed": 0.7056999599693324,
+   "diff": 0.1939677589208486,
+   "diff_ci95": [
+    0.1708029068702304,
+    0.21798090865795247
+   ],
+   "p": 0.000999000999000999,
+   "class": "context: passes BH-FDR 5% and interval excludes 0 (store < 12 months, cannot reach E3)"
+  },
+  {
+   "bucket": "10:00-11:30",
+   "outcome": "rest_bps",
+   "n_aligned": 235201,
+   "n_mixed": 300215,
+   "stocks": 497,
+   "mean_aligned": 200.47782482231068,
+   "mean_mixed": 196.28371664790032,
+   "diff": 4.19410817441036,
+   "diff_ci95": [
+    -0.6527171803380759,
+    8.925631365718326
+   ],
+   "p": 0.007992007992007992,
+   "class": "E1"
+  },
+  {
+   "bucket": "10:00-11:30",
+   "outcome": "same15",
+   "n_aligned": 235201,
+   "n_mixed": 300215,
+   "stocks": 497,
+   "mean_aligned": 0.9209484653551643,
+   "mean_mixed": 0.8224672318171977,
+   "diff": 0.09848123353796656,
+   "diff_ci95": [
+    0.08648361985912395,
+    0.11073747118090471
+   ],
+   "p": 0.000999000999000999,
+   "class": "context: passes BH-FDR 5% and interval excludes 0 (store < 12 months, cannot reach E3)"
+  },
+  {
+   "bucket": "11:30-13:30",
+   "outcome": "rest_bps",
+   "n_aligned": 295311,
+   "n_mixed": 416962,
+   "stocks": 497,
+   "mean_aligned": 152.6607580722915,
+   "mean_mixed": 152.50405415635007,
+   "diff": 0.15670391594142075,
+   "diff_ci95": [
+    -4.071787413948579,
+    4.545260386531129
+   ],
+   "p": 0.9110889110889111,
+   "class": "E1"
+  },
+  {
+   "bucket": "11:30-13:30",
+   "outcome": "same15",
+   "n_aligned": 295311,
+   "n_mixed": 416962,
+   "stocks": 497,
+   "mean_aligned": 0.9112630413360829,
+   "mean_mixed": 0.8257107362301601,
+   "diff": 0.08555230510592282,
+   "diff_ci95": [
+    0.07526277132049941,
+    0.09667608042304597
+   ],
+   "p": 0.000999000999000999,
+   "class": "context: passes BH-FDR 5% and interval excludes 0 (store < 12 months, cannot reach E3)"
+  },
+  {
+   "bucket": "13:30-15:00",
+   "outcome": "rest_bps",
+   "n_aligned": 212646,
+   "n_mixed": 327695,
+   "stocks": 497,
+   "mean_aligned": 104.77459921960732,
+   "mean_mixed": 104.31967700546281,
+   "diff": 0.45492221414451706,
+   "diff_ci95": [
+    -2.286609813602271,
+    3.4863955713479684
+   ],
+   "p": 0.6523476523476524,
+   "class": "E1"
+  },
+  {
+   "bucket": "13:30-15:00",
+   "outcome": "same15",
+   "n_aligned": 205677,
+   "n_mixed": 317422,
+   "stocks": 497,
+   "mean_aligned": 0.8773367950718846,
+   "mean_mixed": 0.7883606051250386,
+   "diff": 0.08897618994684597,
+   "diff_ci95": [
+    0.07508791120642247,
+    0.10366192417991356
+   ],
+   "p": 0.000999000999000999,
+   "class": "context: passes BH-FDR 5% and interval excludes 0 (store < 12 months, cannot reach E3)"
+  }
+ ]
+}

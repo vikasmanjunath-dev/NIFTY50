@@ -13,10 +13,17 @@ Feature families; each uses only what was known at the time.
 | [events.py](events.py) | RAG -> ML fusion: late fusion of document-derived event features (Blueprint §4.8). |
 | [fii_dii_features.py](fii_dii_features.py) | FII/DII flow features, scale-free: net flow (and its 5/20-day sums) in units of the series' own typical daily size (trailing 60-day mean absolute flow). |
 | [fundamentals.py](fundamentals.py) | Fundamental feature engineering (Blueprint §2.4). |
+| [intraday_alignment.py](intraday_alignment.py) | Trend state per timeframe and the 3m/5m/15m/daily alignment score (T-186, KR8.3). |
+| [intraday_breadth.py](intraday_breadth.py) | Intraday breadth by segment for one 5-minute snapshot (T-189, KR8.3). |
 | [intraday_costs.py](intraday_costs.py) | Intraday equity cost model (T-168, A-14, R-23). |
 | [intraday_patterns.py](intraday_patterns.py) | Candlestick detectors (T-183, IF-09). |
+| [intraday_play.py](intraday_play.py) | Stocks in play, leaders and laggards with the market/sector split for one snapshot (T-188, KR8.3). |
+| [intraday_spikes.py](intraday_spikes.py) | Volume spike and absorption flags (T-177, KR8.2). |
+| [intraday_trend.py](intraday_trend.py) | Trend state per timeframe and a cross-timeframe alignment score (T-186, IF-13, IF-14). |
 | [intraday_volume.py](intraday_volume.py) | Intraday volume profile per stock and 5-minute slot (T-171, KR8.2, KR8.5): the usual volume in each slot and how much it varies. |
 | [intraday_vwap.py](intraday_vwap.py) | VWAP toolkit for intraday bars (T-176, KR8.4): session VWAP, anchored VWAP, volume-weighted bands and the mean-reversion half-life of close minus VWAP. |
+| [journal_pairs.py](journal_pairs.py) | Trade journal, step 1 (T-192): read a broker trade book and pair fills into intraday round trips. |
+| [journal_summary.py](journal_summary.py) | Trade journal, step 2 (T-192): what the paired round trips say about the trader, with intervals. |
 | [macro_features.py](macro_features.py) | Macro features (Blueprint §2.5), scale-free only: 1/5/20-day log returns, log deviation from the 252-day mean (the level, detrended), and the 252-day rolling percentile. |
 | [price_volume.py](price_volume.py) | Price/volume features (Blueprint §2.2): every value at row t uses data up to and including t only. |
 | [regime.py](regime.py) | Rule-based market regime (Blueprint §3.8, the blueprint's own "acceptable design (a)"). |

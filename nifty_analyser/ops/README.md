@@ -10,6 +10,8 @@ Serving, audit, kill switch, ledgers and web data.
 | [company.py](company.py) | Figures the pages show about a company and the market: quarterly results, delivery share, institution flows. |
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
+| [intraday_alerts.py](intraday_alerts.py) | Local alerts on descriptive triggers (T-191, R-18): no order links, no advice wording, desktop notification text only. |
+| [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
 | [overnight.py](overnight.py) | Pre-open direction signal for the Nifty from the US close (point-in-time: the US session closes ~02:00 IST, before the Indian open). |
@@ -23,3 +25,4 @@ Serving, audit, kill switch, ledgers and web data.
 | [temporal.py](temporal.py) | Temporal intent of a question. |
 | [vol_forecast.py](vol_forecast.py) | Live volatility forecasts and their forward (untainted) scorecard. |
 | [web.py](web.py) | Read-only JSON for the web app, plus the static files. |
+| [wording.py](wording.py) | Wording and number guard for intraday screens (T-198, R-18, D-013, KR8.6). |

@@ -175,3 +175,14 @@ Weekly top-tenth minus equal-weight group, gross / net of costs. Dev 2020-07 to 
 | small/reversal_20 | -0.19% / -0.83% | -0.16% / -0.80% | 0.53 |
 
 **Result: no evidence.** No test had a net interval above zero in both windows; four of four net-negative in confirm. Nothing is built or shown as a signal. Direction and ranking on mid and small caps stay closed until a new, separately pre-registered idea.
+
+## Trend alignment study (T-186, `reports/intraday_trend.json`, rule `docs/INTRADAY_RULE.md`; `scripts/run_trend_study.py`)
+
+Yahoo 5m/15m store (about 60 sessions, ~500 names) plus daily bars from earlier sessions. Aligned (5m, 15m, daily states agree, |score| ≥ 0.75) against mixed, by time bucket. The store is under 12 months, so nothing can pass E3; this is context only.
+
+| Outcome | Result |
+|---|---|
+| Rest-of-day range (bps), 4 buckets | **No evidence.** Aligned minus mixed +5.2, +4.2, +0.2, +0.5 bps; every day-block interval includes 0. The two morning cells had permutation p < 0.01 but their intervals reach below zero, so E1. |
+| 15m state unchanged 6 bars later | Higher when aligned (+9 to +19 points, intervals above 0), but partly by definition: aligned needs a non-zero 15m state, mixed includes zero states. Not read as information. |
+
+Nothing is shown as a signal. 3-minute bars left out (7 sessions of 1-minute data). Re-run when the archive holds a year (K-8 applies to rules, not this context feature).
