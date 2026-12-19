@@ -1,74 +1,32 @@
 {
  "5m": {
-  "names": 497,
-  "sessions": 60,
-  "first": "2026-09-21",
-  "last": "2026-12-17",
-  "rows": 2215244,
-  "bars_share_median": 0.9978,
-  "names_ge_995": 265,
-  "names_ge_98": 482,
-  "names_ge_95": 496,
-  "names_ge_995_excl_last15": 482,
-  "worst_slots": {
-   "15:20": 0.624,
-   "15:25": 0.888,
-   "15:15": 0.908,
-   "11:45": 0.982
-  },
-  "worst_names": {
-   "ICICILIFE": 0.625,
-   "HONAUT": 0.965,
-   "SHREECEM": 0.976,
-   "PAGEIND": 0.979
-  }
+  "rows": 2251052,
+  "bad_ohlc": 0,
+  "outside_session": 0,
+  "duplicates": 0,
+  "pairs_missing_bars": 12017,
+  "frozen_bars": 0,
+  "first": "2026-09-21 09:15:00+05:30",
+  "last": "2026-12-18 15:25:00+05:30",
+  "names": 499
  },
- "1m": {
-  "names": 497,
-  "sessions": 7,
-  "first": "2026-12-09",
-  "last": "2026-12-17",
-  "rows": 1275694,
-  "bars_share_median": 0.9996,
-  "names_ge_995": 330,
-  "names_ge_98": 389,
-  "names_ge_95": 423,
-  "names_ge_995_excl_last15": 327,
-  "worst_slots": {
-   "11:42": 0.958,
-   "11:45": 0.961,
-   "12:02": 0.961,
-   "12:13": 0.961
-  },
-  "worst_names": {
-   "HONAUT": 0.536,
-   "GALLANTT": 0.617,
-   "TBOTEK": 0.703,
-   "ABBOTINDIA": 0.717
-  }
+ "kr8_1": {
+  "sessions": 60,
+  "names": 499,
+  "names_at_floor": 484,
+  "names_at_floor_all_sessions": 463,
+  "names_listed_under_all_sessions": 21,
+  "floor": 0.995
  },
  "15m": {
-  "names": 497,
-  "sessions": 60,
-  "first": "2026-09-21",
-  "last": "2026-12-17",
-  "rows": 743617,
-  "bars_share_median": 0.9993,
-  "names_ge_995": 468,
-  "names_ge_98": 496,
-  "names_ge_95": 496,
-  "names_ge_995_excl_last15": 495,
-  "worst_slots": {
-   "15:15": 0.972,
-   "11:45": 0.983,
-   "12:45": 0.999,
-   "14:45": 0.999
-  },
-  "worst_names": {
-   "ICICILIFE": 0.633,
-   "HEGAM": 0.983,
-   "SHREECEM": 0.993,
-   "SOLARINDS": 0.993
-  }
+  "rows": 755912,
+  "bad_ohlc": 0,
+  "outside_session": 0,
+  "duplicates": 0,
+  "pairs_missing_bars": 1428,
+  "frozen_bars": 0,
+  "first": "2026-09-21 09:15:00+05:30",
+  "last": "2026-12-18 15:15:00+05:30",
+  "names": 499
  }
 }

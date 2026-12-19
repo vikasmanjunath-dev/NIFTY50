@@ -41,6 +41,7 @@
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_bars.py](test_intraday_bars.py) | 10 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
+| [test_intraday_quality.py](test_intraday_quality.py) | 11 |
 | [test_intraday_stats.py](test_intraday_stats.py) | 5 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_lint.py](test_lint.py) | 1 |
