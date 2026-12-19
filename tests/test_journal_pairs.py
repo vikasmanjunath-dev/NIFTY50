@@ -25,3 +25,17 @@ def test_fifo_pairs_partial_exits_shorts_and_leftovers():
 def test_bad_files_are_rejected_with_a_reason(bad):
     with pytest.raises(ValueError):
         jp.parse(bad)
+
+
+def test_hand_checked_totals_for_three_round_trips():
+    # ABC long 100@100 -> 60@101 + 40@99: gross +60 and -40; XYZ short 10@200 -> 198: gross +20. Charges are the dated table's, so net = gross - charges.
+    trips, _ = jp.pair(jp.parse(CSV))
+    assert round(trips.gross.sum(), 2) == 40.0 and len(trips) == 3
+    assert round(trips.net.sum(), 2) == round(40.0 - trips.charges.sum(), 2) and 0 < trips.charges.sum() < 40
+
+
+def test_the_journal_makes_no_network_call():
+    from pathlib import Path
+    for name in ("journal_pairs.py", "journal_summary.py"):
+        src = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "features" / name).read_text()
+        assert not any(w in src for w in ("requests", "urllib", "http.client", "socket", "yfinance", "httpx", "fetch("))
