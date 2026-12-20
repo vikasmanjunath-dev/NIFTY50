@@ -605,6 +605,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/system")(data.system)
     m500 = market500 or Market500()
     app.get("/api/m500/day")(m500.day)
+    app.get("/api/m500/brief")(m500.brief)
     app.get("/api/m500/stock/{symbol}")(m500.stock)
     app.get("/api/m500/screen")(m500.screen)
     app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))

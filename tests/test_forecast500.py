@@ -70,3 +70,8 @@ def test_the_adaptive_width_grows_after_misses_and_shrinks_after_hits_using_only
     assert miss_mult > 1.0 > hit_mult
     mults, _ = run.adaptive_path(frame(0.20), -1.6, 1.6)
     assert (mults[:6] == 1.0).all()     # nothing is known for the first week, so nothing has moved
+
+
+def test_corporate_actions_are_refreshed_before_prices_are_adjusted():
+    text = (Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py").read_text()
+    assert text.index("fetch_corporate_actions.py") < text.index("build_bars500.py")   # B-81: a missing split shows as a false 50% crash

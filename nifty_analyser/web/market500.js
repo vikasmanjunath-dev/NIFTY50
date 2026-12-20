@@ -53,13 +53,26 @@ function screener(day) {
   return [h("h2", {}, "Screener"), controls, count, out, pager];
 }
 
+const compact = (v) => (v == null ? "–" : v >= 1e7 ? `${(v / 1e7).toFixed(1)} cr` : v >= 1e5 ? `${(v / 1e5).toFixed(1)} lakh` : v.toFixed(0));
+function briefCard(b) {
+  if (!b || !b.in_play.length) return null;
+  const line = (r) => h("a", { class: "filing", style: "display:block;padding:10px 0", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
+    r.volume_z != null && r.volume_z >= 2 ? ` · volume ${r.volume_z.toFixed(1)} spreads above the day's usual` : "", h("br"),
+    h("span", { class: "dim" }, [r.usual_range ? `A usual day spans ${pct(r.usual_range.median)} (middle half ${pct(r.usual_range.low)} to ${pct(r.usual_range.high)}, last ${r.usual_range.n} days)` : "",
+      r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? " · a board meeting is announced for the next weekday" : "",
+      r.limit_day ? " · closed at a price limit" : ""].join("")));
+  return [h("h2", {}, `Before ${b.next_weekday}`), h("p", { class: "dim" }, b.note), h("div", { class: "list" }, b.in_play.map(line)),
+    b.unverified.length ? h("p", { class: "dim" }, `Left out because the move is too large to trust yet (likely a split, bonus or demerger not in the data): ${b.unverified.map((u) => `${u.symbol} ${signed(u.ret)}`).join(", ")}.`) : null];
+}
+
 export async function markets() {
   const d = await api("/api/m500/day").catch((e) => ({ error: e.message }));
+  const brief = await api("/api/m500/brief").catch(() => null);
   if (d.error) return [back(), ...header("Nifty 500", "Every stock in the index"), card(d.error)];
   const tiles = d.segments.map((s) => stat(`${LABEL[s.segment]} caps`, `${s.down} fell · ${s.up} rose`,
     `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low`));
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
-    h("div", { class: "grid" }, tiles),
+    h("div", { class: "grid" }, tiles), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked. The other ${d.tracked - d.counted} trade too thinly (outside the 750 most traded stocks over the past six months) and are left out of these figures.`) : "",
     h("h2", {}, "Biggest rises"), h("div", { class: "list" }, d.gainers.map(row)),
     h("h2", {}, "Biggest falls"), h("div", { class: "list" }, d.losers.map(row)),

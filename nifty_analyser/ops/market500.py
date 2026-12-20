@@ -20,6 +20,9 @@ def _num(x):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else (float(x) if isinstance(x, (np.floating, float)) else x)
 
 
+UNVERIFIED_MOVE = 0.30
+
+
 class Market500:
     def __init__(self, processed: Path = DATA_PROCESSED_DIR, raw: Path = DATA_RAW_DIR):
         self.processed, self.raw = Path(processed), Path(raw)
@@ -103,6 +106,46 @@ class Market500:
                 "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast,
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
+
+    def brief(self, top: int = 15) -> dict:
+        """Before-the-open brief from the last session: names whose own move or volume stood out, with their usual day range and volume
+        (median of the previous 20 sessions with the quartile spread and n) and whether a board meeting is announced for the next weekday.
+        Descriptive only: it names what already happened and what a usual day looks like, never a cause or a direction (R-18)."""
+        from nifty_analyser.features.intraday_play import in_play
+
+        d = self._days()
+        last = d.event_time.max()
+        today = d[(d.event_time == last) & d.segment.notna()].copy()
+        # robust z of log relative volume: how unusual the day's volume was against the same day's other names
+        lv = np.log(today.rel_volume.where(today.rel_volume > 0))
+        mad = (lv - lv.median()).abs().median() * 1.4826
+        today["volume_z"] = (lv - lv.median()) / mad if mad and mad > 0 else np.nan
+        # a move this large with no price-limit usually means a split, bonus or demerger the data does not know yet (B-81): list it apart, never as "in play"
+        odd = today[(today.ret.abs() >= UNVERIFIED_MOVE) & ~today.limit_day.astype(bool)]
+        snap = today.drop(index=odd.index)[["symbol", "sector", "ret", "volume_z"]]
+        play = in_play(snap, top=top)
+        hist = d[(d.event_time < last) & d.segment.notna()].sort_values(["symbol", "event_time"]).groupby("symbol").tail(20)
+        hist = hist.assign(rng=(hist.high - hist.low) / hist.close)
+        q = hist.groupby("symbol").agg(n=("rng", "size"), r25=("rng", lambda x: x.quantile(0.25)), r50=("rng", "median"), r75=("rng", lambda x: x.quantile(0.75)),
+                                       v25=("volume", lambda x: x.quantile(0.25)), v50=("volume", "median"), v75=("volume", lambda x: x.quantile(0.75)))
+        next_day = (pd.Timestamp(last.date()) + pd.offsets.BDay(1)).strftime("%Y-%m-%d")
+        meet = self._meetings(next_day)
+        seg = today.set_index("symbol")
+
+        def rows(items):
+            out = []
+            for r in items:
+                u = q.loc[r["symbol"]] if r["symbol"] in q.index else None
+                out.append({**{k: r[k] for k in ("symbol", "sector", "ret", "own", "volume_z")}, "segment": seg.segment.get(r["symbol"]),
+                            "limit_day": bool(seg.limit_day.get(r["symbol"], False)), "meeting_next_day": r["symbol"] in meet,
+                            "usual_range": None if u is None else {"median": _num(u.r50), "low": _num(u.r25), "high": _num(u.r75), "n": int(u.n)},
+                            "usual_volume": None if u is None else {"median": _num(u.v50), "low": _num(u.v25), "high": _num(u.v75), "n": int(u.n)}})
+            return out
+        return {"date": str(last.date()), "next_weekday": next_day, "names": int(len(today)), "in_play": rows(play["in_play"][:top]),
+                "leaders": rows(play["leaders"][:5]), "laggards": rows(play["laggards"][:5]),
+                "unverified": [{"symbol": r.symbol, "ret": _num(r.ret)} for r in odd.itertuples()],
+                "note": "Names that stood out on the last session, with what a usual day looks like for each (median of the previous 20 sessions, quartiles in brackets). "
+                        "Nothing here says which way a price will move. Not investment advice."}
 
     def screen(self, segment: str | None = None, sector: str | None = None, sort: str = "surprise", desc: bool = True, page: int = 0,
                csv: bool = False):

@@ -9,7 +9,7 @@ from backup_ledgers import backup
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs
 
-NIFTY_500_STEPS = {"backfill_bhav500.py", "fetch_index_lists.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py", "fetch_intraday_yahoo.py"}
+NIFTY_500_STEPS = {"backfill_bhav500.py", "fetch_index_lists.py", "fetch_corporate_actions.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py", "fetch_intraday_yahoo.py"}
 
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):

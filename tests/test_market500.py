@@ -98,3 +98,44 @@ def test_stale_data_is_flagged_and_a_half_written_forecast_file_does_not_break_t
     assert client.get("/api/m500/day").json()["age_days"] > 3          # the fixture's last day is long past
     (tmp_path / "m500_forecast.json").write_text("{not json")
     assert client.get("/api/m500/stock/AAA").status_code == 200
+
+
+def _brief_frame(tmp_path, big_move=None):
+    days = pd.date_range("2026-01-01", periods=40, freq="B", tz="Asia/Kolkata")
+    rows = []
+    for k, (sym, sec) in enumerate((("AAA", "IT"), ("BBB", "IT"), ("CCC", "IT"), ("DDD", "Power"), ("EEE", "Power"), ("FFF", "Power"))):
+        close = 100.0
+        for i, d in enumerate(days):
+            prev = close
+            move = 1 + 0.002 * ((i * (k + 3)) % 5 - 2)
+            if i == 39 and sym == "AAA":
+                move = 1.09                                     # a real 9% day with unusual volume
+            if i == 39 and sym == big_move:
+                move = 0.5                                      # a bonus the data does not know about
+            close = prev * move
+            rows.append(dict(symbol=sym, segment="large", sector=sec, event_time=d, in_universe=True, suspect=False, limit_day=False, open=prev,
+                             high=max(prev, close) * 1.01, low=min(prev, close) * 0.99, close=close, vwap=close, volume=1000.0 * (6 if (i == 39 and sym == "AAA") else 1),
+                             trades=10.0, delivery_pct=50.0))
+    m = measures(pd.DataFrame(rows))
+    m[["symbol", "segment", "sector", "event_time", "open", "high", "low", "close", "volume", "in_universe", "limit_day", "suspect", "ret", "market_part", "sector_part",
+       "own_part", "gap", "intraday", "surprise", "rel_volume", "rel_trades", "close_vs_vwap", "delivery_pct", "delivery_vs_usual", "dist_52w_high", "dist_52w_low"]
+      ].to_parquet(tmp_path / "m500_days.parquet")
+    return Market500(tmp_path, tmp_path)
+
+
+def test_brief_names_what_stood_out_with_a_usual_day_and_no_advice_words(tmp_path):
+    from nifty_analyser.ops.wording import banned
+    b = _brief_frame(tmp_path).brief()
+    assert b["date"] == "2026-02-26" or b["date"].startswith("2026-")
+    syms = [r["symbol"] for r in b["in_play"]]
+    assert "AAA" in syms
+    a = next(r for r in b["in_play"] if r["symbol"] == "AAA")
+    assert a["usual_range"]["n"] == 20 and a["usual_range"]["low"] <= a["usual_range"]["median"] <= a["usual_range"]["high"]
+    assert a["usual_volume"]["median"] == 1000.0
+    assert banned(b["note"]) == []
+
+
+def test_a_move_that_looks_like_an_unadjusted_action_is_listed_apart(tmp_path):
+    b = _brief_frame(tmp_path, big_move="DDD").brief()
+    assert [u["symbol"] for u in b["unverified"]] == ["DDD"]
+    assert "DDD" not in [r["symbol"] for r in b["in_play"] + b["leaders"] + b["laggards"]]

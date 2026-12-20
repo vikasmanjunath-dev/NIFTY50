@@ -17,6 +17,7 @@ ROUTES = {
     "GET /api/stock/{iid}": "prices, forecasts, track record, meetings, filings", "GET /api/filings": "search filings (`q`, `category`, `instrument` one or comma-separated, `limit`)",
     "GET /api/filings/categories": "most common filing categories", "GET /api/portfolio": "risk of a mix (`holdings=NSE:INFY:50000,...`, `horizon`)",
     "GET /api/m500/day": "Nifty 500: breadth by segment, biggest moves and unusually large moves, described without causes",
+    "GET /api/m500/brief": "Nifty 500 before the open: names that stood out last session with a usual day's range and volume; very large moves held back as unverified",
     "GET /api/m500/stock/{symbol}": "Nifty 500: one stock's move split into market, sector and own, with the measures and a segment warning",
     "GET /api/m500/screen": "Nifty 500: filter by segment and sector, sort by a measure, 50 a page",
     "GET /api/m500/screen.csv": "the same screen as a CSV file",
@@ -83,10 +84,9 @@ def render() -> dict[str, str]:
         raise SystemExit(f"API table out of step: undocumented {sorted(missing)}, gone {sorted(extra)}")
     out["docs/API.md"] = ("# API\n\nLocal server only; there is no login.\n\n" +
                           table(["Route", "Purpose"], [[f"`{r}`", d] for r, d in ROUTES.items()]))
-    out["docs/README.md"] = "# docs\n\n" + table(["Document", "Contents"], [
-        ["[PLAN.md](PLAN.md)", "current plan"], ["[ARCHITECTURE.md](ARCHITECTURE.md)", "how it fits together"],
-        ["[OPERATIONS.md](OPERATIONS.md)", "running it day to day"], ["[API.md](API.md)", "routes"], ["[SECURITY.md](SECURITY.md)", "security and privacy"],
-        ["[AUC_PLAN.md](AUC_PLAN.md)", "model experiments"], ["[../TRACKER.md](../TRACKER.md)", "build log"], ["*.pdf", "blueprint and reference documents"]])
+    first = lambda f: next((l[2:].strip() for l in f.read_text().splitlines() if l.startswith("# ")), f.stem).replace("|", "\\|")
+    docs = [[f"[{f.name}]({f.name})", first(f)] for f in sorted((ROOT / "docs").glob("*.md")) if f.name != "README.md"]
+    out["docs/README.md"] = "# docs\n\n" + table(["Document", "Contents"], docs + [["[../blueprint.md](../blueprint.md)", "design, decisions D-nnn, risks R-nn, assumptions, glossary"], ["[../TRACKER.md](../TRACKER.md)", "build log"], ["[reports/](reports)", "audit and run reports"], ["*.pdf", "blueprint and reference documents"]])
     return {name: NOTE + body for name, body in out.items()}
 
 

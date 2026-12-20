@@ -7,6 +7,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
 | [AUC_PLAN.md](AUC_PLAN.md) | Volatility AUC: plan and experiment tracker |
 | [GATED_STUDY_RULE.md](GATED_STUDY_RULE.md) | Gated study: ranking mid and small caps after costs and limits (T-150, R-16): rule written before the run |
+| [INTRADAY_AUDIT.md](INTRADAY_AUDIT.md) | Audit list: intraday backend built 2026-12-20 (spikes, journal, scanner, alerts, breadth, stocks in play, wording guard) |
 | [INTRADAY_PLAN.md](INTRADAY_PLAN.md) | Intraday track: plan (2026-12-18) |
 | [INTRADAY_RULE.md](INTRADAY_RULE.md) | Intraday studies: rule written before any study (T-167, R-20, KR8.4, D-013) |
 | [INTRADAY_SOURCES.md](INTRADAY_SOURCES.md) | Intraday data sources (T-159, probed 2026-12-18) |
