@@ -1,0 +1,63 @@
+{
+ "day": "2026-12-18",
+ "names": 499,
+ "prepare_s_once_per_session": 9.59,
+ "snapshot": {
+  "runs": 50,
+  "p50_s": 0.591,
+  "p95_s": 0.676,
+  "max_s": 0.699
+ },
+ "scanner": {
+  "runs": 100,
+  "p50_s": 0.001,
+  "p95_s": 0.001,
+  "max_s": 0.002
+ },
+ "api": {
+  "states": {
+   "runs": 40,
+   "p50_s": 0.004,
+   "p95_s": 0.004,
+   "max_s": 0.008
+  },
+  "scan": {
+   "runs": 40,
+   "p50_s": 0.004,
+   "p95_s": 0.005,
+   "max_s": 0.023
+  },
+  "breadth": {
+   "runs": 40,
+   "p50_s": 0.004,
+   "p95_s": 0.005,
+   "max_s": 0.005
+  },
+  "play": {
+   "runs": 40,
+   "p50_s": 0.006,
+   "p95_s": 0.007,
+   "max_s": 0.008
+  },
+  "stock": {
+   "runs": 40,
+   "p50_s": 0.007,
+   "p95_s": 0.008,
+   "max_s": 0.012
+  },
+  "replay_frame": {
+   "runs": 40,
+   "p50_s": 0.006,
+   "p95_s": 0.006,
+   "max_s": 0.007
+  }
+ },
+ "peak_memory_mb": 1847.1,
+ "memory_before_prepare_mb": 775.4,
+ "targets": {
+  "snapshot_p95_s": 20,
+  "scanner_p95_s": 1,
+  "bar_to_snapshot_p95_s": 10
+ },
+ "pass": true
+}

@@ -138,6 +138,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [fetch_intraday_yahoo.py](fetch_intraday_yahoo.py) | Fetch intraday bars for every Nifty 500 stock from Yahoo Finance (via yfinance) into monthly Parquet files (T-163, D-011, D-012). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
 | [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger commands (T-180). |
+| [measure_intraday_budget.py](measure_intraday_budget.py) | Time and memory budget for the intraday jobs on the last stored session of 499 names (T-200, KR8.6). |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |

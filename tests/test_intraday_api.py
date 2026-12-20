@@ -115,3 +115,10 @@ def test_every_intraday_route_is_read_only(client):
 def test_a_saved_scan_name_cannot_walk_out_of_its_folder(client):
     for bad in ("..", ".%2e", "a%2Fb", "x" * 60):
         assert client.get(f"/api/i500/scans/{bad}").status_code in (400, 404, 405)
+
+
+def test_the_stored_budget_report_meets_its_targets():
+    import json
+    from pathlib import Path
+    r = json.loads((Path(__file__).resolve().parents[1] / "reports" / "intraday_budget.json").read_text())
+    assert r["pass"] and r["snapshot"]["p95_s"] <= 20 and r["scanner"]["p95_s"] <= 1 and r["peak_memory_mb"] < 2500       # the ceiling set in docs/OPERATIONS.md

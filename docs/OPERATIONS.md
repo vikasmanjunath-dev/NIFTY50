@@ -42,6 +42,24 @@ Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-
 
 Stock pages on this computer also have a position-size calculator (arithmetic only; not published).
 
+## Intraday time and memory budget (T-200, measured 2026-12-18, 499 names)
+Run `python3 scripts/measure_intraday_budget.py`; it writes `reports/intraday_budget.json`. Numbers are for this Mac (25.8 GB RAM) and exclude the network time of a live Yahoo poll, which needs a trading day to measure.
+
+| Job | p50 | p95 | Target |
+|---|---|---|---|
+| Prepare (once a session, before the open) | 9.59 s | n/a | no target set (runs once) |
+| State snapshot per 5-minute bar | 0.591 s | 0.676 s | 20 s |
+| Bar to readable table, replay clock (`reports/intraday_feed_sim.json`) | 3.57 s | 3.69 s | 10 s |
+| Scanner, two conditions, sorted, 50 rows | 1 ms | 1 ms | 1 s |
+| API `states` | 4 ms | 4 ms | 1 s |
+| API `scan` | 4 ms | 5 ms | 1 s |
+| API `breadth` | 4 ms | 5 ms | 1 s |
+| API `play` | 6 ms | 7 ms | 1 s |
+| API `stock` | 7 ms | 8 ms | 1 s |
+| API `replay_frame` | 6 ms | 6 ms | 1 s |
+
+Memory: peak **1847 MB** for a process that loads the 5-minute store (775 MB once loaded) and runs prepare. No memory target existed before this review, so one is set: the live runner stays under 2.5 GB (about 10% of this Mac's RAM). Most of the peak is the per-row text columns `day` and `slot` made in `prepare`; storing them as categories would cut it, and is not done because nothing needs it yet.
+
 ## Kill switch
 `POST /v3/admin/kill` (server started with `STM_ADMIN_TOKEN`). Forecasts are withheld until reset.
 

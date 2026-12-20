@@ -35,6 +35,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [fusion_study.json](fusion_study.json) | run_fusion_study.py |
 | [guardrail_probe.json](guardrail_probe.json) | run_guardrail_probe.py |
 | [guardrail_threshold.json](guardrail_threshold.json) | run_guardrail_threshold.py |
+| [intraday_budget.json](intraday_budget.json) | measure_intraday_budget.py |
 | [intraday_closing_gap.json](intraday_closing_gap.json) | - |
 | [intraday_day_type.json](intraday_day_type.json) | run_day_type.py |
 | [intraday_direction.json](intraday_direction.json) | run_intraday_direction.py, run_pattern_study.py |
