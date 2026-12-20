@@ -28,7 +28,7 @@ function scanner() {
     chips.replaceChildren(...state.conds.map((c, i) => h("button", { type: "button", style: TAP, "aria-label": `Remove condition ${c.join(" ")}`,
       onclick: () => { state.conds.splice(i, 1); state.page = 0; run(); } }, `${c[0]} ${c[1]} ${c[2]} ×`)));
     const d = await api(`/api/i500/scan?${params()}`).catch((e) => ({ rows: [], total: 0, pages: 0, error: e.message }));
-    count.textContent = d.error ? d.error : `${d.total} of the names match (page ${state.page + 1} of ${Math.max(d.pages, 1)}).`;
+    count.textContent = d.error ? d.error : `${d.total === 1 ? "1 name matches" : `${d.total} names match`} (page ${state.page + 1} of ${Math.max(d.pages, 1)}).`;
     out.replaceChildren(...d.rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
       h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${r.above_vwap ? "above" : "below"} VWAP`))));
     pager.replaceChildren(h("button", { type: "button", style: TAP, disabled: state.page === 0, onclick: () => { state.page--; run(); } }, "Previous"),
