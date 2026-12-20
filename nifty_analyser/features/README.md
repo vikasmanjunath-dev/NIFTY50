@@ -13,7 +13,6 @@ Feature families; each uses only what was known at the time.
 | [events.py](events.py) | RAG -> ML fusion: late fusion of document-derived event features (Blueprint §4.8). |
 | [fii_dii_features.py](fii_dii_features.py) | FII/DII flow features, scale-free: net flow (and its 5/20-day sums) in units of the series' own typical daily size (trailing 60-day mean absolute flow). |
 | [fundamentals.py](fundamentals.py) | Fundamental feature engineering (Blueprint §2.4). |
-| [intraday_alignment.py](intraday_alignment.py) | Trend state per timeframe and the 3m/5m/15m/daily alignment score (T-186, KR8.3). |
 | [intraday_breadth.py](intraday_breadth.py) | Intraday breadth by segment for one 5-minute snapshot (T-189, KR8.3). |
 | [intraday_costs.py](intraday_costs.py) | Intraday equity cost model (T-168, A-14, R-23). |
 | [intraday_patterns.py](intraday_patterns.py) | Candlestick detectors (T-183, IF-09). |

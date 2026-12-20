@@ -190,3 +190,24 @@ Nothing is shown as a signal. 3-minute bars left out (7 sessions of 1-minute dat
 ## Duplicate alignment run, discarded (T-186, 2026-12-20)
 
 A second session ran the same question on the same store with a different outcome: at 11:00, alignment of 5m, 15m and daily states (score ±1) against the rest-of-day range as log(range / the stock's earlier median), 29,231 stock-days, 497 stocks, 59 sessions. Aligned mornings had a **narrower** rest-of-day range (−0.047, day-block interval −0.085 to −0.010; not aligned +0.011, −0.028 to +0.056; permutation p 0.004, one test, no FDR). Same-sign share of the rest-of-day return was 0.480 (Wilson 0.468 to 0.492) against an up-day base rate of 0.455. This does not match `reports/intraday_trend.json` (no evidence in bps by time bucket); the two differ in normalisation and buckets, and a narrower range after a trending morning is the usual decay of morning volatility, not a finding. The script and report were removed so `scripts/run_trend_study.py` stays the single source; the result is kept here because a failed or contradicting run is still a run.
+
+## Pattern grid and direction gate (T-184, T-187; `reports/pattern_evidence.json`, `reports/intraday_direction_gate.json`; rule `docs/INTRADAY_RULE.md` section 9, committed first)
+
+Yahoo 5m and 15m store, 61 sessions, 499 names, one window (no confirm or holdout exists, so E3 is unreachable). 20 patterns × 2 timeframes × 5 buckets × 3 segments = 600 cells published: 164 E0, 424 E1, **12 E2**, 0 E3. Return from the signal bar's close to the close of the 3rd bar after, net of a median 20.6 bps round trip (₹1,00,000 order: charges, Corwin–Schultz spread, impact). Look-ahead truncation check on `detect`: 4.74M rows compared, 0 mismatches.
+
+| Result | Number |
+|---|---|
+| E2 cells (significant before costs, BH-FDR 5%) | 12 of 436 eligible, all 5m, none 15m |
+| Their gross excess over matched bars | 1.4 to 4.5 bps in 15 minutes |
+| Net return of the favoured side | about −14 to −22 bps; no interval above zero |
+| Direction of the 12 | all contrarian: after bullish bars (hammer, bull marubozu, dragonfly doji, piercing) a small fall, after bearish bars (bear marubozu, shooting star, three crows) a small rise |
+
+| Direction test | n | Gross AUC [95%] | Net AUC | Class |
+|---|---|---|---|---|
+| D1 pattern direction, 5m | 586,461 | 0.469 [0.465, 0.473] | 0.472 | E2, wrong way |
+| D1 pattern direction, 15m | 148,828 | 0.490 [0.484, 0.495] | 0.490 | E2, wrong way |
+| D2 alignment, 5m | 863,326 | 0.497 [0.490, 0.503] | 0.500 | E1 |
+| D3 pattern and alignment agree, 5m | 130,121 | 0.471 [0.462, 0.480] | 0.477 | E2, wrong way |
+
+**Verdict: no evidence that patterns or timeframe alignment give direction after costs; nothing renders (rule section 6).** The pattern's own direction is slightly anti-predictive (AUC 0.47 to 0.49, where the earlier daily-intraday history gave 0.51): a short-term reversal worth under 5 bps against about 20 bps of cost. It may partly be bid-ask bounce in last-trade closes. Alignment adds nothing. Re-run unchanged on the 59-name minute data (new download, owner's decision) or on a 12-month archive for confirm and holdout.
+Not adopted, not built: any pattern signal or hit rate on a screen. Stays as context at class E1/E2 with n and interval (guardrail).

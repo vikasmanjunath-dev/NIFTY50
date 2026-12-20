@@ -36,7 +36,8 @@ Locked results. The script column is matched by file name and may be approximate
 | [guardrail_probe.json](guardrail_probe.json) | run_guardrail_probe.py |
 | [guardrail_threshold.json](guardrail_threshold.json) | run_guardrail_threshold.py |
 | [intraday_closing_gap.json](intraday_closing_gap.json) | - |
-| [intraday_direction.json](intraday_direction.json) | run_intraday_direction.py |
+| [intraday_direction.json](intraday_direction.json) | run_intraday_direction.py, run_pattern_study.py |
+| [intraday_direction_gate.json](intraday_direction_gate.json) | run_pattern_study.py |
 | [intraday_quality.json](intraday_quality.json) | check_intraday_quality.py |
 | [intraday_storage.json](intraday_storage.json) | check_intraday_storage.py |
 | [intraday_trend.json](intraday_trend.json) | run_trend_study.py |
@@ -51,6 +52,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [nli_replay.json](nli_replay.json) | run_nli_replay.py |
 | [overnight_direction.json](overnight_direction.json) | run_overnight_direction.py |
 | [overnight_direction_by_move.json](overnight_direction_by_move.json) | - |
+| [pattern_evidence.json](pattern_evidence.json) | run_pattern_study.py |
 | [phase2_enriched_metrics.json](phase2_enriched_metrics.json) | build_serving_artifacts.py, run_phase2_pipeline.py, serve.py |
 | [phase2_enriched_metrics.md](phase2_enriched_metrics.md) | run_phase2_pipeline.py |
 | [phase3_rag_metrics.md](phase3_rag_metrics.md) | run_phase3_pipeline.py |

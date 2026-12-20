@@ -97,3 +97,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-18 T-158 B-75; audit: counted and tracked match the tiles (470) and screener (470); excluded 27 are 23 small and 4 mid caps below the liquidity cut
 - 2026-12-20 T-183 done: 20 detectors, `docs/PATTERNS.md`, 24 tests incl. truncation invariance
 - 2026-12-20 T-186 done: `features/intraday_trend.py`, 6 fixture tests incl. completed-bar and truncation checks; study `reports/intraday_trend.json`: no evidence on rest-of-day range (4 buckets), persistence partly definitional
+- 2026-12-20 T-184 T-187 done: grid 600 cells (12 E2, 0 E3, none profitable net of ~20.6 bps); direction gate no evidence (pattern AUC 0.47-0.49 wrong way, alignment 0.497); 5m grid took 2 h wall under machine throttling, stages now cache

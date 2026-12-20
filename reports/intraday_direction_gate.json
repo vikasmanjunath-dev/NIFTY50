@@ -1,0 +1,120 @@
+{
+ "rule": "docs/INTRADAY_RULE.md sections 6 and 9",
+ "store": {
+  "sessions": 61,
+  "names": 499,
+  "usable_bars": 2074335
+ },
+ "k4_history": {
+  "auc": 0.51,
+  "source": "reports/intraday_direction.json"
+ },
+ "tests": [
+  {
+   "test": "D1_pattern_5m",
+   "n": 586461,
+   "stocks": 497,
+   "class": "E2",
+   "auc_gross": 0.46929054526803093,
+   "auc_gross_ci95": [
+    0.46524888135609865,
+    0.47314160149162415
+   ],
+   "p": 0.0004997501249375312,
+   "auc_net": 0.471914288001157,
+   "auc_net_ci95": [
+    0.46606192991487705,
+    0.47737682672675213
+   ],
+   "net_win_rate": [
+    0.21756092903023388,
+    0.21016231070174457,
+    0.2253548039101845
+   ],
+   "share_long": 0.5134885354695368,
+   "net_auc_ci_above_half": false,
+   "wrong_way": true,
+   "rendered": false
+  },
+  {
+   "test": "D2_alignment_5m",
+   "n": 863326,
+   "stocks": 497,
+   "class": "E1",
+   "auc_gross": 0.49673300127495446,
+   "auc_gross_ci95": [
+    0.4896777077245175,
+    0.5033995491073454
+   ],
+   "p": 0.308,
+   "auc_net": 0.500141899019093,
+   "auc_net_ci95": [
+    0.48706408636228227,
+    0.5111401105904991
+   ],
+   "net_win_rate": [
+    0.22903167517253042,
+    0.21767356039164446,
+    0.24291039595079827
+   ],
+   "share_long": 0.38191830200874294,
+   "net_auc_ci_above_half": false,
+   "wrong_way": false,
+   "rendered": false
+  },
+  {
+   "test": "D3_agree_5m",
+   "n": 130121,
+   "stocks": 497,
+   "class": "E2",
+   "auc_gross": 0.47135211375141434,
+   "auc_gross_ci95": [
+    0.4615632900189739,
+    0.4800964782855739
+   ],
+   "p": 0.0004997501249375312,
+   "auc_net": 0.4767898186537908,
+   "auc_net_ci95": [
+    0.4613803660578382,
+    0.49042204415612073
+   ],
+   "net_win_rate": [
+    0.22543632465167038,
+    0.21257706857903408,
+    0.2407039897993269
+   ],
+   "share_long": 0.3919275136219365,
+   "net_auc_ci_above_half": false,
+   "wrong_way": true,
+   "rendered": false
+  },
+  {
+   "test": "D1_pattern_15m",
+   "n": 148828,
+   "stocks": 497,
+   "class": "E2",
+   "auc_gross": 0.48959652685091204,
+   "auc_gross_ci95": [
+    0.4841109674673725,
+    0.4949673835253798
+   ],
+   "p": 0.0004997501249375312,
+   "auc_net": 0.48968291178935996,
+   "auc_net_ci95": [
+    0.48245520693597876,
+    0.4967167715858882
+   ],
+   "net_win_rate": [
+    0.3274988577418228,
+    0.31916069208727404,
+    0.3362287212505449
+   ],
+   "share_long": 0.503352863708442,
+   "net_auc_ci_above_half": false,
+   "wrong_way": true,
+   "rendered": false
+  }
+ ],
+ "verdict": "no evidence that patterns or timeframe alignment give direction after costs; E3 is unreachable on this store, so nothing renders",
+ "rendered": false
+}
