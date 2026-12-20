@@ -46,6 +46,7 @@
 | [test_intraday_context.py](test_intraday_context.py) | 6 |
 | [test_intraday_costs.py](test_intraday_costs.py) | 8 |
 | [test_intraday_day_type.py](test_intraday_day_type.py) | 4 |
+| [test_intraday_feed.py](test_intraday_feed.py) | 8 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
 | [test_intraday_ledger.py](test_intraday_ledger.py) | 4 |
 | [test_intraday_opening.py](test_intraday_opening.py) | 4 |

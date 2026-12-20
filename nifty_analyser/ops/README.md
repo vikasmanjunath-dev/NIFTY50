@@ -12,6 +12,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [intraday_alerts.py](intraday_alerts.py) | Local alerts on descriptive triggers (T-191, R-18): no order links, no advice wording, desktop notification text only. |
 | [intraday_api.py](intraday_api.py) | Read-only intraday API over the stored state table and replay store (T-182, KR8.6). |
+| [intraday_feed.py](intraday_feed.py) | Live feed adapter and snapshot publisher for the intraday state table (T-181, KR8.6, D-014). |
 | [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger (T-180, KR8.2, KR8.3, IF-26): every volume and range projection is written to a hash-chained log at the moment it is made and graded at the close, so the live scorecard cannot be tuned after the fact. |
 | [intraday_replay.py](intraday_replay.py) | Replay of a past session, bar by bar (T-193, KR8.5): the same state tables the live panels read, as they stood after each completed 5-minute bar. |
 | [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |

@@ -1,0 +1,11 @@
+{
+ "day": "2026-12-18",
+ "names": 499,
+ "polls_published": 75,
+ "errors": 0,
+ "bar_to_table_p50_s": 3.57,
+ "bar_to_table_p95_s": 3.69,
+ "max_s": 3.72,
+ "target_p95_s": 10,
+ "note": "Replay clock; compute time is real. It excludes the network time of a live Yahoo poll, which is not yet measured (needs a trading day)."
+}
