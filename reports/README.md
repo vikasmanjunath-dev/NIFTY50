@@ -58,6 +58,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [nli_replay.json](nli_replay.json) | run_nli_replay.py |
 | [overnight_direction.json](overnight_direction.json) | run_overnight_direction.py |
 | [overnight_direction_by_move.json](overnight_direction_by_move.json) | - |
+| [pattern_context.json](pattern_context.json) | run_context_study.py |
 | [pattern_evidence.json](pattern_evidence.json) | run_pattern_study.py |
 | [phase2_enriched_metrics.json](phase2_enriched_metrics.json) | build_serving_artifacts.py, run_phase2_pipeline.py, serve.py |
 | [phase2_enriched_metrics.md](phase2_enriched_metrics.md) | run_phase2_pipeline.py |

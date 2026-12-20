@@ -81,7 +81,7 @@ def _t_p(excess: np.ndarray, days: np.ndarray) -> float:
     return 1.0 if se == 0 else float(2 * stats.t.sf(abs(mu / se), u.size - 1))
 
 
-def grid(prep: pd.DataFrame, flags: pd.DataFrame, cost: pd.Series, timeframe: str, n_perm: int = 2000, n_boot: int = 1000, log=None) -> tuple[list[dict], dict]:
+def grid(prep: pd.DataFrame, flags: pd.DataFrame, cost: pd.Series, timeframe: str, n_perm: int = 2000, n_boot: int = 1000, log=None, fdr: bool = True) -> tuple[list[dict], dict]:
     """flags: boolean frame on prep's index, one column per pattern. -> (every cell, meta). Section 9 of the rule."""
     P = prep[prep["usable"]]
     F = flags.loc[P.index].to_numpy(bool)
@@ -116,8 +116,8 @@ def grid(prep: pd.DataFrame, flags: pd.DataFrame, cost: pd.Series, timeframe: st
                              "net_long_bps": [x * 1e4 for x in net["long"]], "net_short_bps": [x * 1e4 for x in net["short"]],
                              "net_favoured_interval_above_zero": bool(net[favoured][1] > 0)})
                 eligible.append(cell)
-    keep = bh_fdr([c["p"] for c in eligible], 0.05) if eligible else []
-    for c, kp in zip(eligible, keep):
+    keep = bh_fdr([c["p"] for c in eligible], 0.05) if eligible and fdr else []
+    for c, kp in zip(eligible, keep if fdr else [False] * len(eligible)):
         c["class"] = "E2" if kp else "E1"
     return cells, {"cells": len(cells), "eligible": len(eligible), "screened": sum(c["p_screen"] < SCREEN for c in eligible), "discoveries": int(np.sum(keep)) if eligible else 0}
 
