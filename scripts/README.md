@@ -43,6 +43,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [forecast_500.py](forecast_500.py) | Forecast 5-day volatility for current non-Nifty-50 index stocks, record in their own ledger, score matured ones (T-151). |
 | [forecast_volatility.py](forecast_volatility.py) | Forecast 5- and 20-day volatility for current index members, record them in the forward ledger, score matured ones. |
 | [human_agreement.py](human_agreement.py) | After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist), plus how much the retrieval ranking conclusions change when human grades override model grades on the labelled pairs. |
+| [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger commands (T-180). |
 | [label_cli.py](label_cli.py) | Blind human relevance labelling (model grades are NOT shown). |
 | [overnight_signal.py](overnight_signal.py) | Today's pre-open Nifty direction signal from the latest S&P 500 close (needs network). |
 | [paper_trade.py](paper_trade.py) | Record today's pre-registered paper book if a rebalance is due (never edits history), then score the ledger so far. |
