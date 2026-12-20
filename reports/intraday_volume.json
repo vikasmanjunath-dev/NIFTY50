@@ -461,5 +461,24 @@
   ],
   "coverage80": 0.7964872703834999
  },
- "note": "58 Nifty 50 names only: one segment (large). Candidate: log-linear on cum and ADV20; baseline B: cum + ADV20 x (1 - static 10:30 share); baseline B2: cum / static share."
+ "note": "58 Nifty 50 names only: one segment (large). Candidate: log-linear on cum and ADV20; baseline B: cum + ADV20 x (1 - static 10:30 share); baseline B2: cum / static share.",
+ "holdout": {
+  "rows": 14126,
+  "days": 247,
+  "stocks": 58,
+  "mape_candidate": 0.24094935439522175,
+  "mape_baseline": 0.38237291704653514,
+  "gain": 0.3698576869504123,
+  "gain_ci95": [
+   0.3445302231320826,
+   0.39310851965661325
+  ],
+  "mape_scaled_baseline": 0.32085014797782296,
+  "gain_vs_scaled": 0.24902838314453235,
+  "gain_vs_scaled_ci95": [
+   0.22403244940727404,
+   0.274405120530585
+  ],
+  "coverage80": 0.7872716975789325
+ }
 }

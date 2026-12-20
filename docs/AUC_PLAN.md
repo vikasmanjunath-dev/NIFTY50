@@ -266,10 +266,13 @@ Research set: 58 Nifty 50 names, 5-minute bars 2022-01-03 to 2026-11-13 (`script
 |---|---|---|---|---|---|
 | Dev 2023-01 to 2024-12 | 28,408 | 0.248 | gain 46.0% [37.6, 53.6] | gain 14.2% [9.3, 18.2] | 77.2% |
 | Confirm 2025-01 to 2025-11-13 | 12,412 | 0.234 | gain 35.3% [32.5, 37.9] | gain 24.7% [22.6, 26.7] | 79.6% |
-| Holdout 2025-11-14 to 2026-11-13 | | | not opened | | |
+| Holdout 2025-11-14 to 2026-11-13 (opened once, 2026-12-20) | 14,126 | 0.241 | gain 37.0% [34.5, 39.3] | gain 24.9% [22.4, 27.4] | 78.7% |
 
 Reading: the candidate clears the 10% bar and the coverage band on dev and confirm, including against the stronger baseline. The named baseline is weak
-(it adds a fixed remainder whatever today's volume so far), so the stronger one is the fair yardstick. Not adopted until the holdout is opened once, with T-173.
+(it adds a fixed remainder whatever today's volume so far), so the stronger one is the fair yardstick. 
+**Verdict: adopted for the 58 Nifty 50 names.** It holds on confirm and on the holdout (opened once, after T-173, T-174 and T-177 had each run on their own windows without touching it):
+gain 37.0% over the KR8.2 baseline and 24.9% over the stronger one, intervals above zero, coverage 78.7%. Not shown for mid and small caps: the rule asks for coverage in every segment
+and only one segment has a long history, so those names keep the static-profile projection until the archive allows a test.
 
 ## Volume spikes and absorption (T-177, `reports/intraday_spikes.json`, rule `docs/INTRADAY_RULE.md` section 14 committed first; `scripts/run_spike_study.py`)
 
