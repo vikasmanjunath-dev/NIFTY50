@@ -1,0 +1,10 @@
+{
+ "day": "2026-12-18",
+ "names": 499,
+ "prepare_seconds": 14.72,
+ "snapshots": 20,
+ "p50_seconds": 0.99,
+ "p95_seconds": 1.35,
+ "max_seconds": 1.52,
+ "target_p95_seconds": 20
+}

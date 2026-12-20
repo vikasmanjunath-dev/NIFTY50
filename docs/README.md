@@ -11,6 +11,7 @@
 | [INTRADAY_RULE.md](INTRADAY_RULE.md) | Intraday studies: rule written before any study (T-167, R-20, KR8.4, D-013) |
 | [INTRADAY_SOURCES.md](INTRADAY_SOURCES.md) | Intraday data sources (T-159, probed 2026-12-18) |
 | [M12_RULE.md](M12_RULE.md) | Accuracy candidates on the 500 track: rule written before any run (T-138 to T-143, KR7.2, KR7.3, R-16) |
+| [NOT_MEASURED.md](NOT_MEASURED.md) | Claims register: what may be said, what may not |
 | [OPERATIONS.md](OPERATIONS.md) | Operations |
 | [PATTERNS.md](PATTERNS.md) | Candlestick definitions (T-183, IF-09). Fixed before any pattern study (`docs/INTRADAY_RULE.md`); code: `nifty_analyser/features/intraday_patterns.py` |
 | [PLAN.md](PLAN.md) | Project plan |
@@ -19,6 +20,7 @@
 | [TODAY_AUDIT.md](TODAY_AUDIT.md) | Today page audit: task list (nothing started) |
 | [UNSEEN_RULE.md](UNSEEN_RULE.md) | Unseen-stock test: rule written before any run (T-136, KR7.1, R-16) |
 | [VWAP_HALFLIFE.md](VWAP_HALFLIFE.md) | How long does a gap to VWAP last? (T-176, KR8.4, descriptive) |
+| [../blueprint.md](../blueprint.md) | design, decisions D-nnn, risks R-nn, assumptions, glossary |
 | [../TRACKER.md](../TRACKER.md) | build log |
 | [reports/](reports) | audit and run reports |
 | *.pdf | blueprint and reference documents |

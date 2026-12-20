@@ -14,11 +14,13 @@ Feature families; each uses only what was known at the time.
 | [fii_dii_features.py](fii_dii_features.py) | FII/DII flow features, scale-free: net flow (and its 5/20-day sums) in units of the series' own typical daily size (trailing 60-day mean absolute flow). |
 | [fundamentals.py](fundamentals.py) | Fundamental feature engineering (Blueprint §2.4). |
 | [intraday_breadth.py](intraday_breadth.py) | Intraday breadth by segment for one 5-minute snapshot (T-189, KR8.3). |
+| [intraday_context.py](intraday_context.py) | Per-bar context flags for the pattern grid (T-185). |
 | [intraday_costs.py](intraday_costs.py) | Intraday equity cost model (T-168, A-14, R-23). |
 | [intraday_opening.py](intraday_opening.py) | Opening range, breakout, fakeout, retest and gap events (T-175, IF-15). |
 | [intraday_patterns.py](intraday_patterns.py) | Candlestick detectors (T-183, IF-09). |
 | [intraday_play.py](intraday_play.py) | Stocks in play, leaders and laggards with the market/sector split for one snapshot (T-188, KR8.3). |
 | [intraday_spikes.py](intraday_spikes.py) | Volume spike and absorption flags (T-177, KR8.2). |
+| [intraday_state.py](intraday_state.py) | Intraday state snapshot (T-179, KR8.6, KR8.5): one row per name describing where it stands at the last completed 5-minute bar at or before `asof`. |
 | [intraday_trend.py](intraday_trend.py) | Trend state per timeframe and a cross-timeframe alignment score (T-186, IF-13, IF-14). |
 | [intraday_volume.py](intraday_volume.py) | Intraday volume profile per stock and 5-minute slot (T-171, KR8.2, KR8.5): the usual volume in each slot and how much it varies. |
 | [intraday_vwap.py](intraday_vwap.py) | VWAP toolkit for intraday bars (T-176, KR8.4): session VWAP, anchored VWAP, volume-weighted bands and the mean-reversion half-life of close minus VWAP. |

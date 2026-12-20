@@ -54,6 +54,7 @@ Run from the project root with `python3 scripts/<name>`.
 | Script | What it does |
 |---|---|
 | [run_blend_seeds.py](run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
+| [run_context_study.py](run_context_study.py) | T-185 pattern grid qualified by context, Yahoo 5m store. |
 | [run_cost_sensitivity.py](run_cost_sensitivity.py) | How wrong can the (uncalibrated) impact coefficient be before the conclusion flips? LightGBM walk-forward long/short, net Sharpe grid. |
 | [run_cpcv_full.py](run_cpcv_full.py) | CPCV with date-neutral metrics for LightGBM and the full calibrated ensemble -> reports/cpcv_full.json. |
 | [run_day_type.py](run_day_type.py) | T-174 day type and intraday HAR-RV on the Yahoo 5m store. |
@@ -141,4 +142,5 @@ Run from the project root with `python3 scripts/<name>`.
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
+| [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |
 | [verify_fundamentals.py](verify_fundamentals.py) | Re-read stored quarters from the filings themselves and report (or correct) any figure that disagrees. |
