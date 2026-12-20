@@ -26,7 +26,7 @@ def client(tmp_path):
     rp.store_day(ctx, today, tmp_path / "i500_replay")
     app_ctx = Ctx(tmp_path)
     app = attach_web(create_app(app_ctx), app_ctx, WebData(app_ctx, tmp_path, tmp_path, tmp_path), Refresher([sys.executable, "-c", "print(1)"]),
-                     market500=Market500(tmp_path, tmp_path), intraday=Intraday500(tmp_path))
+                     market500=Market500(tmp_path, tmp_path), intraday=Intraday500(tmp_path, tmp_path))
     c = TestClient(app, base_url="http://127.0.0.1")
     c.day = day
     return c
@@ -91,3 +91,15 @@ def test_missing_state_file_is_a_503_not_a_crash(tmp_path):
                      market500=Market500(tmp_path, tmp_path), intraday=Intraday500(tmp_path))
     r = TestClient(app, base_url="http://127.0.0.1").get("/api/i500/states")
     assert r.status_code == 503 and "snapshot_states" in r.text
+
+
+def test_stock_carries_the_pattern_study_verdict_from_its_report(client, tmp_path):
+    assert client.get("/api/i500/stock/AAA").json()["pattern_evidence"] is None            # no report: nothing claimed
+    (tmp_path / "pattern_evidence.json").write_text('{"class_counts": {"E0": 2, "E1": 3}, "best_class_possible": "E2 (short store)"}')
+    ev = client.get("/api/i500/stock/AAA").json()["pattern_evidence"]
+    assert ev == {"class_counts": {"E0": 2, "E1": 3}, "best_class_possible": "E2 (short store)"}
+
+
+def test_times_keep_the_india_offset_not_utc(client):
+    s = client.get("/api/i500/stock/AAA").json()
+    assert s["state"]["bar_end"].endswith("+05:30") and s["state"]["bar_end"][11:16] == "12:00"     # B-82: it used to say 06:30Z

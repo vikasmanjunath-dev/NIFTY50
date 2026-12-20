@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from fastapi import HTTPException, Query
 
-from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.features.intraday_breadth import breadth as _breadth
 from nifty_analyser.features.intraday_play import in_play
 from nifty_analyser.ops import intraday_replay as replay
@@ -25,7 +25,12 @@ SEGMENTS = ("large", "mid", "small")
 
 
 def _clean(df: pd.DataFrame) -> list[dict]:
-    return json.loads(df.to_json(orient="records", date_format="iso"))
+    """Records with NaN as null. Times keep their own offset: to_json(date_format="iso") would convert 15:30 India time to 10:00Z and the page would show the wrong hour."""
+    df = df.copy()
+    for c in df.columns:
+        if isinstance(df[c].dtype, pd.DatetimeTZDtype):
+            df[c] = df[c].map(lambda t: None if pd.isna(t) else t.isoformat())
+    return json.loads(df.to_json(orient="records"))
 
 
 def _scanner():
@@ -35,8 +40,8 @@ def _scanner():
 
 
 class Intraday500:
-    def __init__(self, processed: Path = DATA_PROCESSED_DIR):
-        self.processed = Path(processed)
+    def __init__(self, processed: Path = DATA_PROCESSED_DIR, reports: Path = REPORTS_DIR):
+        self.processed, self.reports = Path(processed), Path(reports)
         self.states_path = self.processed / "i500_states.parquet"
         self.replay_dir = self.processed / "i500_replay"
         self.scans_dir = self.processed / "i500_scans"
@@ -138,7 +143,16 @@ class Intraday500:
         if days:
             f = pd.read_parquet(self.replay_dir / f"{days[-1]}.parquet", filters=[("symbol", "==", symbol)])
             path = _clean(f[["replay_end", "last_close", "vwap", "rvol", "pos_in_range"]].sort_values("replay_end"))
-        return {"state": _clean(row)[0], "replay_day": days[-1] if days else None, "path": path, "note": NOTE}
+        return {"state": _clean(row)[0], "replay_day": days[-1] if days else None, "path": path, "pattern_evidence": self._pattern_evidence(), "note": NOTE}
+
+    def _pattern_evidence(self) -> dict | None:
+        """What the pattern study found, read from its report so the page's wording cannot drift from it (R-23)."""
+        p = self.reports / "pattern_evidence.json"
+        try:
+            r = json.loads(p.read_text())
+            return {"class_counts": r["class_counts"], "best_class_possible": r["best_class_possible"]}
+        except (OSError, ValueError, KeyError):
+            return None
 
     def replay_ends(self, day: str) -> dict:
         if not DAY.match(day):

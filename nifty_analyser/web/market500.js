@@ -1,5 +1,5 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header } from "./ui.js";
+import { pct, h, card, stat, header, chart } from "./ui.js";
 
 const api = async (path) => {
   const r = await fetch(path, { cache: "no-store" });
@@ -82,8 +82,31 @@ export async function markets() {
     h("footer", {}, "Large = Nifty 100, mid = Midcap 150, small = Smallcap 250, by today's official lists.")];
 }
 
+
+const PATTERN = { bear_engulfing: "bearish engulfing", bull_engulfing: "bullish engulfing" };
+const words = (k) => PATTERN[k] || String(k).replaceAll("_", " ");
+// Where the stock stands on completed 5-minute bars. Facts only: a pattern is named with what the study found, never as a call (R-23, R-18).
+function intradayPanel(d, dailyClose) {
+  if (!d || d.error) return null;
+  const s = d.state, day = s.bar_end.slice(0, 10), time = s.bar_end.slice(11, 16), ev = d.pattern_evidence;
+  const pats = String(s.patterns || "").match(/[a-z0-9_]+/g) || [];   // pattern names are snake_case words
+  const path = (d.path || []).filter((p) => p.vwap != null);
+  const evidence = ev ? `Across ${Object.values(ev.class_counts).reduce((a, b) => a + b, 0)} pattern tests in the Nifty 500 research, ${Object.entries(ev.class_counts).sort().map(([k, v]) => `${v} reached only class ${k}`).join(", ")}; the best class the data allows is ${ev.best_class_possible}. A pattern here describes the last bar. It is not a signal.` : "No pattern study is stored, so a pattern here is only a description of the last bar.";
+  const ratio = dailyClose ? s.last_close / dailyClose : 1;
+  const basis = ratio > 1.5 || ratio < 0.67 ? " Prices here are as traded. The daily figures are already adjusted for a split or bonus whose ex-date is still ahead, so the two are on different scales." : "";
+  return [h("h2", {}, "Intraday"), h("p", { class: "dim" }, `Completed 5-minute bars to ${time} on ${day}${s.stale ? ". No new bar for over 10 minutes" : ""}. The last bar's price can differ from the official close, which is the average price of the final half hour.${basis}`),
+    h("div", { class: "grid" }, stat("Since previous close", signed(s.ret, 2), `last ${s.last_close.toFixed(2)}`), stat("Since the open", signed(s.ret_open, 2), `open ${s.open.toFixed(2)}`),
+      stat("Against VWAP", signed(s.vwap_dist, 2), s.above_vwap ? "above the average traded price" : "below the average traded price"),
+      stat("Place in the day's range", `${Math.round(s.pos_in_range * 100)}%`, `low ${s.day_low.toFixed(2)} to high ${s.day_high.toFixed(2)}`),
+      stat("Volume against usual pace", s.rvol == null ? "–" : times(s.rvol), s.hist_sessions ? `median of the past ${s.hist_sessions} sessions at this time` : "not enough history"),
+      stat("Trend, 5-minute bars", ["falling", "flat", "rising"][(s.trend_5m ?? 0) + 1], "by the last completed bars")),
+    path.length > 4 ? [h("h2", {}, `Price and VWAP, ${d.replay_day}`), chart([{ name: "Price", values: path.map((p) => p.last_close) }, { name: "VWAP", values: path.map((p) => p.vwap) }], path.map((p) => p.replay_end), (v) => v.toFixed(1))] : null,
+    h("p", { class: "dim" }, pats.length ? `Pattern on the last bar: ${pats.map(words).join(", ")}. ${evidence}` : `No pattern on the last bar. ${evidence}`)];
+}
+
 export async function m500(symbol) {
   const d = await api(`/api/m500/stock/${encodeURIComponent(symbol)}`).catch((e) => ({ error: e.message }));
+  const live = await api(`/api/i500/stock/${encodeURIComponent(symbol)}`).catch(() => null);   // the intraday panel is optional: no state file, no panel
   if (d.error) return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, "Not found"), card(d.error)];
   const l = d.latest;
   const f = d.forecast;
@@ -101,6 +124,7 @@ export async function m500(symbol) {
       stat("52-week high", signed(l.dist_52w_high), "distance below it"), stat("52-week low", signed(l.dist_52w_low), "distance above it")),
     f ? [h("h2", {}, "Forecast: size of moves, not direction"), h("div", { class: "grid" }, stat("Busy week", pct(f.prob_above_usual, 0), "chance the next 5 days move more than usual"),
       stat("90% range, 5 days", `${pct(f.move_low_90)} to +${pct(f.move_high_90)}`, "expected price move"))] : null,
+    ...(intradayPanel(live, l.close) || []),
     h("h2", {}, "Last 10 days"), h("div", { class: "list" }, d.series.slice(-10).reverse().map((s) =>
       h("div", { class: "filing" }, h("strong", {}, s.date), ` · ${signed(s.ret, 2)} · ${times(s.rel_volume)} volume`))),
     h("footer", {}, "Describes what happened. Research output, not investment advice.")];
