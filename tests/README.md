@@ -56,6 +56,7 @@
 | [test_intraday_tags.py](test_intraday_tags.py) | 3 |
 | [test_intraday_trend.py](test_intraday_trend.py) | 6 |
 | [test_intraday_volume.py](test_intraday_volume.py) | 7 |
+| [test_intraday_volume_clock.py](test_intraday_volume_clock.py) | 4 |
 | [test_intraday_vwap.py](test_intraday_vwap.py) | 8 |
 | [test_intraday_wording.py](test_intraday_wording.py) | 4 |
 | [test_journal_pairs.py](test_journal_pairs.py) | 4 |

@@ -78,7 +78,7 @@ Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md). Scope: equities in the Nif
 |---|---|---|---|---|
 | O8 | Intraday context that is measured, cost-aware and honest | | | |
 | KR8.1 | names with ≥99.5% of expected 5-minute bars outside the last 15 minutes, last 60 sessions | 59 (research set) → **484 of 499 measured 2026-12-18** (463 if a new listing's missing days count) → keep ≥450 | 2027-02-15 | `reports/intraday_quality.json` (T-164, T-206) |
-| KR8.2 | 80% interval for full-day volume made at 10:30 | none → covers 75–85% per segment, and absolute error ≥10% below ADV × static profile | 2027-03-01 | `reports/intraday_volume.json` (T-172) |
+| KR8.2 | 80% interval for full-day volume made at 10:30 | none → covers 75–85% per segment, and absolute error ≥10% below ADV × static profile; **measured 2026-12-20 (one window, about 20 test sessions): met by the conformal model at 10:30 (band 77–84% per segment, error 19.7% below the profile baseline); not adopted until a confirm window exists** | 2027-03-01 | `reports/intraday_volume.json` (T-172) |
 | KR8.3 | pinball loss of remaining-day range quantiles vs the best of time-profile × ATR and EWMA | none → ≥3% lower at 10:30 and 13:00, walk-forward; **measured 2026-12-20: +1.0%, −1.4%, −3.3% at 10:30, 11:30, 13:00 (not met on one window; the EWMA baseline wins and its 80% band covers 77–79%)** | 2027-03-01 | `reports/intraday_range.json` (T-173) |
 | KR8.4 | candlestick, opening-range and VWAP rules studied under one rule written first, all results published with class E0–E3 | 0 → ≥20 patterns × 4 timeframes | 2027-03-12 | `reports/pattern_evidence.json` (T-184) |
 | KR8.5 | features that pass the no-look-ahead truncation test | none → 100% | 2027-02-12 | T-178, T-193 |

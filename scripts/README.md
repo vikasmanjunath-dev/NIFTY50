@@ -115,6 +115,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_vol_ranges.py](run_vol_ranges.py) | Calibrated expected-move ranges and whether the volatility forecast helps a portfolio. |
 | [run_vol_recency.py](run_vol_recency.py) | Round 9 (docs/AUC_PLAN.md): weight recent training rows more. |
 | [run_vol_unseen.py](run_vol_unseen.py) | Score the frozen Nifty 50 5-day volatility classifier on stocks it never trained on (T-135, T-137). |
+| [run_volume_clock.py](run_volume_clock.py) | T-172 volume clock study on the Yahoo 5m store. |
 | [run_vwap_halflife.py](run_vwap_halflife.py) | Descriptive study: how fast does close minus session VWAP revert, by time bucket and segment (T-176, KR8.4). |
 
 ## Other

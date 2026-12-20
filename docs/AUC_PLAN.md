@@ -224,3 +224,16 @@ Remaining-day range (to 15:10) as 10/50/90% quantiles at 10:30, 11:30, 13:00, in
 
 **Result: KR8.3 line not met** (needs ≥ 3% better at 10:30 and 13:00 with the interval above zero). The stock's own 60-bar EWMA of range is the best forecast at every snapshot; boosting with the range so far, market range and return so far adds nothing at 10:30 and is worse later (by segment, Nifty 50 worst: −7.5% at 13:00). Conformal widening fixes boosting's under-coverage (71–73% → 78%), as do the EWMA and time-profile baselines on their own (75–79%).
 Decision: the range clock panel uses the EWMA baseline with its empirical quantiles and shows its 80% band (coverage 77–79%, inside the 75–85% target); no learned model is shipped. Not tried (one change at a time, section 10): volume-so-far features (T-171 profile), a longer history, per-stock EWMA spans.
+
+## Volume clock (T-172, `reports/intraday_volume.json`, rule `docs/INTRADAY_RULE.md` section 11 committed first; `scripts/run_volume_clock.py`)
+
+Projected full-day (body) volume with an 80% band at 10:30, 11:30, 13:00. Yahoo 5m store: 50 sessions have an ADV, walk-forward test from the 31st (about 20 sessions, 9,784 rows per snapshot, 497 names). One window, so nothing is adopted whatever the numbers (section 5 needs confirm and holdout).
+
+| Snapshot (all segments) | Median-forecast error: ADV alone | Static-profile extrapolation (best baseline) | Quantile boosting (+ conformal, same median) | Gain over best baseline [95%] | 80% band coverage: ADV / profile / boosting / conformal |
+|---|---|---|---|---|---|
+| 10:30 | 68.9% | 35.1% | 28.2% | **19.7%** [17.5, 22.0] | 80 / 79 / 75 / 78% |
+| 11:30 | 68.9% | 26.4% | 22.5% | 14.6% [12.8, 16.6] | 80 / 79 / 76 / 79% |
+| 13:00 | 68.9% | 16.7% | 15.8% | 5.0% [−0.5, 8.7] | 80 / 79 / 76 / 78% |
+
+**Result: the KR8.2 line is met on this window by the conformal variant.** At 10:30 its band covers 77, 77 and 84% in the three segments (Nifty 50 84, Midcap 150 77, other 78) and its error is 19.7% below the better baseline with the interval above zero; raw boosting fails the coverage test (74% in Midcap 150 and other). The profile baseline alone covers 78 to 83%. The gain is largest early and fades by 13:00 (interval includes 0), as the day's volume is mostly known by then.
+**Decision (rule section 5):** not adopted yet, because there is no confirm or holdout window. Until the archive allows one, the intraday panels show the static-profile projection and its empirical band (coverage 78 to 83% at 10:30), labelled as such; the boosting model is the candidate to re-test unchanged on a confirm window (about 60 further sessions) and on the 59-name minute data. Weaknesses: about 20 test sessions, one regime, the 09:15 bar lacks the opening auction so the target is about 95% of exchange volume, ADV comes from at most 20 stored sessions.
