@@ -23,5 +23,20 @@ Ensemble served by `/v3/analyse`, which mostly abstains.
 `web/` is plain HTML, CSS and JavaScript with no build step; `ops/web.py` serves read-only JSON plus a protected refresh.
 Server text is inserted with `textContent` only; foreign `Host` names are rejected.
 
+## Intraday track (local only, D-014)
+```
+Yahoo 5m bars --> data/raw/intraday_bars (completed bars only, adjusted for actions on read)
+        |                                   research set: data/raw/intraday_research (58 names, 2022 to 2026, 5m and 15m)
+        v
+features/intraday_state.prepare (once a session: usual volume share, ADV, previous close, history)
+        v
+ops/intraday_feed.Publisher.step (poll 3 s after each 5-minute bar; atomic write; a failed poll keeps the last file)
+        v
+data/processed/i500_states.parquet --> ops/intraday_api (11 read-only GET /api/i500/*) --> web/intraday.js, stock-page block, brief
+        |-> ops/intraday_replay (bar-by-bar replay of a stored session; compares every cell with the live path)
+        '-> ops/intraday_ledger (hash-chained forward projections, graded at the close)
+```
+Rules the code keeps: completed bars only (look-ahead truncation tests in `eval/lookahead.py`); every number carries its n or basis; no buy or sell wording (`ops/wording.py`, scanned in tests); the public export leaves out `intraday.js`, its cache entry and every `/api/i500` call. Time and memory budget: [OPERATIONS.md](OPERATIONS.md). Review: [blueprint.md §16a](../blueprint.md).
+
 ## Files not in git
 `data/raw/` (downloads), `data/processed/` (models, features, ledgers).

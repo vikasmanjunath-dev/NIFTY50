@@ -106,7 +106,7 @@ Part 6's phase plan). Four phases, each with a distinct goal:
 | 5 | Volatility forecasting and web app | ✅ live (see sections near the end) |
 | 4 | Operations: `/v3/analyse` API, monitoring dashboard, hash-chained audit log + replay, kill switch | ✅ 4/4 built and verified (`nifty_analyser/ops/`) |
 
-**All tests pass** (see [tests/README.md](tests/README.md)). See [TRACKER.md](TRACKER.md) for the full
+**Test count and result: [docs/STATE.md](docs/STATE.md)**; per-file counts in [tests/README.md](tests/README.md). See [TRACKER.md](TRACKER.md) for the full
 itemised checklist, every known simplification, every real bug found and fixed (27 documented
 so far), and the complete, dated work log.
 
@@ -750,10 +750,17 @@ Local app only (the public site stays Nifty 50, D-010). Universe: Nifty 100 + Mi
 - **App:** `#/markets` (breadth, biggest moves, unusual moves with same-day filings, screener with CSV) and `#/m500/SYMBOL`. Forecasts go to their own ledger, `vol_ledger500.jsonl`. Daily refresh runs the 500 steps after the Nifty 50 forecast and backup.
 - **Open:** first graded 500 forecasts from about 2026-12-24; ten timed refresh runs; interim review T-011 (2027-01-31).
 
-## Intraday track (planned, 2026-12-18)
-A three-month plan (M14–M17, T-159…T-204) for day traders on the Nifty 50, Midcap 150 and Nifty 500, built only from volume, candlestick patterns, 3/5/15-minute and daily bars, and time of day. Principle: **measured context, never a signal**: every stock-level number shows its sample size and interval, patterns are graded E0–E3 after false-discovery control, costs and a personal trade journal sit beside them (SEBI found 71% of individual intraday equity traders lost money in FY23). Nothing is built yet; the first gate is the data source (D-011). Full plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md); goals O8 and KR8.x in [goals.md](goals.md); design in [blueprint.md](blueprint.md) §16.
+## Intraday track (M14–M17, 2026-12-18 to 2026-12-20)
+Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md) (T-159…T-204). Principle: **measured context, never a signal**: every stock-level number is a description of where a stock stands on completed bars, shown with its n or basis, never as a call (R-18). Local only (D-014): the public site has no intraday file, data or cache entry, and the app places no orders.
 
-Built so far (backend and tests only; the pages are M17, nothing here is a signal or advice, and the app never places orders): Yahoo minute-bar collector in the daily refresh, session calendar and 3-minute bars from 1-minute data, research harness (false-discovery control, day bootstrap, permutation, purged walk-forward), cost model, volume profile, VWAP toolkit, 20 candlestick detectors, volume spikes, breadth by segment, stocks in play, scanner with CSV, local alerts, trade journal (a broker trade book read on this machine, never uploaded) and a guard that refuses a statistic without its sample size and interval or any buy/sell wording. Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md); data sources and their limits: [docs/INTRADAY_SOURCES.md](docs/INTRADAY_SOURCES.md); study rules: [docs/INTRADAY_RULE.md](docs/INTRADAY_RULE.md).
+**What exists**
+- **Pages (local app):** `#/intraday` (breadth by segment, leaders and laggards by own move, names that stand out, a scanner with chips, paging and CSV), an **Intraday** block on every `#/m500/<symbol>` page (since close and open, VWAP, place in range, volume pace with n, price and VWAP chart, pattern caption taken from the study's own report), and a "Before the next session" list on `#/markets`.
+- **API:** 11 read-only `GET /api/i500/*` routes ([docs/API.md](docs/API.md)); times keep the India offset.
+- **Jobs:** `scripts/snapshot_states.py` (state table, 499 names, p95 0.68 s), `scripts/run_live_states.py` (poll Yahoo 3 s after each 5-minute bar; `--simulate DAY` replays a stored session: p95 3.7 s from bar to table), `scripts/replay_day.py` (bar-by-bar replay, 0 mismatches over 1,047,900 cells), forward ledger for volume and range projections (T-180), `scripts/measure_intraday_budget.py` ([budget table](docs/OPERATIONS.md)).
+- **Findings** (rules written first, [docs/INTRADAY_RULE.md](docs/INTRADAY_RULE.md); log in [docs/AUC_PLAN.md](docs/AUC_PLAN.md)): the **volume clock** (projected day volume at 10:30) is adopted for the 58 Nifty 50 names with a gain of 37.0% [34.5, 39.3] over the named baseline on a holdout opened once; mid and small caps keep the static profile. The **range clock** is not adopted (2.7% against a 3% bar). No candlestick pattern reaches better than class E2 (E0 164, E1 424, E2 12 of 600 tests; the 60-session Yahoo store cannot support E3). VWAP gaps last 3 to 4 bars at the open and 26 to 32 at midday, mostly arithmetic.
+- **Guards:** look-ahead truncation tests (VWAP, bands, 20 candlestick detectors, volume and range clock inputs), wording scan of every intraday string, security review signed in [blueprint.md §16a](blueprint.md).
+
+**Not done:** ten-session forward shakedown (T-203) and the kill-criteria verdict (T-204) need live sessions; live Yahoo network time is unmeasured; a broker feed is not built (who holds that credential is the owner's decision, T-160); the cost-rate source still cites a broker page, not the circulars (A-14).
 
 ## Phase 4 — operations (`nifty_analyser/ops/`)
 
