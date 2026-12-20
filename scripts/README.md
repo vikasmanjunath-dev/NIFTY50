@@ -43,7 +43,6 @@ Run from the project root with `python3 scripts/<name>`.
 | [forecast_500.py](forecast_500.py) | Forecast 5-day volatility for current non-Nifty-50 index stocks, record in their own ledger, score matured ones (T-151). |
 | [forecast_volatility.py](forecast_volatility.py) | Forecast 5- and 20-day volatility for current index members, record them in the forward ledger, score matured ones. |
 | [human_agreement.py](human_agreement.py) | After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist), plus how much the retrieval ranking conclusions change when human grades override model grades on the labelled pairs. |
-| [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger commands (T-180). |
 | [label_cli.py](label_cli.py) | Blind human relevance labelling (model grades are NOT shown). |
 | [overnight_signal.py](overnight_signal.py) | Today's pre-open Nifty direction signal from the latest S&P 500 close (needs network). |
 | [paper_trade.py](paper_trade.py) | Record today's pre-registered paper book if a rebalance is due (never edits history), then score the ledger so far. |
@@ -70,6 +69,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_intraday_direction.py](run_intraday_direction.py) | Tradable intraday direction test on Yahoo HOURLY bars (~2 years). |
 | [run_judged_eval.py](run_judged_eval.py) | Content-judged retrieval evaluation: 60 natural-language queries (30 company-specific, 30 market-wide), pooled candidates from every system, graded 0-3 relevance from two independent local LLM judges (agreement reported), systems compared on graded nDCG@5 with paired bootstrap-free SEs. |
 | [run_label_study.py](run_label_study.py) | Label-design study (Blueprint §3.3): does vol-scaled triple-barrier labelling and/or uniqueness weighting beat the plain 5-day direction label -- judged on the SAME target (5d direction) with paired purged walk-forward folds x seeds -- and does a meta-label filter raise primary-trade hit rate? Pre-set: k=1.0, h=5 (no tuning). |
+| [run_live_states.py](run_live_states.py) | Keep data/processed/i500_states.parquet current through a session (T-181). |
 | [run_llm_direction.py](run_llm_direction.py) | Can a local LLM call next-day direction from a company announcement? Strictly point-in-time: the model sees only the announcement text, company and date; entry = first close at/after publication (after 15:30 -> next day's close), exit = the following close (1 trading day). |
 | [run_longshort.py](run_longshort.py) | Market-neutral cross-sectional long/short on walk-forward OOS scores, net of impact costs, vs a within-date permutation null. |
 | [run_longshort_models.py](run_longshort_models.py) | Market-neutral long/short on walk-forward OOS scores for EVERY model family (LightGBM, elastic-net logistic, CatBoost, stacked calibrated ensemble, rank-average) - closes the 'LightGBM-only portfolio test' caveat. |
@@ -137,6 +137,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [fetch_index_lists.py](fetch_index_lists.py) | Save today's official index member lists under data/raw/index_lists/<date>/ (T-130, T-132). |
 | [fetch_intraday_yahoo.py](fetch_intraday_yahoo.py) | Fetch intraday bars for every Nifty 500 stock from Yahoo Finance (via yfinance) into monthly Parquet files (T-163, D-011, D-012). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
+| [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger commands (T-180). |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |

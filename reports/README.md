@@ -39,6 +39,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [intraday_day_type.json](intraday_day_type.json) | run_day_type.py |
 | [intraday_direction.json](intraday_direction.json) | run_intraday_direction.py, run_pattern_study.py |
 | [intraday_direction_gate.json](intraday_direction_gate.json) | run_pattern_study.py |
+| [intraday_feed_sim.json](intraday_feed_sim.json) | run_live_states.py |
 | [intraday_opening.json](intraday_opening.json) | run_opening_study.py |
 | [intraday_quality.json](intraday_quality.json) | check_intraday_quality.py |
 | [intraday_range.json](intraday_range.json) | run_range_clock.py |
