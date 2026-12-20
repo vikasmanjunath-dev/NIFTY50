@@ -29,3 +29,12 @@ def test_intraday_front_end_files_use_no_advice_words():
     files = [p for p in WEB.glob("*.js") if re.search(r"intraday|i500", p.name)]   # none exist before M17; the planted test above proves the scan
     for p in files:
         assert w.banned(w.js_strings(p.read_text())) == [], p.name
+
+
+def test_intraday_page_is_routed_cached_and_uses_only_the_documented_endpoints():
+    import re
+    app, sw, page = [(WEB / n).read_text() for n in ("app.js", "sw.js", "intraday.js")]
+    assert "intraday" in app.split("const routes")[1].split("}")[0] and "/static/intraday.js" in sw
+    used = set(re.findall(r"/api/i500/([a-z.]+)", page))
+    assert used <= {"health", "breadth", "play", "scan"}, used                      # read-only routes only
+    assert not re.search(r"method\s*:\s*[\"'](POST|PUT|DELETE|PATCH)", page, re.I)

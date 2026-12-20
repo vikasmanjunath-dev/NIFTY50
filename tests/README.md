@@ -66,7 +66,7 @@
 | [test_intraday_volume.py](test_intraday_volume.py) | 7 |
 | [test_intraday_volume_clock.py](test_intraday_volume_clock.py) | 4 |
 | [test_intraday_vwap.py](test_intraday_vwap.py) | 8 |
-| [test_intraday_wording.py](test_intraday_wording.py) | 4 |
+| [test_intraday_wording.py](test_intraday_wording.py) | 5 |
 | [test_journal_pairs.py](test_journal_pairs.py) | 4 |
 | [test_journal_summary.py](test_journal_summary.py) | 4 |
 | [test_judge.py](test_judge.py) | 5 |

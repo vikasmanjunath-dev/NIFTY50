@@ -1,0 +1,73 @@
+// Intraday page for the Nifty 500: where stocks stand on completed 5-minute bars. Descriptive only; server text goes in with textContent (ui.js h).
+import { h, card, stat, header, download } from "./ui.js";
+
+const api = async (path) => {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status === 503 ? "No intraday data yet. Run: python3 scripts/snapshot_states.py" : "Not available.");
+  return r.json();
+};
+const TAP = "min-height:44px;min-width:44px"; // touch targets of at least 44 px
+const signed = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%`);
+const frac = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
+const times = (v) => (v == null ? "–" : `${v.toFixed(1)}×`);
+const LABEL = { all: "All 500", large: "Large", mid: "Mid", small: "Small" };
+const link = (sym) => `#/m500/${encodeURIComponent(sym)}`;
+const COLUMNS = [["rvol", "Volume against usual pace (×)"], ["ret", "Move since previous close (fraction)"], ["ret_open", "Move since the open (fraction)"],
+  ["vwap_dist", "Distance from VWAP (fraction)"], ["pos_in_range", "Position in the day's range (0 to 1)"], ["trend_5m", "5-minute trend state (−1, 0, 1)"],
+  ["above_vwap", "Above VWAP (true or false)"], ["stale", "Data is stale (true or false)"], ["bars_today", "Bars completed today"]];
+const OPS = [[">", "is above"], [">=", "is at least"], ["<", "is below"], ["<=", "is at most"], ["==", "equals"]];
+
+function scanner() {
+  const state = { conds: [], page: 0, sort: "rvol" };
+  const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
+  const col = h("select", { "aria-label": "Column", style: TAP }, COLUMNS.map(([v, t]) => h("option", { value: v }, t)));
+  const op = h("select", { "aria-label": "Condition", style: TAP }, OPS.map(([v, t]) => h("option", { value: v }, t)));
+  const val = h("input", { type: "text", inputmode: "decimal", "aria-label": "Value", placeholder: "e.g. 2", style: TAP + ";max-width:8rem" });
+  const params = (extra = {}) => { const p = new URLSearchParams({ sort: state.sort, size: 50, page: state.page, ...extra }); state.conds.forEach((c) => p.append("cond", c.join("|"))); return p; };
+  async function run() {
+    chips.replaceChildren(...state.conds.map((c, i) => h("button", { type: "button", style: TAP, "aria-label": `Remove condition ${c.join(" ")}`,
+      onclick: () => { state.conds.splice(i, 1); state.page = 0; run(); } }, `${c[0]} ${c[1]} ${c[2]} ×`)));
+    const d = await api(`/api/i500/scan?${params()}`).catch((e) => ({ rows: [], total: 0, pages: 0, error: e.message }));
+    count.textContent = d.error ? d.error : `${d.total} of the names match (page ${state.page + 1} of ${Math.max(d.pages, 1)}).`;
+    out.replaceChildren(...d.rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
+      h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${r.above_vwap ? "above" : "below"} VWAP`))));
+    pager.replaceChildren(h("button", { type: "button", style: TAP, disabled: state.page === 0, onclick: () => { state.page--; run(); } }, "Previous"),
+      h("button", { type: "button", style: TAP, disabled: state.page + 1 >= (d.pages || 1), onclick: () => { state.page++; run(); } }, "Next"),
+      h("button", { type: "button", style: TAP, onclick: async () => {
+        const all = await api(`/api/i500/scan?${params({ size: 500, page: 0 })}`).catch(() => null);
+        if (all) download("intraday-scan.csv", [["symbol", "segment", "ret", "rvol", "vwap_dist", "above_vwap"], ...all.rows.map((r) => [r.symbol, r.segment, r.ret, r.rvol, r.vwap_dist, r.above_vwap])]);
+      } }, "Export CSV"));
+  }
+  const add = () => {
+    const raw = val.value.trim().toLowerCase();
+    if (!raw) { count.textContent = "Type a value first."; return; }
+    state.conds.push([col.value, op.value, raw]); state.page = 0; val.value = ""; run();
+  };
+  run();
+  return [h("h2", {}, "Scanner"), h("p", { class: "dim" }, "Combine conditions on any state column. Every condition must hold; a missing value never matches."),
+    h("div", { class: "controls", style: "display:flex;flex-wrap:wrap;gap:8px" }, col, op, val, h("button", { type: "button", class: "primary", style: TAP, onclick: add }, "Add condition")),
+    chips, count, out, pager];
+}
+
+function names(title, items) {
+  return [h("h2", {}, title), items.length ? h("div", { class: "list" }, items.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol),
+    h("span", { class: "dim" }, r.sector || ""), h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, `own ${signed(r.own * 100)}`)))) : card("None right now.")];
+}
+
+export async function intraday() {
+  const [health, breadth, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [{ error: e.message }]);
+  const back = h("a", { href: "#/markets" }, "‹ Nifty 500");
+  if (!health || health.error) return [back, ...header("Intraday", "Where each stock stands"), card(health?.error || "Not available.")];
+  const asof = new Date(health.as_of);
+  const day = health.as_of.slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const time = health.as_of.slice(11, 16);
+  const tiles = Object.entries(breadth.breadth).map(([k, b]) => stat(LABEL[k] || k, `${b.advancers} up · ${b.decliners} down`,
+    `of ${b.names} names · ${b.above_vwap_share == null ? "–" : Math.round(b.above_vwap_share * 100)}% above VWAP · ${b.new_day_highs} at a day high, ${b.new_day_lows} at a day low · spread ${b.dispersion_pct ?? "–"}%${b.missing ? ` · ${b.missing} without a price` : ""}`));
+  return [back, ...header("Intraday", `Completed 5-minute bars to ${time} on ${day} (India time)`),
+    day !== today ? h("div", { class: "card notice", role: "status" }, `This is the last stored session, ${day}. It is not live.`) : null,
+    health.stale_names ? h("div", { class: "card notice", role: "status" }, `${health.stale_names} names have no new bar for over 10 minutes.`) : null,
+    h("div", { class: "grid" }, tiles), ...names("Leaders by own move", play.leaders.slice(0, 5)), ...names("Laggards by own move", play.laggards.slice(0, 5)),
+    ...names("Names that stand out", play.in_play.slice(0, 10)), ...scanner(),
+    h("footer", {}, "Describes where stocks stand on completed bars. It says nothing about what a price will do. Own move is what is left after the market and the stock's sector moves are taken out.")];
+}
