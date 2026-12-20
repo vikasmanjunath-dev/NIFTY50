@@ -250,3 +250,21 @@ Scale rules: vectorised per-date jobs, incremental features (last 260 sessions),
 | NFRs | bar-to-snapshot p95 ≤10 s · snapshot p95 ≤20 s · scanner p95 ≤1 s · ≥99.5% bars per symbol-day · storage ≤1.2 GB · 100% features pass truncation test · contrast ≥4.5:1 |
 | Security | no credential in files or logs; no intraday file in `dist/`; no order routing; wording checklist |
 | Not built | derivatives, execution, tick order book, public intraday pages |
+
+### 16a. Intraday security, privacy and wording review (T-201, 2026-12-20)
+Reviewer: the engineering session that built it. `[F]` = checked by a test or a command that ran; `[R]` = a risk that stays with the owner.
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | No credential in code, files or logs | `[F]` pass: no key, token or password appears in any intraday module; the only live source is public Yahoo bars | grep of `intraday_*.py`, `run_live_states.py`, `fetch_intraday_yahoo.py`, `intraday.js` (hits are comments saying "no credential") |
+| 2 | Credential custody for a broker feed | `[R]` open: nothing is built; who holds the key is D-011 / T-160, the owner's decision | `intraday_feed.py` docstring |
+| 3 | Local-only guard (D-014) | `[F]` pass: a request under a foreign host name is refused | `test_a_foreign_host_is_refused` |
+| 4 | No intraday file or data in the public copy | `[F]` pass: `intraday.js` is a lazy import, left out of the export, and removed from both service-worker caches; the export fetches no intraday API; a real export was searched | `test_the_public_copy_has_no_intraday_page_file_or_cache_entry_or_import`; `grep -rl intraday.js dist/` finds only the lazy-import string in `app.js` and nothing else |
+| 5 | Read-only API, no order routing (R-18) | `[F]` pass: 11 routes, all GET; a POST to each is refused; no order or broker-order code exists in the repo | `test_every_intraday_route_is_read_only` |
+| 6 | Input validation | `[F]` pass: bad segment, page, sort, condition, day, bar end, stock name and saved-scan name get a short 4xx; a path-walking name is refused; a missing state file is a 503, not a crash | `test_bad_input_gets_a_4xx_with_a_short_message`, `test_a_saved_scan_name_cannot_walk_out_of_its_folder`, `test_missing_state_file_is_a_503_not_a_crash` |
+| 7 | Server text cannot run as script | `[F]` pass: the page writes server text with `textContent` (the shared `h` helper); the app's content-security policy allows only its own scripts | `ui.js h`; response headers in `web.py` |
+| 8 | Wording: no buy, sell, target or tip words on any intraday screen or API note | `[F]` pass: every string in `intraday.js` and the API notes is scanned; a planted word is caught | `tests/test_intraday_wording.py` |
+| 9 | Every number on the stock panel carries its n or its basis; patterns are named with the study's own verdict | `[F]` pass: pattern counts and best class come from `reports/pattern_evidence.json` at request time | `test_stock_carries_the_pattern_study_verdict_from_its_report` |
+| 10 | SEBI rules on research analysts and on retail algo trading | `[R]` open: the output is descriptive, local and gives no personal recommendation, which is the design intent, but whether any use needs registration is a legal question this review cannot settle. Do not publish or share stock-level intraday output before the owner has taken advice | R-18, `docs/INTRADAY_PLAN.md` |
+| 11 | Source terms (R-19) | `[R]` open: Yahoo's endpoint is unofficial and personal-use only; the research-set licence is MIT. A-14 (cost-rate source) still cites a broker copy, not the circulars | `docs/INTRADAY_SOURCES.md` |
+| 12 | Privacy of the owner's activity | `[F]` pass: no intraday route records what the owner looks at; saved scans hold conditions only | code read of `intraday_api.py` |
+Verdict: no blocker for local use. Three `[R]` items stay with the owner (2, 10, 11).

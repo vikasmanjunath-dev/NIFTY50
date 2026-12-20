@@ -103,3 +103,15 @@ def test_stock_carries_the_pattern_study_verdict_from_its_report(client, tmp_pat
 def test_times_keep_the_india_offset_not_utc(client):
     s = client.get("/api/i500/stock/AAA").json()
     assert s["state"]["bar_end"].endswith("+05:30") and s["state"]["bar_end"][11:16] == "12:00"     # B-82: it used to say 06:30Z
+
+
+def test_every_intraday_route_is_read_only(client):
+    routes = [r for r in client.app.routes if getattr(r, "path", "").startswith("/api/i500")]
+    assert len(routes) == 11 and all(r.methods == {"GET"} for r in routes)               # no write, no order: R-18
+    for r in routes:
+        assert client.request("POST", r.path.replace("{", "").replace("}", "x")).status_code in (404, 405, 422)
+
+
+def test_a_saved_scan_name_cannot_walk_out_of_its_folder(client):
+    for bad in ("..", ".%2e", "a%2Fb", "x" * 60):
+        assert client.get(f"/api/i500/scans/{bad}").status_code in (400, 404, 405)

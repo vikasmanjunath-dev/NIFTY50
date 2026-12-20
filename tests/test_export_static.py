@@ -62,3 +62,19 @@ def test_the_public_copy_drops_the_nifty_500_link_and_has_no_500_data():
         published = published.replace(old, new)
     assert 'href: "#/markets"' in app and 'href: "#/markets"' not in published
     assert not [p for p in ("m500_days", "m500_breadth", "m500_forecast") if p in Path(module.__file__).read_text().split("APP_EDITS")[0]]
+
+
+def test_the_public_copy_has_no_intraday_page_file_or_cache_entry_or_import(tmp_path):
+    """T-201: nothing intraday ships. The module is a lazy import, left out of the copy, and the offline cache does not ask for it."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("export_static", Path(__file__).resolve().parents[1] / "scripts" / "export_static.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.copy_web(tmp_path / "static")
+    assert not (tmp_path / "static" / "intraday.js").exists() and not (tmp_path / "static" / "size.js").exists()
+    web = Path(module.WEB_DIR)
+    assert 'from "./intraday.js"' not in (web / "app.js").read_text()                 # a static import would break the whole public app
+    sw = (web / "sw.js").read_text()
+    assert '"/static/intraday.js", ' in sw                                              # the local copy caches it; the export strips exactly this text
+    src = Path(module.__file__).read_text()
+    assert '"/static/intraday.js", ' in src and not any(w in src.split("def main")[1] for w in ("i500", "/api/i500", "intraday_states"))   # no intraday API is ever fetched for the export

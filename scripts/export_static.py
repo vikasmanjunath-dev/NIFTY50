@@ -39,7 +39,7 @@ def ledger_anchor(processed) -> dict:
     return out
 
 
-LOCAL_ONLY_FILES = ("size.js",)  # position sizing is not published (risk R-09)
+LOCAL_ONLY_FILES = ("size.js", "intraday.js")  # position sizing is not published (risk R-09); neither is the intraday page (D-010, R-18)
 
 
 def copy_web(target: Path) -> None:
@@ -164,6 +164,8 @@ def main():
         edit(app, old, new)
     # without the shim an offline visit would call the live API, which is not there
     edit(OUT / "sw.js", '"/static/app.js", ', '"/static/app.js", "/static/shim.js", ')
+    for worker in (OUT / "sw.js", OUT / "static" / "sw.js"):
+        edit(worker, '"/static/intraday.js", ', "")           # a cached file that is not there would fail the whole offline install
     for path in (page, app, OUT / "static" / "manifest.webmanifest"):
         path.write_text(path.read_text().replace("Nifty Analyser", NAME))
     headers = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "

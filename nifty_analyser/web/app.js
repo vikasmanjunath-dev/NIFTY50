@@ -1,7 +1,6 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
 import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY } from "./ui.js";
 import { markets, m500 } from "./market500.js";
-import { intraday } from "./intraday.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
 
 const view = document.getElementById("view");
@@ -686,6 +685,7 @@ async function shared(arg) {
     h("footer", {}, data.disclaimer)];
 }
 
+const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)
 const routes = { markets, m500, intraday, preopen, record, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };

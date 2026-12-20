@@ -28,7 +28,7 @@
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
 | [test_evidence_service.py](test_evidence_service.py) | 15 |
-| [test_export_static.py](test_export_static.py) | 6 |
+| [test_export_static.py](test_export_static.py) | 7 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_forecast500.py](test_forecast500.py) | 7 |
@@ -40,7 +40,7 @@
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_alerts.py](test_intraday_alerts.py) | 3 |
-| [test_intraday_api.py](test_intraday_api.py) | 10 |
+| [test_intraday_api.py](test_intraday_api.py) | 12 |
 | [test_intraday_bars.py](test_intraday_bars.py) | 10 |
 | [test_intraday_breadth.py](test_intraday_breadth.py) | 3 |
 | [test_intraday_context.py](test_intraday_context.py) | 6 |
