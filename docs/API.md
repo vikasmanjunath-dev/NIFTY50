@@ -13,6 +13,17 @@ Local server only; there is no login.
 | `GET /api/filings/categories` | most common filing categories |
 | `GET /api/portfolio` | risk of a mix (`holdings=NSE:INFY:50000,...`, `horizon`) |
 | `GET /api/m500/day` | Nifty 500: breadth by segment, biggest moves and unusually large moves, described without causes |
+| `GET /api/i500/health` | Intraday: names, as-of time, stale names, stored replay days |
+| `GET /api/i500/states` | Intraday: state table of the latest completed bar, filtered by segment or group, paged |
+| `GET /api/i500/scan` | Intraday scanner: conditions column|operator|value on any state column, sort, paging |
+| `GET /api/i500/scan.csv` | Intraday scanner result as CSV, formula-safe |
+| `GET /api/i500/scans` | Intraday: names of saved scans |
+| `GET /api/i500/scans/{name}` | Intraday: run one saved scan |
+| `GET /api/i500/breadth` | Intraday breadth by segment: advancers, share above VWAP, new day highs and lows, dispersion |
+| `GET /api/i500/play` | Intraday: leaders, laggards and names in play by own move, with the market and sector split |
+| `GET /api/i500/stock/{symbol}` | Intraday: one stock's state and its path through the last stored session |
+| `GET /api/i500/replay/{day}` | Intraday replay: bar ends stored for a session |
+| `GET /api/i500/replay/{day}/{end}` | Intraday replay: the state table as it stood after one completed bar |
 | `GET /api/m500/brief` | Nifty 500 before the open: names that stood out last session with a usual day's range and volume; very large moves held back as unverified |
 | `GET /api/m500/stock/{symbol}` | Nifty 500: one stock's move split into market, sector and own, with the measures and a segment warning |
 | `GET /api/m500/screen` | Nifty 500: filter by segment and sector, sort by a measure, 50 a page |

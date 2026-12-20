@@ -22,6 +22,7 @@ from nifty_analyser.data.instrument_master import get_instrument, ingestible_ins
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import company
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.runlog import missed_days, recent_runs
@@ -576,7 +577,7 @@ PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
 
 
 def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refresher | None = None, hosts=LOCAL_HOSTS,
-               market500: Market500 | None = None) -> FastAPI:
+               market500: Market500 | None = None, intraday: Intraday500 | None = None) -> FastAPI:
     data, refresher = data or WebData(ctx), refresher or Refresher()
     # Rejects requests that reach the server under another site's name (DNS rebinding).
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts))
@@ -609,6 +610,18 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/m500/stock/{symbol}")(m500.stock)
     app.get("/api/m500/screen")(m500.screen)
     app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))
+    i500 = intraday or Intraday500()
+    app.get("/api/i500/health")(i500.health)
+    app.get("/api/i500/states")(i500.states)
+    app.get("/api/i500/scan")(i500.scan)
+    app.get("/api/i500/scan.csv", response_class=PlainTextResponse)(i500.scan_csv)
+    app.get("/api/i500/scans")(i500.saved)
+    app.get("/api/i500/scans/{name}")(i500.run_saved)
+    app.get("/api/i500/breadth")(i500.breadth)
+    app.get("/api/i500/play")(i500.play)
+    app.get("/api/i500/stock/{symbol}")(i500.stock)
+    app.get("/api/i500/replay/{day}")(i500.replay_ends)
+    app.get("/api/i500/replay/{day}/{end}")(i500.replay_frame)
     app.get("/", include_in_schema=False)(lambda: FileResponse(WEB_DIR / "index.html"))
     for page in PAGES:
         app.get(f"/{page}", include_in_schema=False)(lambda page=page: RedirectResponse(f"/#/{page}"))

@@ -76,6 +76,8 @@ def snapshot(ctx: Context, today: pd.DataFrame, asof) -> pd.DataFrame:
     out["stale"] = (asof - out["bar_end"]) > STALE
     out["open"], out["last_close"] = g.open.first(), last.close
     out["day_high"], out["day_low"] = g.high.max(), g.low.min()
+    out["bar_high"], out["bar_low"] = last.high, last.low
+    out["prev_close"] = ctx.prev_close.reindex(out.index)
     rng = out.day_high - out.day_low
     out["pos_in_range"] = ((out.last_close - out.day_low) / rng).where(rng > 0)
     out["ret"] = out.last_close / ctx.prev_close.reindex(out.index) - 1

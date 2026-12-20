@@ -16,7 +16,7 @@ def test_every_stored_bar_replays_to_the_same_values(tmp_path):
     ctx, today, day, rows = _stored(tmp_path)
     assert rows == 2 * 75                                              # two names x 75 bars
     r = rp.verify_day(ctx, today, tmp_path)
-    assert r["ok"] and r["bars"] == 75 and r["cells_compared"] == 75 * 2 * 25 and r["mismatches"] == 0
+    assert r["ok"] and r["bars"] == 75 and r["cells_compared"] == 75 * 2 * 28 and r["mismatches"] == 0
 
 
 def test_bar_ends_and_frames_read_back(tmp_path):
