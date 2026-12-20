@@ -414,5 +414,96 @@
  "pass_dev_line": {
   "pc": false,
   "pcc": false
- }
+ },
+ "dev|10:30": {
+  "rows": 28418,
+  "days": 493,
+  "stocks": 58,
+  "pinball_candidate": 0.0018160583462872235,
+  "pinball_atr": 0.0019544252754595016,
+  "pinball_ewma": 0.0019095300695747006,
+  "best_baseline": "ewma",
+  "gain": 0.04895011855366882,
+  "gain_ci95": [
+   0.03756009637051272,
+   0.061251083900030166
+  ],
+  "coverage80": 0.7940741783376734
+ },
+ "confirm|10:30": {
+  "rows": 12412,
+  "days": 214,
+  "stocks": 58,
+  "pinball_candidate": 0.0015737493177342314,
+  "pinball_atr": 0.0016346091277057236,
+  "pinball_ewma": 0.0016180655807194627,
+  "best_baseline": "ewma",
+  "gain": 0.02738842202275027,
+  "gain_ci95": [
+   0.017815385536302186,
+   0.037522419786340994
+  ],
+  "coverage80": 0.8167902030293265
+ },
+ "dev|11:30": {
+  "rows": 28418,
+  "days": 493,
+  "stocks": 58,
+  "pinball_candidate": 0.001607829784946437,
+  "pinball_atr": 0.0017278111594349332,
+  "pinball_ewma": 0.0016907853562421321,
+  "best_baseline": "ewma",
+  "gain": 0.049063336744333275,
+  "gain_ci95": [
+   0.036895126480663724,
+   0.06440445349666932
+  ],
+  "coverage80": 0.7971356182701105
+ },
+ "confirm|11:30": {
+  "rows": 12412,
+  "days": 214,
+  "stocks": 58,
+  "pinball_candidate": 0.0014161238785593648,
+  "pinball_atr": 0.0014674777181996677,
+  "pinball_ewma": 0.001458003064988948,
+  "best_baseline": "ewma",
+  "gain": 0.028723661448476268,
+  "gain_ci95": [
+   0.01843228956759716,
+   0.03957199235546459
+  ],
+  "coverage80": 0.8156622623267805
+ },
+ "dev|13:00": {
+  "rows": 28302,
+  "days": 491,
+  "stocks": 58,
+  "pinball_candidate": 0.0012917212447390543,
+  "pinball_atr": 0.0013917720698226306,
+  "pinball_ewma": 0.0013657190172680505,
+  "best_baseline": "ewma",
+  "gain": 0.05418228170902928,
+  "gain_ci95": [
+   0.03934796707376156,
+   0.07416568200829593
+  ],
+  "coverage80": 0.7992368030527878
+ },
+ "confirm|13:00": {
+  "rows": 12412,
+  "days": 214,
+  "stocks": 58,
+  "pinball_candidate": 0.0011169689679389313,
+  "pinball_atr": 0.0011693318898006678,
+  "pinball_ewma": 0.0011637658936717924,
+  "best_baseline": "ewma",
+  "gain": 0.0402116318989314,
+  "gain_ci95": [
+   0.026386777629829158,
+   0.05625897410591961
+  ],
+  "coverage80": 0.808814050918466
+ },
+ "note": "58 Nifty 50 names only (one segment). Gain is against the better of time-profile x ATR and EWMA, mean pinball over tau 0.1, 0.5, 0.9."
 }

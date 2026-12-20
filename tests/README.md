@@ -79,6 +79,7 @@
 | [test_preopen.py](test_preopen.py) | 4 |
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 4 |
+| [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
 | [test_requirements.py](test_requirements.py) | 2 |

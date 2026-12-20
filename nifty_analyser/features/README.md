@@ -26,6 +26,7 @@ Feature families; each uses only what was known at the time.
 | [journal_summary.py](journal_summary.py) | Trade journal, step 2 (T-192): what the paired round trips say about the trader, with intervals. |
 | [macro_features.py](macro_features.py) | Macro features (Blueprint §2.5), scale-free only: 1/5/20-day log returns, log deviation from the 252-day mean (the level, detrended), and the 252-day rolling percentile. |
 | [price_volume.py](price_volume.py) | Price/volume features (Blueprint §2.2): every value at row t uses data up to and including t only. |
+| [range_clock.py](range_clock.py) | Range clock (T-173, KR8.3): at a cut time (10:30, 11:30, 13:00) give the 10th, 50th and 90th percentile of the remaining high-low range of the day, as a fraction of the price at the cut, using only what is known then. |
 | [regime.py](regime.py) | Rule-based market regime (Blueprint §3.8, the blueprint's own "acceptable design (a)"). |
 | [regime_learned.py](regime_learned.py) | Learned market regime (Blueprint §3.8, the more complex of its two designs): a Gaussian mixture over a daily market-state vector, fit ONLY on training dates (fold-wise) so it cannot see the future. |
 | [technical.py](technical.py) | Hand-implemented technical indicators (Blueprint §2.3) -- auditable formulas, backward-looking only. |

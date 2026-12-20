@@ -283,3 +283,21 @@ Does the next 5-minute bar's range exceed what is usual for its slot after a vol
 
 **Post-hoc diagnostics (not part of the rule's grid):** volatility clusters, so a wide spike bar is followed by a wide bar regardless of volume. Controlling for the spike bar's own range (matching on slot, segment and its own-range decile) halves the effect: spike **+0.228 [0.211, 0.246]** (about 26% wider), wide spike +0.248, absorption **+0.100 [0.082, 0.119]** (about 10%). With stricter lines the controlled effect grows: z ≥ 6 (7.1% of bars) +0.306 and z ≥ 10 (3.9%) +0.398 for spikes; absorption +0.113 and +0.141.
 **Reading:** a busy bar tells the user that the next bar will probably be a larger one than usual, by about 26% beyond what the bar's own size implies, more for more extreme volume; the absorption flag adds little on its own. Descriptive context, not a signal (D-013). Weaknesses: one window of 41 test sessions, Yahoo bars, only the clustering control and a stricter line were examined after the fact, no direction outcome by design.
+
+
+## Range clock: remaining high-low range quantiles (T-173, KR8.3; rule `docs/INTRADAY_RULE.md` section 5), 2026-12-20
+Same research set (58 Nifty 50 names). Candidate: LightGBM quantile regression (0.1, 0.5, 0.9) with a conformal shift, refit each quarter, 5-session purge.
+Baselines: time-profile x ATR and EWMA (the better one is the yardstick). Metric: mean pinball loss on the range as a fraction of price. Bar: gain at least 3% at 10:30 and 13:00, interval above zero, on confirm AND holdout.
+
+| Cut | Window | Rows | Candidate | Best baseline | Gain [95%] | 80% band coverage |
+|---|---|---|---|---|---|---|
+| 10:30 | dev | 28,418 | 0.00182 | 0.00191 (EWMA) | 4.9% [3.8, 6.1] | 79.4% |
+| 10:30 | confirm | 12,412 | 0.00157 | 0.00162 (EWMA) | **2.7%** [1.8, 3.8] | 81.7% |
+| 11:30 | dev | 28,418 | 0.00161 | 0.00169 (EWMA) | 4.9% [3.7, 6.4] | 79.7% |
+| 11:30 | confirm | 12,412 | 0.00142 | 0.00146 (EWMA) | 2.9% [1.8, 4.0] | 81.6% |
+| 13:00 | dev | 28,302 | 0.00129 | 0.00137 (EWMA) | 5.4% [3.9, 7.4] | 79.9% |
+| 13:00 | confirm | 12,412 | 0.00112 | 0.00116 (EWMA) | 4.0% [2.6, 5.6] | 80.9% |
+
+**Verdict: not adopted.** On confirm the 10:30 gain, 2.7%, misses the 3% bar, though its interval sits above zero; 13:00 passes. The rule needs both. The candidate was not
+tuned after seeing this, and the holdout was not opened for it. The live range panels keep the EWMA baseline.
+The edge over EWMA is real but small (about 3 to 5% of pinball loss) and shrinks out of sample: dev 5%, confirm 3%. Only the 58 Nifty 50 names were tested.
