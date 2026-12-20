@@ -52,6 +52,7 @@
 | [test_intraday_quality.py](test_intraday_quality.py) | 11 |
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 5 |
+| [test_intraday_spike_study.py](test_intraday_spike_study.py) | 5 |
 | [test_intraday_spikes.py](test_intraday_spikes.py) | 4 |
 | [test_intraday_stats.py](test_intraday_stats.py) | 5 |
 | [test_intraday_storage.py](test_intraday_storage.py) | 4 |
@@ -97,4 +98,5 @@
 | [test_unseen.py](test_unseen.py) | 2 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
+| [test_volume_clock.py](test_volume_clock.py) | 4 |
 | [test_web.py](test_web.py) | 60 |

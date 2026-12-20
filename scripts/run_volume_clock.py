@@ -1,39 +1,39 @@
-"""T-172 volume clock study on the Yahoo 5m store. Procedure: docs/INTRADAY_RULE.md section 11 (committed first). Writes reports/intraday_volume.json.
-Run: python3 scripts/run_volume_clock.py"""
+"""Volume clock study at 10:30 (T-172, KR8.2). Rule: docs/INTRADAY_RULE.md section 5. Research set: 58 Nifty 50 names, 2022-01-03 to 2026-11-13.
+Dev walk-forward and confirm are scored here; the holdout (2025-11-14 onward) is opened only with --holdout, once, after T-173 is also frozen."""
 import glob
 import json
 import sys
-import time
 from pathlib import Path
 
 import pandas as pd
 
-root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
-from nifty_analyser.config import DATA_RAW_DIR
-from nifty_analyser.data import instrument_master as im, intraday_tags as tg
-from nifty_analyser.eval import intraday_pattern_grid as pg, intraday_volume_clock as vc
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nifty_analyser.config import DATA_RAW_DIR, PROJECT_ROOT
+from nifty_analyser.features import volume_clock as vc
 
-T0 = time.time()
-
-
-def log(m):
-    print(f"[{time.time() - T0:4.0f}s] {m}", flush=True)
+WINDOWS = {"dev": ("2023-01-02", "2024-12-31"), "confirm": ("2025-01-02", "2025-11-13"), "holdout": ("2025-11-14", "2026-11-13")}
 
 
-def main():
-    m5, counts = pg.clean(pd.concat((pd.read_parquet(f) for f in sorted(glob.glob(str(root / "data/raw/intraday_bars/interval=5m/*.parquet")))), ignore_index=True))
-    daily = pd.read_parquet(root / "data/processed/bars500.parquet")
-    t = tg.tags(DATA_RAW_DIR / "index_lists", daily, set(im.CURRENT_SYMBOLS)).set_index("symbol")["group"]
-    seg = t.map({"nifty50": "nifty50", "midcap150": "midcap150"}).fillna("other").to_dict()
-    table = vc.volume_table(m5, daily[["symbol", "event_time", "high", "low", "close", "prev_close"]], seg)
-    log(f"rows {len(table)}, sessions {table.day.nunique()}, names {table.symbol.nunique()}")
-    ev = vc.evaluate(vc.walk_forward(table))
-    log(f"pass_dev_line {ev['pass_dev_line']}")
-    for c in ev["cells"]:
-        log(f"{c['snapshot']} {c['segment']:9s} n={c['n']:6d} mape {({k: round(v, 3) for k, v in c['mape'].items()})} gain_pcc {c['gain_pcc']['gain']:.3f} {[round(x, 3) for x in c['gain_pcc']['ci95']]} cover {({k: round(v, 2) for k, v in c['coverage_80'].items()})}")
-    out = {"rule": "docs/INTRADAY_RULE.md sections 5 and 11", "store": {"sessions": int(table.day.nunique()), "names": int(table.symbol.nunique()), "cleaning": counts},
-           "windows": "one window, walk-forward from the 31st session with ADV; no confirm or holdout exists, nothing adopted", **ev}
-    (root / "reports/intraday_volume.json").write_text(json.dumps(out, indent=1))
+def main() -> int:
+    holdout = "--holdout" in sys.argv[1:]
+    bars = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(DATA_RAW_DIR / "intraday_research" / "interval=5m" / "*.parquet")))], ignore_index=True)
+    bars = bars.drop_duplicates(["symbol", "event_time"])
+    d = vc.day_table(bars)
+    path = PROJECT_ROOT / "reports" / "intraday_volume.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
+    for name, (start, end) in WINDOWS.items():
+        if name == "holdout" and not holdout:
+            continue
+        if name == "holdout" and "holdout" in out:
+            sys.exit("the holdout has already been opened once; its result is in reports/intraday_volume.json")
+        p = vc.walk_forward(d, start, end)
+        out[name] = vc.score(p)
+        r = out[name]
+        print(name, f"rows {r['rows']} stocks {r['stocks']} mape cand {r['mape_candidate']:.4f} base {r['mape_baseline']:.4f} gain {r['gain']:.3f} {r['gain_ci95']} cover80 {r['coverage80']:.3f} | vs cum/share: base {r['mape_scaled_baseline']:.4f} gain {r['gain_vs_scaled']:.3f} {[round(x, 3) for x in r['gain_vs_scaled_ci95']]}")
+    out["note"] = "58 Nifty 50 names only: one segment (large). Candidate: log-linear on cum and ADV20; baseline B: cum + ADV20 x (1 - static 10:30 share); baseline B2: cum / static share."
+    path.write_text(json.dumps(out, indent=1))
+    return 0
 
 
-main()
+if __name__ == "__main__":
+    sys.exit(main())

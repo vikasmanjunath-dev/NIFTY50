@@ -35,3 +35,4 @@ Feature families; each uses only what was known at the time.
 | [volatility_global.py](volatility_global.py) | Overnight US market state and Nifty index volatility. |
 | [volatility_intraday.py](volatility_intraday.py) | Realised-variance summaries from 1-minute bars (5-minute returns, regular session 09:15-15:30 IST). |
 | [volatility_options.py](volatility_options.py) | Option-implied volatility from NSE's end-of-day F&O files. |
+| [volume_clock.py](volume_clock.py) | Volume clock (T-172, KR8.2): at 10:30, project the full-day volume of a stock and give an 80% interval, using only what is known then. |

@@ -1,7 +1,7 @@
 # Nifty 50 Stock Analyser — Build Tracker
 
 This is the live, single source of truth for implementation progress against the
-[Nifty50_Complete_Blueprint_From_Scratch_to_Advanced.pdf](Nifty50_Complete_Blueprint_From_Scratch_to_Advanced.pdf)
+[Nifty50_Complete_Blueprint_From_Scratch_to_Advanced.pdf](docs/Nifty50_Complete_Blueprint_From_Scratch_to_Advanced.pdf)
 roadmap (Part 6). Every checkbox below is only ticked once the corresponding code
 exists, runs, and (where applicable) has a passing test or a verified script output.
 Nothing is marked done from intention alone.

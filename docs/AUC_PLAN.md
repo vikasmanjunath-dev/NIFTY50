@@ -257,3 +257,16 @@ Classes from the whole day (reversal: first-30-minute move of at least 0.25 ATR 
 **But the gain is smaller than it looks.** One-vs-rest AUC (boosting): range 0.69, trend 0.62, reversal 0.85. Reversal needs an opening move of 0.25 ATR by definition, so the model gets that gate for free. Post-hoc split on the gate (diagnostic, not part of the line): with opening move under 0.25 ATR (n 5,477, no reversals) the AUC is only 0.56 for range versus trend; with 0.25 ATR or more (n 4,305, reversal 16%) the AUCs are 0.56 (range), 0.60 (trend) and 0.61 (reversal). So the honest ability to tell the day type from the first 30 minutes is weak (AUC 0.56 to 0.61), and part of the Brier gain inside each split still comes from the gate (the base rate has no gate).
 **Intraday HAR-RV (log rest-of-day realised variance):** candidate MSE 0.4278 against 0.4901 for the bias-corrected 20-session mean, **12.7% lower** [8.9, 17.4], line met pooled. By segment: Midcap 150 +12.8% [8.6, 17.4], other +13.9% [9.1, 19.7], **Nifty 50 −4.7% [−21.6, +8.8]** (not better; the pooled fit is not tuned to the 50 large caps, n 980). The first-30-minute RV is the driving input, as expected.
 **Decision:** descriptive context only (no confirm or holdout window). The panels may show the HAR-RV expected variance for the rest of the day where it beats the baseline; the day type is shown only as an "opening so far" description, not a forecast, until a confirm window gives the weak 0.56 to 0.61 AUC a second look. Not tried: more first-30-minute inputs, per-segment fits, a 0.3 or 0.2 ATR gate, a 60-minute snapshot.
+
+
+## Volume clock at 10:30 (T-172, KR8.2; rule `docs/INTRADAY_RULE.md` section 5), 2026-12-20
+Research set: 58 Nifty 50 names, 5-minute bars 2022-01-03 to 2026-11-13 (`scripts/backfill_research_bars.py`, 120 MB). One segment only (large). Walk-forward, refit each quarter, 5-session purge, 1,000 date-block bootstrap resamples.
+
+| Window | Rows | Candidate MAPE | vs ADV x static profile (KR8.2 baseline) | vs cum / share (stronger) | 80% coverage |
+|---|---|---|---|---|---|
+| Dev 2023-01 to 2024-12 | 28,408 | 0.248 | gain 46.0% [37.6, 53.6] | gain 14.2% [9.3, 18.2] | 77.2% |
+| Confirm 2025-01 to 2025-11-13 | 12,412 | 0.234 | gain 35.3% [32.5, 37.9] | gain 24.7% [22.6, 26.7] | 79.6% |
+| Holdout 2025-11-14 to 2026-11-13 | | | not opened | | |
+
+Reading: the candidate clears the 10% bar and the coverage band on dev and confirm, including against the stronger baseline. The named baseline is weak
+(it adds a fixed remainder whatever today's volume so far), so the stronger one is the fair yardstick. Not adopted until the holdout is opened once, with T-173.

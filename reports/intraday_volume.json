@@ -422,5 +422,44 @@
    "mape_gain_10pct_interval_above_zero": true,
    "pass": true
   }
- }
+ },
+ "dev": {
+  "rows": 28408,
+  "days": 493,
+  "stocks": 58,
+  "mape_candidate": 0.2478093144854707,
+  "mape_baseline": 0.458828937340347,
+  "gain": 0.4599091419082568,
+  "gain_ci95": [
+   0.37563852898533906,
+   0.5363751861947903
+  ],
+  "mape_scaled_baseline": 0.2889685122797388,
+  "gain_vs_scaled": 0.14243488838819762,
+  "gain_vs_scaled_ci95": [
+   0.0927705328690754,
+   0.182474370729322
+  ],
+  "coverage80": 0.7719656434807096
+ },
+ "confirm": {
+  "rows": 12412,
+  "days": 214,
+  "stocks": 58,
+  "mape_candidate": 0.23350779419617756,
+  "mape_baseline": 0.3611052428604097,
+  "gain": 0.35335252308578835,
+  "gain_ci95": [
+   0.32493447537140674,
+   0.3788083482574021
+  ],
+  "mape_scaled_baseline": 0.31001676001451,
+  "gain_vs_scaled": 0.24678977296179572,
+  "gain_vs_scaled_ci95": [
+   0.22628892238109904,
+   0.267349906008247
+  ],
+  "coverage80": 0.7964872703834999
+ },
+ "note": "58 Nifty 50 names only: one segment (large). Candidate: log-linear on cum and ADV20; baseline B: cum + ADV20 x (1 - static 10:30 share); baseline B2: cum / static share."
 }
