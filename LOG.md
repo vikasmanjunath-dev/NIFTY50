@@ -100,3 +100,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-20 T-184 T-187 done: grid 600 cells (12 E2, 0 E3, none profitable net of ~20.6 bps); direction gate no evidence (pattern AUC 0.47-0.49 wrong way, alignment 0.497); 5m grid took 2 h wall under machine throttling, stages now cache
 - 2026-12-20 T-173 done: range clock, boosting vs EWMA baseline: +1.0% / -1.4% / -3.3% at 10:30/11:30/13:00 (line not met); EWMA 80% band covers 77-79%; 5 tests
 - 2026-12-20 T-172 done: volume clock, conformal boosting met the KR8.2 line at 10:30 on one ~20-session window (error 19.7% below profile baseline, band 77-84% per segment); fades by 13:00; not adopted (no confirm window); 4 tests
+- 2026-12-20 T-175 done: opening range and gap, 14 flags x 15 cells, 0 E2/E3 after FDR and costs; descriptive tables published (OR15 broken 95% of sessions, gap fill 57-62% under 0.5 ATR vs 11% over 1 ATR); look-ahead 0 mismatches over 3.3M rows; 4 tests

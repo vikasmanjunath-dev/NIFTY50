@@ -15,6 +15,7 @@ Feature families; each uses only what was known at the time.
 | [fundamentals.py](fundamentals.py) | Fundamental feature engineering (Blueprint §2.4). |
 | [intraday_breadth.py](intraday_breadth.py) | Intraday breadth by segment for one 5-minute snapshot (T-189, KR8.3). |
 | [intraday_costs.py](intraday_costs.py) | Intraday equity cost model (T-168, A-14, R-23). |
+| [intraday_opening.py](intraday_opening.py) | Opening range, breakout, fakeout, retest and gap events (T-175, IF-15). |
 | [intraday_patterns.py](intraday_patterns.py) | Candlestick detectors (T-183, IF-09). |
 | [intraday_play.py](intraday_play.py) | Stocks in play, leaders and laggards with the market/sector split for one snapshot (T-188, KR8.3). |
 | [intraday_spikes.py](intraday_spikes.py) | Volume spike and absorption flags (T-177, KR8.2). |

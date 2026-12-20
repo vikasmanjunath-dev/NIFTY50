@@ -8,6 +8,7 @@ Metrics, costs and statistical checks.
 | [calibrate_impact.py](calibrate_impact.py) | Calibrate ``ImpactCostModel`` from real execution records (the one input this project cannot fabricate). |
 | [costs.py](costs.py) | Cost-aware backtest (Blueprint §3.9): turnover-proportional blended cost+slippage with a 1x/2x/5x stress table. |
 | [dataset.py](dataset.py) | Fast labelled point-in-time dataset: join labels onto the serving feature store (already membership-filtered, unlabelled) instead of rebuilding ~100 features from bars -- seconds instead of ~10 minutes. |
+| [intraday_opening_study.py](intraday_opening_study.py) | Descriptive tables for the opening range and gap study (T-175, rule section 12): rates with 95% day-block intervals, no tests. |
 | [intraday_pattern_grid.py](intraday_pattern_grid.py) | Pattern evidence grid (T-184) and direction gate (T-187). |
 | [intraday_range_clock.py](intraday_range_clock.py) | Range clock (T-173, KR8.3): how wide will the rest of today's range be, as 10/50/90% quantiles at 10:30, 11:30 and 13:00. |
 | [intraday_stats.py](intraday_stats.py) | Research harness for every intraday rule (T-166, R-20, KR8.4). |

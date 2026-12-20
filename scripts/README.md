@@ -72,6 +72,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_nested_hpo.py](run_nested_hpo.py) | Nested random search for LightGBM on the real PIT dataset -> reports/nested_hpo.json. |
 | [run_nli_probe.py](run_nli_probe.py) | Probe: lexical guardrail vs pretrained-NLI guardrail vs both, on 150 real evidence packs x 8 planted answers (3 faithful, 5 fabricated). |
 | [run_nli_replay.py](run_nli_replay.py) | Replay the cached REAL model answers (all judged faithful) through lexical + NLI-veto guardrails; shows what the NLI veto would withhold. |
+| [run_opening_study.py](run_opening_study.py) | T-175 opening range and gap study on the Yahoo 5m store. |
 | [run_overnight_direction.py](run_overnight_direction.py) | Does the US close predict Indian direction? Strictly point-in-time: the US session of calendar date d closes (~02:00 IST) BEFORE the next Indian open, so r_us(d) is known when Indian trading day T (first Indian trading date > d) opens. |
 | [run_pattern_study.py](run_pattern_study.py) | T-184 pattern evidence grid and T-187 direction gate on the Yahoo 5m/15m store. |
 | [run_phase2_fundamentals_fii_dii_ablation.py](run_phase2_fundamentals_fii_dii_ablation.py) | Paired, identical-fold ablation (Blueprint §4.10/§28): does adding fundamentals + FII/DII flow improve out-of-sample prediction? One dataset, one set of purged/embargoed folds, a single LightGBM fit with vs. without those columns -- the only difference is the feature set. |
