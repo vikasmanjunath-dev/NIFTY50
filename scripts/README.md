@@ -140,6 +140,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
+| [replay_day.py](replay_day.py) | Store and verify bar-by-bar states for one stored session (T-193). `python3 scripts/replay_day.py [YYYY-MM-DD]` (default: the last session). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
 | [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |

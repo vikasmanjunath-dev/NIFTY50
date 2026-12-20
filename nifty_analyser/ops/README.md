@@ -11,6 +11,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [intraday_alerts.py](intraday_alerts.py) | Local alerts on descriptive triggers (T-191, R-18): no order links, no advice wording, desktop notification text only. |
+| [intraday_replay.py](intraday_replay.py) | Replay of a past session, bar by bar (T-193, KR8.5): the same state tables the live panels read, as they stood after each completed 5-minute bar. |
 | [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
