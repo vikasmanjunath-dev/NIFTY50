@@ -1,0 +1,976 @@
+{
+ "task": "T-177",
+ "rule": "docs/INTRADAY_RULE.md sections 5 and 14",
+ "store": {
+  "sessions": 41,
+  "names": 497,
+  "cleaning": {
+   "bad_ohlc": 0,
+   "duplicates": 0,
+   "frozen": 0,
+   "kept": 2252627
+  }
+ },
+ "windows": "one window; no confirm or holdout, best class E2, nothing adopted",
+ "grid": {
+  "meta": {
+   "cells": 45,
+   "eligible": 44,
+   "screened": 34,
+   "discoveries": 32
+  },
+  "cells": [
+   {
+    "group": "spike",
+    "bucket": "09:15-10:00",
+    "segment": "nifty50",
+    "n": 2132,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.3585745681755517,
+    "ci95": [
+     0.29732592873819613,
+     0.4165598397045671
+    ],
+    "p_screen": 2.854483303319073e-14,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7908067542213884
+   },
+   {
+    "group": "spike",
+    "bucket": "09:15-10:00",
+    "segment": "midcap150",
+    "n": 7513,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.41577762694816495,
+    "ci95": [
+     0.38761808995446156,
+     0.44287261239090936
+    ],
+    "p_screen": 2.377157510147597e-28,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7504325835218953
+   },
+   {
+    "group": "spike",
+    "bucket": "09:15-10:00",
+    "segment": "other",
+    "n": 14177,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.5270196624405905,
+    "ci95": [
+     0.4999303536924342,
+     0.553181073529271
+    ],
+    "p_screen": 1.1734998544441036e-32,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7663821683007689
+   },
+   {
+    "group": "spike",
+    "bucket": "10:00-11:30",
+    "segment": "nifty50",
+    "n": 4614,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.2913403874720208,
+    "ci95": [
+     0.2442647503486666,
+     0.3377137889443384
+    ],
+    "p_screen": 4.917628152968555e-15,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7384048547897702
+   },
+   {
+    "group": "spike",
+    "bucket": "10:00-11:30",
+    "segment": "midcap150",
+    "n": 16916,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.3824045701216578,
+    "ci95": [
+     0.3530829363252012,
+     0.4136848264493404
+    ],
+    "p_screen": 2.4847513723112712e-25,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.707791440056751
+   },
+   {
+    "group": "spike",
+    "bucket": "10:00-11:30",
+    "segment": "other",
+    "n": 32888,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.5106824649182488,
+    "ci95": [
+     0.4850012769307615,
+     0.5374781877867907
+    ],
+    "p_screen": 1.1880482354373781e-32,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7262223303332522
+   },
+   {
+    "group": "spike",
+    "bucket": "11:30-13:30",
+    "segment": "nifty50",
+    "n": 5233,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.2696118481258517,
+    "ci95": [
+     0.23226694285034355,
+     0.30697601636202426
+    ],
+    "p_screen": 5.713962839591855e-17,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7219568125358303
+   },
+   {
+    "group": "spike",
+    "bucket": "11:30-13:30",
+    "segment": "midcap150",
+    "n": 21422,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.385469472176793,
+    "ci95": [
+     0.3593534526063635,
+     0.4114976540366106
+    ],
+    "p_screen": 1.2010615122237214e-28,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.6929791802819532
+   },
+   {
+    "group": "spike",
+    "bucket": "11:30-13:30",
+    "segment": "other",
+    "n": 42181,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.4894252772211387,
+    "ci95": [
+     0.4704565744769434,
+     0.5124497164902186
+    ],
+    "p_screen": 3.256805737504307e-35,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7054598041772362
+   },
+   {
+    "group": "spike",
+    "bucket": "13:30-15:00",
+    "segment": "nifty50",
+    "n": 3607,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.3328384188540768,
+    "ci95": [
+     0.2884723490498554,
+     0.3792812507909986
+    ],
+    "p_screen": 3.595890998870078e-17,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7152758525090103
+   },
+   {
+    "group": "spike",
+    "bucket": "13:30-15:00",
+    "segment": "midcap150",
+    "n": 14494,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.4118068977155792,
+    "ci95": [
+     0.37757209305003,
+     0.44825796251950006
+    ],
+    "p_screen": 1.020944888514646e-24,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.6652407892921208
+   },
+   {
+    "group": "spike",
+    "bucket": "13:30-15:00",
+    "segment": "other",
+    "n": 28870,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.5251209257747426,
+    "ci95": [
+     0.49608359044563094,
+     0.5599967726046905
+    ],
+    "p_screen": 1.4817830211687278e-29,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.694735019050918
+   },
+   {
+    "group": "spike",
+    "bucket": "15:00-15:30",
+    "segment": "nifty50",
+    "n": 285,
+    "stocks": 46,
+    "class": "E2",
+    "mean_excess_log": 0.35461771876817494,
+    "ci95": [
+     0.2716659061824792,
+     0.43049305575307295
+    ],
+    "p_screen": 3.4500791574852597e-10,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.6491228070175439
+   },
+   {
+    "group": "spike",
+    "bucket": "15:00-15:30",
+    "segment": "midcap150",
+    "n": 1427,
+    "stocks": 148,
+    "class": "E2",
+    "mean_excess_log": 0.42544506714109104,
+    "ci95": [
+     0.3686929061091394,
+     0.472805660772301
+    ],
+    "p_screen": 1.486096523429918e-18,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.6545199719691661
+   },
+   {
+    "group": "spike",
+    "bucket": "15:00-15:30",
+    "segment": "other",
+    "n": 2833,
+    "stocks": 296,
+    "class": "E2",
+    "mean_excess_log": 0.5553637737445898,
+    "ci95": [
+     0.5137657323186404,
+     0.5990960117743684
+    ],
+    "p_screen": 1.326629188785359e-26,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7267913872220261
+   },
+   {
+    "group": "absorption",
+    "bucket": "09:15-10:00",
+    "segment": "nifty50",
+    "n": 247,
+    "stocks": 47,
+    "class": "E1",
+    "mean_excess_log": 0.057588711613175185,
+    "ci95": [
+     -0.03164415386222167,
+     0.14531227206898958
+    ],
+    "p_screen": 0.22249080724621426,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.5748987854251012
+   },
+   {
+    "group": "absorption",
+    "bucket": "09:15-10:00",
+    "segment": "midcap150",
+    "n": 961,
+    "stocks": 142,
+    "class": "E1",
+    "mean_excess_log": 0.07106637003867973,
+    "ci95": [
+     0.0250085970372037,
+     0.11712821915713165
+    ],
+    "p_screen": 0.0040646248071348045,
+    "p": 0.7116441779110445,
+    "share_next_wider_than_slot_median": 0.5202913631633714
+   },
+   {
+    "group": "absorption",
+    "bucket": "09:15-10:00",
+    "segment": "other",
+    "n": 1534,
+    "stocks": 273,
+    "class": "E2",
+    "mean_excess_log": 0.13092506913083687,
+    "ci95": [
+     0.09541828585995675,
+     0.16832525383049568
+    ],
+    "p_screen": 1.65706649861209e-08,
+    "p": 0.0014992503748125937,
+    "share_next_wider_than_slot_median": 0.5241199478487614
+   },
+   {
+    "group": "absorption",
+    "bucket": "10:00-11:30",
+    "segment": "nifty50",
+    "n": 609,
+    "stocks": 47,
+    "class": "E1",
+    "mean_excess_log": -0.01906918365954001,
+    "ci95": [
+     -0.07879839861607742,
+     0.048626023608093975
+    ],
+    "p_screen": 0.5476641914835889,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.5139573070607554
+   },
+   {
+    "group": "absorption",
+    "bucket": "10:00-11:30",
+    "segment": "midcap150",
+    "n": 2476,
+    "stocks": 148,
+    "class": "E1",
+    "mean_excess_log": 0.00922151805342866,
+    "ci95": [
+     -0.03050436698253915,
+     0.04876227370821285
+    ],
+    "p_screen": 0.6587372846215029,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.47334410339256866
+   },
+   {
+    "group": "absorption",
+    "bucket": "10:00-11:30",
+    "segment": "other",
+    "n": 4022,
+    "stocks": 292,
+    "class": "E1",
+    "mean_excess_log": 0.0973133006383058,
+    "ci95": [
+     0.06668624571326044,
+     0.13188064605839078
+    ],
+    "p_screen": 2.1784315515211565e-06,
+    "p": 0.08295852073963018,
+    "share_next_wider_than_slot_median": 0.48731974142217804
+   },
+   {
+    "group": "absorption",
+    "bucket": "11:30-13:30",
+    "segment": "nifty50",
+    "n": 706,
+    "stocks": 49,
+    "class": "E1",
+    "mean_excess_log": 0.005550681401588185,
+    "ci95": [
+     -0.03562032044567182,
+     0.04383382706621699
+    ],
+    "p_screen": 0.7931507792728106,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.5113314447592068
+   },
+   {
+    "group": "absorption",
+    "bucket": "11:30-13:30",
+    "segment": "midcap150",
+    "n": 3342,
+    "stocks": 149,
+    "class": "E1",
+    "mean_excess_log": -0.01887311948197581,
+    "ci95": [
+     -0.05554002776650316,
+     0.019191845965505317
+    ],
+    "p_screen": 0.32036572034486066,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.44943147815679235
+   },
+   {
+    "group": "absorption",
+    "bucket": "11:30-13:30",
+    "segment": "other",
+    "n": 5562,
+    "stocks": 296,
+    "class": "E1",
+    "mean_excess_log": 0.03335216087744284,
+    "ci95": [
+     0.005701987327375604,
+     0.05854999511703891
+    ],
+    "p_screen": 0.025451329811940277,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.45091693635382957
+   },
+   {
+    "group": "absorption",
+    "bucket": "13:30-15:00",
+    "segment": "nifty50",
+    "n": 519,
+    "stocks": 48,
+    "class": "E1",
+    "mean_excess_log": 0.026186496484467307,
+    "ci95": [
+     -0.022443687596290767,
+     0.07940616581896567
+    ],
+    "p_screen": 0.3051554606794971,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.5183044315992292
+   },
+   {
+    "group": "absorption",
+    "bucket": "13:30-15:00",
+    "segment": "midcap150",
+    "n": 2584,
+    "stocks": 149,
+    "class": "E1",
+    "mean_excess_log": -0.04235026325454202,
+    "ci95": [
+     -0.07627263750534756,
+     -0.011186211691252418
+    ],
+    "p_screen": 0.01655318891982515,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.3989938080495356
+   },
+   {
+    "group": "absorption",
+    "bucket": "13:30-15:00",
+    "segment": "other",
+    "n": 4249,
+    "stocks": 295,
+    "class": "E2",
+    "mean_excess_log": 0.04264234678491153,
+    "ci95": [
+     0.010006381028004887,
+     0.07233361749377688
+    ],
+    "p_screen": 0.009728132867793043,
+    "p": 0.022988505747126436,
+    "share_next_wider_than_slot_median": 0.43280771946340313
+   },
+   {
+    "group": "absorption",
+    "bucket": "15:00-15:30",
+    "segment": "nifty50",
+    "n": 57,
+    "stocks": 28,
+    "class": "E0"
+   },
+   {
+    "group": "absorption",
+    "bucket": "15:00-15:30",
+    "segment": "midcap150",
+    "n": 272,
+    "stocks": 101,
+    "class": "E1",
+    "mean_excess_log": -0.0698948839844759,
+    "ci95": [
+     -0.16722846172075212,
+     0.011332938025075573
+    ],
+    "p_screen": 0.1320519692403721,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.375
+   },
+   {
+    "group": "absorption",
+    "bucket": "15:00-15:30",
+    "segment": "other",
+    "n": 433,
+    "stocks": 200,
+    "class": "E1",
+    "mean_excess_log": 0.0009997506753611773,
+    "ci95": [
+     -0.07007055843368493,
+     0.07373385883904711
+    ],
+    "p_screen": 0.978864221319377,
+    "p": 1.0,
+    "share_next_wider_than_slot_median": 0.4457274826789838
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "09:15-10:00",
+    "segment": "nifty50",
+    "n": 1885,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.39801409420786316,
+    "ci95": [
+     0.34051240404681676,
+     0.45200884829067933
+    ],
+    "p_screen": 7.310345316818193e-17,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.8190981432360742
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "09:15-10:00",
+    "segment": "midcap150",
+    "n": 6552,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.4663373824258841,
+    "ci95": [
+     0.440371123000094,
+     0.49172478106138173
+    ],
+    "p_screen": 3.5449072488767744e-31,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7841880341880342
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "09:15-10:00",
+    "segment": "other",
+    "n": 12643,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.5750785967233685,
+    "ci95": [
+     0.5488473798906538,
+     0.6010074421021608
+    ],
+    "p_screen": 1.0599605765803365e-34,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7957763189116507
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "10:00-11:30",
+    "segment": "nifty50",
+    "n": 4005,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.33854124360663257,
+    "ci95": [
+     0.29514586014580596,
+     0.38075631386371434
+    ],
+    "p_screen": 1.5896563149931444e-18,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7725343320848939
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "10:00-11:30",
+    "segment": "midcap150",
+    "n": 14440,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.4463935754485924,
+    "ci95": [
+     0.41879960598099963,
+     0.4756004421942933
+    ],
+    "p_screen": 6.632069732390519e-29,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7479916897506925
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "10:00-11:30",
+    "segment": "other",
+    "n": 28866,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.5682786257557023,
+    "ci95": [
+     0.5441044222430789,
+     0.5922734229834452
+    ],
+    "p_screen": 4.920079366466246e-36,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7595094574932446
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "11:30-13:30",
+    "segment": "nifty50",
+    "n": 4527,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.3107930241159843,
+    "ci95": [
+     0.27307082277368216,
+     0.349323153146934
+    ],
+    "p_screen": 5.94694821557488e-19,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.75480450629556
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "11:30-13:30",
+    "segment": "midcap150",
+    "n": 18080,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.46021023220575347,
+    "ci95": [
+     0.43581643497237244,
+     0.48368694490596803
+    ],
+    "p_screen": 3.345746693751391e-32,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7379977876106195
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "11:30-13:30",
+    "segment": "other",
+    "n": 36619,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.5586974767105741,
+    "ci95": [
+     0.5398031541400834,
+     0.5801192665101835
+    ],
+    "p_screen": 2.884949039013018e-38,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.744121903929654
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "13:30-15:00",
+    "segment": "nifty50",
+    "n": 3088,
+    "stocks": 49,
+    "class": "E2",
+    "mean_excess_log": 0.3843773915580363,
+    "ci95": [
+     0.3381606413246136,
+     0.43139204206766446
+    ],
+    "p_screen": 7.817134663282793e-19,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.748380829015544
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "13:30-15:00",
+    "segment": "midcap150",
+    "n": 11910,
+    "stocks": 149,
+    "class": "E2",
+    "mean_excess_log": 0.5103410794071656,
+    "ci95": [
+     0.47918415575145573,
+     0.5430483039739589
+    ],
+    "p_screen": 2.0177693624162095e-29,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7230058774139378
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "13:30-15:00",
+    "segment": "other",
+    "n": 24621,
+    "stocks": 299,
+    "class": "E2",
+    "mean_excess_log": 0.6083852725570742,
+    "ci95": [
+     0.5799017080479233,
+     0.6413048628932528
+    ],
+    "p_screen": 7.459197416144632e-33,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7399374517688152
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "15:00-15:30",
+    "segment": "nifty50",
+    "n": 228,
+    "stocks": 46,
+    "class": "E2",
+    "mean_excess_log": 0.41632085539184516,
+    "ci95": [
+     0.32568177913957264,
+     0.5041135361169928
+    ],
+    "p_screen": 1.2237945507794685e-11,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.6929824561403509
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "15:00-15:30",
+    "segment": "midcap150",
+    "n": 1155,
+    "stocks": 146,
+    "class": "E2",
+    "mean_excess_log": 0.5420965534667656,
+    "ci95": [
+     0.49235838054328807,
+     0.5836539019969111
+    ],
+    "p_screen": 4.160302855918062e-24,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7203463203463204
+   },
+   {
+    "group": "wide_spike",
+    "bucket": "15:00-15:30",
+    "segment": "other",
+    "n": 2400,
+    "stocks": 295,
+    "class": "E2",
+    "mean_excess_log": 0.6553802829066632,
+    "ci95": [
+     0.6128882348372694,
+     0.6979629284272961
+    ],
+    "p_screen": 4.4601151298546e-29,
+    "p": 0.0004997501249375312,
+    "share_next_wider_than_slot_median": 0.7775
+   }
+  ]
+ },
+ "pooled": [
+  {
+   "group": "spike",
+   "bucket": "all",
+   "segment": "all",
+   "n": 198592,
+   "stocks": 497,
+   "class": "E0",
+   "mean_excess_log": 0.4576820560294815,
+   "ci95": [
+    0.4365846968041426,
+    0.4798799119733935
+   ],
+   "p_screen": 5.374951842310032e-34,
+   "p": null,
+   "share_next_wider_than_slot_median": 0.711458669029971,
+   "ratio_median": 0.7499882623597351,
+   "ratio_share_above_1": 0.31485155494682565,
+   "y3_mean_excess": 0.34195097935153157,
+   "flag_rate_by_bucket": {
+    "09:15-10:00": 0.14645632500491834,
+    "10:00-11:30": 0.14908428420749834,
+    "11:30-13:30": 0.14226487936543367,
+    "13:30-15:00": 0.12881436810451924,
+    "15:00-15:30": 0.11187416925121843
+   }
+  },
+  {
+   "group": "absorption",
+   "bucket": "all",
+   "segment": "all",
+   "n": 27573,
+   "stocks": 496,
+   "class": "E0",
+   "mean_excess_log": 0.03210505372412702,
+   "ci95": [
+    0.01296523030776383,
+    0.051924373134404664
+   ],
+   "p_screen": 0.003379886020742953,
+   "p": null,
+   "share_next_wider_than_slot_median": 0.4614296594494614,
+   "ratio_median": 1.2500101074013945,
+   "ratio_share_above_1": 0.6351503282196351,
+   "y3_mean_excess": 0.0013243734640087897,
+   "flag_rate_by_bucket": {
+    "09:15-10:00": 0.016857662797560496,
+    "10:00-11:30": 0.019470432721942935,
+    "11:30-13:30": 0.019861198946798442,
+    "13:30-15:00": 0.020162296615026835,
+    "15:00-15:30": 0.018756461379412198
+   }
+  },
+  {
+   "group": "wide_spike",
+   "bucket": "all",
+   "segment": "all",
+   "n": 171019,
+   "stocks": 497,
+   "class": "E0",
+   "mean_excess_log": 0.5262968572186213,
+   "ci95": [
+    0.5070112887301231,
+    0.5454108261175471
+   ],
+   "p_screen": 3.9207522489851524e-38,
+   "p": null,
+   "share_next_wider_than_slot_median": 0.751770271139464,
+   "ratio_median": 0.6923094980985023,
+   "ratio_share_above_1": 0.263210520468486,
+   "y3_mean_excess": 0.39654950630847446,
+   "flag_rate_by_bucket": {
+    "09:15-10:00": 0.12959866220735786,
+    "10:00-11:30": 0.12961385148555538,
+    "11:30-13:30": 0.12240368041863522,
+    "13:30-15:00": 0.10865207148949241,
+    "15:00-15:30": 0.09311770787180623
+   }
+  }
+ ],
+ "post_hoc": {
+  "own_range_control": {
+   "spike": {
+    "n": 198549,
+    "mean_excess_log": 0.2276168294027214,
+    "ci95": [
+     0.2112309139663326,
+     0.24567491278758272
+    ]
+   },
+   "absorption": {
+    "n": 27530,
+    "mean_excess_log": 0.10013627991025426,
+    "ci95": [
+     0.08236190309707309,
+     0.11897341102811569
+    ]
+   },
+   "wide_spike": {
+    "n": 171019,
+    "mean_excess_log": 0.24813817222151702,
+    "ci95": [
+     0.2318024594906481,
+     0.265151259587912
+    ]
+   }
+  },
+  "stricter_thresholds": {
+   "6.0": {
+    "spike": {
+     "n": 100388,
+     "stocks": 497,
+     "class": "E0",
+     "mean_excess_log": 0.5823879107050143,
+     "ci95": [
+      0.5608019146705749,
+      0.6047940788589778
+     ],
+     "p_screen": 5.575130924385811e-38,
+     "share_next_wider_than_slot_median": 0.775640514802566
+    },
+    "absorption": {
+     "n": 9244,
+     "stocks": 486,
+     "class": "E0",
+     "mean_excess_log": 0.02269906954533632,
+     "ci95": [
+      -0.0061237925566955,
+      0.05027051532538125
+     ],
+     "p_screen": 0.13623561929890965,
+     "share_next_wider_than_slot_median": 0.4714409346603202
+    },
+    "wide_spike": {
+     "n": 91144,
+     "stocks": 497,
+     "class": "E0",
+     "mean_excess_log": 0.6391526307927883,
+     "ci95": [
+      0.6191084823049574,
+      0.6594080410645006
+     ],
+     "p_screen": 5.962953107708975e-41,
+     "share_next_wider_than_slot_median": 0.8064930220310718
+    },
+    "own_range_control": {
+     "spike": {
+      "n": 100362,
+      "mean_excess_log": 0.30604820215208134,
+      "ci95": [
+       0.2884329359923375,
+       0.324860453244846
+      ]
+     },
+     "absorption": {
+      "n": 9218,
+      "mean_excess_log": 0.11341784791194372,
+      "ci95": [
+       0.08721365139219328,
+       0.13919815797741877
+      ]
+     },
+     "wide_spike": {
+      "n": 91144,
+      "mean_excess_log": 0.3255301933460775,
+      "ci95": [
+       0.3081535853810791,
+       0.34335748461018234
+      ]
+     }
+    }
+   },
+   "10.0": {
+    "spike": {
+     "n": 55704,
+     "stocks": 497,
+     "class": "E0",
+     "mean_excess_log": 0.7170340714849819,
+     "ci95": [
+      0.6934571850725266,
+      0.7432528298196203
+     ],
+     "p_screen": 2.0508856680647876e-39,
+     "share_next_wider_than_slot_median": 0.825883239982766
+    },
+    "absorption": {
+     "n": 3589,
+     "stocks": 446,
+     "class": "E0",
+     "mean_excess_log": 0.03534760839348445,
+     "ci95": [
+      0.0006240613089180898,
+      0.07168526430764424
+     ],
+     "p_screen": 0.07424942546760005,
+     "share_next_wider_than_slot_median": 0.4873223739203121
+    },
+    "wide_spike": {
+     "n": 52115,
+     "stocks": 497,
+     "class": "E0",
+     "mean_excess_log": 0.7639797246757213,
+     "ci95": [
+      0.7419993708718453,
+      0.7886865171484037
+     ],
+     "p_screen": 2.629016501108896e-41,
+     "share_next_wider_than_slot_median": 0.8491988870766574
+    },
+    "own_range_control": {
+     "spike": {
+      "n": 55686,
+      "mean_excess_log": 0.39794942094490865,
+      "ci95": [
+       0.3777161145113079,
+       0.4205818673574165
+      ]
+     },
+     "absorption": {
+      "n": 3571,
+      "mean_excess_log": 0.14060018326814533,
+      "ci95": [
+       0.10642233120163798,
+       0.17409343180568498
+      ]
+     },
+     "wide_spike": {
+      "n": 52115,
+      "mean_excess_log": 0.4155833867463808,
+      "ci95": [
+       0.39563887606336146,
+       0.4382335443151319
+      ]
+     }
+    }
+   }
+  }
+ },
+ "note": "outcome = ln(next-bar range / the stock's median range for that slot); excess against non-spike bars of the same slot and segment; descriptive, not a signal"
+}

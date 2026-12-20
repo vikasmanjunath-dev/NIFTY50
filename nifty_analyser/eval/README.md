@@ -12,6 +12,7 @@ Metrics, costs and statistical checks.
 | [intraday_opening_study.py](intraday_opening_study.py) | Descriptive tables for the opening range and gap study (T-175, rule section 12): rates with 95% day-block intervals, no tests. |
 | [intraday_pattern_grid.py](intraday_pattern_grid.py) | Pattern evidence grid (T-184) and direction gate (T-187). |
 | [intraday_range_clock.py](intraday_range_clock.py) | Range clock (T-173, KR8.3): how wide will the rest of today's range be, as 10/50/90% quantiles at 10:30, 11:30 and 13:00. |
+| [intraday_spike_study.py](intraday_spike_study.py) | Volume spike and absorption versus next-bar range expansion (T-177). |
 | [intraday_stats.py](intraday_stats.py) | Research harness for every intraday rule (T-166, R-20, KR8.4). |
 | [intraday_volume_clock.py](intraday_volume_clock.py) | Volume clock (T-172, KR8.2): projected full-day volume with an 80% interval at 10:30, 11:30 and 13:00. |
 | [longshort.py](longshort.py) | Market-neutral cross-sectional long/short test (the quantity a daily cross-sectional IC suggests): on each rebalance date go long the top-q and short the bottom-q names by score (each leg 50% of capital), hold ``hold`` days, charge the impact-cost model on every weight change. |

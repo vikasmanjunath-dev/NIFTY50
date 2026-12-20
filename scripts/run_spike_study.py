@@ -1,52 +1,50 @@
-"""T-177 study: after a volume spike, does the next 5-minute bar's range expand? Rule fixed in docs/INTRADAY_RULE.md (descriptive, no signal).
-
-For every session with >= 20 earlier sessions, flag spikes (volume z >= 3 against the slot profile of earlier sessions, usable slots only, 09:15 and the closing
-slots excluded) and compare the next bar's range/this bar's range for spikes and absorption bars against all other bars of the same slot.
-Reports n, the mean log ratio, a day-block bootstrap interval and a day-permutation p-value per group; BH-FDR across groups. Run: python3 scripts/run_spike_study.py"""
+"""T-177 volume spike and absorption versus next-bar range expansion on the Yahoo 5m store. Procedure: docs/INTRADAY_RULE.md section 14 (committed first;
+it replaces the earlier unrun draft of this script). Writes reports/intraday_spikes.json. Run: python3 scripts/run_spike_study.py"""
 import glob
 import json
 import sys
+import time
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
-from nifty_analyser.data.intraday_bars import CLOSING, IST
-from nifty_analyser.eval.intraday_stats import bh_fdr, day_block_bootstrap_ci, day_permutation_pvalue
-from nifty_analyser.features import intraday_spikes as sp
-from nifty_analyser.features.intraday_volume import profile
+from nifty_analyser.config import DATA_RAW_DIR
+from nifty_analyser.data import instrument_master as im, intraday_tags as tg
+from nifty_analyser.eval import intraday_pattern_grid as pg, intraday_spike_study as ss
+
+T0 = time.time()
+
+
+def log(m):
+    print(f"[{time.time() - T0:4.0f}s] {m}", flush=True)
 
 
 def main():
-    m5 = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob(str(root / "data/raw/intraday_bars/interval=5m/*.parquet"))))
-    day = pd.to_datetime(m5.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
-    days = sorted(day.unique())
-    out = []
-    for d in days[20:]:
-        bars = m5[day == d].sort_values(["symbol", "event_time"])
-        fl = sp.flags(bars, profile(m5[day < d], d), sp.median_range(m5[day < d], d))
-        b = bars.merge(fl, on=["symbol", "event_time"])
-        b["rng"] = b.high - b.low
-        b["next"] = b.groupby("symbol").rng.shift(-1)
-        b["slot"] = b.event_time.dt.strftime("%H:%M")
-        b["d"] = d
-        out.append(b[(b.rng > 0) & (b.next > 0) & ~b.slot.isin(["09:15", *CLOSING]) & b.volume_z.notna()])
-    x = pd.concat(out)
-    x["y"] = np.log(x.next / x.rng)
-    groups, rows = {"spike": x.spike, "absorption": x.absorption}, []
-    for name, flag in groups.items():
-        f = flag.to_numpy(bool)
-        mean, lo, hi = day_block_bootstrap_ci(x.y[f].to_numpy(), x.d[f].to_numpy(), n_boot=1000)
-        rows.append({"group": name, "n": int(f.sum()), "stocks": int(x.symbol[f].nunique()), "mean_log_ratio": round(mean, 4), "low": round(lo, 4), "high": round(hi, 4),
-                     "baseline": round(float(x.y[~f].mean()), 4), "p": day_permutation_pvalue(f, x.y.to_numpy(), x.d.to_numpy(), n_perm=500)})
-    keep = bh_fdr([r["p"] for r in rows])
-    for r, k in zip(rows, keep):
-        r["fdr5"], r["evidence"] = bool(k), "E1" if k and r["n"] >= 100 else "E0"   # Yahoo store is 60 sessions: E3 is impossible (rule section 1)
-    rep = {"task": "T-177", "sessions": len(days) - 20, "rows": rows,
-           "note": "ratio = next bar range / this bar range, log scale; baseline = all other bars; descriptive, not a signal"}
-    (root / "reports" / "intraday_spikes.json").write_text(json.dumps(rep, indent=1)); print(json.dumps(rep, indent=1))
+    m5, counts = pg.clean(pd.concat((pd.read_parquet(f) for f in sorted(glob.glob(str(root / "data/raw/intraday_bars/interval=5m/*.parquet")))), ignore_index=True))
+    full = pd.read_parquet(root / "data/processed/bars500.parquet")
+    t = tg.tags(DATA_RAW_DIR / "index_lists", full, set(im.CURRENT_SYMBOLS)).set_index("symbol")["group"]
+    seg = t.map({"nifty50": "nifty50", "midcap150": "midcap150"}).fillna("other").to_dict()
+    tab = ss.spike_table(m5, seg)
+    log(f"rows {len(tab)}, sessions {tab.d.nunique()}, names {tab.symbol.nunique()}, flags {({g: int(tab[g].sum()) for g in ss.GROUPS})}")
+    cells, meta = ss.grid(tab)
+    log(f"grid {({k: v for k, v in meta.items() if k != 'pooled'})}; classes {pd.Series([c['class'] for c in cells]).value_counts().to_dict()}")
+    for r in meta["pooled"]:
+        log(f"pooled {r['group']:10s} n={r['n']} stocks={r['stocks']} mean excess {r.get('mean_excess_log', float('nan')):.3f} {[round(x, 3) for x in r.get('ci95', [])]} ratio median {r['ratio_median']:.2f} share>1 {r['ratio_share_above_1']:.2f} 3-bar excess {r['y3_mean_excess']:.3f}")
+    for c in sorted((c for c in cells if c['class'] == 'E2'), key=lambda c: c['p']):
+        log(f"E2 {c['group']} {c['bucket']} {c['segment']} n={c['n']} excess {c['mean_excess_log']:.3f} {[round(x, 3) for x in c['ci95']]} p={c['p']:.4f}")
+    ctl = ss.own_range_control(tab)
+    log(f"post-hoc, own-range control: {({g: (round(v['mean_excess_log'], 3), [round(x, 3) for x in v['ci95']]) for g, v in ctl.items()})}")
+    strict = {}
+    for z in (6.0, 10.0):                                    # post-hoc: the rule's z >= 3 flags about 14% of bars, which is not rare
+        tz = ss.spike_table(m5, seg, z=z)
+        strict[str(z)] = {g: {k: v for k, v in ss._row(tz, tz[g].to_numpy(bool), {}, 0, 1000).items() if k != "p"} for g in ss.GROUPS}
+        strict[str(z)]["own_range_control"] = ss.own_range_control(tz)
+        log(f"post-hoc z>={z}: flag rate {tz.spike.mean():.4f}; " + "; ".join(f"{g} n={strict[str(z)][g]['n']} excess {strict[str(z)][g].get('mean_excess_log', float('nan')):.3f}, own-range-controlled {strict[str(z)]['own_range_control'][g]['mean_excess_log']:.3f} {[round(x, 3) for x in strict[str(z)]['own_range_control'][g]['ci95']]}" for g in ss.GROUPS))
+    out = {"task": "T-177", "rule": "docs/INTRADAY_RULE.md sections 5 and 14", "store": {"sessions": int(tab.d.nunique()), "names": int(tab.symbol.nunique()), "cleaning": counts},
+           "windows": "one window; no confirm or holdout, best class E2, nothing adopted", "grid": {"meta": {k: v for k, v in meta.items() if k != "pooled"}, "cells": cells}, "pooled": meta["pooled"], "post_hoc": {"own_range_control": ctl, "stricter_thresholds": strict},
+           "note": "outcome = ln(next-bar range / the stock's median range for that slot); excess against non-spike bars of the same slot and segment; descriptive, not a signal"}
+    (root / "reports" / "intraday_spikes.json").write_text(json.dumps(out, indent=1, default=float))
 
 
-if __name__ == "__main__":
-    main()
+main()
