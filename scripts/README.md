@@ -55,6 +55,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_blend_seeds.py](run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
 | [run_cost_sensitivity.py](run_cost_sensitivity.py) | How wrong can the (uncalibrated) impact coefficient be before the conclusion flips? LightGBM walk-forward long/short, net Sharpe grid. |
 | [run_cpcv_full.py](run_cpcv_full.py) | CPCV with date-neutral metrics for LightGBM and the full calibrated ensemble -> reports/cpcv_full.json. |
+| [run_day_type.py](run_day_type.py) | T-174 day type and intraday HAR-RV on the Yahoo 5m store. |
 | [run_digest_eval.py](run_digest_eval.py) | Digest-fallback gate: rebuild the real evidence packs (routing + qwen3:8b rerank) for the explain-study questions, read the cached model answers and the judge answerability, sweep the reranker-score gate; tune on even ids, confirm on odd. |
 | [run_event_classifier.py](run_event_classifier.py) | Announcement EVENT-TYPE classification with the category label masked out of the text (so it cannot be solved by lookup), temporal holdout (train <= 2025-05-31, test after), three models: TF-IDF+LR, mxbai-embedding+LR, and a zero-shot Ollama LLM on a test subsample. |
 | [run_event_classifier_v2.py](run_event_classifier_v2.py) | v2 (train<=2024-12, val 2025-01..05 for ALL tuning, test>=2025-06 touched once). |

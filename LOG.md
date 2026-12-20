@@ -101,3 +101,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-20 T-173 done: range clock, boosting vs EWMA baseline: +1.0% / -1.4% / -3.3% at 10:30/11:30/13:00 (line not met); EWMA 80% band covers 77-79%; 5 tests
 - 2026-12-20 T-172 done: volume clock, conformal boosting met the KR8.2 line at 10:30 on one ~20-session window (error 19.7% below profile baseline, band 77-84% per segment); fades by 13:00; not adopted (no confirm window); 4 tests
 - 2026-12-20 T-175 done: opening range and gap, 14 flags x 15 cells, 0 E2/E3 after FDR and costs; descriptive tables published (OR15 broken 95% of sessions, gap fill 57-62% under 0.5 ATR vs 11% over 1 ATR); look-ahead 0 mismatches over 3.3M rows; 4 tests
+- 2026-12-20 T-174 done: day type from first 30 min, Brier 7.9% below base rate [5.7, 9.7] but AUC 0.56-0.61 after the definitional gate; intraday HAR-RV MSE 12.7% below baseline (Nifty 50 -4.7%); one window, not adopted; 4 tests

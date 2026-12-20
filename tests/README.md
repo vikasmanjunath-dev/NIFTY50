@@ -43,6 +43,7 @@
 | [test_intraday_bars.py](test_intraday_bars.py) | 10 |
 | [test_intraday_breadth.py](test_intraday_breadth.py) | 3 |
 | [test_intraday_costs.py](test_intraday_costs.py) | 8 |
+| [test_intraday_day_type.py](test_intraday_day_type.py) | 4 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
 | [test_intraday_opening.py](test_intraday_opening.py) | 4 |
 | [test_intraday_pattern_grid.py](test_intraday_pattern_grid.py) | 6 |
