@@ -1,10 +1,9 @@
-import numpy as np
 import pandas as pd
 import pytest
 
 from nifty_analyser.features import intraday_state as st
 from nifty_analyser.ops import intraday_replay as rp
-from tests.test_intraday_state import DAYS, TAGS, _setup
+from tests.test_intraday_state import TAGS, _setup
 
 
 def _stored(tmp_path):
