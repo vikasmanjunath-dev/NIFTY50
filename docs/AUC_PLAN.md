@@ -211,3 +211,16 @@ Yahoo 5m and 15m store, 61 sessions, 499 names, one window (no confirm or holdou
 
 **Verdict: no evidence that patterns or timeframe alignment give direction after costs; nothing renders (rule section 6).** The pattern's own direction is slightly anti-predictive (AUC 0.47 to 0.49, where the earlier daily-intraday history gave 0.51): a short-term reversal worth under 5 bps against about 20 bps of cost. It may partly be bid-ask bounce in last-trade closes. Alignment adds nothing. Re-run unchanged on the 59-name minute data (new download, owner's decision) or on a 12-month archive for confirm and holdout.
 Not adopted, not built: any pattern signal or hit rate on a screen. Stays as context at class E1/E2 with n and interval (guardrail).
+
+## Range clock (T-173, `reports/intraday_range.json`, rule `docs/INTRADAY_RULE.md` section 10 committed first; `scripts/run_range_clock.py`)
+
+Remaining-day range (to 15:10) as 10/50/90% quantiles at 10:30, 11:30, 13:00, in ATR units; Yahoo 5m store, 61 sessions, 497 names; walk-forward from the 31st session (about 15,360 test rows per snapshot). One window, so nothing can be adopted whatever the numbers.
+
+| Snapshot | Pinball: time-profile × ATR | EWMA (best baseline) | Quantile boosting | + conformal | Gain of conformal over best baseline | 80% band coverage (EWMA / boosting / conformal) |
+|---|---|---|---|---|---|---|
+| 10:30 | 0.0752 | 0.0694 | 0.0690 | 0.0687 | +1.0% (raw +0.5%, interval [−1.4%, +2.0%]) | 78.7 / 73.3 / 78.0% |
+| 11:30 | 0.0664 | 0.0607 | 0.0620 | 0.0616 | −1.4% (raw −2.1%, [−4.1%, −0.3%]) | 77.4 / 71.6 / 78.0% |
+| 13:00 | 0.0527 | 0.0475 | 0.0494 | 0.0491 | −3.3% (raw −4.0%, [−6.9%, −1.3%]) | 77.1 / 71.0 / 78.4% |
+
+**Result: KR8.3 line not met** (needs ≥ 3% better at 10:30 and 13:00 with the interval above zero). The stock's own 60-bar EWMA of range is the best forecast at every snapshot; boosting with the range so far, market range and return so far adds nothing at 10:30 and is worse later (by segment, Nifty 50 worst: −7.5% at 13:00). Conformal widening fixes boosting's under-coverage (71–73% → 78%), as do the EWMA and time-profile baselines on their own (75–79%).
+Decision: the range clock panel uses the EWMA baseline with its empirical quantiles and shows its 80% band (coverage 77–79%, inside the 75–85% target); no learned model is shipped. Not tried (one change at a time, section 10): volume-so-far features (T-171 profile), a longer history, per-stock EWMA spans.

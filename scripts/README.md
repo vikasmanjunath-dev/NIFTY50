@@ -85,6 +85,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_preopen_stocks.py](run_preopen_stocks.py) | Stock-level pre-open model v2: adds per-stock trailing betas (60 prior days, current day excluded) of the stock's own gap to S&P, Nasdaq, dollar index, Brent and USD/INR, beta x same-night driver interaction terms, sector code, weekday, and the stock's trailing 20-day mean gap. |
 | [run_pretrained_direction.py](run_pretrained_direction.py) | Pretrained models on the direction problem, honest zero-shot tests: (A) ProsusAI/finbert sentiment of 400 real announcements -> next-day direction (same sample/entry/exit as run_llm_direction.py); (B) amazon/chronos-bolt-small time-series foundation model, zero-shot on the last 256 closes of 3,000 random (stock, day) points -> next-1-day and 5-day direction. |
 | [run_query_study.py](run_query_study.py) | BM25-weight grid beyond 4 and deterministic query rewrites, tune/holdout (100/100, fresh seed). |
+| [run_range_clock.py](run_range_clock.py) | T-173 range clock study on the Yahoo 5m store. |
 | [run_range_study.py](run_range_study.py) | T-020: does a next-session range band beat the best simple rule? The rule is in docs/AUC_PLAN.md, written before the first run. |
 | [run_range_width_study.py](run_range_width_study.py) | T-038: the 20-day 90% range held 85% in the replayed year. |
 | [run_rank_study.py](run_rank_study.py) | Gated ranking study on mid and small caps after costs (T-150). |

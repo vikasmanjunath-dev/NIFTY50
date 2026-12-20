@@ -98,3 +98,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-20 T-183 done: 20 detectors, `docs/PATTERNS.md`, 24 tests incl. truncation invariance
 - 2026-12-20 T-186 done: `features/intraday_trend.py`, 6 fixture tests incl. completed-bar and truncation checks; study `reports/intraday_trend.json`: no evidence on rest-of-day range (4 buckets), persistence partly definitional
 - 2026-12-20 T-184 T-187 done: grid 600 cells (12 E2, 0 E3, none profitable net of ~20.6 bps); direction gate no evidence (pattern AUC 0.47-0.49 wrong way, alignment 0.497); 5m grid took 2 h wall under machine throttling, stages now cache
+- 2026-12-20 T-173 done: range clock, boosting vs EWMA baseline: +1.0% / -1.4% / -3.3% at 10:30/11:30/13:00 (line not met); EWMA 80% band covers 77-79%; 5 tests
