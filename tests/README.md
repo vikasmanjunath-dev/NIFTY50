@@ -74,7 +74,7 @@
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
 | [test_longshort.py](test_longshort.py) | 6 |
-| [test_lookahead.py](test_lookahead.py) | 6 |
+| [test_lookahead.py](test_lookahead.py) | 9 |
 | [test_market500.py](test_market500.py) | 11 |
 | [test_ops.py](test_ops.py) | 25 |
 | [test_overnight.py](test_overnight.py) | 2 |

@@ -54,3 +54,43 @@ def test_a_planted_session_close_is_caught():
     day = lambda b: pd.to_datetime(b.event_time).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
     leak = lambda b: b.groupby([b.symbol, day(b)]).close.transform("last")
     assert not truncation_check(leak, _bars())["ok"]
+
+
+DAYS10 = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14"]
+
+
+def _session_bars():
+    return _bars(days=DAYS10, n=75)
+
+
+def _by_day(frame, cols):
+    return frame[["symbol", "day"] + cols].rename(columns={"day": "event_time"})
+
+
+def test_volume_clock_inputs_have_no_look_ahead():
+    from nifty_analyser.features.volume_clock import day_table
+    def feature(b):
+        d = day_table(b, adv_days=3, share_days=4)
+        last = pd.to_datetime(b.event_time).dt.tz_convert("Asia/Kolkata")
+        last = b.assign(day=last.dt.strftime("%Y-%m-%d"), slot=last.dt.strftime("%H:%M")).groupby(["symbol", "day"]).slot.max().rename("last_slot").reset_index()
+        d = d.merge(last, on=["symbol", "day"])
+        return _by_day(d[d.last_slot >= "10:25"], ["cum", "adv", "share", "base2"])     # the 10:30 value only exists once the window before 10:30 is complete
+    r = truncation_check(feature, _session_bars(), cuts=60)
+    assert r["ok"] and r["rows_compared"] > 0, r
+
+
+def test_range_clock_inputs_have_no_look_ahead():
+    from nifty_analyser.features.range_clock import FEATURES, day_table
+    feature = lambda b: _by_day(day_table(b, "10:30", atr_days=3, half_life=2.0), ["sofar", "atr", "ewma"] + FEATURES)
+    r = truncation_check(feature, _session_bars(), cuts=60)
+    assert r["ok"] and r["rows_compared"] > 0, r
+
+
+def test_a_planted_same_day_share_in_the_volume_clock_is_caught():
+    from nifty_analyser.features.volume_clock import day_table
+
+    def leak(b):
+        d = day_table(b, adv_days=3, share_days=4)
+        d["share"] = d.cum / d.full                      # today's own full-day volume: unknown at 10:30
+        return _by_day(d, ["share"])
+    assert not truncation_check(leak, _session_bars(), cuts=60)["ok"]
