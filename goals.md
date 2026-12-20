@@ -78,8 +78,8 @@ Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md). Scope: equities in the Nif
 |---|---|---|---|---|
 | O8 | Intraday context that is measured, cost-aware and honest | | | |
 | KR8.1 | names with ≥99.5% of expected 5-minute bars outside the last 15 minutes, last 60 sessions | 59 (research set) → **484 of 499 measured 2026-12-18** (463 if a new listing's missing days count) → keep ≥450 | 2027-02-15 | `reports/intraday_quality.json` (T-164, T-206) |
-| KR8.2 | 80% interval for full-day volume made at 10:30 | none → covers 75–85% per segment, and absolute error ≥10% below ADV × static profile; **measured 2026-12-20 (one window, about 20 test sessions): met by the conformal model at 10:30 (band 77–84% per segment, error 19.7% below the profile baseline); not adopted until a confirm window exists** | 2027-03-01 | `reports/intraday_volume.json` (T-172) |
-| KR8.3 | pinball loss of remaining-day range quantiles vs the best of time-profile × ATR and EWMA | none → ≥3% lower at 10:30 and 13:00, walk-forward; **measured 2026-12-20: +1.0%, −1.4%, −3.3% at 10:30, 11:30, 13:00 (not met on one window; the EWMA baseline wins and its 80% band covers 77–79%)** | 2027-03-01 | `reports/intraday_range.json` (T-173) |
+| KR8.2 | 80% interval for full-day volume made at 10:30 | none → covers 75–85% per segment, and absolute error ≥10% below ADV × static profile; **measured 2026-12-20 on the 58-name research set: dev 77.2% coverage and 46% gain, confirm 79.6% and 35%, holdout (opened once) 78.7% and 37.0% [34.5, 39.3]; adopted for the Nifty 50 names at 10:30; mid and small caps have no long history, so the per-segment part is untested there and they keep the static profile** | 2027-03-01 | `reports/intraday_volume.json` (T-172) |
+| KR8.3 | pinball loss of remaining-day range quantiles vs the best of time-profile × ATR and EWMA | none → ≥3% lower at 10:30 and 13:00, walk-forward; **measured 2026-12-20 on the research set, confirm window: +2.7% at 10:30, +2.9% at 11:30, +4.0% at 13:00 (bar is 3% at both 10:30 and 13:00): not met, not adopted, not tuned afterwards, holdout not opened; the EWMA baseline stays** | 2027-03-01 | `reports/intraday_range.json` (T-173) |
 | KR8.4 | candlestick, opening-range and VWAP rules studied under one rule written first, all results published with class E0–E3 | 0 → ≥20 patterns × 4 timeframes | 2027-03-12 | `reports/pattern_evidence.json` (T-184) |
 | KR8.5 | features that pass the no-look-ahead truncation test | none → 100% | 2027-02-12 | T-178, T-193 |
 | KR8.6 | working local product: stock panels, breadth, scanner, journal, replay | none → all five, p95 snapshot ≤20 s, scanner ≤1 s | 2027-03-31 | T-179, T-190, T-200 |
@@ -108,3 +108,15 @@ No direction signal shown as usable · forecasts withheld when data > 5 days old
 | K-1 | forward 5-day AUC < 0.55 with ≥60 data dates (quote its interval) → stop presenting forecasts as useful; show history only |
 | K-2 | KR1.1 below 30 dates on 2027-01-31 → fix automation before any feature work |
 | K-3 | source terms forbid republication → take the public snapshot down within 7 days |
+
+### Interim verdict per KR8.x (T-204, written 2026-12-20; the final one needs T-203's ten live sessions and the dates in the table)
+| Item | Verdict | Numbers |
+|---|---|---|
+| Verdict on KR8.1 | on track | 484 of 499 names (463 if a new listing's missing days count) against ≥450; K-7 not triggered (date 2027-02-15; Yahoo worked every session since collection began; no second source exists, so a Yahoo outage is the live risk) |
+| Verdict on KR8.2 | met for the Nifty 50, untested elsewhere | holdout gain 37.0% [34.5, 39.3] against ≥10%; coverage 78.7% inside 75–85% |
+| Verdict on KR8.3 | not met | +2.7% at 10:30 and +4.0% at 13:00 on confirm against ≥3% at both |
+| Verdict on KR8.4 | partly met | 600 pattern tests published (300 on 5-minute and 300 on 15-minute bars, all with a class); 3-minute and daily frames are not in the grid; no test is above E2 |
+| Verdict on KR8.5 | met for what is registered | VWAP, bands, anchored VWAP, 20 detectors, volume and range clock inputs pass the truncation test; the spike feature (T-177) is not registered yet |
+| Verdict on KR8.6 | built, one measurement missing | stock panel, breadth, scanner, journal and replay exist; snapshot p95 0.68 s (≤20 s) and scanner p95 1 ms (≤1 s); live network time unmeasured |
+| Verdict on K-8 | cannot be judged yet | the 60-session Yahoo store allows at most class E2, so "no rule reaches E3 on the holdout" is untestable there. Nothing shown is a rule-based output: patterns appear only as descriptions with the study's class counts, which is what K-8 would require anyway. T-207 reruns the pattern grid on the 58-name research set (2022 to 2026), the only data long enough for E3 |
+
