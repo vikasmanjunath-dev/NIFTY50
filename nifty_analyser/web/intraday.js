@@ -1,5 +1,5 @@
 // Intraday page for the Nifty 500: where stocks stand on completed 5-minute bars. Descriptive only; server text goes in with textContent (ui.js h).
-import { h, card, stat, header, download } from "./ui.js";
+import { h, card, header, download, breadthCard } from "./ui.js";
 
 const api = async (path) => {
   const r = await fetch(path, { cache: "no-store" });
@@ -54,16 +54,8 @@ function names(title, items) {
     items.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, r.sector || ""), h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, signed(r.own * 100))))) : card("None right now."));
 }
 
-// Breadth: one bar per group (green share up, red share down, the rest flat or missing). The numbers sit in text beside it, so colour is never the only carrier.
-function breadth(b) {
-  return h("section", { class: "card breadth" }, h("h2", {}, "Breadth"), Object.entries(b).map(([k, v]) => {
-    const n = Math.max(v.names, 1), up = (v.advancers / n) * 100, dn = (v.decliners / n) * 100, label = `${LABEL[k] || k}: ${v.advancers} up, ${v.decliners} down of ${v.names}`;
-    return h("div", { class: "brow" }, h("strong", {}, LABEL[k] || k),
-      h("div", { class: "advbar", role: "img", "aria-label": label }, h("i", { class: "up", style: `width:${up}%` }), h("i", { class: "dn", style: `width:${dn}%` })),
-      h("span", { class: "nums" }, h("b", {}, `${v.advancers} up`), " · ", h("b", {}, `${v.decliners} down`),),
-      h("span", { class: "dim facts" }, `of ${v.names} names${v.missing ? `, ${v.missing} without a price` : ""} · ${v.above_vwap_share == null ? "–" : Math.round(v.above_vwap_share * 100)}% above VWAP · ${v.new_day_highs} at a day high · ${v.new_day_lows} at a day low · spread ${v.dispersion_pct == null ? "–" : Number(v.dispersion_pct).toFixed(1)}%`));
-  }));
-}
+const breadth = (b) => breadthCard("Breadth", Object.entries(b).map(([k, v]) => ({ label: LABEL[k] || k, up: v.advancers, down: v.decliners, total: v.names,
+  facts: `of ${v.names} names${v.missing ? `, ${v.missing} without a price` : ""} · ${v.above_vwap_share == null ? "–" : Math.round(v.above_vwap_share * 100)}% above VWAP · ${v.new_day_highs} at a day high · ${v.new_day_lows} at a day low · spread ${v.dispersion_pct == null ? "–" : Number(v.dispersion_pct).toFixed(1)}%` })));
 
 export async function intraday() {
   const [health, breadth_, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [{ error: e.message }]);

@@ -1,5 +1,5 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header, chart } from "./ui.js";
+import { pct, h, card, stat, header, chart, breadthCard } from "./ui.js";
 
 const api = async (path) => {
   const r = await fetch(path, { cache: "no-store" });
@@ -17,6 +17,9 @@ const row = (r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}
   h("span", { class: "dim" }, `${LABEL[r.segment] || ""} · ${r.sector || "no sector"}`), h("span", {}, signed(r.ret)),
   h("span", { class: "dim" }, `${times(r.rel_volume)} volume`));
 
+const head = () => h("div", { class: "row head", "aria-hidden": "true" }, ["Stock", "Group", "Move", "Volume"].map((t) => h("span", {}, t)));
+const listOf = (rows) => h("div", { class: "list" }, rows.length ? head() : null, rows.map(row));
+
 function screener(day) {
   const q = { segment: "", sector: "", sort: "surprise", page: 0 };
   let latest = 0; // a slow answer to an older choice must not overwrite a newer one
@@ -29,7 +32,7 @@ function screener(day) {
     const d = await api(`/api/m500/screen?${query()}`).catch((e) => ({ rows: [], total: 0, page: 0, page_size: 50, sectors: [], error: e.message }));
     if (mine !== latest) return;
     if (d.error) { out.replaceChildren(card(d.error)); return; }
-    out.replaceChildren(...(d.rows.length ? d.rows.map(row) : [card("No stocks match.")]));
+    out.replaceChildren(...(d.rows.length ? [head(), ...d.rows.map(row)] : [card("No stocks match.")]));
     count.textContent = `${d.total} stocks · page ${d.page + 1} of ${Math.max(1, Math.ceil(d.total / d.page_size))}`;
     pager.replaceChildren(
       h("button", { type: "button", style: TAP, disabled: q.page === 0, onclick: () => { q.page--; draw(); } }, "Previous"),
@@ -56,7 +59,7 @@ function screener(day) {
 const compact = (v) => (v == null ? "–" : v >= 1e7 ? `${(v / 1e7).toFixed(1)} cr` : v >= 1e5 ? `${(v / 1e5).toFixed(1)} lakh` : v.toFixed(0));
 function briefCard(b) {
   if (!b || !b.in_play.length) return null;
-  const line = (r) => h("a", { class: "filing", style: "display:block;padding:10px 0", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
+  const line = (r) => h("a", { class: "filing brief", style: "display:block;padding:10px 0", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
     r.volume_z != null && r.volume_z >= 2 ? ` · volume ${r.volume_z.toFixed(1)} spreads above the day's usual` : "", h("br"),
     h("span", { class: "dim" }, [r.usual_range ? `A usual day spans ${pct(r.usual_range.median)} (middle half ${pct(r.usual_range.low)} to ${pct(r.usual_range.high)}, last ${r.usual_range.n} days)` : "",
       r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? " · a board meeting is announced for the next weekday" : "",
@@ -69,13 +72,13 @@ export async function markets() {
   const d = await api("/api/m500/day").catch((e) => ({ error: e.message }));
   const brief = await api("/api/m500/brief").catch(() => null);
   if (d.error) return [back(), ...header("Nifty 500", "Every stock in the index"), card(d.error)];
-  const tiles = d.segments.map((s) => stat(`${LABEL[s.segment]} caps`, `${s.down} fell · ${s.up} rose`,
-    `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low`));
+  const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
+    facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
-    h("div", { class: "grid" }, tiles), h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
+    tiles, h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked. The other ${d.tracked - d.counted} trade too thinly (outside the 750 most traded stocks over the past six months) and are left out of these figures.`) : "",
-    h("h2", {}, "Biggest rises"), h("div", { class: "list" }, d.gainers.map(row)),
-    h("h2", {}, "Biggest falls"), h("div", { class: "list" }, d.losers.map(row)),
+    h("h2", {}, "Biggest rises"), listOf(d.gainers),
+    h("h2", {}, "Biggest falls"), listOf(d.losers),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>
       h("a", { class: "filing", href: link(u.symbol) }, u.text, u.board_meeting ? " A board meeting was held that day." : "", u.filings?.length ? ` Filed that day: ${u.filings.join("; ")}.` : ""))) : card("None today."),
     ...screener(d), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),

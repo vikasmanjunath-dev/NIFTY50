@@ -78,3 +78,15 @@ export function download(name, rows) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+// Breadth card: one bar per group (green share up, red share down, the rest flat or missing). The numbers sit in text beside the bar, so colour is never the only carrier.
+// rows: [{label, up, down, total, facts}]; words: [word for up, word for down].
+export function breadthCard(title, rows, words = ["up", "down"]) {
+  return h("section", { class: "card breadth" }, h("h2", {}, title), rows.map((r) => {
+    const n = Math.max(r.total, 1);
+    return h("div", { class: "brow" }, h("strong", {}, r.label),
+      h("div", { class: "advbar", role: "img", "aria-label": `${r.label}: ${r.up} ${words[0]}, ${r.down} ${words[1]} of ${r.total}` },
+        h("i", { class: "up", style: `width:${(r.up / n) * 100}%` }), h("i", { class: "dn", style: `width:${(r.down / n) * 100}%` })),
+      h("span", { class: "nums" }, h("b", {}, `${r.up} ${words[0]}`), " · ", h("b", {}, `${r.down} ${words[1]}`)), h("span", { class: "dim facts" }, r.facts));
+  }));
+}
