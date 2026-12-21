@@ -106,3 +106,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-20 T-185 done: context-qualified pattern grid, 2,100 cells, 41 E2 (40 contrarian), none profitable after costs (best -10.8 bps net); context alone no drift; look-ahead 0 mismatches over 1.66M rows; 6 tests
 - 2026-12-20 T-180 done: forward intraday ledger (hash-chained AuditLog, projections at 10:30/11:30/13:00, graded after the close, scorecard, no back-filling); 4 tests; ledger empty until the forward shakedown (T-203)
 - 2026-12-21 T-203 prep: shakedown driver (tick/close/auto/status) and launchd plist (not installed); 4 tests; ledger still empty, 0 of 10 sessions graded
+- 2026-12-21 T-203: scheduler installed with owner OK (launchd com.stm.intraday-shakedown, weekdays 10:33, 11:33, 13:03, 15:40 IST); smoke test `auto` at 06:13 = nothing due; Mac sleeps after 1 idle minute so ticks need it awake
