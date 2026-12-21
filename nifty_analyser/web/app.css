@@ -131,3 +131,4 @@ kbd { font: inherit; border: 1px solid var(--line, #8884); border-radius: 6px; p
 @media (forced-colors:active){.advbar .up{background:Highlight}.advbar .dn{background:GrayText}}
 .links a{min-height:44px;display:inline-flex;align-items:center}.list>.filing{display:block;min-height:44px}.brief{color:var(--text)}.brief strong{color:var(--accent)}
 .grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media (max-width:760px){main button,main select,main textarea,main input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px}main button{min-width:44px}}
