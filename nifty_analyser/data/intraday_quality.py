@@ -64,3 +64,15 @@ def kr81(bars5: pd.DataFrame, sessions: int = 60, floor: float = 0.995) -> dict:
 def report(bars: pd.DataFrame, interval: str, special: dict | None = None) -> dict:
     return {"rows": int(len(bars)), "bad_ohlc": len(bad_ohlc(bars)), "outside_session": len(outside_session(bars, interval, special)),
             "duplicates": len(duplicates(bars)), "pairs_missing_bars": len(missing(bars, interval, special)), "frozen_bars": len(frozen(bars))}
+
+
+def continuity_bps(bars: pd.DataFrame, minutes: int) -> dict:
+    """How far a bar's close is from the next bar's open inside a session, in basis points. Real continuous trading gives about 1 bp on large caps; a data set whose
+    open and close are noisy shows 10 or more, and any rule that reads a candle body or a close-to-close return on it measures that noise (T-207, B-84)."""
+    b = bars.sort_values(["symbol", "event_time"]).copy()
+    day = pd.to_datetime(b.event_time).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
+    g = b.groupby([b.symbol, day])
+    nxt_open, nxt_t = g.open.shift(-1), g.event_time.shift(-1)
+    ok = (nxt_t - b.event_time) == pd.Timedelta(minutes=minutes)
+    x = ((nxt_open / b.close - 1).abs() * 1e4)[ok]
+    return {"pairs": int(len(x)), "median_bps": round(float(x.median()), 2) if len(x) else None, "p95_bps": round(float(x.quantile(0.95)), 1) if len(x) else None}

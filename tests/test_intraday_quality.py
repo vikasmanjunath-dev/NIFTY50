@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 
 from nifty_analyser.data import intraday_quality as q
@@ -72,3 +73,12 @@ def test_kr81_counts_a_new_listing_by_its_own_days_only():
     new = _day("NEW", "2026-12-15")                                   # listed on the second session
     out = q.kr81(pd.concat([old, new], ignore_index=True), sessions=60)
     assert out["names_at_floor"] == 2 and out["names_at_floor_all_sessions"] == 1 and out["names_listed_under_all_sessions"] == 1
+
+
+def test_continuity_is_small_for_a_continuous_series_and_large_for_noisy_open_and_close():
+    t = pd.date_range("2026-12-14 09:15", periods=20, freq="15min", tz="Asia/Kolkata")
+    px = 100 + np.cumsum(np.random.default_rng(0).normal(0, 0.05, 20))
+    clean = pd.DataFrame({"symbol": "A", "event_time": t, "open": np.r_[px[0], px[:-1]], "high": px + 0.1, "low": px - 0.1, "close": px, "volume": 1})
+    assert q.continuity_bps(clean, 15)["median_bps"] < 0.01
+    noisy = clean.assign(close=px * (1 + np.random.default_rng(1).normal(0, 0.0015, 20)), open=np.r_[px[0], px[:-1]] * (1 + np.random.default_rng(2).normal(0, 0.0015, 20)))
+    assert q.continuity_bps(noisy, 15)["median_bps"] > 5

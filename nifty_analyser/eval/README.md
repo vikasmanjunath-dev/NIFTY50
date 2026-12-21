@@ -12,6 +12,7 @@ Metrics, costs and statistical checks.
 | [intraday_day_type.py](intraday_day_type.py) | Day type from the first 30 minutes and intraday HAR-RV (T-174). |
 | [intraday_opening_study.py](intraday_opening_study.py) | Descriptive tables for the opening range and gap study (T-175, rule section 12): rates with 95% day-block intervals, no tests. |
 | [intraday_pattern_grid.py](intraday_pattern_grid.py) | Pattern evidence grid (T-184) and direction gate (T-187). |
+| [intraday_pattern_research.py](intraday_pattern_research.py) | T-207: the pattern grid on the research set with fit, confirm and holdout. |
 | [intraday_range_clock.py](intraday_range_clock.py) | Range clock (T-173, KR8.3): how wide will the rest of today's range be, as 10/50/90% quantiles at 10:30, 11:30 and 13:00. |
 | [intraday_spike_study.py](intraday_spike_study.py) | Volume spike and absorption versus next-bar range expansion (T-177). |
 | [intraday_stats.py](intraday_stats.py) | Research harness for every intraday rule (T-166, R-20, KR8.4). |

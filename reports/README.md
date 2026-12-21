@@ -63,6 +63,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [overnight_direction_by_move.json](overnight_direction_by_move.json) | - |
 | [pattern_context.json](pattern_context.json) | run_context_study.py |
 | [pattern_evidence.json](pattern_evidence.json) | run_pattern_study.py |
+| [pattern_research.json](pattern_research.json) | run_pattern_research.py |
 | [phase2_enriched_metrics.json](phase2_enriched_metrics.json) | build_serving_artifacts.py, run_phase2_pipeline.py, serve.py |
 | [phase2_enriched_metrics.md](phase2_enriched_metrics.md) | run_phase2_pipeline.py |
 | [phase3_rag_metrics.md](phase3_rag_metrics.md) | run_phase3_pipeline.py |
@@ -81,6 +82,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [recency_retrieval.json](recency_retrieval.json) | run_recency_retrieval.py |
 | [replay_recent.json](replay_recent.json) | replay_recent.py |
 | [rerank_eval.json](rerank_eval.json) | run_phase3_rerank_eval.py |
+| [research_continuity.json](research_continuity.json) | check_research_continuity.py |
 | [retrieval_ablation.json](retrieval_ablation.json) | run_retrieval_ablation.py |
 | [robustness.json](robustness.json) | run_robustness.py |
 | [robustness.md](robustness.md) | run_blend_seeds.py, run_robustness.py |

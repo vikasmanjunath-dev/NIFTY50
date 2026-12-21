@@ -1,0 +1,39 @@
+{
+ "5m": {
+  "bars_compared": 154618,
+  "continuity_research": {
+   "pairs": 151147,
+   "median_bps": 3.94,
+   "p95_bps": 23.3
+  },
+  "continuity_yahoo": {
+   "pairs": 151147,
+   "median_bps": 1.05,
+   "p95_bps": 5.6
+  },
+  "median_abs_diff_bps_open": 1.71,
+  "median_abs_diff_bps_high": 0.0,
+  "median_abs_diff_bps_low": 0.51,
+  "median_abs_diff_bps_close": 1.41,
+  "volume_ratio_median": 1.0
+ },
+ "15m": {
+  "bars_compared": 52482,
+  "continuity_research": {
+   "pairs": 50316,
+   "median_bps": 15.17,
+   "p95_bps": 60.8
+  },
+  "continuity_yahoo": {
+   "pairs": 50316,
+   "median_bps": 1.11,
+   "p95_bps": 6.2
+  },
+  "median_abs_diff_bps_open": 11.63,
+  "median_abs_diff_bps_high": 0.37,
+  "median_abs_diff_bps_low": 0.58,
+  "median_abs_diff_bps_close": 10.05,
+  "volume_ratio_median": 1.0
+ },
+ "reading": "High, low and volume agree with Yahoo; open and close do not, and a close is far from the next open. Any rule that reads a candle body or a close-to-close return measures that noise on the research set. Volume-only studies (volume clock) are unaffected."
+}

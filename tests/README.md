@@ -53,7 +53,7 @@
 | [test_intraday_pattern_grid.py](test_intraday_pattern_grid.py) | 6 |
 | [test_intraday_patterns.py](test_intraday_patterns.py) | 5 |
 | [test_intraday_play.py](test_intraday_play.py) | 3 |
-| [test_intraday_quality.py](test_intraday_quality.py) | 11 |
+| [test_intraday_quality.py](test_intraday_quality.py) | 12 |
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 5 |
