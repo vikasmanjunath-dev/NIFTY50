@@ -1,7 +1,7 @@
 """Ten-session forward shakedown driver (T-203, KR8.2, KR8.3). Local only (D-014); descriptive context, not signals (D-013).
   tick 10:30|11:30|13:00   fetch today's 5m bars, wait until the snapshot's last bar is in for >=80% of names, then record into the ledger
   close                    fetch today's 5m bars, grade every recorded snapshot once the 15:25 bars exist, print status
-  auto                     what is due now by the IST clock (used by launchd on weekdays 10:33, 11:33, 13:03, 15:40)
+  auto                     what is due now by the IST clock (launchd, weekdays: 10:33/10:43/10:53, 11:33/11:43/11:53, 13:03/13:13/13:23, 15:40/15:50/16:00; a retry costs nothing once the step is done)
   status                   sessions graded of 10, coverage per snapshot against the 75-85% target, chain check
 A missed tick is never back-filled (the ledger refuses). A day with no bars (holiday, feed down) records nothing."""
 from __future__ import annotations
@@ -71,6 +71,15 @@ def which(now: pd.Timestamp) -> str | None:
     return f"tick {due[-1]}" if due else None
 
 
+def already_done(led: AuditLog, todo: str, day: str) -> bool:
+    """True when this tick or close has nothing left to do today, so a retry run costs no fetch."""
+    rec = [e["payload"]["snapshot"] for e in led.read() if e["kind"] == "intraday_projection" and e["payload"]["day"] == day]
+    if todo.startswith("tick"):
+        return todo.split()[1] in rec
+    graded = {e["payload"]["snapshot"] for e in led.read() if e["kind"] == "intraday_grade" and e["payload"]["day"] == day}
+    return set(rec) <= graded
+
+
 def main(argv: list[str]) -> int:
     led = AuditLog(cli.LEDGER)
     cmd = argv[0] if argv else "status"
@@ -81,6 +90,9 @@ def main(argv: list[str]) -> int:
     elif cmd == "auto":
         now = pd.Timestamp.now(tz=IST)
         todo = which(now) if now.weekday() < 5 else None
+        if todo and already_done(led, todo, now.strftime("%Y-%m-%d")):
+            print(f"{now:%F %H:%M} auto: {todo} already done")
+            return 0
         print(f"{now:%F %H:%M} auto: {todo or 'nothing due'}")
         return main(todo.split()) if todo else 0
     elif cmd == "status":

@@ -49,3 +49,12 @@ def test_close_grades_once_and_status_counts_sessions(tmp_path):
     st = sd.close(led, fetch=lambda: None, load=lambda: b, now=pd.Timestamp(f"{DAY} 15:40", tz=IST))
     assert (st["sessions"], st["graded"], st["chain_ok"], st["shakedown_complete"]) == (1, 3, True, False)
     assert sd.close(led, fetch=lambda: None, load=lambda: b, now=pd.Timestamp(f"{DAY} 15:41", tz=IST))["graded"] == 3
+
+
+def test_retry_runs_do_nothing_once_the_step_is_done(tmp_path):
+    led, b = AuditLog(tmp_path / "l.jsonl"), world()
+    assert not sd.already_done(led, "tick 10:30", DAY) and sd.already_done(led, "close", DAY)   # nothing recorded: nothing to grade
+    sd.tick("10:30", led, fetch=lambda: None, load=lambda: upto(b, "10:25"), now=pd.Timestamp(f"{DAY} 10:33", tz=IST))
+    assert sd.already_done(led, "tick 10:30", DAY) and not sd.already_done(led, "tick 11:30", DAY) and not sd.already_done(led, "close", DAY)
+    sd.close(led, fetch=lambda: None, load=lambda: b, now=pd.Timestamp(f"{DAY} 15:40", tz=IST))
+    assert sd.already_done(led, "close", DAY) and not sd.already_done(led, "tick 10:30", "2099-01-01")
