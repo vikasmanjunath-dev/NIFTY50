@@ -49,7 +49,6 @@
 | [test_intraday_feed.py](test_intraday_feed.py) | 8 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
 | [test_intraday_ledger.py](test_intraday_ledger.py) | 4 |
-| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 4 |
 | [test_intraday_opening.py](test_intraday_opening.py) | 4 |
 | [test_intraday_pattern_grid.py](test_intraday_pattern_grid.py) | 6 |
 | [test_intraday_patterns.py](test_intraday_patterns.py) | 5 |
@@ -58,6 +57,7 @@
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 5 |
+| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 4 |
 | [test_intraday_spike_study.py](test_intraday_spike_study.py) | 5 |
 | [test_intraday_spikes.py](test_intraday_spikes.py) | 4 |
 | [test_intraday_state.py](test_intraday_state.py) | 6 |
