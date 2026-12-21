@@ -49,6 +49,7 @@
 | [test_intraday_feed.py](test_intraday_feed.py) | 8 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
 | [test_intraday_ledger.py](test_intraday_ledger.py) | 4 |
+| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 4 |
 | [test_intraday_opening.py](test_intraday_opening.py) | 4 |
 | [test_intraday_pattern_grid.py](test_intraday_pattern_grid.py) | 6 |
 | [test_intraday_patterns.py](test_intraday_patterns.py) | 5 |

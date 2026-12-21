@@ -105,3 +105,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-20 T-177 done: volume spike study, 45 cells (32 E2); next-bar range +0.458 log after a spike, +0.228 after own-range control, absorption +0.03/+0.10; replaces the unrun draft script; one window, not adopted; 5 tests
 - 2026-12-20 T-185 done: context-qualified pattern grid, 2,100 cells, 41 E2 (40 contrarian), none profitable after costs (best -10.8 bps net); context alone no drift; look-ahead 0 mismatches over 1.66M rows; 6 tests
 - 2026-12-20 T-180 done: forward intraday ledger (hash-chained AuditLog, projections at 10:30/11:30/13:00, graded after the close, scorecard, no back-filling); 4 tests; ledger empty until the forward shakedown (T-203)
+- 2026-12-21 T-203 prep: shakedown driver (tick/close/auto/status) and launchd plist (not installed); 4 tests; ledger still empty, 0 of 10 sessions graded
