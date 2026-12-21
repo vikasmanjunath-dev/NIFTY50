@@ -18,7 +18,7 @@
 <title>Nifty Analyser</title>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-today" viewBox="0 0 24 24"><path d="M4 19V9m5.3 10V5m5.4 14v-7M20 19v-12"/></symbol>
   <symbol id="i-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9zM15 3.500a9 9 0 0 1 5.500 5.500H15z"/></symbol>
   <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM9 9h6M9 12h4"/></symbol>
@@ -29,12 +29,12 @@
 <a class="skip" href="#view">Skip to content</a>
 <nav aria-label="Sections">
   <div class="brand">Nifty Analyser</div>
-  <a href="#/today"><svg><use href="#i-today"/></svg><span>Today</span></a>
-  <a href="#/portfolio"><svg><use href="#i-portfolio"/></svg><span>Portfolio</span></a>
-  <a href="#/filings"><svg><use href="#i-filings"/></svg><span>Filings</span></a>
-  <a href="#/ask"><svg><use href="#i-ask"/></svg><span>Ask</span></a>
-  <a href="#/model"><svg><use href="#i-model"/></svg><span>Model</span></a>
-  <a href="#/system"><svg><use href="#i-system"/></svg><span>System</span></a>
+  <a href="#/today"><svg aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span>Today</span></a>
+  <a href="#/portfolio"><svg aria-hidden="true" focusable="false"><use href="#i-portfolio"/></svg><span>Portfolio</span></a>
+  <a href="#/filings"><svg aria-hidden="true" focusable="false"><use href="#i-filings"/></svg><span>Filings</span></a>
+  <a href="#/ask"><svg aria-hidden="true" focusable="false"><use href="#i-ask"/></svg><span>Ask</span></a>
+  <a href="#/model"><svg aria-hidden="true" focusable="false"><use href="#i-model"/></svg><span>Model</span></a>
+  <a href="#/system"><svg aria-hidden="true" focusable="false"><use href="#i-system"/></svg><span>System</span></a>
 </nav>
 <main id="view" tabindex="-1"></main>
 <script src="/static/app.js" type="module"></script>
