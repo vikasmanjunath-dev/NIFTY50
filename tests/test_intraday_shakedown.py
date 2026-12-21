@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import intraday_shakedown as sd
 from nifty_analyser.data.intraday_bars import IST
 from nifty_analyser.ops.audit import AuditLog
-from test_intraday_ledger import DAY, world
+from tests.test_intraday_ledger import DAY, world
 
 
 def upto(b, hhmm):

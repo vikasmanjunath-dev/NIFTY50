@@ -81,6 +81,7 @@
 | [test_ops.py](test_ops.py) | 25 |
 | [test_overnight.py](test_overnight.py) | 2 |
 | [test_paper.py](test_paper.py) | 6 |
+| [test_pattern_research.py](test_pattern_research.py) | 5 |
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 2 |
 | [test_preopen.py](test_preopen.py) | 4 |
