@@ -68,6 +68,8 @@ def spike_table(bars5: pd.DataFrame, segment: dict, min_prior: int = MIN_PRIOR, 
         out.append(pd.DataFrame({"symbol": np.array(syms)[si], "d": d, "slot": slots[ki], "y": np.log(nxt[si, ki] / mr_n[si, ki]), "y3": y3[si, ki],
                                  "ratio": np.where(rng[si, ki] > 0, nxt[si, ki] / rng[si, ki], np.nan),
                                  "own": np.where(rng[si, ki] > 0, np.log(np.where(rng[si, ki] > 0, rng[si, ki], 1.0) / mr_i[si, ki]), np.nan), "spike": spike[si, ki], "absorption": absorb[si, ki]}))
+    if not out:                                                          # fewer sessions than min_prior + 1: nothing to flag yet
+        return pd.DataFrame(columns=["symbol", "d", "slot", "y", "y3", "ratio", "own", "spike", "absorption", "wide_spike", "segment", "bucket", "base", "excess"])
     t = pd.concat(out, ignore_index=True)
     t["wide_spike"] = t.spike & ~t.absorption
     t["segment"] = t.symbol.map(segment).fillna("other")
