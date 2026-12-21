@@ -29,7 +29,7 @@ function scanner() {
       onclick: () => { state.conds.splice(i, 1); state.page = 0; run(); } }, `${c[0]} ${c[1]} ${c[2]} ×`)));
     const d = await api(`/api/i500/scan?${params()}`).catch((e) => ({ rows: [], total: 0, pages: 0, error: e.message }));
     count.textContent = d.error ? d.error : `${d.total === 1 ? "1 name matches" : `${d.total} names match`} (page ${state.page + 1} of ${Math.max(d.pages, 1)}).`;
-    out.replaceChildren(...d.rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
+    out.replaceChildren(...(d.rows.length ? [h("div", { class: "row head", "aria-hidden": "true" }, h("span", {}, "Stock"), h("span", {}, "Group"), h("span", {}, "Move"), h("span", {}, "Pace and VWAP"))] : []), ...d.rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
       h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${r.above_vwap ? "above" : "below"} VWAP`))));
     pager.replaceChildren(h("button", { type: "button", style: TAP, disabled: state.page === 0, onclick: () => { state.page--; run(); } }, "Previous"),
       h("button", { type: "button", style: TAP, disabled: state.page + 1 >= (d.pages || 1), onclick: () => { state.page++; run(); } }, "Next"),
@@ -50,24 +50,34 @@ function scanner() {
 }
 
 function names(title, items) {
-  return [h("h2", {}, title), items.length ? h("div", { class: "list" }, items.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol),
-    h("span", { class: "dim" }, r.sector || ""), h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, `own ${signed(r.own * 100)}`)))) : card("None right now.")];
+  return h("section", {}, h("h2", {}, title), items.length ? h("div", { class: "list names" }, h("div", { class: "row head", "aria-hidden": "true" }, h("span", {}, "Stock"), h("span", {}, "Sector"), h("span", {}, "Move"), h("span", {}, "Own move")),
+    items.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, r.sector || ""), h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, signed(r.own * 100))))) : card("None right now."));
+}
+
+// Breadth: one bar per group (green share up, red share down, the rest flat or missing). The numbers sit in text beside it, so colour is never the only carrier.
+function breadth(b) {
+  return h("section", { class: "card breadth" }, h("h2", {}, "Breadth"), Object.entries(b).map(([k, v]) => {
+    const n = Math.max(v.names, 1), up = (v.advancers / n) * 100, dn = (v.decliners / n) * 100, label = `${LABEL[k] || k}: ${v.advancers} up, ${v.decliners} down of ${v.names}`;
+    return h("div", { class: "brow" }, h("strong", {}, LABEL[k] || k),
+      h("div", { class: "advbar", role: "img", "aria-label": label }, h("i", { class: "up", style: `width:${up}%` }), h("i", { class: "dn", style: `width:${dn}%` })),
+      h("span", { class: "nums" }, h("b", {}, `${v.advancers} up`), " · ", h("b", {}, `${v.decliners} down`),),
+      h("span", { class: "dim facts" }, `of ${v.names} names${v.missing ? `, ${v.missing} without a price` : ""} · ${v.above_vwap_share == null ? "–" : Math.round(v.above_vwap_share * 100)}% above VWAP · ${v.new_day_highs} at a day high · ${v.new_day_lows} at a day low · spread ${v.dispersion_pct == null ? "–" : Number(v.dispersion_pct).toFixed(1)}%`));
+  }));
 }
 
 export async function intraday() {
-  const [health, breadth, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [{ error: e.message }]);
+  const [health, breadth_, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [{ error: e.message }]);
   const back = h("a", { href: "#/markets" }, "‹ Nifty 500");
   if (!health || health.error) return [back, ...header("Intraday", "Where each stock stands"), card(health?.error || "Not available.")];
   const asof = new Date(health.as_of);
   const day = health.as_of.slice(0, 10);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const time = health.as_of.slice(11, 16);
-  const tiles = Object.entries(breadth.breadth).map(([k, b]) => stat(LABEL[k] || k, `${b.advancers} up · ${b.decliners} down`,
-    `of ${b.names} names · ${b.above_vwap_share == null ? "–" : Math.round(b.above_vwap_share * 100)}% above VWAP · ${b.new_day_highs} at a day high, ${b.new_day_lows} at a day low · spread ${b.dispersion_pct ?? "–"}%${b.missing ? ` · ${b.missing} without a price` : ""}`));
+  const tiles = breadth(breadth_.breadth);
   return [back, ...header("Intraday", `Completed 5-minute bars to ${time} on ${day} (India time)`),
     day !== today ? h("div", { class: "card notice", role: "status" }, `This is the last stored session, ${day}. It is not live.`) : null,
     health.stale_names ? h("div", { class: "card notice", role: "status" }, `${health.stale_names} names have no new bar for over 10 minutes.`) : null,
-    h("div", { class: "grid" }, tiles), ...names("Leaders by own move", play.leaders.slice(0, 5)), ...names("Laggards by own move", play.laggards.slice(0, 5)),
-    ...names("Names that stand out", play.in_play.slice(0, 10)), ...scanner(),
+    tiles, h("div", { class: "duo" }, names("Leaders by own move", play.leaders.slice(0, 5)), names("Laggards by own move", play.laggards.slice(0, 5))),
+    names("Names that stand out", play.in_play.slice(0, 10)), ...scanner(),
     h("footer", {}, "Describes where stocks stand on completed bars. It says nothing about what a price will do. Own move is what is left after the market and the stock's sector moves are taken out.")];
 }
