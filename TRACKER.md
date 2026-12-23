@@ -787,7 +787,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-210 | M17 | Stock page shows the state's own session for price and VWAP (B-93) | app | P1 | 1 | ✅ 2026-12-23 | T-182 T-188 | path ends on the card's price and VWAP | KR8.6 |
 | T-211 | M18 | `scripts/daily_refresh.py`, `scripts/intraday_shakedown.py`: call `ops.preopen.keep_awake(os.getpid())`; `pytest -q tests/test_keep_awake.py` | ops | P0 | 1 | ✅ 2026-12-23: commit d089f42, `tests/test_keep_awake.py` | — | test fails without the call; `pmset -g assertions` lists caffeinate during a run | KR2.1 KR6.2 R-06 |
 | T-212 | M18 | `scripts/daily_publish.sh`: save HEAD, re-check it and `git status` after export; `pytest -q tests/test_publish_guard.py` | ops | P0 | 2 | ✅ 2026-12-23 | — | editing a tracked file mid-run exits non-zero and the stand-in deploy is not called | R-26 D-016 R-29 |
-| T-213 | M18 | `scripts/forward_report.py`, record API: flag entries written after the next 09:15 IST; `python3 scripts/forward_report.py` | eval | P0 | 3 | 🟦 built and checked 2026-12-23 (829 tests; record page at 375 px: 6 late rows badged, no overflow); waits for the running publish before landing | — | shows timely and late scores; lists 11-25, 11-26, 12-22 as late; ledger unchanged; next session comes from the price store, so holidays are right | KR1.1 KR1.2 KR2.1 R-27 |
+| T-213 | M18 | `scripts/forward_report.py`, record API: flag entries written after the next 09:15 IST; `python3 scripts/forward_report.py` | eval | P0 | 3 | ✅ 2026-12-23: commit 4307338, `tests/test_late_records.py`; 833 tests | — | shows timely and late scores; lists 11-25, 11-26, 12-22 as late; ledger unchanged; next session comes from the price store, so holidays are right | KR1.1 KR1.2 KR2.1 R-27 |
 | T-214 | M18 | `scripts/daily_refresh.py` macro step: retry the India VIX download (failed in 11 of the last 30 runs) | fix | P1 | 1 | ✅ 2026-12-23 | — | stub failing once ends ok; test in `tests/test_ops.py` | KR2.1 |
 | T-215 | M18 | `ops/runlog.py`, `scripts/daily_refresh.py`: seconds per step | ops | P1 | 2 | 🟦 built and tested 2026-12-23; waits for the first real timed run | T-211 | last line of `refresh_runs.jsonl` has step times; p95 over 10 runs reported | KR6.2 |
 | T-216 | M18 | `scripts/daily_refresh.py`: macOS notification when a run fails or a weekday has no timely forecast | ops | P2 | 1 | ⬜ | T-213 | forced failure shows a notification | R-06 M18 |
@@ -795,7 +795,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-218 | M20 | Owner: restore the newest iCloud ledger backup on a second machine | ops | P2 | 1 | ⬜ | — | hash chain verifies there | KR2.2 R-02 |
 | T-219 | M20 | Move `TRACKER.md` Work Log to `docs/reports/`; keep the headers `scripts/build_tracker_xlsx.py` reads | docs | P3 | 1 | ⬜ | — | xlsx builds with the same counts; `pytest -q tests/test_docs.py` | R-07 M20 |
 
-**Progress (2026-12-23):** M0–M4 100% · M5 3/5 · M6, M7, M10–M13 100% · M14 14/14 · M15 12/12 · M16 12/12 · M17 11/13 (T-203 0 of 10 after B-94, T-204 interim) · M18 3/6 · M19 0/1 new · M20 0/2. **Blockers:** T-213 waits for publish PID 3207; M5 and M19 are calendar-bound.
+**Progress (2026-12-23):** M0–M4 100% · M5 3/5 · M6, M7, M10–M13 100% · M14 14/14 · M15 12/12 · M16 12/12 · M17 11/13 (T-203 0 of 10 after B-94, T-204 interim) · M18 4/6 (T-215 built, needs 10 timed runs) · M19 0/1 new · M20 0/2. **Blockers:** none; M5 and M19 are calendar-bound.
 
 **KR readings, 2026-12-23** (targets in goals.md)
 | KR | Now | State |
@@ -810,7 +810,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | 6.1 | 491 names on 12-22 (≥475) | met |
 | 6.2 | p95 138 min (≤45) | **off** |
 **Decision log:** D-001…D-017 (D-010 and D-011 are defaults the owner may change; D-015 adopted by the owner 2026-12-23). **Risk log:** R-01…R-29; R-06 triggered; R-26, R-27, R-29 new from 2026-12-23; R-08 closed.
-**Next 5 actions:** land T-213 · T-215 · T-216 · T-203 session 1 on 2026-12-24 (Mac awake, lid open) · first timely-record check of the 19:00 run
+**Next 5 actions:** T-216 · read step times after 10 runs (T-215) · T-203 session 1 on 2026-12-24 (Mac awake, lid open) · first timely-record check of a 19:00 run · first graded on-time 500 forecasts
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
