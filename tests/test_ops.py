@@ -384,4 +384,4 @@ def test_macro_download_is_retried_and_only_a_lasting_failure_is_reported():
             raise RuntimeError(f"failed to ingest macro series {name}")
 
     assert refresh_macro(["vix", "dead"], ingest, sleep=waits.append) == ["dead"]
-    assert calls == ["vix", "vix", "dead", "dead", "dead"] and waits == [60, 60, 60]
+    assert calls == ["vix", "dead", "vix", "dead", "dead"] and waits == [60, 60]                  # the waits are shared between series

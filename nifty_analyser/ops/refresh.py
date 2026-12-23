@@ -7,8 +7,6 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from nifty_analyser.ops.preopen import retry
-
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "daily_refresh.py"
 
 
@@ -50,14 +48,23 @@ class Refresher:
         self.state = {"running": False, "ok": ok, "message": message}
 
 
-def refresh_macro(names, ingest, sleep=time.sleep) -> list[str]:
-    """Download each macro series, trying three times a minute apart (India VIX failed in 11 of 30 runs, T-214). Returns the names that still failed;
-    their cached values stay in use."""
-    failed = []
-    for name in names:
-        try:
-            retry(lambda n=name: ingest(n), tries=3, wait=60, sleep=sleep)
-        except RuntimeError as exc:
-            failed.append(name)
-            print(f"macro refresh failed, keeping cache: {exc}")
-    return failed
+def refresh_macro(names, ingest, sleep=None) -> list[str]:
+    """Download each macro series; those that fail are tried twice more, a minute apart (India VIX failed in 11 of 30 runs, T-214). The waits are shared, so
+    an outage costs two minutes however many series there are. Returns the names that still failed; their cached values stay in use."""
+    sleep = sleep or time.sleep
+    pending = list(names)
+    for attempt in range(3):
+        if attempt:
+            sleep(60)
+        errors = {}
+        for name in pending:
+            try:
+                ingest(name)
+            except RuntimeError as exc:
+                errors[name] = exc
+        pending = list(errors)
+        if not pending:
+            break
+    for exc in (errors.values() if pending else []):
+        print(f"macro refresh failed, keeping cache: {exc}")
+    return pending

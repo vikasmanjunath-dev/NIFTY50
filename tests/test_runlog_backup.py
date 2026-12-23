@@ -1,4 +1,5 @@
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backup_ledgers import backup
 
 from nifty_analyser.ops.audit import AuditLog
-from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs
+from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs, step_p95
 
 NIFTY_500_STEPS = {"snapshot_states.py", "backfill_bhav500.py", "fetch_index_lists.py", "fetch_corporate_actions.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py", "fetch_intraday_yahoo.py"}
 
@@ -142,6 +143,7 @@ def test_side_steps_failing_never_cost_the_days_forecast(tmp_path, monkeypatch, 
     monkeypatch.setattr(config, "DATA_PROCESSED_DIR", tmp_path)
     monkeypatch.setattr(subprocess, "run", fake_run)
     monkeypatch.setattr(macro, "ingest_macro", ingest)
+    monkeypatch.setattr(time, "sleep", lambda s: None)          # the download retries wait a minute
     monkeypatch.setattr(store, "load_universe_bars", lambda: pd.DataFrame({"event_time": pd.to_datetime(["2026-01-02"])}))
     monkeypatch.setattr(paper, "books", books)
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
@@ -177,6 +179,8 @@ def test_a_failing_forecast_step_still_backs_up_the_ledgers(tmp_path, monkeypatc
     monkeypatch.setattr(paper, "is_due", lambda *a: False)
     (tmp_path / "backup_dir.txt").write_text("/somewhere")
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
+    (timed_run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
+    assert {"backfill_bars", "macro", "forecast_volatility", "fetch_intraday_yahoo 5m"} <= set(timed_run["seconds"])   # a failing step is timed too
     ran = [r for r in ran if r not in NIFTY_500_STEPS]
     assert ran[-1] == "backup_ledgers.py" and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["forecast_volatility.py"]
 
@@ -243,3 +247,13 @@ def test_a_late_ledger_joins_the_latest_backup_without_a_new_folder(tmp_path):
 def test_the_intraday_state_table_is_rebuilt_after_the_five_minute_bars_are_fetched():
     src = (Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py").read_text()
     assert 0 < src.index('"--interval", "5m"') < src.index('("snapshot_states.py"')
+
+
+def test_step_p95_uses_the_latest_timed_runs_only(tmp_path):
+    path = tmp_path / "r.jsonl"
+    append_run(path, "s", "f", True, [])                                     # a run from before timing existed
+    for i in range(12):
+        append_run(path, f"s{i}", f"f{i}", True, [], {"slow": 1000.0 if i < 2 else 100.0, "quick": float(i)})
+    p = step_p95(path)
+    assert list(p) == ["slow", "quick"] and p["slow"] == 100.0 and p["quick"] == pytest.approx(10.55, abs=0.06)        # runs 2 to 11; the two slow early ones are out
+    assert step_p95(tmp_path / "none.jsonl") == {}

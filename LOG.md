@@ -125,3 +125,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-23 B-95 fixed (consecutive partial days); 20 driver and state-table tests pass
 - 2026-12-23 B-94 fixed (opening-bar volume mismatch); forward test restarts at 0 of 10 under spec version 2. T-211 done: daily refresh and shakedown hold off idle sleep (cannot wake a sleeping Mac; behaviour during a DarkWake not verified). Seen, not changed: ops/intraday_alerts.py has no caller and two triggers read columns the state table lacks. TRACKER not updated: it holds another session's uncommitted roadmap.
 - 2026-12-23 T-212: publish stops if the project changes mid-run (script replaced by rename, the running publish kept the old copy). T-214: macro download tried three times a minute apart.
+- 2026-12-23 T-215 built: each refresh step is timed (wall clock) and the slowest p95 printed; B-96 fixed (shared retry waits).
