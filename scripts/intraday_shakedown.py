@@ -7,6 +7,7 @@ A missed tick is never back-filled (the ledger refuses). A day with no bars (hol
 from __future__ import annotations
 
 import json
+import resource
 import sys
 import time
 from pathlib import Path
@@ -24,28 +25,53 @@ TARGET_SESSIONS, MIN_FRAC, RETRIES, WAIT_S = 10, 0.8, 4, 60
 
 
 def last_slot_ready(b: pd.DataFrame, day: str, cut: str) -> float:
-    """Share of today's names whose last bar before `cut` (the bar starting 5 minutes earlier) has arrived."""
+    """Share of names whose last bar before `cut` (the bar starting 5 minutes earlier) has arrived, out of the names in the previous stored session
+    (a fetch that returns 3 names of 500 is 0.6% ready, not 100%)."""
     t = pd.to_datetime(b.event_time).dt.tz_convert(IST)
-    today = b[t.dt.strftime("%Y-%m-%d") == day]
+    days = t.dt.strftime("%Y-%m-%d")
+    today = b[days == day]
     if today.empty:
         return 0.0
-    want = (pd.Timestamp(f"{day} {cut}", tz=IST) - pd.Timedelta(minutes=5))
+    before = days[days < day]
+    expected = set(b[days == before.max()].symbol) if len(before) else set(today.symbol)
+    want = pd.Timestamp(f"{day} {cut}", tz=IST) - pd.Timedelta(minutes=5)
     have = pd.to_datetime(today.event_time).dt.tz_convert(IST) == want
-    return float(today[have].symbol.nunique() / max(today.symbol.nunique(), 1))
+    return float(len(set(today[have].symbol) & expected) / len(expected))
 
 
-def status(led: AuditLog) -> dict:
+def _payloads(led: AuditLog, kind: str) -> list[dict]:
+    return [e for e in led.read() if e["kind"] == kind]
+
+
+def status(led: AuditLog, days=None, now=None) -> dict:
+    """The scorecard plus what a reader needs to judge it: snapshots never recorded on trading days since the first record (`days`: sessions seen in the
+    stored bars) and the longest delay between a snapshot time and its record."""
     s = il.scorecard(led)
     s["target_sessions"] = TARGET_SESSIONS
     s["shakedown_complete"] = bool(s["chain_ok"] and s["sessions"] >= TARGET_SESSIONS)
+    rec = {(e["payload"]["day"], e["payload"]["snapshot"]): e for e in _payloads(led, "intraday_projection")}
+    late = [(pd.Timestamp(e["ts"]) - pd.Timestamp(e["payload"]["asof"])).total_seconds() / 60 for e in rec.values() if e.get("ts")]
+    s["max_record_delay_min"] = round(max(late), 1) if late else None
+    now = pd.Timestamp.now(tz=IST) if now is None else pd.Timestamp(now)
+    first = min((d for d, _ in rec), default=None)
+    s["missed"] = [f"{d} {snap}" for d in sorted(set([] if days is None else days)) if first and d >= first for snap in il.SNAPSHOTS
+                   if (d, snap) not in rec and pd.Timestamp(f"{d} {snap}", tz=IST) + pd.Timedelta(minutes=30) < now]
     return s
 
 
+def _days(b: pd.DataFrame) -> pd.Series:
+    return pd.to_datetime(b.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
+
+
 def tick(snap: str, led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m", "--period", "1d"]), load=cli.bars, now=None, sleep=time.sleep) -> str:
+    """Only today's bars count: a holiday or a lagging feed leaves nothing for today and records nothing (never yesterday's session)."""
+    day = (pd.Timestamp.now(tz=IST) if now is None else pd.Timestamp(now).tz_convert(IST)).strftime("%Y-%m-%d")
     for i in range(RETRIES):
-        fetch()
+        try:
+            fetch()
+        except Exception as exc:                       # network or rate limit: try again, and use what is stored
+            print(f"fetch failed: {type(exc).__name__}: {str(exc)[:120]}")
         b = load()
-        day = pd.to_datetime(b.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d").max()
         if last_slot_ready(b, day, snap) >= MIN_FRAC:
             e = il.record(led, day, snap, il.projections(b, day, snap), now=now)
             return f"{day} {snap}: " + (f"recorded {e['payload']['n']} names, seq {e['seq']}" if e else "already recorded")
@@ -54,12 +80,21 @@ def tick(snap: str, led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m",
     return f"{day} {snap}: bars not ready after {RETRIES} tries, nothing recorded"
 
 
-def close(led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m", "--period", "1d"]), load=cli.bars, now=None) -> dict:
-    fetch()
+def ungraded_days(led: AuditLog) -> list[str]:
+    done = {(e["payload"]["day"], e["payload"]["snapshot"]) for e in _payloads(led, "intraday_grade")}
+    return sorted({e["payload"]["day"] for e in _payloads(led, "intraday_projection") if (e["payload"]["day"], e["payload"]["snapshot"]) not in done})
+
+
+def close(led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m", "--period", "5d"]), load=cli.bars, now=None) -> dict:
+    """Grade every recorded session that is still ungraded, not only today's: outcomes do not change, so a run missed while the Mac slept is caught up."""
+    try:
+        fetch()
+    except Exception as exc:
+        print(f"fetch failed: {type(exc).__name__}: {str(exc)[:120]}")
     b = load()
-    day = pd.to_datetime(b.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d").max()
-    il.grade(led, b, day, now=now)
-    return status(led)
+    for day in ungraded_days(led):
+        il.grade(led, b, day, now=now)
+    return status(led, days=_days(b).unique(), now=now)
 
 
 def which(now: pd.Timestamp) -> str | None:
@@ -76,11 +111,15 @@ def already_done(led: AuditLog, todo: str, day: str) -> bool:
     rec = [e["payload"]["snapshot"] for e in led.read() if e["kind"] == "intraday_projection" and e["payload"]["day"] == day]
     if todo.startswith("tick"):
         return todo.split()[1] in rec
+    if ungraded_days(led):
+        return False
     graded = {e["payload"]["snapshot"] for e in led.read() if e["kind"] == "intraday_grade" and e["payload"]["day"] == day}
     return set(rec) <= graded
 
 
 def main(argv: list[str]) -> int:
+    hard = resource.getrlimit(resource.RLIMIT_NOFILE)[1]      # launchd gives 256 open files; 500 downloads need more (names were lost to it)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (4096 if hard == resource.RLIM_INFINITY else min(4096, hard), hard))
     led = AuditLog(cli.LEDGER)
     cmd = argv[0] if argv else "status"
     if cmd == "tick" and len(argv) == 2 and argv[1] in il.SNAPSHOTS:
@@ -96,7 +135,7 @@ def main(argv: list[str]) -> int:
         print(f"{now:%F %H:%M} auto: {todo or 'nothing due'}")
         return main(todo.split()) if todo else 0
     elif cmd == "status":
-        print(json.dumps(status(led), indent=1))
+        print(json.dumps(status(led, days=_days(cli.bars()).unique()), indent=1))
     else:
         print(__doc__)
         return 2
