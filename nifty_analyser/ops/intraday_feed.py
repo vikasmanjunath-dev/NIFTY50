@@ -15,6 +15,9 @@ from typing import Protocol
 
 import pandas as pd
 
+from nifty_analyser.config import DATA_RAW_DIR
+from nifty_analyser.data import intraday_bars as ib
+
 from nifty_analyser.features import intraday_state as st
 
 IST = "Asia/Kolkata"
@@ -75,9 +78,10 @@ def write_atomic(df: pd.DataFrame, path: Path) -> None:
 
 
 class Publisher:
-    def __init__(self, feed: Feed, ctx: st.Context, out: Path):
+    def __init__(self, feed: Feed, ctx: st.Context, out: Path, actions: pd.DataFrame | None = None):
         self.feed, self.ctx, self.out = feed, ctx, Path(out)
         self.errors = 0
+        self.actions = ib.action_factors(DATA_RAW_DIR / "corporate_actions.json") if actions is None else actions
         self.last_error: str | None = None
         self.latencies: list[float] = []
 
@@ -96,6 +100,7 @@ class Publisher:
         table = st.snapshot(self.ctx, bars, now)
         if table.empty:
             return {"published": False, "reason": "no names with a completed bar"}
+        table = ib.blank_unverified(table, self.ctx.day, self.actions)
         write_atomic(table, self.out)
         compute = time.perf_counter() - t0
         newest = table.bar_end.max()

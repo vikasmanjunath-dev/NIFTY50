@@ -101,3 +101,19 @@ def test_a_partial_download_is_not_counted_as_ready(tmp_path):
     assert sd.last_slot_ready(upto(few, "10:25"), DAY, "10:30") < 0.2
     out = sd.tick("10:30", led, fetch=lambda: None, load=lambda: upto(few, "10:25"), now=pd.Timestamp(f"{DAY} 10:33", tz=IST), sleep=lambda s: None)
     assert "not ready" in out and not led.read()
+
+
+def test_the_state_table_is_rebuilt_after_a_tick_and_a_failure_never_raises(tmp_path, monkeypatch):
+    calls = []
+    sd.refresh_states(run=lambda cmd, **kw: calls.append(cmd))
+    assert calls[0][1].endswith("snapshot_states.py")
+
+    def boom(*a, **kw):
+        raise OSError("no space")
+    sd.refresh_states(run=boom)                     # printed, not raised
+    monkeypatch.setattr(sd.cli, "LEDGER", tmp_path / "l.jsonl")
+    order = []
+    monkeypatch.setattr(sd, "tick", lambda s, led: order.append("tick") or "ok")
+    monkeypatch.setattr(sd, "refresh_states", lambda: order.append("states"))
+    monkeypatch.setattr(sd.resource, "setrlimit", lambda *a: None)
+    assert sd.main(["tick", "10:30"]) == 0 and order == ["tick", "states"]

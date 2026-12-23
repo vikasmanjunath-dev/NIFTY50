@@ -13,13 +13,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, PROJECT_ROOT
 from nifty_analyser.data import instrument_master as im
 from nifty_analyser.data import intraday_tags as tg
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.data.intraday_bars import IST, action_factors, blank_unverified
 from nifty_analyser.features import intraday_state as st
+from nifty_analyser.ops.intraday_feed import write_atomic
+
+MIN_NAMES = 0.8   # a session counts only with this share of the previous session's names
+
+
+def pick_session(bars: pd.DataFrame) -> tuple[str, pd.Timestamp]:
+    """The latest session with enough names (a partial download must not replace 500 rows with 3) and the time its newest stored bar ends, at most 15:30."""
+    t = pd.to_datetime(bars.event_time).dt.tz_convert(IST)
+    day = t.dt.strftime("%Y-%m-%d")
+    names = bars.symbol.groupby(day).nunique().sort_index()
+    full = names[names >= MIN_NAMES * names.shift(1).fillna(names)]
+    last = full.index[-1]
+    return last, min(t[day == last].max() + st.STEP, pd.Timestamp(f"{last} 15:30", tz=IST))
 
 
 def main() -> int:
     bars = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(DATA_RAW_DIR / "intraday_bars" / "interval=5m" / "*.parquet")))], ignore_index=True)
-    day = pd.to_datetime(bars.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d").max()
+    day, end = pick_session(bars)
     daily = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "event_time", "turnover_lacs"])
     tags = tg.tags(DATA_RAW_DIR / "index_lists", daily, set(im.CURRENT_SYMBOLS))
     t0 = time.time()
@@ -27,10 +40,10 @@ def main() -> int:
     prep = time.time() - t0
     d = pd.to_datetime(bars.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
     today = bars[d == day]
-    end = pd.Timestamp(f"{day} 15:30", tz=IST)
     out = st.snapshot(ctx, today, end)
-    out.to_parquet(DATA_PROCESSED_DIR / "i500_states.parquet", index=False)
-    print(f"{day}: {len(out)} names, prepare {prep:.1f}s")
+    out = blank_unverified(out, day, action_factors(DATA_RAW_DIR / "corporate_actions.json"))
+    write_atomic(out, DATA_PROCESSED_DIR / "i500_states.parquet")          # the web app reads this file while it is rewritten
+    print(f"{day} to {end:%H:%M}: {len(out)} names, {int(out.stale.sum())} stale, prepare {prep:.1f}s")
     if "--time" in sys.argv[1:]:
         times = []
         for k in range(20):

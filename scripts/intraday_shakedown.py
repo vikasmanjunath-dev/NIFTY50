@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import resource
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -97,6 +98,14 @@ def close(led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m", "--period
     return status(led, days=_days(b).unique(), now=now)
 
 
+def refresh_states(run=subprocess.run) -> None:
+    """Rebuild the table behind #/intraday from the bars just fetched. A failure is printed and ignored: the ledger entry is already written."""
+    try:
+        run([sys.executable, str(Path(__file__).with_name("snapshot_states.py"))], check=True, timeout=600)
+    except Exception as exc:
+        print(f"state table not rebuilt: {type(exc).__name__}: {str(exc)[:120]}")
+
+
 def which(now: pd.Timestamp) -> str | None:
     """What the scheduler should do at wall-clock `now` (IST): a tick for the latest snapshot at least 3 minutes old, `close` from 15:35, else nothing."""
     m = now.hour * 60 + now.minute
@@ -124,8 +133,10 @@ def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "status"
     if cmd == "tick" and len(argv) == 2 and argv[1] in il.SNAPSHOTS:
         print(tick(argv[1], led))
+        refresh_states()
     elif cmd == "close":
         print(json.dumps(close(led), indent=1))
+        refresh_states()
     elif cmd == "auto":
         now = pd.Timestamp.now(tz=IST)
         todo = which(now) if now.weekday() < 5 else None

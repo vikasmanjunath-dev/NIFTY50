@@ -5,7 +5,12 @@ Special sessions (Muhurat, half days) are passed in as {date: (open, close)} so 
 simply not sessions. 3m bars do not exist at Yahoo: build them from 1m with `resample`."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pandas as pd
+
+from nifty_analyser.data import adjust
 
 IST = "Asia/Kolkata"
 OPEN, CLOSE = "09:15", "15:30"
@@ -125,3 +130,27 @@ def aggregate(bars1m: pd.DataFrame, interval: str, now=None, table: pd.DataFrame
     x = adjust_for_actions(bars1m, table) if table is not None and len(table) else bars1m
     out = resample(x, interval) if interval != "1m" else x[COLS].copy()
     return complete_only(out, interval, now) if now is not None else out
+
+
+UNVERIFIED_RET, ADV_WINDOW_DAYS = 0.30, 30
+
+
+def blank_unverified(states: pd.DataFrame, day: str, table: pd.DataFrame) -> pd.DataFrame:
+    """Blank figures that compare across a price or share basis we cannot vouch for (B-81 on the intraday table). `table` is `adjust.factors`.
+    Ex-date today, or a move of 30% or more: no previous close and no return. Ex-date in the last 30 days: no relative or projected volume, because
+    the stored intraday history may still be on the old share basis."""
+    out = states.copy()
+    today, sym = pd.Timestamp(day), out.symbol
+    ex = pd.to_datetime(table.ex_date) if len(table) else pd.Series(dtype="datetime64[ns]")
+    now_ex = sym.isin(table.symbol[ex == today]) if len(table) else sym.isin([])
+    recent = sym.isin(table.symbol[(ex <= today) & (ex > today - pd.Timedelta(days=ADV_WINDOW_DAYS))]) if len(table) else sym.isin([])
+    out.loc[now_ex | (out.ret.abs() >= UNVERIFIED_RET), ["prev_close", "ret"]] = float("nan")
+    out.loc[recent, ["rvol", "proj_volume"]] = float("nan")
+    return out
+
+
+def action_factors(path: Path) -> pd.DataFrame:
+    """The factor table from the stored NSE actions; empty when the file is missing."""
+    if not Path(path).exists():
+        return pd.DataFrame(columns=["symbol", "ex_date", "factor"])
+    return adjust.factors(json.loads(Path(path).read_text()))

@@ -57,11 +57,11 @@
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 5 |
-| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 10 |
+| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 11 |
 | [test_intraday_shakedown_faults.py](test_intraday_shakedown_faults.py) | 2 |
 | [test_intraday_spike_study.py](test_intraday_spike_study.py) | 5 |
 | [test_intraday_spikes.py](test_intraday_spikes.py) | 4 |
-| [test_intraday_state.py](test_intraday_state.py) | 6 |
+| [test_intraday_state.py](test_intraday_state.py) | 7 |
 | [test_intraday_stats.py](test_intraday_stats.py) | 5 |
 | [test_intraday_storage.py](test_intraday_storage.py) | 4 |
 | [test_intraday_tags.py](test_intraday_tags.py) | 3 |
@@ -99,6 +99,7 @@
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_size.py](test_size.py) | 2 |
+| [test_snapshot_states.py](test_snapshot_states.py) | 4 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 5 |
