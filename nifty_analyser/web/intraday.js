@@ -3,7 +3,10 @@ import { h, card, header, download, breadthCard } from "./ui.js";
 
 const api = async (path) => {
   const r = await fetch(path, { cache: "no-store" });
-  if (!r.ok) throw new Error(r.status === 503 ? "No intraday data yet. Run: python3 scripts/snapshot_states.py" : "Not available.");
+  if (!r.ok) {
+    const why = r.status === 400 ? (await r.json().catch(() => ({}))).detail : null; // says which condition was wrong
+    throw new Error(r.status === 503 ? "No intraday data yet. Run: python3 scripts/snapshot_states.py" : why || "Not available.");
+  }
   return r.json();
 };
 const TAP = "min-height:44px;min-width:44px"; // touch targets of at least 44 px

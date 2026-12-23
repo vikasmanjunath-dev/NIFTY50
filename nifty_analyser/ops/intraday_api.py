@@ -15,6 +15,7 @@ from fastapi import HTTPException, Query
 from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.features.intraday_breadth import breadth as _breadth
 from nifty_analyser.features.intraday_play import in_play
+from nifty_analyser.features.intraday_vwap import bands
 from nifty_analyser.ops import intraday_replay as replay
 
 NOTE = "Describes where each stock stands on completed 5-minute bars. It does not forecast, explain or recommend."
@@ -45,6 +46,7 @@ class Intraday500:
         self.states_path = self.processed / "i500_states.parquet"
         self.replay_dir = self.processed / "i500_replay"
         self.scans_dir = self.processed / "i500_scans"
+        self.bars_dir = self.processed.parent / "raw" / "intraday_bars" / "interval=5m"
 
     def _states(self) -> pd.DataFrame:
         if not self.states_path.exists():
@@ -131,6 +133,20 @@ class Intraday500:
             snap["volume_z"] = (z - z.median()) / mad
         return {"as_of": str(s.bar_end.max()), **in_play(snap, top=top), "note": NOTE}
 
+    def _session_path(self, symbol: str, bar_end) -> list[dict]:
+        """Price and VWAP through the state's own session, from the stored 5-minute bars, stopping where the state stops. [] if they cannot be read."""
+        end = pd.Timestamp(bar_end)
+        try:
+            b = pd.read_parquet(self.bars_dir / f"{end:%Y-%m}.parquet", filters=[("symbol", "==", symbol)])
+        except Exception:               # no bar store, or caught mid-write: the caller falls back to the replay
+            return []
+        done = pd.to_datetime(b.event_time).dt.tz_convert(end.tz) + pd.Timedelta(minutes=5)
+        b = b[(done.dt.date == end.date()) & (done <= end)].drop_duplicates(["symbol", "event_time"]).sort_values("event_time").reset_index(drop=True)
+        if b.empty:
+            return []
+        t = pd.to_datetime(b.event_time).dt.tz_convert(end.tz) + pd.Timedelta(minutes=5)
+        return _clean(pd.DataFrame({"replay_end": t.dt.strftime("%H:%M"), "last_close": b.close, "vwap": bands(b, ks=()).vwap}))
+
     def stock(self, symbol: str) -> dict:
         if not SYMBOL.match(symbol):
             raise HTTPException(404, "not an index stock")
@@ -138,12 +154,13 @@ class Intraday500:
         row = s[s.symbol == symbol]
         if row.empty:
             raise HTTPException(404, "no intraday state for that stock")
+        state_day = f"{pd.Timestamp(row.bar_end.iloc[0]):%Y-%m-%d}"
+        path, path_day = self._session_path(symbol, row.bar_end.iloc[0]), state_day
         days = sorted(p.stem for p in self.replay_dir.glob("*.parquet")) if self.replay_dir.exists() else []
-        path = []
-        if days:
+        if not path and days:           # an earlier session; the page says so
             f = pd.read_parquet(self.replay_dir / f"{days[-1]}.parquet", filters=[("symbol", "==", symbol)])
-            path = _clean(f[["replay_end", "last_close", "vwap", "rvol", "pos_in_range"]].sort_values("replay_end"))
-        return {"state": _clean(row)[0], "replay_day": days[-1] if days else None, "path": path, "pattern_evidence": self._pattern_evidence(), "note": NOTE}
+            path, path_day = _clean(f[["replay_end", "last_close", "vwap", "rvol", "pos_in_range"]].sort_values("replay_end")), days[-1]
+        return {"state": _clean(row)[0], "replay_day": path_day if path else None, "path": path, "pattern_evidence": self._pattern_evidence(), "note": NOTE}
 
     def _pattern_evidence(self) -> dict | None:
         """What the pattern study found, read from its report so the page's wording cannot drift from it (R-23)."""

@@ -103,7 +103,7 @@ function intradayPanel(d, dailyClose) {
       stat("Place in the day's range", `${Math.round(s.pos_in_range * 100)}%`, `low ${s.day_low.toFixed(2)} to high ${s.day_high.toFixed(2)}`),
       stat("Volume against usual pace", s.rvol == null ? "–" : times(s.rvol), s.hist_sessions ? `usual volume and its time-of-day shape, ${s.hist_sessions} earlier sessions` : "not enough history"),
       stat("Trend, 5-minute bars", ["falling", "flat", "rising"][(s.trend_5m ?? 0) + 1], "by the last completed bars")),
-    path.length > 4 ? [h("h2", {}, `Price and VWAP, ${d.replay_day}`), chart([{ name: "Price", values: path.map((p) => p.last_close) }, { name: "VWAP", values: path.map((p) => p.vwap) }], path.map((p) => p.replay_end), (v) => v.toFixed(1))] : null,
+    path.length > 4 ? [h("h2", {}, `Price and VWAP, ${d.replay_day}${d.replay_day === day ? "" : " (an earlier session)"}`), chart([{ name: "Price", values: path.map((p) => p.last_close) }, { name: "VWAP", values: path.map((p) => p.vwap) }], path.map((p) => p.replay_end), (v) => v.toFixed(1))] : null,
     h("p", { class: "dim" }, pats.length ? `Pattern on the last bar: ${pats.map(words).join(", ")}. ${evidence}` : `No pattern on the last bar. ${evidence}`)];
 }
 

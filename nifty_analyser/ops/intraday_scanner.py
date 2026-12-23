@@ -29,7 +29,10 @@ def scan(states: pd.DataFrame, conditions: list, sort: str | None = None, desc: 
             raise ValueError(f"unknown column {col!r}")
         if op not in OPS:
             raise ValueError(f"unknown operator {op!r}")
-        mask &= OPS[op](states[col], val).fillna(False).astype(bool)
+        try:
+            mask &= OPS[op](states[col], val).fillna(False).astype(bool)
+        except (TypeError, ValueError) as exc:      # e.g. a number column compared with text: a bad request, not a server error
+            raise ValueError(f"{col} cannot be compared with {val!r} using {op}") from exc
     hit = states[mask]
     if sort:
         if sort not in states.columns:

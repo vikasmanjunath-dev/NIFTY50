@@ -122,3 +122,16 @@ def test_the_stored_budget_report_meets_its_targets():
     from pathlib import Path
     r = json.loads((Path(__file__).resolve().parents[1] / "reports" / "intraday_budget.json").read_text())
     assert r["pass"] and r["snapshot"]["p95_s"] <= 20 and r["scanner"]["p95_s"] <= 1 and r["peak_memory_mb"] < 2500       # the ceiling set in docs/OPERATIONS.md
+
+
+def test_stock_path_is_the_states_own_session_when_bars_are_stored(client, tmp_path):
+    hist, today, day = _setup()
+    api = Intraday500(tmp_path, tmp_path)
+    api.bars_dir = tmp_path / "bars"
+    api.bars_dir.mkdir()
+    pd.concat([hist, today]).to_parquet(api.bars_dir / f"{day[:7]}.parquet", index=False)
+    s = api.stock("AAA")
+    state = s["state"]
+    assert s["replay_day"] == day and s["path"][0]["replay_end"] == "09:20"
+    assert s["path"][-1]["replay_end"] == state["bar_end"][11:16] == "12:00"                  # no bar after the state's own time
+    assert s["path"][-1]["last_close"] == pytest.approx(state["last_close"]) and s["path"][-1]["vwap"] == pytest.approx(state["vwap"])
