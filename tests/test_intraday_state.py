@@ -88,3 +88,12 @@ def test_volume_pace_is_one_when_today_matches_the_usual_profile():
     ctx = st.prepare(hist, day, TAGS)
     s = st.snapshot(ctx, today, pd.Timestamp(f"{day} 10:00", tz="Asia/Kolkata")).set_index("symbol")
     assert 0.5 < s.loc["AAA", "rvol"] < 1.5 and s.loc["AAA", "proj_volume"] > s.loc["AAA", "cum_volume"]
+
+
+def test_hist_sessions_counts_the_sessions_behind_the_usual_volume_share():
+    hist, today, day = _setup()
+    d = pd.to_datetime(hist.event_time).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
+    hist = hist[~((hist.symbol == "BBB") & (d < DAYS[14]))]                     # BBB has 10 earlier sessions, AAA has 24
+    ctx = st.prepare(hist, day, TAGS)
+    s = st.snapshot(ctx, today, pd.Timestamp(f"{day} 10:00", tz="Asia/Kolkata")).set_index("symbol")
+    assert (s.loc["AAA", "hist_sessions"], s.loc["BBB", "hist_sessions"]) == (24, 10)

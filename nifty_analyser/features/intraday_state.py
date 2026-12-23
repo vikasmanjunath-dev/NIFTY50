@@ -34,6 +34,7 @@ class Context:
     prev_close: pd.Series        # symbol -> last close of the previous session
     history: pd.DataFrame        # completed bars of the last HISTORY_SESSIONS sessions before `day`
     tags: pd.DataFrame           # symbol, segment, group, sector, liquidity
+    share_sessions: pd.Series    # symbol -> sessions behind cum_share (up to 60)
 
 
 def _day_slot(bars: pd.DataFrame) -> pd.DataFrame:
@@ -56,7 +57,8 @@ def prepare(bars5: pd.DataFrame, day, tags: pd.DataFrame) -> Context:
     keep["cum"] = keep.groupby(["symbol", "day"]).share.cumsum()
     cum_share = keep.groupby(["symbol", "slot"]).cum.median().unstack("slot")
     hist = past[past.day.isin(sessions[-HISTORY_SESSIONS:])].drop(columns=["day", "slot"])
-    return Context(day, cum_share, adv, last, hist, tags.set_index("symbol"))
+    share_sessions = keep[keep.share.notna()].groupby("symbol").day.nunique()
+    return Context(day, cum_share, adv, last, hist, tags.set_index("symbol"), share_sessions)
 
 
 def snapshot(ctx: Context, today: pd.DataFrame, asof) -> pd.DataFrame:
@@ -95,7 +97,7 @@ def snapshot(ctx: Context, today: pd.DataFrame, asof) -> pd.DataFrame:
     adv = ctx.adv.reindex(out.index)
     out["rvol"] = out.cum_volume / (adv * share)
     out["proj_volume"] = out.cum_volume / share
-    out["hist_sessions"] = ctx.history.groupby("symbol").size().reindex(out.index).fillna(0) // 75
+    out["hist_sessions"] = ctx.share_sessions.reindex(out.index).fillna(0).astype(int)
     allbars = pd.concat([ctx.history, t[ctx.history.columns]], ignore_index=True)
     flags = pat.detect(allbars)
     firing = flags.loc[allbars.groupby("symbol").tail(1).index]
