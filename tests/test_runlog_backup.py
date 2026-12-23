@@ -9,7 +9,7 @@ from backup_ledgers import backup
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs
 
-NIFTY_500_STEPS = {"backfill_bhav500.py", "fetch_index_lists.py", "fetch_corporate_actions.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py", "fetch_intraday_yahoo.py"}
+NIFTY_500_STEPS = {"snapshot_states.py", "backfill_bhav500.py", "fetch_index_lists.py", "fetch_corporate_actions.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py", "fetch_intraday_yahoo.py"}
 
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):
@@ -238,3 +238,8 @@ def test_a_late_ledger_joins_the_latest_backup_without_a_new_folder(tmp_path):
     assert module.add_to_latest(late.path if hasattr(late, "path") else tmp_path / "src" / "vol_ledger500.jsonl", target, project=tmp_path / "proj") == "nifty-ledgers-20260102-000000"
     assert (target / "nifty-ledgers-20260102-000000" / "vol_ledger500.jsonl").exists() and len(list(target.glob("nifty-ledgers-*"))) == 2
     assert module.add_to_latest(tmp_path / "src" / "missing.jsonl", target, project=tmp_path / "proj") is None
+
+
+def test_the_intraday_state_table_is_rebuilt_after_the_five_minute_bars_are_fetched():
+    src = (Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py").read_text()
+    assert 0 < src.index('"--interval", "5m"') < src.index('("snapshot_states.py"')

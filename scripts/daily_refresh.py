@@ -101,7 +101,8 @@ def main():
                                 ("forecast_500.py", [], 1500),
                                 # minute bars from Yahoo (no 3-minute interval exists; 1m keeps only 7 sessions, so a missed day is the one that cannot be refilled)
                                 ("fetch_intraday_yahoo.py", ["--interval", "1m", "--period", "7d"], 600), ("fetch_intraday_yahoo.py", ["--interval", "5m", "--period", "60d"], 600),
-                                ("fetch_intraday_yahoo.py", ["--interval", "15m", "--period", "60d"], 600)):
+                                ("fetch_intraday_yahoo.py", ["--interval", "15m", "--period", "60d"], 600),
+                                ("snapshot_states.py", [], 600)):          # the table behind #/intraday; after the 5m bars, or the page stays on an old day
         try:
             run(script, *args, timeout=limit)
         except subprocess.CalledProcessError as exc:
