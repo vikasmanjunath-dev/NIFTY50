@@ -74,6 +74,7 @@
 | [test_journal_summary.py](test_journal_summary.py) | 4 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_keep_awake.py](test_keep_awake.py) | 2 |
+| [test_late_records.py](test_late_records.py) | 2 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |

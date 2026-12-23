@@ -26,7 +26,7 @@ from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.runlog import missed_days, recent_runs
-from nifty_analyser.ops.vol_forecast import grade, score
+from nifty_analyser.ops.vol_forecast import grade, is_late, score
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 DISCLAIMER = "Forecasts the size of price moves, not their direction. Research output, not investment advice."
@@ -271,7 +271,7 @@ class WebData:
 
     def record(self) -> dict:
         """Every saved forecast date with how much of it has matured and, where it has, how often the call was right."""
-        entries = [e["payload"] for e in self._ledger() if e["kind"] == "vol_forecast"]
+        entries = [{**e["payload"], "ts": e.get("ts")} for e in self._ledger() if e["kind"] == "vol_forecast"]
         if not entries:
             return {"rows": [], "chain_ok": True}
         # recompute only when the ledger or one of its price files changes (stat calls are cheap; grading is not)
@@ -309,6 +309,9 @@ class WebData:
                         inside += int(hit)
             rows.append({"date": p["date"], "horizon": h, "stocks": len(p["forecasts"]), "graded": graded, "right": right, "above": rose, "ranged": ranged, "inside": inside,
                          "days_left": max(waiting) if waiting else None})
+        sessions = sorted({d for days, _ in bars.values() for d in days})
+        for row, p in zip(rows, entries):                  # D-015: written after the next open, so not evidence
+            row["late"] = bool(p.get("ts")) and is_late(p["ts"], p["date"], sessions)
         return {"rows": rows[::-1], "chain_ok": AuditLog(self.processed / "vol_ledger.jsonl").verify()[0]}
 
     def backup(self):

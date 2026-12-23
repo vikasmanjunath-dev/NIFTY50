@@ -465,19 +465,21 @@ const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ..
 
 async function record() {
   const d = await get("/api/record");
-  const sum = (key) => d.rows.reduce((s, r) => s + (r[key] || 0), 0);
+  const counted = d.rows.filter((r) => !r.late), late = new Set(d.rows.filter((r) => r.late).map((r) => r.date)).size;
+  const sum = (key) => counted.reduce((s, r) => s + (r[key] || 0), 0);
   const graded = sum("graded"), right = sum("right"), above = sum("above"), ranged = sum("ranged");
-  const dates = new Set(d.rows.filter((r) => r.graded).map((r) => r.date)).size;
-  const saved = new Set(d.rows.map((r) => r.date)).size; // the 60-date target (KR1.1) counts saved dates, graded or not
+  const dates = new Set(counted.filter((r) => r.graded).map((r) => r.date)).size;
+  const saved = new Set(counted.map((r) => r.date)).size; // the 60-date target (KR1.1) counts dates saved in time, graded or not
   return [h("a", { href: "#/model" }, "‹ Model"), ...header("Live record", "Forecasts saved before the outcome was known"),
     h("div", { class: "grid" }, stat("Graded so far", graded, `from ${dates} forecast date${dates === 1 ? "" : "s"}; periods overlap`),
       stat("Right call", graded ? pct(right / graded, 0) : "–", graded ? `one fixed answer would get ${pct(Math.max(above, graded - above) / graded, 0)}` : "above or not above usual"),
       stat("Inside price range", ranged ? pct(sum("inside") / ranged, 0) : "–", "target 90%"), stat("Record integrity", d.chain_ok ? "Intact" : "BROKEN", "hash chain")),
     d.rows.length ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download("live-record.csv",
-      [["data_date", "horizon_days", "stocks", "graded", "right", "ranged", "inside_range"], ...d.rows.map((r) => [r.date, r.horizon, r.stocks, r.graded, r.right, r.ranged, r.inside])]) }, "Export CSV")) : "",
+      [["data_date", "horizon_days", "stocks", "graded", "right", "ranged", "inside_range", "saved_late"], ...d.rows.map((r) => [r.date, r.horizon, r.stocks, r.graded, r.right, r.ranged, r.inside, r.late ? "yes" : "no"])]) }, "Export CSV")) : "",
     saved && saved < 60 ? h("p", { class: "dim" }, `Too early to judge: ${saved} of the 60 forecast dates needed are saved, and ${dates} have results so far.`) : "",
+    late ? h("p", { class: "dim" }, `${late} date${late === 1 ? " was" : "s were"} saved after the next session had opened. ${late === 1 ? "It is" : "They are"} listed below but not counted above.`) : "",
     h("h2", {}, "By date"), h("div", { class: "list" }, d.rows.length ? d.rows.map((r) => h("div", { class: "filing" }, h("strong", {}, r.date),
-      ` · ${r.horizon}-day · ${r.stocks} stocks · `, r.graded ? `${r.right} of ${r.graded} right${r.ranged ? `, ${r.inside} of ${r.ranged} inside their price range` : ""}` : [h("span", { class: "badge" }, "pending"), r.days_left ? ` due after ${r.days_left} more trading day${r.days_left === 1 ? "" : "s"}` : ""]))
+      ` · ${r.horizon}-day · ${r.stocks} stocks · `, r.late ? [h("span", { class: "badge STALE" }, "saved late"), " "] : "", r.graded ? `${r.right} of ${r.graded} right${r.ranged ? `, ${r.inside} of ${r.ranged} inside their price range` : ""}` : [h("span", { class: "badge" }, "pending"), r.days_left ? ` due after ${r.days_left} more trading day${r.days_left === 1 ? "" : "s"}` : ""]))
       : h("div", { class: "empty" }, "Nothing saved yet."))];
 }
 

@@ -58,7 +58,7 @@ def test_ledger_records_once_and_scores_only_matured(tmp_path):
     early, late = pd.Timestamp(dates[100]), pd.Timestamp(dates[-2])
     assert record(ledger, forecast(early)) and not record(ledger, forecast(early))
     assert record(ledger, forecast(late))
-    assert score(ledger, b) == {"5": {"n": 2, "accuracy": 1.0, "auc": 1.0}}
+    assert score(ledger, b, include_late=True) == {"5": {"n": 2, "accuracy": 1.0, "auc": 1.0}}
     assert ledger.verify()[0]
 
 
@@ -109,7 +109,7 @@ def test_ledger_scores_range_coverage(tmp_path):
     record(ledger, pd.DataFrame({"instrument_id": ["NSE:AAA", "NSE:BBB"], "event_time": pd.Series([day, day]), "horizon_days": 5,
                                  "prob_above_usual": [0.9, 0.1], "med_rv": [0.0, 1.0], "forecast_vol_annualised": [0.2, 0.2],
                                  "move_low_90": [-1.0, 0.5], "move_high_90": [1.0, 0.6]}))
-    assert score(ledger, b)["5"]["coverage_90"] == 0.5
+    assert score(ledger, b, include_late=True)["5"]["coverage_90"] == 0.5
 
 
 def test_dashboard_lists_volatility_and_omits_it_when_absent():

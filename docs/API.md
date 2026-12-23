@@ -30,7 +30,7 @@ Local server only; there is no login.
 | `GET /api/m500/screen.csv` | the same screen as a CSV file |
 | `GET /api/sector/{name}` | one sector's stocks and how they move together |
 | `GET /api/preopen` | today's pre-open risk list, if it was generated today |
-| `GET /api/record` | saved forecasts by date, graded as they mature |
+| `GET /api/record` | saved forecasts by date, graded as they mature; `late` marks a date saved after the next session opened (not counted, D-015) |
 | `GET /api/backup` | zip of the forward ledgers |
 | `GET /api/model` | progress, reliability, rejected ideas |
 | `GET /api/system` | health, audit, ledgers, forward scorecard |

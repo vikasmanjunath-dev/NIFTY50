@@ -1002,3 +1002,5 @@ system changes, rather than letting it drift out of date.
 `data/processed/replay_recent.json` (`--publish` also updates `reports/`), shown on the Model page. It is a back-test, not the
 forward record; the daily publish redoes it weekly.
 Known vendor breaks in adjusted prices are corrected in `nifty_analyser/data/corrections.py`.
+
+A forecast counts as forward evidence only if it was saved before the next session opened at 09:15 IST. Later ones stay in the ledger and are scored separately, on the record page and by `scripts/forward_report.py`.

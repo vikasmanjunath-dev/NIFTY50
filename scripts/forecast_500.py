@@ -101,7 +101,7 @@ def main() -> int:
         from backup_ledgers import add_to_latest
         print("ledger backup:", add_to_latest(LEDGER, destination.read_text().strip()))
     graded = un[["instrument_id", "event_time", "available_time", "open", "high", "low", "close", "volume"]]
-    print("forward scorecard:", json.dumps(score(ledger, graded)) or "{}")
+    print("forward scorecard:", json.dumps({"in_time": score(ledger, graded), "all": score(ledger, graded, include_late=True)}))
     return 0
 
 

@@ -54,7 +54,7 @@ def test_a_500_ledger_entry_is_graded_from_bars_in_the_500_schema(tmp_path):
         forecasts.append({"instrument_id": f"NSE:{sym}", "prob": 0.4 + 0.15 * k, "med_rv": 0.03, "forecast_vol": 0.3, "low_90": -0.1, "high_90": 0.1})
     ledger = AuditLog(tmp_path / "vol_ledger500.jsonl")
     ledger.append("vol_forecast", {"date": str(days[10].date()), "horizon_days": 5, "model": "v500-1", "forecasts": forecasts})
-    result = score(ledger, pd.DataFrame(rows))
+    result = score(ledger, pd.DataFrame(rows), include_late=True)  # written today for an old date, so late (D-015)
     assert result["5"]["n"] == 4 and "coverage_90" in result["5"]
 
 

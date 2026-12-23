@@ -2,6 +2,8 @@
 
 `latest_forecasts` trains only on outcomes already realised at `as_of` and forecasts the newest row of each current
 index member. `record` appends them to a hash-chained ledger once per data date; `score` grades matured entries."""
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -145,16 +147,32 @@ def grade(days, prices, date: str, horizon: int, forecast: dict):
     return "graded", (above, inside)
 
 
+def is_late(ts: str, date: str, days) -> bool:
+    """True when a forecast was written after the next session opened, so its outcome had started to be known (D-015).
+    `days` are the sorted session dates in the price store; past its end the next weekday stands in."""
+    i = int(np.searchsorted(days, date, side="right"))
+    following = days[i] if i < len(days) else str(np.busday_offset(date, 1, roll="backward"))
+    return datetime.fromisoformat(ts) >= datetime.fromisoformat(f"{following}T09:15:00+05:30")
+
+
+def late_dates(ledger, bars: pd.DataFrame) -> list[str]:
+    """Data dates with any forecast written too late to count as evidence."""
+    days = sorted(set(bars.event_time.dt.strftime("%Y-%m-%d")))
+    return sorted({e["payload"]["date"] for e in ledger.read() if e["kind"] == LEDGER_KIND and is_late(e["ts"], e["payload"]["date"], days)})
+
+
 def graded_rows(ledger, bars: pd.DataFrame) -> pd.DataFrame:
     """One row per recorded forecast whose horizon has fully passed: date, horizon, y, prob, inside (range hit or NaN)."""
     closes = {i: g.sort_values("event_time").set_index("event_time").close for i, g in bars.groupby("instrument_id")}
     days = {i: c.index.strftime("%Y-%m-%d") for i, c in closes.items()}
+    sessions = sorted(set().union(*days.values())) if len(days) else []
     rows = []
     for e in ledger.read():
         if e["kind"] != LEDGER_KIND:
             continue
         p = e["payload"]
         h = p["horizon_days"]
+        late = is_late(e["ts"], p["date"], sessions)
         for f in p["forecasts"]:
             c = closes.get(f["instrument_id"])
             if c is None:
@@ -162,8 +180,8 @@ def graded_rows(ledger, bars: pd.DataFrame) -> pd.DataFrame:
             state, value = grade(days[f["instrument_id"]], c.to_numpy(float), p["date"], h, f)
             if state == "graded":
                 above, inside = value
-                rows.append((p["date"], h, int(above), f["prob"], np.nan if inside is None else float(inside)))
-    return pd.DataFrame(rows, columns=["date", "horizon", "y", "prob", "inside"])
+                rows.append((p["date"], h, int(above), f["prob"], np.nan if inside is None else float(inside), late))
+    return pd.DataFrame(rows, columns=["date", "horizon", "y", "prob", "inside", "late"])
 
 
 def auc_interval(rows: pd.DataFrame, horizon: int, samples: int = 400, seed: int = 0):
@@ -182,9 +200,12 @@ def auc_interval(rows: pd.DataFrame, horizon: int, samples: int = 400, seed: int
     return [round(float(v), 3) for v in np.percentile(values, [2.5, 97.5])] if values else None
 
 
-def score(ledger, bars: pd.DataFrame) -> dict:
-    """AUC, accuracy and range coverage of recorded forecasts whose horizon has fully elapsed."""
+def score(ledger, bars: pd.DataFrame, include_late: bool = False) -> dict:
+    """AUC, accuracy and range coverage of recorded forecasts whose horizon has fully elapsed.
+    Late records are left out unless asked for (D-015)."""
     graded = graded_rows(ledger, bars)
+    if not include_late:
+        graded = graded[~graded.late.astype(bool)]
     out = {}
     for h, rows in graded.groupby("horizon") if len(graded) else []:
         y, p = rows.y.to_numpy(), rows.prob.to_numpy()
