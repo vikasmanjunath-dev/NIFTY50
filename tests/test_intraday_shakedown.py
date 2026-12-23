@@ -125,3 +125,11 @@ def test_a_split_name_is_left_out_of_the_recorded_projections(tmp_path):
     split = pd.DataFrame({"symbol": [name], "ex_date": [pd.Timestamp(DAY)], "factor": [0.5]})
     out = sd.tick("10:30", led, fetch=lambda: None, load=lambda: upto(b, "10:25"), now=pd.Timestamp(f"{DAY} 10:33", tz=IST), actions=split)
     assert "recorded 29 names" in out and name not in [r[0] for r in led.read()[0]["payload"]["rows"]]
+
+
+def test_readiness_is_not_measured_against_a_partial_previous_day():
+    b = world()
+    day = pd.to_datetime(b.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
+    few, prev = sorted(b.symbol.unique())[:3], day[day < DAY].max()
+    partial = b[~((day == prev) | (day == DAY)) | b.symbol.isin(few)].reset_index(drop=True)     # yesterday and today both carry 3 of 30 names
+    assert sd.last_slot_ready(upto(partial, "10:25"), DAY, "10:30") < 0.2

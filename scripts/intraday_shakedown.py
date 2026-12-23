@@ -27,7 +27,7 @@ TARGET_SESSIONS, MIN_FRAC, RETRIES, WAIT_S = 10, 0.8, 4, 60
 
 
 def last_slot_ready(b: pd.DataFrame, day: str, cut: str) -> float:
-    """Share of names whose last bar before `cut` (the bar starting 5 minutes earlier) has arrived, out of the names in the previous stored session
+    """Share of names whose last bar before `cut` (the bar starting 5 minutes earlier) has arrived, out of the names in the fullest of the last five stored sessions
     (a fetch that returns 3 names of 500 is 0.6% ready, not 100%)."""
     t = pd.to_datetime(b.event_time).dt.tz_convert(IST)
     days = t.dt.strftime("%Y-%m-%d")
@@ -35,7 +35,9 @@ def last_slot_ready(b: pd.DataFrame, day: str, cut: str) -> float:
     if today.empty:
         return 0.0
     before = days[days < day]
-    expected = set(b[days == before.max()].symbol) if len(before) else set(today.symbol)
+    recent = b[days.isin(sorted(before.unique())[-5:])]
+    by_day = recent.symbol.groupby(days[recent.index]).agg(set)
+    expected = max(by_day, key=len) if len(by_day) else set(today.symbol)
     want = pd.Timestamp(f"{day} {cut}", tz=IST) - pd.Timedelta(minutes=5)
     have = pd.to_datetime(today.event_time).dt.tz_convert(IST) == want
     return float(len(set(today[have].symbol) & expected) / len(expected))

@@ -55,3 +55,8 @@ def test_demerger_and_holiday_ex_dates_blank_the_return_but_not_the_volume(tmp_p
     assert out.ret.isna().all() and out.rvol["DEM"] == 2.0 and pd.isna(out.rvol["HOL"])
     assert share_basis_changed(f, "2026-12-23") == ["HOL"] and share_basis_changed(f, "2027-03-01") == []
     assert action_factors(tmp_path / "none.json").empty
+
+
+def test_two_partial_days_in_a_row_do_not_pass():
+    day, _ = pick_session(pd.concat([bars("2026-12-21", ALL), bars("2026-12-22", ALL[:3]), bars("2026-12-23", ALL[:3])], ignore_index=True))
+    assert day == "2026-12-21"

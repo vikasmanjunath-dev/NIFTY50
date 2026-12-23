@@ -17,7 +17,7 @@ from nifty_analyser.data.intraday_bars import IST, action_factors, blank_unverif
 from nifty_analyser.features import intraday_state as st
 from nifty_analyser.ops.intraday_feed import write_atomic
 
-MIN_NAMES = 0.8   # a session counts only with this share of the previous session's names
+MIN_NAMES = 0.8   # a session counts only with this share of the fullest recent session's names (two partial days in a row must not pass)
 
 
 def pick_session(bars: pd.DataFrame) -> tuple[str, pd.Timestamp]:
@@ -25,7 +25,7 @@ def pick_session(bars: pd.DataFrame) -> tuple[str, pd.Timestamp]:
     t = pd.to_datetime(bars.event_time).dt.tz_convert(IST)
     day = t.dt.strftime("%Y-%m-%d")
     names = bars.symbol.groupby(day).nunique().sort_index()
-    full = names[names >= MIN_NAMES * names.shift(1).fillna(names)]
+    full = names[names >= MIN_NAMES * names.rolling(10, min_periods=1).max()]
     last = full.index[-1]
     return last, min(t[day == last].max() + st.STEP, pd.Timestamp(f"{last} 15:30", tz=IST))
 
