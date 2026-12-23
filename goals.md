@@ -12,17 +12,17 @@ Owns vision, metrics, scope. Design: [blueprint.md](blueprint.md). Order: [PLAN.
 | P2 | Visitor to the public snapshot `[A]` A-01 | browse a read-only view | stale or misleading figures |
 
 ## North Star
-**Forward AUC of the 5-day forecast** on graded ledger entries. Inputs: data dates recorded; refresh success rate; price-range coverage.
+**Forward AUC of the 5-day forecast** on graded ledger entries recorded before the next session opens (D-015). Inputs: data dates recorded; refresh success rate; price-range coverage.
 
 ## OKRs
 | ID | Objective / key result | Baseline → target | By | Measured by |
 |---|---|---|---|---|
 | O1 | Prove the forecast forward | | | |
-| KR1.1 | data dates recorded in the ledger | 3 → 60 | 2027-03-31 | `scripts/forward_report.py` |
+| KR1.1 | data dates recorded before the next session opens (D-015) | 3 → 60 | 2027-03-31 | `scripts/forward_report.py` (T-213) |
 | KR1.2 | forward 5-day AUC | none graded → ≥0.65 | 2027-03-31 | same |
 | KR1.3 | forward 90% range coverage | none graded → 85–93% | 2027-03-31 | `/api/record` |
 | O2 | Keep it running unattended | | | |
-| KR2.1 | trading days with a successful refresh | unmeasured → ≥95% | 2027-01-31 | run log (T-005) |
+| KR2.1 | trading days whose forecast was recorded before the next open (D-015) | 81% (17 of 21, 2026-12-23) → ≥95% | 2027-01-31 | same |
 | KR2.2 | off-machine ledger backups | 0 → weekly, 1 restore tested | 2026-12-12 | restore check (T-003) |
 | O3 | Publish only what may be published | | | |
 | KR3.1 | data-licence position decided and acted on | decided 2026-11-28 (D-005) | 2026-12-05 | ADR D-005 |
@@ -91,7 +91,7 @@ Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md). Scope: equities in the Nif
 Guardrail added: no screen shows a stock-level intraday statistic without its n and interval. K-4 stays: the next-day range band is a separate, met result.
 
 ## Guardrails (must not get worse)
-No direction signal shown as usable · forecasts withheld when data > 5 days old · all tests pass before any push · no secrets or holdings in the repo.
+No direction signal shown as usable · forecasts withheld when data > 5 days old · all tests pass before any push · no secrets or holdings in the repo · the public site is built only from committed code (T-212).
 
 ## Scope
 | MoSCoW | Items |

@@ -48,6 +48,25 @@ Detail and weekly schedule: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md) §10.
 | M17 Launch | panels, hardening, ten graded sessions | T-195…T-204 | KR8.6; K-7 and K-8 verdicts written | 57 / 86 (103) | R-18 R-23 | local product walk-through |
 Totals 290 / 435 (522) h. Order: M14 → M15 → M16 → M17 (the owner's source decision is off the critical path: Yahoo bars are already collected; a broker token only adds depth). Targets: M14 2027-01-15, M15 2027-02-12, M16 2027-03-12, M17 2027-03-31. Gates: K-7 on 2027-02-15, K-8 at T-204. Rollback: everything lives in new `intraday` files behind one switch; the daily tracks and the public copy are untouched (D-014).
 
+## Round of 2026-12-23: M18 to M20 (T-211 to T-219)
+| M | Goal | Tasks | Exit criteria (testable) | P50 / P90 h (+20%) | Risks | Demo |
+|---|---|---|---|---|---|---|
+| M18 Record integrity | every trading day recorded in time, from committed code | T-211…T-216 | 10 consecutive trading days recorded before the next open; refresh p95 ≤45 min over them; guard test fails a mid-run edit | 10 / 15 (18) | R-06 R-26 R-27 | forward report with both counts |
+| M19 Verdicts | judge on the rules already written | T-009, T-011, T-203, T-204, T-217 | K-2 on 2027-01-31; K-7 on 2027-02-15; S-1, K-1 and KR8.x on 2027-03-31 | 9 / 13 (16) | R-01 R-28 | written verdicts |
+| M20 After verdicts | upkeep and what the verdicts unlock | T-218, T-219 | ledger restored on a second machine; tracker history moved out | 2 / 3 (4) | R-02 R-07 | restore |
+
+Targets: M18 2027-01-15 (10 trading days after the fixes), M19 2027-03-31, M20 2027-04-30. Critical path (calendar-bound; T-211 first, because every missed day costs a day of evidence):
+```mermaid
+flowchart LR
+  T211[T-211 stay awake] --> T216[T-216 alert] --> M18{10 timely days}
+  T212[T-212 publish guard] --> M18
+  T214[T-214 VIX retry] --> M18
+  T215[T-215 step times] --> M18
+  T213[T-213 timely flag] --> K2[T-217 K-2] --> V[T-011 verdict]
+  M18 --> K2
+  T203[T-203 ten sessions] --> T204[T-204 verdicts]
+```
+
 ## Dates
 M3 by 2026-12-05 · M4 by 2026-12-19 · M5 review 2027-01-31 (interim), 2027-03-31 (final) · M6 any time after M4.
 Capacity `[A]` A-04: ~5 h/week → M3 alone is 18 h against 1 week to 2026-12-05, and M3+M4 are 43 h ≈ 9 weeks. The dates hold **only if** assistant sessions do the build tasks and the owner does T-001, T-002, T-007 (4 h) in time.
@@ -94,7 +113,4 @@ Change control: a milestone slipping > 20% of its duration → decision record i
 | M7: P90 36 h on top of about 5 h a week (A-04) | build in assistant sessions, or slip past 2026-12-31 and apply change control |
 
 ## Production checklist
-security ◐ (no login by design; R-03 accepted, D-005) · tests ✔ · observability ✔ run log and missed days · rollback ✔ (redeploy previous) · cost ✔ A-03 · docs ✔
-
-## Next 5
-T-009/T-011 (calendar)
+security ◐ (no login by design; R-03 accepted, D-005; publish guard T-212) · tests ✔ · observability ◐ (run log; no alert on a missed day, T-216) · rollback ✔ (redeploy previous) · cost ✔ A-03 · docs ✔

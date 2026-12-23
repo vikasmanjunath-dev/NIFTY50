@@ -585,7 +585,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-008 | M4 | Missed-day notice on System from ledger dates vs trading days | build | P1 | 4 | ✅ | T-005 | gap listed after a simulated missed day | KR1.1 R-06 |
 | T-009 | M5 | Accumulate 60 data dates | calendar | P0 | 0 | 🟦 10/60 | T-008 | `forward_report.py` shows 60 | KR1.1 |
 | T-010 | M5 | Forward AUC and coverage with date-block interval in `forward_report.py` | build | P1 | 6 | ✅ | — | test on synthetic ledger reproduces known values | KR1.2 KR1.3 R-01 |
-| T-011 | M5 | Interim then final review against S-1 and K-1 | decision | P1 | 3 | ⬜ | T-009 T-010 | written verdict with numbers | KR1.2 R-01 |
+| T-011 | M5 | Interim then final review against S-1 and K-1 | decision | P1 | 3 | ⬜ | T-009 T-010 | written verdict with numbers | KR1.2 R-01 KR1.3 R-28 |
 | T-012 | M5 | Anchor ledger head hash outside the machine (in the commit log) | build | P2 | 2 | ✅ | T-005 | published hash matches ledger tail | R-01 |
 | T-013 | M6 | Choose a repository licence | decision | P2 | 1 | ✅ | — | LICENSE present or choice recorded | R-08 |
 | T-014 | M6 | Split `nifty_analyser/web/app.js` into page modules | refactor | P2 | 8 | ✅ | — | tests and `smoke_web.py` pass; export works | R-07 |
@@ -785,10 +785,32 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-208 | M17 | Recompute every intraday state column from raw 5m bars, independently of the feature code | audit | P0 | 1 | ✅ 2026-12-23: 497 names, all columns match; blanks only on ex-date names | T-179 | mismatches listed per column | KR8.6 |
 | T-209 | M17 | Fuzz every intraday API endpoint; no request may return a server error (B-92) | test | P0 | 1 | ✅ 2026-12-23: 547 requests, 0 5xx | T-182 | bad input gets 4xx with a reason | KR8.6 |
 | T-210 | M17 | Stock page shows the state's own session for price and VWAP (B-93) | app | P1 | 1 | ✅ 2026-12-23 | T-182 T-188 | path ends on the card's price and VWAP | KR8.6 |
+| T-211 | M18 | `scripts/daily_refresh.py`, `scripts/intraday_shakedown.py`: call `ops.preopen.keep_awake(os.getpid())`; `pytest -q tests/test_keep_awake.py` | ops | P0 | 1 | ✅ 2026-12-23: commit d089f42, `tests/test_keep_awake.py` | — | test fails without the call; `pmset -g assertions` lists caffeinate during a run | KR2.1 KR6.2 R-06 |
+| T-212 | M18 | `scripts/daily_publish.sh`: save HEAD, re-check it and `git status` after export; `pytest -q tests/test_publish_guard.py` | ops | P0 | 2 | 🟦 claimed by a parallel session 2026-12-23 | — | editing a tracked file mid-run exits non-zero and the stand-in deploy is not called | R-26 D-016 R-29 |
+| T-213 | M18 | `scripts/forward_report.py`, record API: flag entries written after the next 09:15 IST; `python3 scripts/forward_report.py` | eval | P0 | 3 | 🟦 claimed 2026-12-23, built in a separate worktree | — | shows timely and late scores; lists 11-25, 11-26, 12-22 as late; ledger unchanged; next session comes from the price store, so holidays are right | KR1.1 KR1.2 KR2.1 R-27 |
+| T-214 | M18 | `scripts/daily_refresh.py` macro step: retry the India VIX download (failed in 11 of the last 30 runs) | fix | P1 | 1 | 🟦 claimed by a parallel session 2026-12-23 | — | stub failing once ends ok; test in `tests/test_ops.py` | KR2.1 |
+| T-215 | M18 | `ops/runlog.py`, `scripts/daily_refresh.py`: seconds per step | ops | P1 | 2 | ⬜ | T-211 | last line of `refresh_runs.jsonl` has step times; p95 over 10 runs reported | KR6.2 |
+| T-216 | M18 | `scripts/daily_refresh.py`: macOS notification when a run fails or a weekday has no timely forecast | ops | P2 | 1 | ⬜ | T-213 | forced failure shows a notification | R-06 M18 |
+| T-217 | M19 | K-2 check on 2027-01-31: `python3 scripts/forward_report.py` | decision | P0 | 1 | ⬜ | T-213 | ≥30 timely dates, or feature work stops; written in goals.md | KR1.1 |
+| T-218 | M20 | Owner: restore the newest iCloud ledger backup on a second machine | ops | P2 | 1 | ⬜ | — | hash chain verifies there | KR2.2 R-02 |
+| T-219 | M20 | Move `TRACKER.md` Work Log to `docs/reports/`; keep the headers `scripts/build_tracker_xlsx.py` reads | docs | P3 | 1 | ⬜ | — | xlsx builds with the same counts; `pytest -q tests/test_docs.py` | R-07 M20 |
 
-**Progress:** M0–M2 100% · M3 4/4 · M4 7/7 · M5 3/5 (T-009 10/60 dates) · M6 4/4 · M7 7/7 · M10 7/7 · M11 4/4 · M12 6/6 · M13 12/12 · M14 4/14 · M15 0/12 · M16 0/12 · M17 0/10. **Blockers:** none (a broker token is optional, for depth).
-**Decision log:** D-001…D-014 taken (D-010 and D-011 defaults, owner may change). **Risk log:** R-01…R-25 (R-18, R-20, R-23 highest of the intraday set); R-08 closed; R-10 and R-01 highest (R-02 reduced by backups).
-**Next 5 actions:** T-167 rule file, T-162 and T-164 next; then T-009 and T-011 calendar checks, first graded 500 forecasts (from 2026-12-24), ten timed 500-track refresh runs, push
+**Progress (2026-12-23):** M0–M4 100% · M5 3/5 · M6, M7, M10–M13 100% · M14 14/14 · M15 12/12 · M16 12/12 · M17 11/13 (T-203 1 of 10 sessions, T-204 interim) · M18 1/6 · M19 0/1 new · M20 0/2. **Blockers:** none; M5 and M19 are calendar-bound.
+
+**KR readings, 2026-12-23** (targets in goals.md)
+| KR | Now | State |
+|---|---|---|
+| 1.1 | 17 timely dates (20 recorded) of 60 | needs ~43 of ~65 remaining trading days `[A]` |
+| 1.2 | in time only (D-015): AUC 0.668, 696 graded, too few dates for an interval; all records: 0.690 [0.59, 0.73], 786 | on track, too early |
+| 1.3 | 95% coverage against 85–93% | **off** (R-28) |
+| 2.1 | 81% (17/21); run log says ok on 11 of 17 weekdays | **off** |
+| 2.2 | iCloud copy each refresh; restore rehearsed (T-043) | met; second machine untested |
+| 4.2 | 17+ band dates recorded, coverage not re-read | open |
+| 5.1 | all 10 freshness rows within limit | met |
+| 6.1 | 491 names on 12-22 (≥475) | met |
+| 6.2 | p95 138 min (≤45) | **off** |
+**Decision log:** D-001…D-017 (D-010 and D-011 are defaults the owner may change; D-015 adopted by the owner 2026-12-23). **Risk log:** R-01…R-29; R-06 triggered; R-26, R-27, R-29 new from 2026-12-23; R-08 closed.
+**Next 5 actions:** T-213 · T-212 · T-214 · T-215 · finish T-203 (9 sessions left, Mac awake and lid open at 10:33, 11:33, 13:03, 15:40)
 
 ### Changelog
 - 2026-11-28: planning system created (goals, blueprint, plan, this tracker section) because success and kill criteria were undefined.
@@ -855,3 +877,4 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 - 2026-12-18: daily Yahoo collection added to the refresh order (T-206 done): `scripts/daily_refresh.py` now runs `fetch_intraday_yahoo.py` for 1m (7d), 5m (60d) and 15m (60d) after the 500-stock steps, each with a 600 s limit; a failure is listed in the run log and never stops the forecast. 1m is the interval a missed day cannot refill (Yahoo keeps 7 sessions).
 - 2026-12-18: T-161, T-166, T-205 done: `data/intraday_bars.py` (375/125/75/25-bar sessions, 1m→3m/5m/15m resample, completeness, closing flag), `eval/intraday_stats.py` (Wilson, BH-FDR, day-block bootstrap, day permutation, purged walk-forward; null family gives ≤10% raw and ≤2 of 40 after FDR, planted effect found). Closing-gap finding: 5m closing slots are complete only from 2026-12-07 (before: 56% of stock-days); 1m cannot refill older days, so those days carry `closing_complete=False` and stay out of closing studies (`reports/intraday_closing_gap.json`). Walk-forward bug fixed in-session: `min_train` now counts after the purge.
 - 2026-12-20: built and tested (T-188 `features/intraday_play.py`, T-189 `features/intraday_breadth.py`, T-190 `ops/intraday_scanner.py`, T-191 `ops/intraday_alerts.py`, T-192 `features/journal_pairs.py` + `journal_summary.py`, T-198 `ops/wording.py`) and `features/intraday_spikes.py` for T-177 (study still to run). Backend only: the pages that show them are M17. Two collisions with the parallel session fixed: I had overwritten its `eval/lookahead.py` guard (restored), and my T-186 alignment study duplicated `run_trend_study.py` (removed; the contradicting run is logged in `docs/AUC_PLAN.md`).
+- 2026-12-23: planning files reconciled with the repo (M18–M20, T-211–T-219, D-015–D-017, R-26–R-29). Why: progress line still showed M15–M17 at 0; refresh p95 138 min against 45; 3 of 20 data dates recorded after the next open; files changed under a running publish. A-02 false. 820 tests passed (tree had another session's uncommitted edits).

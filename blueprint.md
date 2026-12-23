@@ -2,9 +2,17 @@
 Goals: [goals.md](goals.md). Module list: [nifty_analyser/README.md](nifty_analyser/README.md). Routes: [docs/API.md](docs/API.md). Pipelines: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Run: [docs/OPERATIONS.md](docs/OPERATIONS.md). Protections: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## 1. Scope boundary
-In: Nifty 50 end-of-day data, volatility forecasts, filings search and guarded answers, local web app, read-only public snapshot. Out: trading, intraday serving, accounts.
+In: Nifty 50 end-of-day data, volatility forecasts, filings search and guarded answers, local web app, read-only public snapshot, Nifty 500 (§15, local), intraday statistics (§16, local). Out: trading, order routing, accounts, public intraday.
 
 ## 2. Architecture
+L1 context:
+```mermaid
+flowchart LR
+  O((Owner)) <--> S[STM on the owner's Mac]
+  S --> P[Public read-only copy] --> G((Visitor))
+  X[Yahoo, NSE, Hugging Face] --> S
+```
+L2 containers, then L3 components:
 ```mermaid
 flowchart LR
   subgraph ext[External, untrusted]
@@ -30,6 +38,9 @@ flowchart LR
 | Web | read-only JSON, protected refresh | `ops/web.py`, `web/` |
 | API v3 | direction (mostly abstains), evidence, explain, kill switch | `ops/api.py` |
 | Export | JSON snapshot plus browser shim | `scripts/export_static.py` |
+| Nifty 500 | separate store, model tag, ledger (§15, D-009) | `data/bhav500.py`, `scripts/*500*` |
+| Intraday | 5-minute state table, ledger, `/api/i500/*` (§16) | `features/intraday_*`, `ops/intraday_*` |
+| Schedulers | launchd: refresh 19:00, pre-open 08:30, shakedown; desktop task: publish | `scripts/launchd/`, `daily_publish.sh` |
 
 ## 3. Stack
 | Choice | Why | Rejected |
@@ -89,11 +100,12 @@ sequenceDiagram
 |---|---|---|
 | N1 | page data p95 < 200 ms warm | `[F]` ≤70 ms; record 286 ms on first call after change |
 | N2 | first System page < 1 s after start | `[F]` 0.23 s |
-| N3 | refresh finishes < 15 min | `[A]` A-02 |
+| N3 | evening refresh p95 ≤45 min (KR6.2) | `[F]` **missed**: p50 16, p95 138 min over the last 30 runs; Mac slept mid-run on 12-16 (D-017) |
 | N4 | data age shown; forecasts withheld > 5 days | `[F]` |
 | N5 | ledger RPO ≤ 7 days, RTO ≤ 1 h | iCloud copy on each refresh; restore not rehearsed on another machine |
 | N6 | running cost ₹0/month (free tiers) | `[A]` A-03 |
 | N7 | WCAG 2.1 AA contrast, keyboard use | `[F]` contrast tested; no screen-reader test |
+| N8 | forecast recorded before the next open on ≥95% of trading days (KR2.1) | `[F]` 81% (17/21) |
 
 ## 8. Security and privacy
 | STRIDE | Threat | Mitigation | Gap |
@@ -138,6 +150,9 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | D-012 | bars: 1-minute kept 90 days, 5-minute 3 years, 15-minute and daily derived; 3-minute from 1-minute. Scores (storage .4, research power .4, effort .2): this 4.2 · 1-minute for 3 years 2.9 · 5-minute only 3.3 | ≤1.2 GB; 3-minute studies on 500 names reach 90 days back, on the 59 names to 2022 | owner raises the 2 GB cap |
 | D-013 | outputs are conditional statistics with evidence classes E0–E3; direction only at E3. Scores (honesty .4, risk .4, value .2): this 4.4 · pattern signals with hit rates 2.0 · no patterns at all 3.2 | nulls are published; the product value is evidence, costs and the journal | an E3 result appears and the owner reviews wording |
 | D-014 | intraday data and statistics are local only, extending D-010 | export test must find no intraday file in `dist/` | licence reviewed and owner asks to publish |
+| D-015 | evidence = ledger entries written before the next session's 09:15 IST; later ones are reported separately, never dropped from the ledger. Scores (honesty .5, sample .3, effort .2): this 4.5 · same evening only 3.9 · all entries 3.5 | 11-25, 11-26, 12-22 leave KR1.x (17 of 20 dates stay). Chosen after seeing AUC 0.690, so both figures are always shown. Adopted by the owner 2026-12-23 | before the first KR1.x verdict (2027-01-31); frozen after it |
+| D-016 | publish guard: check clean tree and same HEAD again after export, before deploy. Scores (safety .5, effort .3, breakage .2): this 4.0 · export from a HEAD worktree 3.7 · start-only check (now) 3.0 | an edit during a run stops the deploy; a change made and reverted during export still passes | it happens again → worktree export |
+| D-017 | jobs hold the Mac awake while running (reuse `ops/preopen.keep_awake`). Scores (coverage .5, effort .2, risk .3): this 4.0 · this plus `pmset repeat` wake 4.0 (owner, sudo) · cloud host 3.3 (data leaves, D-014) | does not wake a sleeping Mac or survive a closed lid | still <95% on 2027-01-15 → owner sets the wake |
 
 ## 14b. Intraday risk design
 | Part | Design |
@@ -159,7 +174,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-03 | Yahoo/NSE terms breached by public site | 3×4=12 | D-005 | owner | notice, or terms read |
 | R-04 | half-done work auto-deployed | 1×3=3 | publish refuses a dirty tree or failing tests (T-004, done) | dev | dirty tree at 19:00 |
 | R-05 | vendor changes or blocks access | 3×3=9 | caches, freshness panel | dev | 2 failed refreshes |
-| R-06 | refresh missed (was: only ran with the desktop app open) | 2×3=6 | launchd job installed (T-007); Mac must be on and logged in | owner | missed trading day |
+| R-06 | refresh or snapshot missed because the Mac sleeps. **Triggered:** 12-21 forecast never recorded; 12-23 10:30 and 11:30 snapshots missed | 4×4=16 | D-017, T-211, T-216 | owner | missed trading day |
 | R-07 | one person knows the system | 3×3=9 | operations doc, tests | owner | — |
 | R-09 | publishing per-stock levels or sizing could count as investment research or advice (SEBI) `[A]`, not legally checked | 2×5=10 | keep sizing local; keep it out of the public export; no buy/sell words | owner | before any public intraday page |
 | R-10 | range band mistaken for a stop-loss guarantee; gaps jump past it | 4×3=12 | show coverage and gap caveat next to every band | dev | coverage < 75% |
@@ -178,13 +193,17 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-23 | traders over-trade on statistics, which is how most lose (71% of FY23 intraday cash traders lost) | 4×4=16 | cost always visible, n and interval on every number, journal flags over-trading | owner | T-198 fails |
 | R-24 | 500-name recompute too slow | 3×3=9 | vectorised per bar, incremental state | dev | snapshot p95 > 20 s |
 | R-25 | splits, bonuses and circuit freezes create false bars | 3×3=9 | daily factors applied to intraday, frozen-bar flag | dev | quality report flags |
+| R-26 | publish builds from a folder edited after the clean check (files changed during the 12-23 20:16 run) | 3×4=12 | D-016, T-212 | dev | tree dirty at deploy |
+| R-27 | forecast written after its outcome window opened is counted as forward proof | 3×4=12 | D-015, T-213 | dev | entry timestamp after next 09:15 |
+| R-28 | KR1.3 missed high: 5-day ranges held 95% against 85–93% | 4×2=8 | model stays frozen (D-009); report the miss; candidate fix only after the verdict | owner | verdict 2027-03-31 |
+| R-29 | two sessions edit one checkout: half-done files get tested, run or committed | 3×3=9 | one writer per file set; commit by path | owner | tree changes under a running job |
 | R-08 | public repo had no licence file (closed, T-013) | 3×2=6 | choose one | owner | outside use |
 
 ## 14. Assumptions and open questions
 | ID | Assumption | Falsify by |
 |---|---|---|
 | A-01 | the snapshot has outside visitors | Vercel analytics, or ask owner |
-| A-02 | refresh < 15 min | time it (T-005) |
+| A-02 | refresh < 15 min | **false** (2026-12-23): p50 16, p95 138 min |
 | A-03 | free tiers suffice | billing page |
 | A-04 | planning inputs not supplied: one owner-developer, ~5 h/week, ₹0 budget, deadline = OKR dates | owner corrects |
 | A-05 | 5 data dates a week are achievable | KR1.1 trend |

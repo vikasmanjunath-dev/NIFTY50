@@ -11,7 +11,7 @@ Reader: anyone writing the README, the app text, a post or a demo script. Questi
 | C-05 | Any intraday pattern or flag "worked" | Must not say | No cell has reached E3; studies T-174, T-175 found 0 E2/E3 after FDR and costs; T-184/T-187 grid had 12 E2, 0 E3 ([INTRADAY_RULE.md](INTRADAY_RULE.md)) | E3: FDR on fit, Holm on confirm, positive on the holdout opened once |
 | C-06 | Any result on the Yahoo 5m/15m store passes E3 | Impossible today | About 60 sessions only; no holdout can exist | 12+ months of data, or use the research set |
 | C-07 | Anything here is a signal, advice or an order | Must not say | R-18, D-013: outputs are conditional statistics; the app never places orders | Not unlockable by this project |
-| C-08 | "All tests pass" | Say only with the count and date from STATE | 728 of 729 on 2026-12-20; 1 failing test in untracked work | Fix it, rerun, update STATE |
+| C-08 | "All tests pass" | Say only with the count and date from STATE | see [STATE.md](STATE.md) | Rerun on a clean tree |
 | C-09 | Intraday data may be published | Must not say | D-014: local only | Licence review, owner asks |
 
 Banned until evidence exists: accurate, robust, profitable, beats the market, predicts, signal, tip.
