@@ -70,7 +70,7 @@ def test_grading_matches_an_independent_calculation_and_waits_for_the_close(tmp_
     t = pd.to_datetime(bars.event_time).dt.tz_convert(IST)
     day = bars[t.dt.strftime("%Y-%m-%d") == DAY]
     stored = pd.DataFrame(led.read()[0]["payload"]["rows"], columns=led.read()[0]["payload"]["columns"]).set_index("symbol")
-    y = day.groupby("symbol").volume.sum().reindex(stored.index).to_numpy()
+    y = day[t[day.index].dt.strftime("%H:%M") != "09:15"].groupby("symbol").volume.sum().reindex(stored.index).to_numpy()      # B-94: without the opening bar
     assert g["payload"]["n"] == N_SYM
     assert g["payload"]["volume"]["coverage_80"] == float(((y >= stored.vol_10.to_numpy()) & (y <= stored.vol_90.to_numpy())).mean())
     assert abs(g["payload"]["volume"]["mean_abs_pct_error"] - float(np.mean(np.abs(stored.vol_50.to_numpy() - y) / y))) < 1e-12
@@ -92,3 +92,33 @@ def test_scorecard_weights_by_names_and_reports_chain_state(tmp_path):
     sc = il.scorecard(led)
     assert sc["chain_ok"] and sc["sessions"] == 2 and sc["graded"] == 2 and sc["by_snapshot"]["10:30"]["names_graded"] == 2 * N_SYM
     assert 0 <= sc["by_snapshot"]["10:30"]["volume"]["coverage_80"] <= 1
+
+
+def _with_opening_volume(bars, value):
+    t = pd.to_datetime(bars.event_time).dt.tz_convert(IST)
+    return bars.assign(volume=bars.volume.where(t.dt.strftime("%H:%M") != "09:15", value))
+
+
+def test_opening_bar_volume_does_not_change_projections_or_grades(tmp_path):
+    """B-94: a one-day request reports the opening bar's volume, longer requests report zero. Both must give the same figures."""
+    bars = world()
+    with_open, without = _with_opening_volume(bars, 5e6), _with_opening_volume(bars, 0)
+    a, b = il.projections(with_open, DAY, "10:30"), il.projections(without, DAY, "10:30")
+    pd.testing.assert_frame_equal(a, b)
+    led = AuditLog(tmp_path / "l.jsonl")
+    il.record(led, DAY, "10:30", a, now=NOW)
+    one = il.grade(led, with_open, DAY)[0]["payload"]
+    other = AuditLog(tmp_path / "m.jsonl")
+    il.record(other, DAY, "10:30", b, now=NOW)
+    assert one["volume"] == il.grade(other, without, DAY)[0]["payload"]["volume"]
+
+
+def test_scorecard_lists_grades_from_an_earlier_definition_apart(tmp_path, monkeypatch):
+    led, bars = AuditLog(tmp_path / "l.jsonl"), world()
+    monkeypatch.setattr(il, "SPEC_HASH", "earlier")
+    il.record(led, DAY, "10:30", il.projections(bars, DAY, "10:30"), now=NOW)
+    monkeypatch.undo()
+    assert il.grade(led, bars, DAY)[0]["payload"]["spec_hash"] == "earlier"
+    sc = il.scorecard(led)
+    assert sc["graded"] == sc["sessions"] == 0 and sc["by_snapshot"] == {} and sc["recorded"] == 1
+    assert [(x["day"], x["snapshot"], x["n"]) for x in sc["superseded"]] == [(DAY, "10:30", N_SYM)]

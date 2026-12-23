@@ -45,7 +45,7 @@ def test_values_match_a_hand_calculation():
     assert np.isclose(s.loc["AAA", "pos_in_range"], (a.close.iloc[-1] - a.low.min()) / (a.high.max() - a.low.min()))
     prev = hist[hist.symbol == "AAA"].sort_values("event_time").close.iloc[-1]
     assert np.isclose(s.loc["AAA", "ret"], a.close.iloc[-1] / prev - 1)
-    assert s.loc["AAA", "cum_volume"] == a.volume.sum() and s.loc["AAA", "segment"] == "large" and not s.loc["AAA", "stale"]
+    assert s.loc["AAA", "cum_volume"] == a.volume.iloc[1:].sum() and s.loc["AAA", "segment"] == "large" and not s.loc["AAA", "stale"]
 
 
 def test_bars_after_asof_change_nothing():
@@ -97,3 +97,17 @@ def test_hist_sessions_counts_the_sessions_behind_the_usual_volume_share():
     ctx = st.prepare(hist, day, TAGS)
     s = st.snapshot(ctx, today, pd.Timestamp(f"{day} 10:00", tz="Asia/Kolkata")).set_index("symbol")
     assert (s.loc["AAA", "hist_sessions"], s.loc["BBB", "hist_sessions"]) == (24, 10)
+
+
+def test_volume_pace_does_not_depend_on_the_opening_bar_volume():
+    hist, today, day = _setup()
+    def opening(b, value):
+        t = pd.to_datetime(b.event_time).dt.tz_convert("Asia/Kolkata")
+        return b.assign(volume=b.volume.where(t.dt.strftime("%H:%M") != "09:15", value))
+    ctx = st.prepare(opening(hist, 0), day, TAGS)
+    asof = pd.Timestamp(f"{day} 10:00", tz="Asia/Kolkata")
+    a, b = st.snapshot(ctx, opening(today, 10**7), asof), st.snapshot(ctx, opening(today, 0), asof)
+    for col in ("cum_volume", "rvol", "proj_volume"):
+        np.testing.assert_allclose(a[col], b[col])
+    first = st.snapshot(ctx, opening(today, 10**7), pd.Timestamp(f"{day} 09:20", tz="Asia/Kolkata"))
+    assert first.rvol.isna().all() and first.proj_volume.isna().all()                        # only the opening bar: nothing comparable yet, not 0x

@@ -22,8 +22,8 @@ QS = (0.1, 0.5, 0.9)
 LAST_BAR = "15:25"            # a session is complete for a name once its 15:25 bar exists
 MIN_COMPLETE = 0.8            # share of recorded names whose session must be complete before a day is graded
 MIN_HISTORY_ROWS = 200        # earlier (name, session) rows needed for the ratio quantiles
-SPEC = {"version": 1, "registered": "2026-12-20", "snapshots": SNAPSHOTS, "quantiles": QS,
-        "volume": {"projection": "cum / median share (60 earlier sessions, min 30)", "target": "sum of feed volume of every stored bar of the session",
+SPEC = {"version": 2, "registered": "2026-12-23", "snapshots": SNAPSHOTS, "quantiles": QS,
+        "volume": {"projection": "cum / median share (60 earlier sessions, min 30)", "target": "sum of feed volume of the stored bars of the session after the opening bar, whose volume the feed reports only for same-day requests (B-94)",
                    "band": "10th and 90th percentile of earlier actual / projection, all names pooled", "history": "features/volume_clock.day_table base2"},
         "range": {"projection": "EWMA(half-life 5 sessions, min 20) of full-day (high - low) / close, times quantiles of earlier remaining / EWMA",
                   "target": "(max high - min low of bars starting at or after the snapshot) / close of the last bar before it", "history": "features/range_clock.day_table"}}
@@ -117,12 +117,12 @@ def grade(ledger: AuditLog, bars5: pd.DataFrame, day: str, now=None) -> list[dic
         if pr.complete.mean() < MIN_COMPLETE:
             continue
         g = pr[pr.complete]
-        vol = x.groupby("symbol").volume.sum().reindex(g.index)
+        vol = vc.comparable_volume(x).groupby("symbol").volume.sum().reindex(g.index)
         after = x[x.slot >= p["snapshot"]].groupby("symbol").agg(hi=("high", "max"), lo=("low", "min")).reindex(g.index)
         rng = (after.hi - after.lo) / g.px
         ok = (vol > 0) & (rng > 0)
         v, r, gg = vol[ok].to_numpy(float), rng[ok].to_numpy(float), g[ok]
-        payload = {"day": day, "snapshot": p["snapshot"], "spec_hash": SPEC_HASH, "projection_seq": e["seq"], "projection_hash": e["hash"], "n": int(ok.sum()), "ungraded": int(len(pr) - ok.sum()),
+        payload = {"day": day, "snapshot": p["snapshot"], "spec_hash": p["spec_hash"], "projection_seq": e["seq"], "projection_hash": e["hash"], "n": int(ok.sum()), "ungraded": int(len(pr) - ok.sum()),
                    "volume": _score(v, gg.vol_10.to_numpy(), gg.vol_50.to_numpy(), gg.vol_90.to_numpy()), "range": _score(r, gg.rng_10.to_numpy(), gg.rng_50.to_numpy(), gg.rng_90.to_numpy())}
         entry = ledger.append("intraday_grade", payload, unless=lambda es, d=day, s=p["snapshot"]: any(q["kind"] == "intraday_grade" and q["payload"]["day"] == d and q["payload"]["snapshot"] == s for q in es))
         if entry:
@@ -131,10 +131,14 @@ def grade(ledger: AuditLog, bars5: pd.DataFrame, day: str, now=None) -> list[dic
 
 
 def scorecard(ledger: AuditLog) -> dict:
-    """Running totals from the grade entries, per snapshot, weighted by names; target 80% coverage (KR8.2 and KR8.3 accept 75 to 85%)."""
+    """Running totals from the grade entries, per snapshot, weighted by names; target 80% coverage (KR8.2 and KR8.3 accept 75 to 85%). Totals use only entries
+    made under the current SPEC; grades from an earlier definition are listed apart under `superseded`, never mixed in and never hidden."""
     ok, bad = ledger.verify()
-    rows = [e["payload"] for e in _kind_rows(ledger, "intraday_grade")]
-    out = {"chain_ok": ok, "first_bad_seq": bad, "sessions": len({r["day"] for r in rows}), "recorded": len(_kind_rows(ledger, "intraday_projection")), "graded": len(rows), "by_snapshot": {}}
+    graded = [e["payload"] for e in _kind_rows(ledger, "intraday_grade")]
+    rows = [r for r in graded if r["spec_hash"] == SPEC_HASH]
+    old = [{"day": r["day"], "snapshot": r["snapshot"], "n": r["n"], "volume_coverage_80": r["volume"]["coverage_80"], "range_coverage_80": r["range"]["coverage_80"]}
+           for r in graded if r["spec_hash"] != SPEC_HASH]
+    out = {"chain_ok": ok, "first_bad_seq": bad, "sessions": len({r["day"] for r in rows}), "recorded": len(_kind_rows(ledger, "intraday_projection")), "graded": len(rows), "superseded": old, "by_snapshot": {}}
     for s in SNAPSHOTS:
         rs = [r for r in rows if r["snapshot"] == s]
         if not rs:

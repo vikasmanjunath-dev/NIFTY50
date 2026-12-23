@@ -136,3 +136,13 @@ Stages a and b ran as written: 84 fit discoveries (45 on 5m, 39 on 15m), of whic
 That is too regular to be a market effect, so before opening the one-time holdout the research bars were checked against Yahoo on the sessions both hold (`scripts/check_research_continuity.py`, `reports/research_continuity.json`). Finding (B-84): high, low and volume agree; **15-minute open and close differ from Yahoo by a median of 10 to 12 bps and a close is a median 15 bps from the next open (Yahoo: 1.1 bps)**; 5-minute bars are closer (3.9 against 1.05 bps) but not clean. A pattern that selects a large candle body on noisy open and close then "reverses" when the noise is undone, which fits every symptom.
 **Decision.** The holdout is not opened: a result on bars with unreliable open and close would not be evidence either way, and it can be used only once. No cell is awarded E3. The 8 stage-b passes are recorded as **E2, data-limited, not confirmed**. From now on any study on a store must pass `data/intraday_quality.continuity_bps` (median within 2 bps of Yahoo's on the same bars) before its results count. Volume-only studies (the volume clock, adopted) are unaffected because volume agrees to the share.
 **K-8.** Still in force by default: no cell reaches E3, no rule-based output is shown. It becomes testable when the Yahoo store holds 12 months (about 2027-09-21) or a clean multi-year source exists (needs the owner, T-160).
+
+## Forward ledger: specification version 2 (registered 2026-12-23, B-94)
+
+Yahoo reports the 09:15 bar's volume only for a same-day request and returns zero for any longer one. Under version 1 the 10:30, 11:30 and 13:00 fetches
+counted it, while the history and the grading did not, so projected volume was too high. Version 2 leaves the opening bar's volume out of every volume figure
+(history, snapshot, projection and actual). Prices, range projections, quantiles, baselines and pass lines are unchanged.
+
+The one session graded under version 1 (2026-12-23 13:00: volume coverage 74.3%, range 79.6%) stays in the ledger, is shown apart as `superseded` and is not
+counted. The ten-session shakedown (T-203) therefore starts again at zero. A replay of that day under version 2 held 79.3%, 79.8% and 80.6% of names inside
+the 80% volume bands at 10:30, 11:30 and 13:00; a replay is a diagnostic and counts for nothing.

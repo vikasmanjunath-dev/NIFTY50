@@ -18,6 +18,7 @@ from nifty_analyser.features import intraday_patterns as pat
 from nifty_analyser.features import intraday_trend as trend
 from nifty_analyser.features import intraday_volume as vol
 from nifty_analyser.features import intraday_vwap as vwap
+from nifty_analyser.features.volume_clock import comparable_volume
 
 STEP = pd.Timedelta(minutes=5)
 SLOTS = slots("5m")
@@ -45,7 +46,7 @@ def _day_slot(bars: pd.DataFrame) -> pd.DataFrame:
 def prepare(bars5: pd.DataFrame, day, tags: pd.DataFrame) -> Context:
     """Once per session, before the open, from bars of earlier sessions only."""
     day = str(pd.Timestamp(day).date())
-    x = _day_slot(bars5.drop_duplicates(["symbol", "event_time"]))
+    x = comparable_volume(_day_slot(bars5.drop_duplicates(["symbol", "event_time"])))
     past = x[x.day < day]
     sessions = sorted(past.day.unique())
     daily = past.groupby(["symbol", "day"]).volume.sum().reset_index()
@@ -91,7 +92,7 @@ def snapshot(ctx: Context, today: pd.DataFrame, asof) -> pd.DataFrame:
     out["vwap_dist"] = (out.last_close / out.vwap - 1)
     out["vwap_z"] = ((out.last_close - out.vwap) / lastb.sd.reindex(out.index)).where(lastb.sd.reindex(out.index) > 0)
     out["above_vwap"] = out.last_close > out.vwap
-    out["cum_volume"] = g.volume.sum()
+    out["cum_volume"] = comparable_volume(t).groupby("symbol").volume.sum()     # VWAP above keeps the opening bar when the feed gave it
     slot = last.slot.reindex(out.index)
     share = pd.Series([ctx.cum_share.at[s, sl] if s in ctx.cum_share.index and sl in ctx.cum_share.columns else np.nan for s, sl in zip(out.index, slot)], index=out.index)
     adv = ctx.adv.reindex(out.index)

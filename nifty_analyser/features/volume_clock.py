@@ -15,10 +15,19 @@ from nifty_analyser.data.intraday_bars import day_slot
 CUT = "10:30"
 
 
+OPEN_SLOT = "09:15"
+
+
+def comparable_volume(x: pd.DataFrame) -> pd.DataFrame:
+    """`x` (with a `slot` column) with the opening bar's volume set to zero (B-94). The feed reports that volume only for a same-day request and zero for any
+    longer one, so a morning fetch and the history it is compared with would otherwise count different things. Prices are untouched."""
+    return x.assign(volume=x.volume.where(x.slot != OPEN_SLOT, 0))
+
+
 def day_table(bars5: pd.DataFrame, adv_days: int = 20, share_days: int = 60, cut: str = CUT) -> pd.DataFrame:
     """One row per (symbol, day): cum, full (actual full-day volume), adv, share (both from earlier sessions), base (baseline projection)."""
     day, slot = day_slot(bars5.event_time)
-    x = bars5.assign(day=day, slot=slot)
+    x = comparable_volume(bars5.assign(day=day, slot=slot))
     full = x.groupby(["symbol", "day"]).volume.sum().rename("full")
     cum = x[x.slot < cut].groupby(["symbol", "day"]).volume.sum().rename("cum")
     d = pd.concat([full, cum], axis=1).reset_index().sort_values(["symbol", "day"])
