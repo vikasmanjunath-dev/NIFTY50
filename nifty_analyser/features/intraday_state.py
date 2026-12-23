@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from nifty_analyser.data.intraday_bars import IST, slots
+from nifty_analyser.data.intraday_bars import IST, day_slot, slots
 from nifty_analyser.features import intraday_patterns as pat
 from nifty_analyser.features import intraday_trend as trend
 from nifty_analyser.features import intraday_volume as vol
@@ -37,8 +37,8 @@ class Context:
 
 
 def _day_slot(bars: pd.DataFrame) -> pd.DataFrame:
-    t = pd.to_datetime(bars.event_time).dt.tz_convert(IST)
-    return bars.assign(day=t.dt.strftime("%Y-%m-%d"), slot=t.dt.strftime("%H:%M"))
+    day, slot = day_slot(bars.event_time)
+    return bars.assign(day=day, slot=slot)
 
 
 def prepare(bars5: pd.DataFrame, day, tags: pd.DataFrame) -> Context:
