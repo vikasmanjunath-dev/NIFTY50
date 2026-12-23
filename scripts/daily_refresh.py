@@ -2,7 +2,7 @@
 Yahoo bars refresh -> rebuild serving features (and refit the model only when a rebalance is due: >= hold_days trading days
 since the last book) -> paper_trade -> forecasts.
 Run: python3 scripts/daily_refresh.py      Cron (weekdays 19:00 IST):  0 19 * * 1-5 cd /Users/vkm/Desktop/STM && python3 scripts/daily_refresh.py >> data/processed/refresh.log 2>&1"""
-import subprocess, sys, time
+import os, subprocess, sys, time
 from datetime import datetime, timedelta
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
@@ -11,6 +11,7 @@ from nifty_analyser.data.macro import MACRO_SERIES, ingest_macro
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import paper
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.preopen import keep_awake
 from nifty_analyser.ops.refresh import single_instance
 from nifty_analyser.ops.runlog import append_run
 failed: list[str] = []
@@ -113,6 +114,7 @@ def main():
 with single_instance(DATA_PROCESSED_DIR / "refresh.lock", wait="--wait" in sys.argv[1:]) as mine:
     if not mine:
         sys.exit("another refresh is already running")
+    keep_awake(os.getpid())       # asleep, this run took hours and its requests failed (T-211); this cannot wake a Mac that is already asleep
     started, ok = datetime.now().isoformat(timespec="seconds"), False
     try:
         main()

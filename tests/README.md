@@ -48,7 +48,7 @@
 | [test_intraday_day_type.py](test_intraday_day_type.py) | 4 |
 | [test_intraday_feed.py](test_intraday_feed.py) | 8 |
 | [test_intraday_fetch.py](test_intraday_fetch.py) | 4 |
-| [test_intraday_ledger.py](test_intraday_ledger.py) | 4 |
+| [test_intraday_ledger.py](test_intraday_ledger.py) | 6 |
 | [test_intraday_opening.py](test_intraday_opening.py) | 4 |
 | [test_intraday_pattern_grid.py](test_intraday_pattern_grid.py) | 6 |
 | [test_intraday_patterns.py](test_intraday_patterns.py) | 5 |
@@ -57,11 +57,11 @@
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 5 |
-| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 12 |
+| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 13 |
 | [test_intraday_shakedown_faults.py](test_intraday_shakedown_faults.py) | 2 |
 | [test_intraday_spike_study.py](test_intraday_spike_study.py) | 5 |
 | [test_intraday_spikes.py](test_intraday_spikes.py) | 4 |
-| [test_intraday_state.py](test_intraday_state.py) | 7 |
+| [test_intraday_state.py](test_intraday_state.py) | 8 |
 | [test_intraday_stats.py](test_intraday_stats.py) | 5 |
 | [test_intraday_storage.py](test_intraday_storage.py) | 4 |
 | [test_intraday_tags.py](test_intraday_tags.py) | 3 |
@@ -73,6 +73,7 @@
 | [test_journal_pairs.py](test_journal_pairs.py) | 4 |
 | [test_journal_summary.py](test_journal_summary.py) | 4 |
 | [test_judge.py](test_judge.py) | 5 |
+| [test_keep_awake.py](test_keep_awake.py) | 2 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
@@ -99,7 +100,7 @@
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_size.py](test_size.py) | 2 |
-| [test_snapshot_states.py](test_snapshot_states.py) | 5 |
+| [test_snapshot_states.py](test_snapshot_states.py) | 6 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 5 |

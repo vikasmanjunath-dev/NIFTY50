@@ -7,6 +7,7 @@ A missed tick is never back-filled (the ledger refuses). A day with no bars (hol
 from __future__ import annotations
 
 import json
+import os
 import resource
 import subprocess
 import sys
@@ -22,6 +23,7 @@ from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.intraday_bars import IST, action_factors, share_basis_changed
 from nifty_analyser.ops import intraday_ledger as il
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.preopen import keep_awake
 
 TARGET_SESSIONS, MIN_FRAC, RETRIES, WAIT_S = 10, 0.8, 4, 60
 
@@ -138,6 +140,8 @@ def main(argv: list[str]) -> int:
     resource.setrlimit(resource.RLIMIT_NOFILE, (4096 if hard == resource.RLIM_INFINITY else min(4096, hard), hard))
     led = AuditLog(cli.LEDGER)
     cmd = argv[0] if argv else "status"
+    if cmd != "status":
+        keep_awake(os.getpid())          # a Mac that idles to sleep mid-run records late or not at all (T-211)
     if cmd == "tick" and len(argv) == 2 and argv[1] in il.SNAPSHOTS:
         print(tick(argv[1], led))
         refresh_states()
