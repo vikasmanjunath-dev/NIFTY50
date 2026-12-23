@@ -146,7 +146,13 @@ def blank_unverified(states: pd.DataFrame, day: str, table: pd.DataFrame, since:
     after = pd.Timestamp(since) if since else today - pd.Timedelta(days=1)
     now_ex = sym.isin(table.symbol[(ex > after) & (ex <= today)]) if len(table) else sym.isin([])
     recent = sym.isin(share_basis_changed(table, day))
-    out.loc[now_ex | (out.ret.abs() >= UNVERIFIED_RET), ["prev_close", "ret"]] = float("nan")
+    large = out.ret.abs() >= UNVERIFIED_RET
+    out["withheld"] = None                              # the reason, in words the page can show
+    out.loc[recent, "withheld"] = "Relative volume is not shown: a split or bonus in the last 30 days means earlier volumes are on a different share count."
+    out.loc[large, "withheld"] = "The move since the previous close is not shown: it is 30% or more and has not been verified against a corporate action."
+    out.loc[now_ex, "withheld"] = "The move since the previous close is not shown: a corporate action takes effect today, so the two prices are not comparable."
+    out.loc[now_ex & recent, "withheld"] = "The move since the previous close and relative volume are not shown: a split or bonus takes effect around today."
+    out.loc[now_ex | large, ["prev_close", "ret"]] = float("nan")
     out.loc[recent, ["rvol", "proj_volume"]] = float("nan")
     return out
 

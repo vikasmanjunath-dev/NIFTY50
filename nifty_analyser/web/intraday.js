@@ -61,7 +61,7 @@ function names(title, items) {
 }
 
 const breadth = (b) => breadthCard("Breadth", Object.entries(b).map(([k, v]) => ({ label: LABEL[k] || k, up: v.advancers, down: v.decliners, total: v.names,
-  facts: `of ${v.names} names${v.missing ? `, ${v.missing} without a price` : ""} · ${v.above_vwap_share == null ? "–" : Math.round(v.above_vwap_share * 100)}% above VWAP · ${v.new_day_highs} at a day high · ${v.new_day_lows} at a day low · spread ${v.dispersion_pct == null ? "–" : Number(v.dispersion_pct).toFixed(1)}%` })));
+  facts: `of ${v.names} names${v.missing ? `, ${v.missing} without a comparable move` : ""} · ${v.above_vwap_share == null ? "–" : Math.round(v.above_vwap_share * 100)}% above VWAP · ${v.new_day_highs} at a day high · ${v.new_day_lows} at a day low · spread ${v.dispersion_pct == null ? "–" : Number(v.dispersion_pct).toFixed(1)}%` })));
 
 export async function intraday() {
   const [health, breadth_, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [{ error: e.message }]);

@@ -96,8 +96,9 @@ function intradayPanel(d, dailyClose) {
   const path = (d.path || []).filter((p) => p.vwap != null);
   const evidence = ev ? `Across ${Object.values(ev.class_counts).reduce((a, b) => a + b, 0)} pattern tests in the Nifty 500 research, ${Object.entries(ev.class_counts).sort().map(([k, v]) => `${v} reached only class ${k}`).join(", ")}; the best class the data allows is ${ev.best_class_possible}. A pattern here describes the last bar. It is not a signal.` : "No pattern study is stored, so a pattern here is only a description of the last bar.";
   const ratio = dailyClose ? s.last_close / dailyClose : 1;
+  const withheld = s.withheld ? ` ${s.withheld}` : "";
   const basis = ratio > 1.5 || ratio < 0.67 ? " Prices here are as traded. The daily figures are already adjusted for a split or bonus whose ex-date is still ahead, so the two are on different scales." : "";
-  return [h("h2", {}, "Intraday"), h("p", { class: "dim" }, `Completed 5-minute bars to ${time} on ${day}${s.stale ? ". No new bar for over 10 minutes" : ""}. The last bar's price can differ from the official close, which is the average price of the final half hour.${basis}`),
+  return [h("h2", {}, "Intraday"), h("p", { class: "dim" }, `Completed 5-minute bars to ${time} on ${day}${s.stale ? ". No new bar for over 10 minutes" : ""}. The last bar's price can differ from the official close, which is the average price of the final half hour.${basis}${withheld}`),
     h("div", { class: "grid" }, stat("Since previous close", signed(s.ret, 2), `last ${s.last_close.toFixed(2)}`), stat("Since the open", signed(s.ret_open, 2), `open ${s.open.toFixed(2)}`),
       stat("Against VWAP", signed(s.vwap_dist, 2), s.above_vwap ? "above the average traded price" : "below the average traded price"),
       stat("Place in the day's range", `${Math.round(s.pos_in_range * 100)}%`, `low ${s.day_low.toFixed(2)} to high ${s.day_high.toFixed(2)}`),

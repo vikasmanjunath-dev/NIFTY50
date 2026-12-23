@@ -40,6 +40,8 @@ def test_figures_across_an_unverified_price_basis_are_blanked():
     out = blank_unverified(s, "2026-12-23", f).set_index("symbol")
     assert out.loc[["EXDAY", "CRASH"], ["ret", "prev_close"]].isna().all().all() and out.loc[["RECENT", "OK"], "ret"].notna().all()
     assert out.loc[["EXDAY", "RECENT"], ["rvol", "proj_volume"]].isna().all().all() and out.loc["OK", "rvol"] == 1.1
+    assert "corporate action" in out.withheld["EXDAY"] or "split or bonus" in out.withheld["EXDAY"]
+    assert "30% or more" in out.withheld["CRASH"] and "share count" in out.withheld["RECENT"] and pd.isna(out.withheld["OK"])
     assert out.last_close.notna().all() and s.ret.notna().all()                     # prices stay; the input is not changed
     assert blank_unverified(s, "2026-12-23", f.iloc[0:0]).rvol.notna().all()
 
