@@ -22,7 +22,7 @@ def test_filters_sort_and_page():
 
 
 @pytest.mark.parametrize("bad", [dict(conditions=[["nope", ">", 1]]), dict(conditions=[["ret", "~", 1]]), dict(conditions=[], page=-1), dict(conditions=[], sort="zzz"),
-                                 dict(conditions=[], size=0)])
+                                 dict(conditions=[], size=0), dict(conditions=[["ret", ">", "abc"]]), dict(conditions=[["symbol", "<=", 2.0]])])
 def test_bad_input_raises_a_value_error(bad):
     with pytest.raises(ValueError):
         sc.scan(_states(), **bad)

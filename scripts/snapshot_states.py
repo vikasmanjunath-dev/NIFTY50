@@ -41,7 +41,7 @@ def main() -> int:
     d = pd.to_datetime(bars.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
     today = bars[d == day]
     out = st.snapshot(ctx, today, end)
-    out = blank_unverified(out, day, action_factors(DATA_RAW_DIR / "corporate_actions.json"))
+    out = blank_unverified(out, day, action_factors(DATA_RAW_DIR / "corporate_actions.json"), since=max((x for x in d.unique() if x < day), default=None))
     write_atomic(out, DATA_PROCESSED_DIR / "i500_states.parquet")          # the web app reads this file while it is rewritten
     print(f"{day} to {end:%H:%M}: {len(out)} names, {int(out.stale.sum())} stale, prepare {prep:.1f}s")
     if "--time" in sys.argv[1:]:

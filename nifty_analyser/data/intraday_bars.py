@@ -135,22 +135,35 @@ def aggregate(bars1m: pd.DataFrame, interval: str, now=None, table: pd.DataFrame
 UNVERIFIED_RET, ADV_WINDOW_DAYS = 0.30, 30
 
 
-def blank_unverified(states: pd.DataFrame, day: str, table: pd.DataFrame) -> pd.DataFrame:
+def blank_unverified(states: pd.DataFrame, day: str, table: pd.DataFrame, since: str | None = None) -> pd.DataFrame:
     """Blank figures that compare across a price or share basis we cannot vouch for (B-81 on the intraday table). `table` is `adjust.factors`.
     Ex-date today, or a move of 30% or more: no previous close and no return. Ex-date in the last 30 days: no relative or projected volume, because
-    the stored intraday history may still be on the old share basis."""
+    the stored intraday history may still be on the old share basis. `since` is the previous session, so an ex-date on a holiday in between counts.
+    Rows of `table` with no factor (demerger, rights) change the price only, not the share count."""
     out = states.copy()
     today, sym = pd.Timestamp(day), out.symbol
     ex = pd.to_datetime(table.ex_date) if len(table) else pd.Series(dtype="datetime64[ns]")
-    now_ex = sym.isin(table.symbol[ex == today]) if len(table) else sym.isin([])
-    recent = sym.isin(table.symbol[(ex <= today) & (ex > today - pd.Timedelta(days=ADV_WINDOW_DAYS))]) if len(table) else sym.isin([])
+    after = pd.Timestamp(since) if since else today - pd.Timedelta(days=1)
+    now_ex = sym.isin(table.symbol[(ex > after) & (ex <= today)]) if len(table) else sym.isin([])
+    recent = sym.isin(share_basis_changed(table, day))
     out.loc[now_ex | (out.ret.abs() >= UNVERIFIED_RET), ["prev_close", "ret"]] = float("nan")
     out.loc[recent, ["rvol", "proj_volume"]] = float("nan")
     return out
+
+
+def share_basis_changed(table: pd.DataFrame, day: str) -> list[str]:
+    """Names with a split or bonus in the last 30 days: their stored volume history may be on another share count."""
+    if not len(table):
+        return []
+    ex, today = pd.to_datetime(table.ex_date), pd.Timestamp(day)
+    return sorted(set(table.symbol[table.factor.notna() & (ex <= today) & (ex > today - pd.Timedelta(days=ADV_WINDOW_DAYS))]))
 
 
 def action_factors(path: Path) -> pd.DataFrame:
     """The factor table from the stored NSE actions; empty when the file is missing."""
     if not Path(path).exists():
         return pd.DataFrame(columns=["symbol", "ex_date", "factor"])
-    return adjust.factors(json.loads(Path(path).read_text()))
+    actions = json.loads(Path(path).read_text())
+    priced = adjust.factors(actions)
+    unpriced = pd.DataFrame([(s, d, float("nan")) for s, d in sorted(adjust.events(actions))], columns=priced.columns)
+    return pd.concat([x for x in (priced, unpriced) if len(x)] or [priced], ignore_index=True)

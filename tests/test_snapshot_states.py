@@ -1,11 +1,12 @@
 """Choice of session and as-of time for the stored state table (scripts/snapshot_states.py)."""
+import json
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from nifty_analyser.data.intraday_bars import IST, blank_unverified
+from nifty_analyser.data.intraday_bars import IST, action_factors, blank_unverified, share_basis_changed
 from snapshot_states import pick_session
 
 
@@ -41,3 +42,14 @@ def test_figures_across_an_unverified_price_basis_are_blanked():
     assert out.loc[["EXDAY", "RECENT"], ["rvol", "proj_volume"]].isna().all().all() and out.loc["OK", "rvol"] == 1.1
     assert out.last_close.notna().all() and s.ret.notna().all()                     # prices stay; the input is not changed
     assert blank_unverified(s, "2026-12-23", f.iloc[0:0]).rvol.notna().all()
+
+
+def test_demerger_and_holiday_ex_dates_blank_the_return_but_not_the_volume(tmp_path):
+    a = tmp_path / "a.json"
+    a.write_text(json.dumps([{"symbol": "DEM", "exDate": "23-Dec-2026", "subject": "Demerger"}, {"symbol": "HOL", "exDate": "22-Dec-2026", "subject": "Bonus 1:1"}]))
+    f = action_factors(a)
+    s = pd.DataFrame({"symbol": ["DEM", "HOL"], "prev_close": [100.0] * 2, "ret": [-0.2, -0.29], "rvol": [2.0, 9.0], "proj_volume": [1.0] * 2})
+    out = blank_unverified(s, "2026-12-23", f, since="2026-12-21").set_index("symbol")     # 22 Dec was a holiday
+    assert out.ret.isna().all() and out.rvol["DEM"] == 2.0 and pd.isna(out.rvol["HOL"])
+    assert share_basis_changed(f, "2026-12-23") == ["HOL"] and share_basis_changed(f, "2027-03-01") == []
+    assert action_factors(tmp_path / "none.json").empty

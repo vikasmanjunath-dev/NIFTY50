@@ -117,3 +117,11 @@ def test_the_state_table_is_rebuilt_after_a_tick_and_a_failure_never_raises(tmp_
     monkeypatch.setattr(sd, "refresh_states", lambda: order.append("states"))
     monkeypatch.setattr(sd.resource, "setrlimit", lambda *a: None)
     assert sd.main(["tick", "10:30"]) == 0 and order == ["tick", "states"]
+
+
+def test_a_split_name_is_left_out_of_the_recorded_projections(tmp_path):
+    led, b = AuditLog(tmp_path / "l.jsonl"), world()
+    name = sorted(b.symbol.unique())[0]
+    split = pd.DataFrame({"symbol": [name], "ex_date": [pd.Timestamp(DAY)], "factor": [0.5]})
+    out = sd.tick("10:30", led, fetch=lambda: None, load=lambda: upto(b, "10:25"), now=pd.Timestamp(f"{DAY} 10:33", tz=IST), actions=split)
+    assert "recorded 29 names" in out and name not in [r[0] for r in led.read()[0]["payload"]["rows"]]

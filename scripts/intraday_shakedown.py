@@ -18,7 +18,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import intraday_ledger as cli
 from fetch_intraday_yahoo import main as fetch_main
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.config import DATA_RAW_DIR
+from nifty_analyser.data.intraday_bars import IST, action_factors, share_basis_changed
 from nifty_analyser.ops import intraday_ledger as il
 from nifty_analyser.ops.audit import AuditLog
 
@@ -64,7 +65,7 @@ def _days(b: pd.DataFrame) -> pd.Series:
     return pd.to_datetime(b.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
 
 
-def tick(snap: str, led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m", "--period", "1d"]), load=cli.bars, now=None, sleep=time.sleep) -> str:
+def tick(snap: str, led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m", "--period", "1d"]), load=cli.bars, now=None, sleep=time.sleep, actions=None) -> str:
     """Only today's bars count: a holiday or a lagging feed leaves nothing for today and records nothing (never yesterday's session)."""
     day = (pd.Timestamp.now(tz=IST) if now is None else pd.Timestamp(now).tz_convert(IST)).strftime("%Y-%m-%d")
     for i in range(RETRIES):
@@ -74,7 +75,11 @@ def tick(snap: str, led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m",
             print(f"fetch failed: {type(exc).__name__}: {str(exc)[:120]}")
         b = load()
         if last_slot_ready(b, day, snap) >= MIN_FRAC:
-            e = il.record(led, day, snap, il.projections(b, day, snap), now=now)
+            proj = il.projections(b, day, snap)
+            table = action_factors(DATA_RAW_DIR / "corporate_actions.json") if actions is None else actions
+            if len(proj):                                  # a split or bonus name would be graded against volume on another share count
+                proj = proj[~proj.symbol.isin(share_basis_changed(table, day))]
+            e = il.record(led, day, snap, proj, now=now)
             return f"{day} {snap}: " + (f"recorded {e['payload']['n']} names, seq {e['seq']}" if e else "already recorded")
         if i < RETRIES - 1:
             sleep(WAIT_S)

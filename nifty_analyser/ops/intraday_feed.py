@@ -100,7 +100,8 @@ class Publisher:
         table = st.snapshot(self.ctx, bars, now)
         if table.empty:
             return {"published": False, "reason": "no names with a completed bar"}
-        table = ib.blank_unverified(table, self.ctx.day, self.actions)
+        since = None if self.ctx.history.empty else str(pd.to_datetime(self.ctx.history.event_time).max().tz_convert(ib.IST).date())
+        table = ib.blank_unverified(table, self.ctx.day, self.actions, since=since)
         write_atomic(table, self.out)
         compute = time.perf_counter() - t0
         newest = table.bar_end.max()
