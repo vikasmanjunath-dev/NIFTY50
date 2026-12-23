@@ -57,7 +57,8 @@
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 5 |
-| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 5 |
+| [test_intraday_shakedown.py](test_intraday_shakedown.py) | 10 |
+| [test_intraday_shakedown_faults.py](test_intraday_shakedown_faults.py) | 2 |
 | [test_intraday_spike_study.py](test_intraday_spike_study.py) | 5 |
 | [test_intraday_spikes.py](test_intraday_spikes.py) | 4 |
 | [test_intraday_state.py](test_intraday_state.py) | 6 |

@@ -13,7 +13,7 @@ const TAP = "min-height:44px;min-width:44px"; // touch targets of at least 44 px
 const link = (sym) => `#/m500/${encodeURIComponent(sym)}`;
 const back = () => h("a", { href: "#/today" }, "‹ Today");
 
-const row = (r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol),
+const row = (r) => h("a", { class: "row", href: link(r.symbol), "aria-label": `${r.symbol}, ${LABEL[r.segment] || ""} ${r.sector || "no sector"}, move ${signed(r.ret)}, ${times(r.rel_volume)} usual volume` }, h("strong", {}, r.symbol),
   h("span", { class: "dim" }, `${LABEL[r.segment] || ""} · ${r.sector || "no sector"}`), h("span", {}, signed(r.ret)),
   h("span", { class: "dim" }, `${times(r.rel_volume)} volume`));
 

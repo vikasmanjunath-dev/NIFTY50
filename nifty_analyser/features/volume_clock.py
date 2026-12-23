@@ -10,15 +10,15 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.data.intraday_bars import day_slot
 
 CUT = "10:30"
 
 
 def day_table(bars5: pd.DataFrame, adv_days: int = 20, share_days: int = 60, cut: str = CUT) -> pd.DataFrame:
     """One row per (symbol, day): cum, full (actual full-day volume), adv, share (both from earlier sessions), base (baseline projection)."""
-    t = pd.to_datetime(bars5.event_time).dt.tz_convert(IST)
-    x = bars5.assign(day=t.dt.strftime("%Y-%m-%d"), slot=t.dt.strftime("%H:%M"))
+    day, slot = day_slot(bars5.event_time)
+    x = bars5.assign(day=day, slot=slot)
     full = x.groupby(["symbol", "day"]).volume.sum().rename("full")
     cum = x[x.slot < cut].groupby(["symbol", "day"]).volume.sum().rename("cum")
     d = pd.concat([full, cum], axis=1).reset_index().sort_values(["symbol", "day"])

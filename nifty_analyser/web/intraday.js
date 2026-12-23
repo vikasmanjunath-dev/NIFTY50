@@ -7,7 +7,9 @@ const api = async (path) => {
   return r.json();
 };
 const TAP = "min-height:44px;min-width:44px"; // touch targets of at least 44 px
-const signed = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%`);
+// v is a fraction. Scale after the null test: null * 100 is 0 and would print a missing price as "0.0%".
+const signed = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(d)}%`);
+const vwap = (v) => (v == null ? "VWAP unknown" : v ? "above VWAP" : "below VWAP");
 const frac = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
 const times = (v) => (v == null ? "–" : `${v.toFixed(1)}×`);
 const LABEL = { all: "All 500", large: "Large", mid: "Mid", small: "Small" };
@@ -30,7 +32,7 @@ function scanner() {
     const d = await api(`/api/i500/scan?${params()}`).catch((e) => ({ rows: [], total: 0, pages: 0, error: e.message }));
     count.textContent = d.error ? d.error : `${d.total === 1 ? "1 name matches" : `${d.total} names match`} (page ${state.page + 1} of ${Math.max(d.pages, 1)}).`;
     out.replaceChildren(...(d.rows.length ? [h("div", { class: "row head", "aria-hidden": "true" }, h("span", {}, "Stock"), h("span", {}, "Group"), h("span", {}, "Move"), h("span", {}, "Pace and VWAP"))] : []), ...d.rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
-      h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${r.above_vwap ? "above" : "below"} VWAP`))));
+      h("span", {}, signed(r.ret)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${vwap(r.above_vwap)}`))));
     pager.replaceChildren(h("button", { type: "button", style: TAP, disabled: state.page === 0, onclick: () => { state.page--; run(); } }, "Previous"),
       h("button", { type: "button", style: TAP, disabled: state.page + 1 >= (d.pages || 1), onclick: () => { state.page++; run(); } }, "Next"),
       h("button", { type: "button", style: TAP, onclick: async () => {
@@ -51,7 +53,8 @@ function scanner() {
 
 function names(title, items) {
   return h("section", {}, h("h2", {}, title), items.length ? h("div", { class: "list names" }, h("div", { class: "row head", "aria-hidden": "true" }, h("span", {}, "Stock"), h("span", {}, "Sector"), h("span", {}, "Move"), h("span", {}, "Own move")),
-    items.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, r.sector || ""), h("span", {}, signed(r.ret * 100)), h("span", { class: "dim" }, signed(r.own * 100))))) : card("None right now."));
+    items.map((r) => h("a", { class: "row", href: link(r.symbol), "aria-label": `${r.symbol}, ${r.sector || "no sector"}, move ${signed(r.ret)}, own move ${signed(r.own)}` },
+      h("strong", {}, r.symbol), h("span", { class: "dim" }, r.sector || ""), h("span", {}, signed(r.ret)), h("span", { class: "dim" }, signed(r.own))))) : card("None right now."));
 }
 
 const breadth = (b) => breadthCard("Breadth", Object.entries(b).map(([k, v]) => ({ label: LABEL[k] || k, up: v.advancers, down: v.decliners, total: v.names,

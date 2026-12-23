@@ -33,6 +33,15 @@ def session_hours(day, special: dict | None = None) -> tuple[str, str]:
     return (special or {}).get(str(pd.Timestamp(day).date()), (OPEN, CLOSE))
 
 
+def day_slot(event_time: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """IST session date ("YYYY-MM-DD") and bar start ("HH:MM") of each timestamp. A store repeats each timestamp once per name, so
+    only the distinct ones are formatted: formatting every row took most of a projection's run time."""
+    codes, uniq = pd.factorize(event_time)
+    t = pd.DatetimeIndex(uniq).tz_convert(IST)
+    take = lambda fmt: pd.Series(t.strftime(fmt).to_numpy()[codes], index=event_time.index)
+    return take("%Y-%m-%d"), take("%H:%M")
+
+
 def slot_of(event_time: pd.Series) -> pd.Series:
     """'HH:MM' of each bar start in IST."""
     t = pd.to_datetime(event_time)

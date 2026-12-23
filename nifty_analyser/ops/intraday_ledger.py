@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.data.intraday_bars import IST, day_slot
 from nifty_analyser.features import range_clock as rc
 from nifty_analyser.features import volume_clock as vc
 from nifty_analyser.ops.audit import AuditLog, digest
@@ -30,19 +30,28 @@ SPEC = {"version": 1, "registered": "2026-12-20", "snapshots": SNAPSHOTS, "quant
 SPEC_HASH = digest(SPEC)
 
 
+CLOSED_BY = "15:00"        # a past session with no bar from here on is treated as incomplete
+
+
 def _kind_rows(ledger: AuditLog, kind: str, day: str | None = None) -> list[dict]:
     return [e for e in ledger.read() if e["kind"] == kind and (day is None or e["payload"]["day"] == day)]
 
 
 def _slot_day(bars: pd.DataFrame) -> pd.DataFrame:
-    t = pd.to_datetime(bars.event_time).dt.tz_convert(IST)
-    return bars.assign(day=t.dt.strftime("%Y-%m-%d"), slot=t.dt.strftime("%H:%M"))
+    day, slot = day_slot(bars.event_time)
+    return bars.assign(day=day, slot=slot)
 
 
 def projections(bars5: pd.DataFrame, day: str, cut: str) -> pd.DataFrame:
     """Per name, the volume and range projections for `day` made at `cut`, from bars completed before it: earlier sessions in full, today's bars starting before `cut`."""
     x = _slot_day(bars5.drop_duplicates(["symbol", "event_time"]))
-    x = x[(x.day < day) | ((x.day == day) & (x.slot < cut))]
+    # A past session cut off before the close (a tick-only fetch never completed) would pass a part-day volume and range off as the full day.
+    past = x[x.day < day]
+    past = past[past.groupby(["symbol", "day"]).slot.transform("max") >= CLOSED_BY]
+    # A name whose feed has not reached the last bar before the cut would be projected from too little volume: leave it out.
+    now_ = x[(x.day == day) & (x.slot < cut)]
+    before = (pd.Timestamp(f"{day} {cut}") - pd.Timedelta(minutes=5)).strftime("%H:%M")
+    x = pd.concat([past, now_[now_.symbol.isin(now_[now_.slot == before].symbol)]])
     vt = vc.day_table(x, cut=cut)
     vh, vtoday = vt[vt.day < day], vt[vt.day == day].set_index("symbol")
     rt = rc.day_table(x.drop(columns=["day", "slot"]), cut)

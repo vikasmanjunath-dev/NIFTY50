@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import lightgbm as lgb
 
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.data.intraday_bars import day_slot
 
 QS = (0.1, 0.5, 0.9)
 CUTS = ("10:30", "11:30", "13:00")
@@ -20,8 +20,8 @@ FEATURES = ["l_sofar", "l_atr", "l_ewma", "l_ratio"]
 
 
 def day_table(bars5: pd.DataFrame, cut: str, atr_days: int = 20, half_life: float = 5.0) -> pd.DataFrame:
-    t = pd.to_datetime(bars5.event_time).dt.tz_convert(IST)
-    x = bars5.assign(day=t.dt.strftime("%Y-%m-%d"), slot=t.dt.strftime("%H:%M"))
+    day, slot = day_slot(bars5.event_time)
+    x = bars5.assign(day=day, slot=slot)
     full = x.groupby(["symbol", "day"]).agg(hi=("high", "max"), lo=("low", "min"), cl=("close", "last"))
     full["rng"] = (full.hi - full.lo) / full.cl
     before, after = x[x.slot < cut], x[x.slot >= cut]
