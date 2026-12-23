@@ -12,7 +12,7 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import paper
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.preopen import keep_awake
-from nifty_analyser.ops.refresh import single_instance
+from nifty_analyser.ops.refresh import refresh_macro, single_instance
 from nifty_analyser.ops.runlog import append_run
 failed: list[str] = []
 
@@ -53,12 +53,7 @@ def main():
             break
         print("prices for the newest day are incomplete; trying again in 5 minutes")
         time.sleep(300)
-    for name in MACRO_SERIES:                                  # keeps India VIX etc. in step with the bars
-        try:
-            ingest_macro(name)
-        except RuntimeError as exc:
-            failed.append(f"macro {name}")
-            print(f"macro refresh failed, keeping cache: {exc}")
+    failed.extend(f"macro {name}" for name in refresh_macro(MACRO_SERIES, ingest_macro))     # keeps India VIX etc. in step with the bars
     for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery"), ("backfill_fii_dii.py", [], "FII/DII"),
                                 ("refresh_fundamentals.py", [], "quarterly results")):
         try:                                                    # inputs of the direction study, not of the forecast

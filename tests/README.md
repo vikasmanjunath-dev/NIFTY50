@@ -80,7 +80,7 @@
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 11 |
-| [test_ops.py](test_ops.py) | 25 |
+| [test_ops.py](test_ops.py) | 26 |
 | [test_overnight.py](test_overnight.py) | 2 |
 | [test_paper.py](test_paper.py) | 6 |
 | [test_pattern_research.py](test_pattern_research.py) | 5 |
@@ -88,7 +88,7 @@
 | [test_planning.py](test_planning.py) | 2 |
 | [test_preopen.py](test_preopen.py) | 4 |
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
-| [test_publish_guard.py](test_publish_guard.py) | 4 |
+| [test_publish_guard.py](test_publish_guard.py) | 5 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |

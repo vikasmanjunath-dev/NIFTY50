@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from nifty_analyser.ops.api import create_app
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.refresh import refresh_macro
 from nifty_analyser.ops.kill_switch import AMBER, GREEN, RED, Health, KillSwitch, compute_live_health, evaluate_health
 from nifty_analyser.ops.registry import RegistryError, load_model, save_model
 from nifty_analyser.ops.service import AnalyseRequest, FutureAsOfError, ServingContext, TTLCached, analyse, replay
@@ -372,3 +373,15 @@ def test_latest_model_pointer_survives_an_interrupted_save(tmp_path, monkeypatch
         save_model({"w": 2}, {"trained_through": "2026-01-02"}, tmp_path)
     monkeypatch.undo()
     assert load_model(tmp_path)[1]["version"] == first
+
+
+def test_macro_download_is_retried_and_only_a_lasting_failure_is_reported():
+    calls, waits = [], []
+
+    def ingest(name):
+        calls.append(name)
+        if name == "dead" or calls.count(name) == 1:
+            raise RuntimeError(f"failed to ingest macro series {name}")
+
+    assert refresh_macro(["vix", "dead"], ingest, sleep=waits.append) == ["dead"]
+    assert calls == ["vix", "vix", "dead", "dead", "dead"] and waits == [60, 60, 60]

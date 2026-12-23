@@ -3,8 +3,11 @@ import fcntl
 import subprocess
 import sys
 import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
+
+from nifty_analyser.ops.preopen import retry
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "daily_refresh.py"
 
@@ -45,3 +48,16 @@ class Refresher:
         except Exception as exc:  # noqa: BLE001
             ok, message = False, str(exc)[:300]
         self.state = {"running": False, "ok": ok, "message": message}
+
+
+def refresh_macro(names, ingest, sleep=time.sleep) -> list[str]:
+    """Download each macro series, trying three times a minute apart (India VIX failed in 11 of 30 runs, T-214). Returns the names that still failed;
+    their cached values stay in use."""
+    failed = []
+    for name in names:
+        try:
+            retry(lambda n=name: ingest(n), tries=3, wait=60, sleep=sleep)
+        except RuntimeError as exc:
+            failed.append(name)
+            print(f"macro refresh failed, keeping cache: {exc}")
+    return failed
