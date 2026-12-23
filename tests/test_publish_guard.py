@@ -11,7 +11,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "daily_publish.sh"
 pytestmark = pytest.mark.skipif(not shutil.which("zsh"), reason="zsh not installed")
 
 
-def run(tmp_path, dirty=False, tests_fail=False):
+def run(tmp_path, dirty=False, tests_fail=False, meanwhile=""):
     repo, bin_dir, calls = tmp_path / "repo", tmp_path / "bin", tmp_path / "calls"
     (repo / "scripts").mkdir(parents=True)
     bin_dir.mkdir()
@@ -19,7 +19,8 @@ def run(tmp_path, dirty=False, tests_fail=False):
     shutil.copy2(SCRIPT.with_name("live_check.sh"), repo / "scripts" / "live_check.sh")
     (repo / ".gitignore").write_text("dist/\n")
     stubs = {"python3": f'echo "python3 $*" >> {calls}\n' + ('[[ "$*" == *pytest* ]] && exit 1\n' if tests_fail else "")
-             + '[[ "$*" == *export_static* ]] && mkdir -p dist/nifty-tremor/data && echo \'{"data_date":"d"}\' > dist/nifty-tremor/data/overview.json\nexit 0',
+             + '[[ "$*" == *export_static* ]] && mkdir -p dist/nifty-tremor/data && echo \'{"data_date":"d"}\' > dist/nifty-tremor/data/overview.json\n'
+             + (f'[[ "$*" == *export_static* ]] && {{ {meanwhile}; }}\n' if meanwhile else "") + "exit 0",
              "vercel": f'echo "vercel $*" >> {calls}', "curl": 'echo \'{"data_date":"d"}\''}
     for name, body in stubs.items():
         (bin_dir / name).write_text(f"#!/bin/zsh\n{body}\n")
@@ -54,3 +55,10 @@ def test_clean_and_green_publishes_in_order(tmp_path):
 def test_the_replay_runs_when_its_figures_are_missing_and_comes_before_the_export(tmp_path):
     done, calls = run(tmp_path)
     assert done.returncode == 0 and calls.index("daily_refresh") < calls.index("replay_recent") < calls.index("export_static")
+
+
+@pytest.mark.parametrize("change", ["echo x >> scripts/live_check.sh",
+                                    "git -c user.name=t -c user.email=t@t commit -qm later --allow-empty"])
+def test_a_change_made_while_the_run_is_in_progress_stops_the_deploy(tmp_path, change):
+    done, calls = run(tmp_path, meanwhile=change)
+    assert done.returncode != 0 and "changed while the run" in done.stdout and "export_static" in calls and "vercel" not in calls
