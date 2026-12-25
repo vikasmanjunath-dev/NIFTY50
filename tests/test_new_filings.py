@@ -1,0 +1,19 @@
+"""New-since-last-visit filings (T-287)."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+SOURCE = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "filings.js").read_text()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_only_filings_not_shown_before_are_new():
+    code = SOURCE[SOURCE.index("const filingKey"):SOURCE.index("async function sinceLastVisit")].replace("export ", "")
+    item = lambda date, text: {"symbol": "A", "date": date, "text": text}
+    old, new = [item("2027-01-01", "a")], [item("2027-01-02", "c"), item("2027-01-01", "b"), item("2027-01-01", "a")]
+    code += f"const one = newSince({json.dumps(old)}, null); const two = newSince({json.dumps(new)}, one.seen);"
+    code += "console.log(JSON.stringify([one.fresh.length, two.fresh.map((x) => x.text), newSince(" + json.dumps(new) + ", two.seen).fresh.length]));"
+    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [0, ["c", "b"], 0]
