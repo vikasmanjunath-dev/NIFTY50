@@ -116,6 +116,7 @@
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
+| [test_replay_inputs.py](test_replay_inputs.py) | 3 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |

@@ -156,6 +156,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
 | [replay_day.py](replay_day.py) | Store and verify bar-by-bar states for one stored session (T-193). `python3 scripts/replay_day.py [YYYY-MM-DD]` (default: the last session). |
+| [replay_forecast.py](replay_forecast.py) | Recompute one recorded forecast date from its saved inputs and compare with the ledger (T-259). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [rule_power.py](rule_power.py) | How often each verdict rule passes by chance (T-346). |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
