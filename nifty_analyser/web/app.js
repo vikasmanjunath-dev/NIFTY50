@@ -2,6 +2,7 @@
 import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
+import { quantSection } from "./quant.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -220,6 +221,7 @@ function forecastCard(d, n, v) {
 async function stock(id) {
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
+  const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
@@ -230,6 +232,7 @@ async function stock(id) {
         d.next_range.score.n ? `inside the band over ${d.next_range.score.sessions} saved day(s); target 80%` : "no saved band has matured yet")),
       h("p", { class: "dim" }, `Fixed at the close of ${d.next_range.data_date}. It does not say which way the price will move, and an opening gap can jump past it. Not a stop-loss level.`)],
     size,
+    quantSection(quant, measures?.measures || []),
     d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
@@ -261,7 +264,7 @@ async function stock(id) {
 }
 
 const SHORT_NAMES = [[/^Next trading day/, "Next day"], [/^Position size/, "Position size"], [/^When in the day/, "Time of day"],
-  [/^(\d+)-day volatility/, "$1-day history"], [/^Saved forecasts/, "Live record"], [/^How unusual/, "How unusual"], [/^Around past results/, "Results"],
+  [/^Numbers on this stock/, "Numbers"], [/^(\d+)-day volatility/, "$1-day history"], [/^Saved forecasts/, "Live record"], [/^How unusual/, "How unusual"], [/^Around past results/, "Results"],
   [/^Latest quarterly results/, "Earnings"], [/^Delivery/, "Delivery"], [/^Announced board meetings/, "Meetings"], [/^Other /, "Sector"], [/^Latest filings/, "Filings"]];
 const shortName = (title) => { const hit = SHORT_NAMES.find(([pattern]) => pattern.test(title)); return hit ? title.match(hit[0])[0].replace(hit[0], hit[1]) : title; };
 

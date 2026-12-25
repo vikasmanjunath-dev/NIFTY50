@@ -10,16 +10,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from serve import build_context
 
 from nifty_analyser.ops.api import create_app
+from nifty_analyser.ops.quant_api import attach_quant
 from nifty_analyser.ops.web import attach_web
 
 
 def main():
     ctx, psi, metrics = build_context()
-    client = TestClient(attach_web(create_app(ctx, psi, metrics), ctx), base_url="http://127.0.0.1")
+    client = TestClient(attach_web(attach_quant(create_app(ctx, psi, metrics)), ctx), base_url="http://127.0.0.1")
     overview = client.get("/api/overview").json()
     ids = [r["id"] for r in overview["rows"]]
     paths = ["/", "/sw.js", "/static/app.js", "/static/app.css", "/api/model", "/api/system", "/api/backup", "/api/filings", "/api/filings/categories", "/v3/health"]
-    paths += [f"/api/stock/{i}" for i in ids]
+    paths += [f"/api/stock/{i}" for i in ids] + ["/static/quant.js", "/api/quant/measures"] + [f"/api/quant/stock/{i}" for i in ids]
     if ids:
         paths.append("/api/portfolio?holdings=" + ",".join(f"{i}:1000" for i in ids[:5]))
     bad = [(p, r.status_code) for p in paths if (r := client.get(p)).status_code != 200]
