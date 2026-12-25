@@ -204,3 +204,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 dependency update pass (T-342, run early): web stack and lxml moved for security fixes; model libraries unchanged. System Python not yet reinstalled.
 - 2026-12-25 23:26 T-305, T-289, T-297, T-330: modules built and tested; screens and daily-job wiring not done
 - 2026-12-25 23:53 T-219, T-333, T-334, T-335, T-336: tracker history moved, web.py routes and app.js split, study and one-off scripts grouped; launchd paths unchanged
+- 2026-12-26 00:17 T-224, T-287, T-289, T-291, T-294, T-300: screens and wiring built; T-224: 45 of 46 P/E within 5% of DalalOS, which reads the same filings (KOTAKBANK differs: 23.6 vs 26.3); T-291: restated marks may rarely appear
