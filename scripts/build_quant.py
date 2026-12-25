@@ -16,6 +16,7 @@ from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.eval.mix_risk import correlation, past_multiplier
+from nifty_analyser.features.quant.mix_view import episode_moves
 from nifty_analyser.data.index_membership import build_membership_change_log
 from nifty_analyser.features.event_moves import event_moves
 from nifty_analyser.features.quant.company import Actions, company_facts
@@ -119,7 +120,7 @@ def main() -> None:
             stocks.get(iid, {})[key] = value
     for iid, value in current_only(shrunk_betas(beta.estimates, r, beta.load_market(r.index)), stocks, str(as_of.date())).items():
         stocks.get(iid, {})["beta"] = {"value": value, "method": "shrunk"}
-    out = {"as_of": str(as_of.date()), "stocks": stocks, "mix": mix_inputs(r, level_multiplier(cov, r))}
+    out = {"as_of": str(as_of.date()), "stocks": stocks, "episodes": episode_moves(r, list(stocks)), "mix": mix_inputs(r, level_multiplier(cov, r))}
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     os.replace(tmp, OUT)

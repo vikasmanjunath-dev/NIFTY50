@@ -162,3 +162,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 16:22 T-235: all-stocks table with CSV on the compare page
 - 2026-12-25 16:27 T-276: position size shows how often a gap alone passed the chosen distance
 - 2026-12-25 16:31 T-281: local count of app opens per day
+- 2026-12-25 16:34 T-234: mix panel complete: replays of 2008, 2020 and 4 June 2024

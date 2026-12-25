@@ -1,7 +1,8 @@
 """Three holdings against a hand calculation, and names without data are listed rather than guessed (T-234)."""
 import numpy as np
+import pandas as pd
 
-from nifty_analyser.features.quant.mix_view import mix_risk
+from nifty_analyser.features.quant.mix_view import episode_moves, mix_risk, replays
 
 VALUES = {"as_of": "2030-01-01", "stocks": {n: {"sector": s, "beta": {"value": b}} for n, s, b in (("A", "IT", 1.0), ("B", "IT", 0.5), ("C", "Auto", 1.5))},
           "mix": {"names": ["A", "B", "C"], "correlation": [[1, 0.5, 0], [0.5, 1, 0], [0, 0, 1]], "level_multiplier": 1.0, "horizon_days": 252}}
@@ -21,3 +22,12 @@ def test_a_name_without_data_is_left_out_and_said():
     out = mix_risk({"A": 100.0, "Z": 100.0}, VALUES, VOLS)
     assert out["left_out"] == ["Z"] and out["used"] == ["A"] and out["effective_bets"] == 1.0
     assert mix_risk({"Z": 1.0}, VALUES, VOLS) == {"as_of": "2030-01-01", "left_out": ["Z"], "used": []}
+
+
+def test_past_falls_move_todays_money_and_name_who_was_not_there():
+    days = pd.bdate_range("2020-02-20", "2020-03-23")
+    r = pd.DataFrame({"A": np.log(0.5) / len(days), "B": np.nan}, index=days)
+    moves = episode_moves(r, ["A", "B"])
+    assert moves["the 2020 fall (February to March)"] == {"A": -0.5} and moves["4 June 2024, election count"] == {}
+    [one] = replays({"A": 100.0, "B": 300.0}, moves)
+    assert one["rupees"] == -50.0 and one["move"] == -0.5 and one["covers"] == 0.25 and one["without"] == ["B"]

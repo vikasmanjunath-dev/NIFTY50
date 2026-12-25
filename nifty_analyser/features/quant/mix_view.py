@@ -4,6 +4,34 @@ from __future__ import annotations
 import numpy as np
 
 SHOCKS = (-0.03, -0.05)
+# Past falls to replay: label -> (last close before, last close of the fall), so the move is buy-and-hold between them.
+EPISODES = {"the 2008 fall (January to October)": ("2008-01-08", "2008-10-27"), "the 2020 fall (February to March)": ("2020-02-19", "2020-03-23"),
+            "4 June 2024, election count": ("2024-06-03", "2024-06-04")}
+
+
+def episode_moves(returns, names, at_least: float = 0.9) -> dict[str, dict[str, float]]:
+    """`returns`: daily log returns by date and stock. A stock needs `at_least` of the window's sessions, or it has no figure."""
+    out = {}
+    for label, (start, end) in EPISODES.items():
+        window = returns.loc[(returns.index > start) & (returns.index <= end)]
+        have = window.notna().sum()
+        out[label] = {n: round(float(np.expm1(window[n].sum())), 4) for n in names
+                      if n in window and len(window) and have[n] >= at_least * len(window)}
+    return out
+
+
+def replays(holdings: dict[str, float], episodes: dict) -> list[dict]:
+    """What today's money in each holding would have done. Only holdings that traded then are counted, and the rest are named."""
+    out = []
+    for label, moves in episodes.items():
+        had = {i: v for i, v in holdings.items() if i in moves and v > 0}
+        money = sum(had.values())
+        if not money:
+            continue
+        change = sum(v * moves[i] for i, v in had.items())
+        out.append({"label": label, "move": change / money, "rupees": change, "covers": money / sum(holdings.values()),
+                    "without": sorted(set(holdings) - set(had))})
+    return out
 
 
 def mix_risk(holdings: dict[str, float], values: dict, forecasts: dict) -> dict:
@@ -36,7 +64,8 @@ def mix_risk(holdings: dict[str, float], values: dict, forecasts: dict) -> dict:
             "risk_share": {i: float(x) for i, x in zip(used, share)}, "effective_bets": float(1 / (share ** 2).sum()),
             "sector_weights": dict(sorted(sectors.items(), key=lambda kv: -kv[1])),
             "closest_pairs": [{"a": a, "b": b, "correlation": round(c, 2)} for c, a, b in pairs[:3]],
-            "shocks": [], "beta_covers": covered}
+            "shocks": [], "beta_covers": covered,
+            "replays": replays({i: holdings[i] for i in used}, values.get("episodes", {}))}
     if covered > 0.99:
         beta = float(sum(weight * b for weight, b in zip(w, betas)))
         out["shocks"] = [{"index_move": x, "mix_move": beta * x, "rupees": beta * x * float(money.sum())} for x in SHOCKS]

@@ -61,6 +61,9 @@ export function mixSection(m, name) {
       "How many equal, independent holdings would spread risk as these do.", "A higher number is not a safer mix in a market-wide fall."),
     m.shocks.map((s) => value("shock", `If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,
       "What this mix would tend to lose alongside such a fall.", "A real fall can differ widely, holding by holding."))),
+  m.replays?.length ? [h("h3", {}, "The same mix in past falls"), h("div", { class: "grid" }, m.replays.map((r) => value("replay", r.label, "FACT",
+    `${r.rupees < 0 ? "−" : "+"}${inr(r.rupees)}`, `${signedPct(r.move)} on the ${pct(r.covers, 0)} of money that traded then`,
+    "Today's amounts moved by each stock's price change over that period.", r.without.length ? `Not trading then: ${r.without.map(name).join(", ")}.` : "A later fall can be worse.")))] : "",
   h("h3", {}, "By sector"), h("div", { class: "list" }, Object.entries(m.sector_weights).map(([s, w]) => h("div", { class: "filing" }, h("strong", {}, s), ` · ${pct(w, 0)} of money`))),
   m.left_out.length ? h("p", { class: "dim" }, `Not included, for lack of data: ${m.left_out.map(name).join(", ")}.`) : "",
   h("p", { class: "dim" }, "Descriptions and measured estimates, not advice.")];

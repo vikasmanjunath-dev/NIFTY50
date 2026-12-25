@@ -118,7 +118,7 @@
 | [test_quant_company.py](test_quant_company.py) | 3 |
 | [test_quant_facts.py](test_quant_facts.py) | 4 |
 | [test_quant_ledger.py](test_quant_ledger.py) | 4 |
-| [test_quant_mix.py](test_quant_mix.py) | 2 |
+| [test_quant_mix.py](test_quant_mix.py) | 3 |
 | [test_quant_registry.py](test_quant_registry.py) | 2 |
 | [test_quant_rule.py](test_quant_rule.py) | 1 |
 | [test_quant_screen.py](test_quant_screen.py) | 2 |
