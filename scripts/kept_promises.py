@@ -1,4 +1,4 @@
-"""Scoreboard of the app's claims on forward records (T-256). Writes reports/kept_promises.json.
+"""Scoreboard of the app's claims on forward records (T-256). Writes data/processed/kept_promises.json (a daily file must not dirty the repository).
 Run: python3 scripts/kept_promises.py"""
 import json
 import sys
@@ -21,7 +21,7 @@ def main() -> None:
     loss = quant_ledger.graded(AuditLog(DATA_PROCESSED_DIR / "quant_ledger.jsonl"), bars)
     claims += [judge(f"{h}-day 95% loss figure", loss[loss.horizon == h].groupby("date").breach.mean(), 0.05, h) for h in (1, 5)]
     report = {"as_of": str(date.today()), "claims": claims, "kept_rate": rate(claims)}
-    (ROOT / "reports" / "kept_promises.json").write_text(json.dumps(report, indent=1) + "\n")
+    (DATA_PROCESSED_DIR / "kept_promises.json").write_text(json.dumps(report, indent=1) + "\n")
     for c in claims:
         print(f"{c['state']:8s} {c['claim']:28s} dates {c['n_dates']}/{c['dates_needed']}" + ("" if c["observed"] is None else f"  observed {c['observed']} [{c['low']}, {c['high']}]"))
     print("kept rate:", report["kept_rate"] if report["kept_rate"] is not None else "nothing can be judged yet")

@@ -59,3 +59,14 @@ export function mixSection(m, name) {
   m.left_out.length ? h("p", { class: "dim" }, `Not included, for lack of data: ${m.left_out.map(name).join(", ")}.`) : "",
   h("p", { class: "dim" }, "Descriptions and measured estimates, not advice.")];
 }
+
+// Scoreboard of claims on forecasts saved in time (T-257). "Not yet" is shown as such, never as a pass.
+const STATE = { kept: ["Held", "OK"], broken: ["Did not hold", "STALE"], not_yet: ["Too early to say", ""] };
+export function promiseSection(p) {
+  if (!p?.claims?.length) return "";
+  return [h("h2", {}, "What it claimed, and whether it held"), h("div", { class: "list" }, p.claims.map((c) => h("div", { class: "filing" },
+    h("strong", {}, c.claim), " ", h("span", { class: `badge ${STATE[c.state][1]}` }, STATE[c.state][0]),
+    h("p", { class: "dim" }, c.state === "not_yet" ? `${c.n_dates} of ${c.dates_needed} saved dates needed`
+      : `observed ${c.observed} against ${c.promised} promised, 90% interval ${c.low} to ${c.high}, ${c.n_dates} dates`)))),
+  h("p", { class: "dim" }, `Forecasts saved before the outcome only. As of ${p.as_of}.`)];
+}

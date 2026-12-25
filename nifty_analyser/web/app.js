@@ -2,7 +2,7 @@
 import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
-import { quantSection, quantMix, mixSection } from "./quant.js";
+import { quantSection, quantMix, mixSection, promiseSection } from "./quant.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -597,6 +597,7 @@ async function model() {
     h("div", { class: "grid" }, stat("5-day accuracy score (AUC)", last.h5.toFixed(3), "0.5 is a coin flip, 1.0 is perfect"),
       stat("20-day accuracy score (AUC)", last.h20.toFixed(3), "Past data, examined many times"), stat("Up or down", d.direction_auc.toFixed(2), "No better than chance")),
     recentTest(d.recent),
+    promiseSection(d.promises),
     h("h2", {}, "Progress"), card(legend("5-day", "20-day"),
       chart([{ name: "5-day", values: d.rounds.map((r) => r.h5) }, { name: "20-day", values: d.rounds.map((r) => r.h20) }], d.rounds.map((r) => r.label), (v) => v.toFixed(3))),
     Object.entries(d.reliability).map(([n, rows]) => [h("h2", {}, `${n}-day: when it said this, how often it happened`),

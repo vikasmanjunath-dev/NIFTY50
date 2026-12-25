@@ -149,3 +149,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 status: done T-221, T-222, T-223, T-228..T-233, T-255, T-256; part T-224, T-234. Quant Lens is in the app behind serve.py --quant.
   blocked: T-350 (B-104, owner). bugs open: B-104. next: remaining P0 and P1 build tasks. Branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 15:51 T-259: input snapshots per forecast date; 2026-12-24 replayed exactly at 5 and 20 days
+- 2026-12-25 15:53 T-257: scoreboard on the Model page, refreshed daily; output moved out of reports/ so the tree stays clean

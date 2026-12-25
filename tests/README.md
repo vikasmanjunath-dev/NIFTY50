@@ -94,6 +94,7 @@
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 11 |
+| [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
 | [test_notify.py](test_notify.py) | 2 |
 | [test_ops.py](test_ops.py) | 26 |
 | [test_overnight.py](test_overnight.py) | 2 |
