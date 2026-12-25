@@ -18,7 +18,7 @@ from nifty_analyser.ops import pyversion
 from nifty_analyser.ops.notify import message, notify
 from nifty_analyser.ops.preopen import keep_awake
 from nifty_analyser.ops.refresh import disk_problem, refresh_macro, single_instance
-from nifty_analyser.ops.runlog import append_run, step_p95
+from nifty_analyser.ops.runlog import append_run, budget_report, budget_text
 from nifty_analyser.ops.vol_forecast import LEDGER_KIND
 IST = ZoneInfo("Asia/Kolkata")
 DEADLINE_S = 150 * 60     # wall clock, sleep included: optional steps are skipped after this (T-247)
@@ -48,7 +48,8 @@ def run(script, *args, timeout=None, optional=False):
         print(f"{script} skipped: the run is past its deadline")
         return
     try:
-        with timed(script.removesuffix(".py") + (f" {args[1]}" if args[:1] == ("--interval",) else "")):
+        kind = f" {args[1]}" if args[:1] == ("--interval",) else " --500" if args[:1] == ("--500",) else ""   # one script, several steps
+        with timed(script.removesuffix(".py") + kind):
             subprocess.run([sys.executable, str(root / "scripts" / script), *args], cwd=root, check=True, timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         failed.append(script)
@@ -234,8 +235,7 @@ def cli() -> None:
             append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
             if text := message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date())):
                 notify(text)
-            slow = list(step_p95(log).items())[:5]
-            print("slowest steps, p95 seconds over the last 10 timed runs:", ", ".join(f"{k} {v:.0f}" for k, v in slow))
+            print(budget_text(budget_report(log)))
 
 
 if __name__ == "__main__":

@@ -77,7 +77,7 @@ System page → *Download a backup of these records* (a zip with each chain's st
 ## Tests and docs
 `python3 -m pytest -q`; `python3 scripts/smoke_web.py` checks every app route against your real data. After adding or renaming code run `python3 scripts/build_docs.py`.
 
-If the price vendor omits a whole session, fetch it from NSE once: `python3 scripts/backfill_missing_session.py <missing day> <next day>`; ingestion keeps it in place.
+If the price vendor omits a whole session, or serves it as a flat zero-volume placeholder, fetch it from NSE once: `python3 scripts/backfill_missing_session.py <missing day> <next day>`, then `python3 scripts/backfill_bars.py`; ingestion keeps it in place.
 
 Restore the forward ledgers: copy the `*.jsonl` files from the newest `nifty-ledgers-*` folder in the backup location into
 `data/processed/`, then check the System page says the record is intact. Never overwrite a live ledger that has more entries.
