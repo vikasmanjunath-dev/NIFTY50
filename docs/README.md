@@ -19,6 +19,7 @@
 | [PATTERNS.md](PATTERNS.md) | Candlestick definitions (T-183, IF-09). Fixed before any pattern study (`docs/INTRADAY_RULE.md`); code: `nifty_analyser/features/intraday_patterns.py` |
 | [PLAN.md](PLAN.md) | Project plan |
 | [QUANT_RULE.md](QUANT_RULE.md) | Quant Lens study rule (T-220) |
+| [QUESTION_SHEET.md](QUESTION_SHEET.md) | The six questions: answer sheet (T-238, T-299) |
 | [SECURITY.md](SECURITY.md) | Security and privacy |
 | [STATE.md](STATE.md) | STATE |
 | [TODAY_AUDIT.md](TODAY_AUDIT.md) | Today page audit: task list (nothing started) |
