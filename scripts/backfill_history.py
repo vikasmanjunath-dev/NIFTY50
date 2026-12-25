@@ -28,17 +28,18 @@ def fetch(ticker):
     return None
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-bars, missing = [], []
-for iid in ingestible_instrument_ids():
-    raw = fetch(get_instrument(iid).yahoo_ticker)
-    if raw is None:
-        missing.append(iid)
-        continue
-    bars.append(validate_and_tag(raw[["open", "high", "low", "close", "volume"]], iid))
-all_bars = pd.concat(bars, ignore_index=True)
-all_bars.to_parquet(OUT / "bars.parquet", index=False)
-vix = validate_and_tag_macro(fetch(MACRO_SERIES["india_vix"]), "india_vix")
-vix.to_parquet(OUT / "india_vix.parquet", index=False)
-print(f"instruments {len(bars)} rows {len(all_bars)} fail {int((all_bars.quality_flag == 'FAIL').sum())} {all_bars.event_time.min().date()}..{all_bars.event_time.max().date()}")
-print(f"vix rows {len(vix)} from {vix.event_time.min().date()}; no pre-2021 data: {missing}")
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    bars, missing = [], []
+    for iid in ingestible_instrument_ids():
+        raw = fetch(get_instrument(iid).yahoo_ticker)
+        if raw is None:
+            missing.append(iid)
+            continue
+        bars.append(validate_and_tag(raw[["open", "high", "low", "close", "volume"]], iid))
+    all_bars = pd.concat(bars, ignore_index=True)
+    all_bars.to_parquet(OUT / "bars.parquet", index=False)
+    vix = validate_and_tag_macro(fetch(MACRO_SERIES["india_vix"]), "india_vix")
+    vix.to_parquet(OUT / "india_vix.parquet", index=False)
+    print(f"instruments {len(bars)} rows {len(all_bars)} fail {int((all_bars.quality_flag == 'FAIL').sum())} {all_bars.event_time.min().date()}..{all_bars.event_time.max().date()}")
+    print(f"vix rows {len(vix)} from {vix.event_time.min().date()}; no pre-2021 data: {missing}")

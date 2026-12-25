@@ -71,4 +71,5 @@ def main():
         print(c["bucket"], c["outcome"], c.get("n_aligned"), "diff", round(c.get("diff", float("nan")), 3), c.get("diff_ci95"), "p", c.get("p"), c["class"][:12])
 
 
-main()
+if __name__ == "__main__":
+    main()

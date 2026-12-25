@@ -72,4 +72,5 @@ def main():
     Path("reports/vol_intraday.json").write_text(json.dumps(out, indent=1))
 
 
-main()
+if __name__ == "__main__":
+    main()

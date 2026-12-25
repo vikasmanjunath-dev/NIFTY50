@@ -47,4 +47,5 @@ def main():
     (root / "reports" / "intraday_spikes.json").write_text(json.dumps(out, indent=1, default=float))
 
 
-main()
+if __name__ == "__main__":
+    main()

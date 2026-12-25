@@ -45,4 +45,5 @@ def main():
     (root / "reports/intraday_day_type.json").write_text(json.dumps(out, indent=1))
 
 
-main()
+if __name__ == "__main__":
+    main()
