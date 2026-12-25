@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from pathlib import Path
 
 KEEP_DAYS = 400
+_LOCK = threading.Lock()     # two tabs opening together run in two server threads
 
 
 def read(path: Path) -> dict[str, int]:
@@ -18,8 +20,9 @@ def read(path: Path) -> dict[str, int]:
 
 
 def count(path: Path, day: str) -> None:
-    data = read(path)
-    data[day] = data.get(day, 0) + 1
-    tmp = Path(path).with_suffix(".tmp")
-    tmp.write_text(json.dumps({k: data[k] for k in sorted(data)[-KEEP_DAYS:]}))
-    os.replace(tmp, path)
+    with _LOCK:
+        data = read(path)
+        data[day] = data.get(day, 0) + 1
+        tmp = Path(path).with_suffix(".tmp")
+        tmp.write_text(json.dumps({k: data[k] for k in sorted(data)[-KEEP_DAYS:]}))
+        os.replace(tmp, path)

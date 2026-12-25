@@ -1,11 +1,12 @@
 """Findings from reading the code added after 1fbb103 (T-339)."""
 import importlib.util
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 
-from nifty_analyser.ops import decision_journal as journal, snapshot_inputs
+from nifty_analyser.ops import decision_journal as journal, snapshot_inputs, usage
 from nifty_analyser.ops.audit import AuditLog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,3 +37,9 @@ def test_a_snapshot_with_an_empty_table_can_be_replayed(tmp_path):
     snapshot_inputs.save(tmp_path, "2026-01-02", {"announcements": empty}, {})
     back = snapshot_inputs.load(tmp_path, "2026-01-02")[0]["announcements"]
     assert len(back) == 0 and list(back.columns) == ["event_time", "close"]
+
+
+def test_openings_counted_together_are_all_kept(tmp_path):
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda _: usage.count(tmp_path / "usage.json", "2026-01-02"), range(200)))
+    assert usage.read(tmp_path / "usage.json") == {"2026-01-02": 200}
