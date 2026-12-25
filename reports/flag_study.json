@@ -1,0 +1,44 @@
+{
+ "rule": "docs/FLAG_RULE.md",
+ "status": "no human labels yet",
+ "sampled": 200,
+ "labelled": 0,
+ "flags": {
+  "auditor": {
+   "matched": 132,
+   "sampled": 62,
+   "labelled": 0,
+   "yes": 0,
+   "precision": null,
+   "ci95": null,
+   "shown": false
+  },
+  "resignation": {
+   "matched": 325,
+   "sampled": 62,
+   "labelled": 0,
+   "yes": 0,
+   "precision": null,
+   "ci95": null,
+   "shown": false
+  },
+  "pledge": {
+   "matched": 13,
+   "sampled": 13,
+   "labelled": 0,
+   "yes": 0,
+   "precision": null,
+   "ci95": null,
+   "shown": false
+  },
+  "rating": {
+   "matched": 833,
+   "sampled": 63,
+   "labelled": 0,
+   "yes": 0,
+   "precision": null,
+   "ci95": null,
+   "shown": false
+  }
+ }
+}
