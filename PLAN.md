@@ -212,6 +212,18 @@ Parked to fit capacity (⏸ in the tracker, 10 h): insider-disclosure spike and 
 ### Cut order when capacity or a gate forces it
 M34 → intraday beyond T-314 and T-317 → M33 screens → M32 journal and trade book → M31 flags. Never cut: M27, ledgers, recompute audit, wording tests.
 
+### Quarterly re-baseline template (T-268; first use after the S-1 / K-1 verdict, T-266, due 2027-03-31; not yet done)
+Fill from measured output only. Do not fill it before T-266 has a verdict.
+
+| Step | Record |
+|---|---|
+| verdicts | S-1, K-1 and KR1.3 with intervals, quoted from `python3 scripts/forward_report.py` |
+| milestones M26 to M39 | one row each: planned end, state, new end, reason (tasks and hours done against planned) |
+| capacity | agent and owner hours used against A-15 and the buffer |
+| risks | R-35, R-36, R-38 and any risk triggered in the quarter |
+| BRAINSTORM verdicts | each BI row changed: old verdict, new verdict, evidence; cut rows that the cut order removes |
+| changelog | in `TRACKER.md`, one line per moved milestone, written as `- YYYY-MM-DD quarterly re-baseline: Mnn <old date> to <new date>, <reason>` |
+
 ## Dates
 2027: see the year plan above (R1 02-26 · R2 04-23 · R3 06-25 · R4 09-24 · R5 09-30 · R6 12-31). Gates: K-2 01-31 · K-7 02-15 · S-1/K-1 03-31 · K-12 06-30 · K-14 09-30 · S-2 12-31.
 Earlier rounds, kept as history:
