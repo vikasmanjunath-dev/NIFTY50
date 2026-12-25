@@ -6,10 +6,19 @@ import shutil
 from pathlib import Path
 
 MIN_FREE_GB = 5.0
+WARN_FREE_GB = 8.0   # warn while there is still time to free space before the evening refresh refuses to start
 
 
 def free_gb(path) -> float:
     return shutil.disk_usage(path).free / 1e9
+
+
+def warning(path, free=free_gb) -> str | None:
+    """What to tell the owner when space is getting low, or None."""
+    left = free(path)
+    if left >= WARN_FREE_GB:
+        return None
+    return f"Only {left:.1f} GB free; the evening refresh will not start under {MIN_FREE_GB:g} GB."
 
 
 def sizes(root) -> dict[str, int]:

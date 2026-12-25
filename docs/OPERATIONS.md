@@ -79,11 +79,15 @@ System page → *Download a backup of these records* (a zip with each chain's st
 
 If the price vendor omits a whole session, or serves it as a flat zero-volume placeholder, fetch it from NSE once: `python3 scripts/backfill_missing_session.py <missing day> <next day>`, then `python3 scripts/backfill_bars.py`; ingestion keeps it in place.
 
+For an encrypted copy every day as well (in `<backup folder>/encrypted/`, last 12 kept), store a passphrase of 12 or more characters once, in the Keychain:
+`security add-generic-password -s stm-ledger-pass -a "$USER" -w` (it asks for it). Keep it somewhere else too: without it the copies cannot be read.
+Restore one with `python3 -m nifty_analyser.ops.ledger_crypt restore <file> <new empty folder>`. Removing your data in the app also removes these copies.
+
 Restore the forward ledgers: copy the `*.jsonl` files from the newest `nifty-ledgers-*` folder in the backup location into
 `data/processed/`, then check the System page says the record is intact. Never overwrite a live ledger that has more entries.
 
 ## Health and recovery
 
 - `python3 scripts/health.py`: data age, last run, ledger chains, free disk, scheduled jobs, wake time. Non-zero exit on any failure.
-- `python3 scripts/disk_report.py`: free space and the largest paths under `data/`. A refresh does not start under 5 GB free.
+- `python3 scripts/disk_report.py`: free space and the largest paths under `data/`. A refresh does not start under 5 GB free; the 08:30 pre-open run notifies you under 8 GB.
 - Jobs and the wake schedule: [../scripts/launchd/README.md](../scripts/launchd/README.md).

@@ -20,7 +20,9 @@ def personal_files(processed: Path) -> list[Path]:
     target = backup_folder(processed)
     if target and target.is_dir():
         folders += sorted(p for p in target.glob("nifty-ledgers-*") if p.is_dir())
-    return [folder / name for folder in folders for name in PERSONAL if (folder / name).is_file()]
+    found = [folder / name for folder in folders for name in PERSONAL if (folder / name).is_file()]
+    # the daily encrypted copies hold these ledgers too and cannot be edited: they go, and the next backup makes a new one
+    return found + (sorted((target / "encrypted").glob("nifty-ledgers-*.enc")) if found and target else [])
 
 
 def wipe(processed: Path) -> dict:
