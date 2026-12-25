@@ -28,7 +28,7 @@
 | [test_corrections.py](test_corrections.py) | 9 |
 | [test_cov_study.py](test_cov_study.py) | 4 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
-| [test_daily_backup_and_disk.py](test_daily_backup_and_disk.py) | 5 |
+| [test_daily_backup_and_disk.py](test_daily_backup_and_disk.py) | 6 |
 | [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_deadline.py](test_deadline.py) | 3 |
@@ -61,10 +61,10 @@
 | [test_fundamentals.py](test_fundamentals.py) | 20 |
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
 | [test_guardrails.py](test_guardrails.py) | 25 |
-| [test_guide_questions.py](test_guide_questions.py) | 4 |
+| [test_guide_questions.py](test_guide_questions.py) | 6 |
 | [test_health.py](test_health.py) | 3 |
 | [test_health_power.py](test_health_power.py) | 2 |
-| [test_holdings.py](test_holdings.py) | 5 |
+| [test_holdings.py](test_holdings.py) | 6 |
 | [test_holdout.py](test_holdout.py) | 2 |
 | [test_human_labels.py](test_human_labels.py) | 3 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
@@ -109,8 +109,8 @@
 | [test_journal_summary.py](test_journal_summary.py) | 7 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_keep_awake.py](test_keep_awake.py) | 2 |
-| [test_known_gaps.py](test_known_gaps.py) | 2 |
-| [test_last_quarter.py](test_last_quarter.py) | 3 |
+| [test_known_gaps.py](test_known_gaps.py) | 3 |
+| [test_last_quarter.py](test_last_quarter.py) | 4 |
 | [test_late_records.py](test_late_records.py) | 2 |
 | [test_launcher.py](test_launcher.py) | 1 |
 | [test_limits.py](test_limits.py) | 4 |
@@ -134,7 +134,7 @@
 | [test_pattern_research.py](test_pattern_research.py) | 5 |
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 5 |
-| [test_portfolio_page.py](test_portfolio_page.py) | 3 |
+| [test_portfolio_page.py](test_portfolio_page.py) | 4 |
 | [test_position_gap.py](test_position_gap.py) | 2 |
 | [test_preopen.py](test_preopen.py) | 4 |
 | [test_price_check.py](test_price_check.py) | 1 |
@@ -171,7 +171,7 @@
 | [test_review.py](test_review.py) | 3 |
 | [test_robustness.py](test_robustness.py) | 14 |
 | [test_rule_power.py](test_rule_power.py) | 3 |
-| [test_runlog_backup.py](test_runlog_backup.py) | 11 |
+| [test_runlog_backup.py](test_runlog_backup.py) | 12 |
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shadow_mixes.py](test_shadow_mixes.py) | 2 |
 | [test_shim_health.py](test_shim_health.py) | 1 |

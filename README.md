@@ -49,6 +49,7 @@ Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship
 
 ## Table of contents
 
+0. [Screens and commands](#screens-and-commands)
 1. [What this project is trying to do](#what-this-project-is-trying-to-do)
 2. [Status at a glance](#status-at-a-glance)
 3. [Architecture — how the whole system fits together](#architecture--how-the-whole-system-fits-together)
@@ -71,6 +72,21 @@ Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship
 20. [Keeping these docs current](#keeping-these-docs-current)
 
 ---
+
+## Screens and commands
+
+Screens (local app, `python3 scripts/serve.py --quant`, then `http://127.0.0.1:8310/#/<name>`): Today `today`, Nifty 500 `markets`, Intraday `intraday`, Before the open `preopen`, Meetings `meetings`, Calendar `calendar`, Past week `review`, Portfolio `portfolio`, Monthly mix report `report`, My summary `summary`, Trade book `trades`, Your limits `limits`, Filings `filings`, Ask `ask`, System `system`.
+What each number and term means: the in-app guide and glossary, `#/guide` ([source](nifty_analyser/web/guide.js)).
+
+| Command | Does |
+|---|---|
+| `python3 scripts/daily_refresh.py` | the daily update and forecasts |
+| `python3 scripts/health.py` | data age, last run, record chains, disk, jobs |
+| `python3 scripts/forward_report.py` | the forward record and its scores |
+| `python3 scripts/disk_report.py` | free space and largest paths |
+| `python3 -m nifty_analyser.ops.tradebook <file.csv>` | costs and holding time from a broker trade book |
+
+More: [Operations](docs/OPERATIONS.md), [API](docs/API.md), [scripts](scripts/README.md).
 
 ## What this project is trying to do
 
