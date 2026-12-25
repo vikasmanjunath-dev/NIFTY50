@@ -12,6 +12,18 @@ const basisText = (b) => (b === "Consolidated" ? "group (consolidated) figures" 
 export const resultRows = (items) => [["quarter_end", "filed", "revenue_rupees", "profit_rupees", "eps", "revenue_change", "profit_change", "basis"],
   ...items.map((r) => [r.quarter, r.filed, r.revenue, r.profit, r.eps, r.revenue_yoy, r.profit_yoy, r.basis])];
 
+// Each quarter beside the same quarter a year earlier (T-291). Figures are as first filed; a later, different filing is marked.
+function yearTable(items) {
+  const rows = items.filter((r) => r.revenue_year_ago != null || r.profit_year_ago != null);
+  if (!rows.length) return "";
+  const mark = (restated) => (restated ? " (restated later)" : "");
+  const line = (now, before, growth) => `${crore(before)} → ${crore(now)}${growth == null ? "" : ` (${signed(growth)})`}`;
+  return [h("h3", {}, "Change on a year earlier"), h("div", { class: "card" }, h("table", {},
+    h("thead", {}, h("tr", {}, ["Quarter to", "Revenue", "Profit after tax"].map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, rows.map((r) => h("tr", {}, h("th", { scope: "row" }, `${r.quarter}${mark(r.restated)}${r.restated_year_ago ? " (year-earlier figures restated later)" : ""}`),
+      h("td", {}, line(r.revenue, r.revenue_year_ago, r.revenue_yoy)), h("td", {}, line(r.profit, r.profit_year_ago, r.profit_yoy)))))))];
+}
+
 export function resultsSection(symbol, items, old) {
   if (!items?.length) return "";
   const now = items[0];
@@ -21,6 +33,7 @@ export function resultsSection(symbol, items, old) {
       stat("Profit after tax", crore(now.profit), change(now.profit_yoy)), stat("Earnings per share", perShare(now.eps), `quarter to ${now.quarter}, filed ${now.filed}`)),
     h("div", { class: "list" }, items.slice(1).map((r) => h("div", { class: "filing" }, h("strong", {}, r.quarter),
       ` · revenue ${crore(r.revenue)} · profit ${crore(r.profit)}`))),
+    yearTable(items),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${symbol}-results.csv`, resultRows(items)) }, "Results as CSV")),
     h("p", { class: "dim" }, `As first filed with NSE: ${basisText(now.basis)}. Revenue means interest earned for a bank and net premium income for an insurer. Not part of the forecast.`)];
 }

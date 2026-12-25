@@ -27,7 +27,8 @@ def _growth(now, before):
 
 
 def results_table(frames: list[tuple[pd.DataFrame | None, float]], now: pd.Timestamp) -> pd.DataFrame:
-    """One row per company and quarter (the first filing of it), in rupees. ``frames`` is (rows, rupee multiplier)."""
+    """One row per company and quarter (the first filing of it), in rupees. ``frames`` is (rows, rupee multiplier).
+    ``restated``: a later filing of that quarter, on the same basis, gave a different revenue or profit."""
     parts = []
     for frame, unit in frames:
         if frame is None or frame.empty:
@@ -41,6 +42,8 @@ def results_table(frames: list[tuple[pd.DataFrame | None, float]], now: pd.Times
     if not parts:
         return pd.DataFrame(columns=COLUMNS)
     out = pd.concat(parts, ignore_index=True).sort_values(["instrument_id", "event_time", "available_time"])
+    same = out.groupby(["instrument_id", "event_time", "basis"], dropna=False)
+    out["restated"] = (same.revenue.transform("nunique") > 1) | (same.profit.transform("nunique") > 1)
     return out.drop_duplicates(["instrument_id", "event_time"], keep="first").reset_index(drop=True)
 
 
@@ -52,11 +55,14 @@ def quarter_history(table: pd.DataFrame, instrument_id: str, quarters: int = 6) 
     for r in list(mine.itertuples())[::-1][:quarters]:
         year_ago = by_quarter.get(_date(pd.Timestamp(r.event_time) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0)))
         row = {"quarter": _date(r.event_time), "filed": _date(r.available_time), "revenue": _number(r.revenue),
-               "profit": _number(r.profit), "eps": _number(r.eps_basic), "basis": r.basis}
+               "profit": _number(r.profit), "eps": _number(r.eps_basic), "basis": r.basis, "restated": bool(getattr(r, "restated", False))}
         if year_ago is not None and year_ago.basis != r.basis:     # company alone against group is not growth
             year_ago = None
         for key, column in (("revenue_yoy", "revenue"), ("profit_yoy", "profit")):
-            row[key] = _growth(row[column], _number(getattr(year_ago, column)) if year_ago is not None else None)
+            before = _number(getattr(year_ago, column)) if year_ago is not None else None
+            row[f"{column}_year_ago"] = before
+            row[key] = _growth(row[column], before)
+        row["restated_year_ago"] = bool(getattr(year_ago, "restated", False))
         out.append(row)
     return out
 
