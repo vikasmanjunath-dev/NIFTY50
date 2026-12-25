@@ -109,3 +109,7 @@
 | B-105 | Portfolio page showed "[object HTMLHeadingElement]" instead of the "Moves together" list | an array passed to `replaceChildren` | spread into the call | `tests/test_web.py` | T-234 |
 | B-106 | "Volatility against its own history" one step too high for many stocks | today compared with itself across two ways of computing a standard deviation | compare within one series | `tests/test_quant_facts.py` | T-236 |
 | B-107 | Overlap on the worst market days showed holdings moving less together | correlation measured only on days picked by the market fall | share of days both fell | `tests/test_stress_corr.py` | T-274 |
+| B-108 | A holdings file with bare carriage returns (old Mac export) or a field over 128 kB: 500; quantity x price could exceed the amount limit | reader errors not caught; product unchecked | normalise line ends, say the file is unreadable, limit the product | `tests/test_holdings.py` | T-339 |
+| B-109 | With one journal entry written, the public copy's `anchor.json` would carry the journal and trade entry numbers | anchor took every `*ledger*` file | personal files are left out | `tests/test_audit_findings.py` | T-339 |
+| B-110 | A journal entry written before 05:30 IST carried the previous day's date and could fall due a session early | date read from the UTC time stamp | date in IST | `tests/test_audit_findings.py` | T-339 |
+| B-111 | A saved input snapshot with an empty table could not be read back | no part was written for an empty table | keep one empty part | `tests/test_audit_findings.py` | T-339 |
