@@ -133,3 +133,7 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 14:44 T-220, T-225, T-258: study rule, loss back-test maths, experiment register; tests added
 - 2026-12-25 14:44 T-249 (partial): 9 source contracts, shown by health.py
 - 2026-12-25 14:48 T-226: loss study: 1-day Student-t and pooled filtered beat baseline; 5-day keeps baseline; B-102, B-103 fixed, B-104 blocked on owner
+- 2026-12-25 14:51 T-227: beta study: shrunk beta lower error on confirm (8 dates only), K-11 not triggered
+- 2026-12-25 status: done T-216, T-220, T-225, T-226, T-227, T-244, T-254, T-258, T-349; part T-249.
+  in progress: T-009, T-203, T-204, T-215, T-249. blocked: T-350 (B-104, owner). bugs open: B-104.
+  next: T-228 co-movement study, then T-229 holdout (opened once), T-221, T-223, T-255. Branch build-loop-2026-12-25, not pushed.

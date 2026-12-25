@@ -53,6 +53,7 @@ Run from the project root with `python3 scripts/<name>`.
 
 | Script | What it does |
 |---|---|
+| [run_beta_study.py](run_beta_study.py) | Which beta to show (T-227). |
 | [run_blend_seeds.py](run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
 | [run_context_study.py](run_context_study.py) | T-185 pattern grid qualified by context, Yahoo 5m store. |
 | [run_cost_sensitivity.py](run_cost_sensitivity.py) | How wrong can the (uncalibrated) impact coefficient be before the conclusion flips? LightGBM walk-forward long/short, net Sharpe grid. |

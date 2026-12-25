@@ -1,0 +1,65 @@
+{
+ "rule_sha256": "692e06d3616d926562a73f75bff97c1b6bb265db1d9c1b3b61e7ab570ae8098b",
+ "data_end": "2025-12-15",
+ "market_days_missing": 37,
+ "methods": {
+  "ewma": {
+   "development": {
+    "rmse": 0.3984,
+    "dates": 180,
+    "gain_interval": [
+     -0.0394,
+     -0.0215
+    ]
+   },
+   "confirm": {
+    "rmse": 0.3914,
+    "dates": 8,
+    "gain_interval": [
+     -0.0176,
+     0.0102
+    ]
+   },
+   "adopt": false
+  },
+  "ols_250": {
+   "development": {
+    "rmse": 0.3584,
+    "dates": 180,
+    "gain_interval": [
+     0.0,
+     0.0
+    ]
+   },
+   "confirm": {
+    "rmse": 0.3865,
+    "dates": 8,
+    "gain_interval": [
+     0.0,
+     0.0
+    ]
+   },
+   "adopt": false
+  },
+  "shrunk": {
+   "development": {
+    "rmse": 0.3545,
+    "dates": 180,
+    "gain_interval": [
+     -0.0031,
+     0.0089
+    ]
+   },
+   "confirm": {
+    "rmse": 0.3336,
+    "dates": 8,
+    "gain_interval": [
+     0.0159,
+     0.0573
+    ]
+   },
+   "adopt": true
+  }
+ },
+ "k11_wide_share": 0.0
+}

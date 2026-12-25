@@ -5,6 +5,7 @@ Locked results. The script column is matched by file name and may be approximate
 
 | Report | Written by |
 |---|---|
+| [beta_study.json](beta_study.json) | run_beta_study.py |
 | [blend_seeds.json](blend_seeds.json) | run_blend_seeds.py, run_stat_rigor.py |
 | [cost_sensitivity.json](cost_sensitivity.json) | run_cost_sensitivity.py |
 | [cpcv_full.json](cpcv_full.json) | run_cpcv_full.py |
