@@ -178,3 +178,6 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 17:26 T-272: what-if on the portfolio page: add, trim or swap
 - 2026-12-25 17:32 T-284: calendar page with holdings first
 - 2026-12-25 17:42 T-273, T-274: mix panel: overlap on bad days and sector shocks
+- 2026-12-25 status (17:52): done T-236, T-237, T-270..T-274, T-278, T-279, T-284 since the last note. bugs fixed: B-106, B-107.
+  URGENT: free disk fell to 3.9 GB (swap 19 GB, other programs' temp files 11 GB); the daily refresh refuses to start under 5 GB. Owner: restart the Mac or free space.
+  open ready: T-224 (30 names), T-287, T-293, T-295, T-300, T-328. blocked: T-317, T-350 (owner). branch build-loop-2026-12-25, not pushed.

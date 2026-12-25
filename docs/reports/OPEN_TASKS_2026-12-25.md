@@ -1,6 +1,6 @@
 # Open tasks, 2026-12-25
 
-Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the source. 104 open: 95 not started, 6 in progress, 1 blocked, 2 parked. 246 of 350 done.
+Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the source. 83 open: 74 not started, 5 in progress, 2 blocked, 2 parked. 267 of 350 done.
 
 ## M5 Forward record (2)
 | Task | Pri | h | State | What |
@@ -43,17 +43,13 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
 
-## M24 Quant: screens (2)
+## M24 Quant: screens (0)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-234 | P0 | 8 | 🟦 | Mix panel: risk share, effective bets, shocks, replays |
-| T-235 | P2 | 6 | ⬜ | Compare and screener columns + CSV |
 
-## M25 Quant: proof (3)
+## M25 Quant: proof (1)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-236 | P0 | 6 | ⬜ | `scripts/recompute_quant.py`: independent recompute from raw files |
-| T-237 | P0 | 6 | ⬜ | Wording, export-exclusion, keyboard, contrast, speed tests |
 | T-238 | P0 | 2 | ⬜ | Owner answers the six questions unaided; record time and misreadings |
 
 ## M26 Week 0 rescue (2)
@@ -68,10 +64,9 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-248 | P1 | 6 | ⬜ | `ops/runlog.py`: read step seconds over 10 runs; fix the two slowest (cap, cache or parallel) |
 | T-350 | P1 | 1 | 🟥 | Owner: replace the 2025-03-18 placeholder bars with the NSE file (B-104)? |
 
-## M28 Evidence engine (3)
+## M28 Evidence engine (2)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-260 | P2 | 6 | ⬜ | Weekly review page: last week's claims against outcomes |
 | T-261 | P0 | 1 | ⬜ | Question diary: owner notes each real question for two weeks in `data/processed/diary.md` |
 | T-262 | P0 | 3 | ⬜ | One mix report produced by a throwaway script and read by the owner |
 
@@ -85,41 +80,25 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-267 | P1 | 6 | ⬜ | Range fix study for R-28 under a rule written first: `scripts/run_vol_calibration.py` |
 | T-268 | P0 | 3 | ⬜ | Quarterly review: re-baseline PLAN.md, prune BRAINSTORM verdicts |
 
-## M30 Mix workbench (14)
+## M30 Mix workbench (3)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-269 | P0 | 8 | ⬜ | `ops/holdings.py`: import broker holdings CSV (two formats), map symbols, report unreadable lines; stays on … |
-| T-270 | P0 | 8 | ⬜ | Mix engine: VaR, ES, risk share, effective bets on the adopted methods: `features/quant/mix.py` |
-| T-271 | P0 | 6 | ⬜ | Level calibration multiplier for mix volatility, rule first: `scripts/run_mix_calibration.py` |
-| T-272 | P0 | 8 | ⬜ | What-if: add, trim or swap; before and after of each measure |
-| T-273 | P1 | 6 | ⬜ | Shocks and replays, user-defined sector shock, with residual band |
-| T-274 | P2 | 5 | ⬜ | Calm vs stress correlation and hidden-overlap note |
-| T-275 | P1 | 6 | ⬜ | Cost calculator with dated charges table and turnover cost per year. Reuse `features/intraday_costs.charges` |
-| T-276 | P2 | 3 | ⬜ | Position size from rupee risk with gap warning |
 | T-277 | P0 | 8 | ⬜ | `web/portfolio.js`: workbench page, keyboard and 375 px |
-| T-278 | P0 | 6 | ⬜ | "Why did my mix move today": market, sector, own split |
-| T-279 | P0 | 6 | ⬜ | Mix forecast ledger: record daily, grade next day, back up |
 | T-280 | P1 | 5 | ⬜ | Evening "what changed in your holdings" summary |
-| T-281 | P1 | 3 | ⬜ | Local usage count (page opens per day, no content) for K-12 |
 | T-347 | P0 | 4 | ⬜ | Shadow mixes: record 100 fixed seeded 10-name mixes beside the owner's in the mix ledger |
 
-## M31 Events and filings (9)
+## M31 Events and filings (5)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-283 | P1 | 6 | ⬜ | Past move around each event type with n and interval |
-| T-284 | P0 | 8 | ⬜ | Calendar page and holdings morning brief |
-| T-285 | P2 | 3 | ⬜ | Ex-dividend and split notes on price charts |
-| T-286 | P1 | 6 | ⬜ | Filing type tags on stock pages via existing classifier, abstentions shown |
 | T-287 | P2 | 4 | ⬜ | "New since last visit" filings for holdings |
 | T-288 | P2 | 8 | ⬜ | Flag study: auditor, resignation, pledge, rating filings; precision on a hand-labelled 200 |
 | T-289 | P2 | 6 | ⬜ | Owner-set measure thresholds and local notification (no price-move alerts) |
 | T-290 | P2 | 1 | ⬜ | Human relevance labels: `scripts/label_cli.py`, `human_agreement.py` |
 | T-291 | P2 | 4 | ⬜ | Year-on-year change table per company from stored filings |
 
-## M32 Explain and learn (9)
+## M32 Explain and learn (8)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-292 | P0 | 8 | ⬜ | Definition pop-over per measure: meaning, limit, n, as-of, track record |
 | T-293 | P1 | 5 | ⬜ | Guide rewritten around the six questions with the user's own numbers |
 | T-294 | P2 | 5 | ⬜ | Printable monthly mix report |
 | T-295 | P1 | 8 | ⬜ | Decision journal: append-only entries with an expectation and horizon |
@@ -157,7 +136,7 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-314 | P1 | 8 | ⬜ | Re-run pattern grid on 12 months of Yahoo bars (after 2027-09-21) |
 | T-315 | P1 | 5 | ⬜ | Volume clock forward coverage by segment |
 | T-316 | P2 | 5 | ⬜ | Range clock re-test unchanged on new data |
-| T-317 | P2 | 4 | ⬜ | Wire or delete `ops/intraday_alerts.py`; two triggers read absent columns |
+| T-317 | P2 | 4 | 🟥 | Wire or delete `ops/intraday_alerts.py`; two triggers read absent columns |
 | T-318 | P2 | 2 | ⬜ | Broker feed decision (owner): credential, terms, depth |
 | T-319 | P2 | 4 | ⬜ | Intraday storage rotation: 1-minute 90 days, 5-minute 3 years |
 | T-320 | P1 | 2 | ⬜ | Keep-or-cut review of intraday pages from usage count |
