@@ -188,3 +188,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 19:53 T-280: changes since the last saved forecast, above stated thresholds; route and panel in the portfolio page (behind --quant); seen at 375 and 1024 px
 - 2026-12-25 19:54 T-296: journal marks after the horizon, share true, Brier score and stated-chance buckets; command line only
 - 2026-12-25 19:55 T-298: two-press wipe on the System page: holdings in the browser, journal and trade files here and in backup copies; walked with the delete call stubbed
+- 2026-12-25 19:59 status: done T-277, T-280, T-296, T-298, T-301, T-347; 1033 tests pass; smoke 116 routes, 0 failed.
+  blocked: T-317, T-350 (owner). next: T-302 (loss method on 500 by segment), T-300, T-287, T-297, T-319. Branch build-loop-2026-12-25, not pushed.
