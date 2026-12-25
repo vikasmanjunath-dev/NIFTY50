@@ -110,6 +110,7 @@
 | [test_judge.py](test_judge.py) | 5 |
 | [test_keep_awake.py](test_keep_awake.py) | 2 |
 | [test_known_gaps.py](test_known_gaps.py) | 2 |
+| [test_last_quarter.py](test_last_quarter.py) | 3 |
 | [test_late_records.py](test_late_records.py) | 2 |
 | [test_launcher.py](test_launcher.py) | 1 |
 | [test_limits.py](test_limits.py) | 3 |

@@ -36,6 +36,8 @@ LATEST_RE = re.compile(r"\b(latest|most recent|recent(ly)?|current(ly)?|last|new
 PERIODIC_RE = re.compile(r"\b(results?|earnings|dividends?|record date|board meeting)\b", re.I)
 NAMES_YEAR_RE = re.compile(r"\b(19|20)\d{2}\b|\bfy ?\d{2}", re.I)
 PERIODIC_WINDOW_DAYS = 400
+LAST_QUARTER_RE = re.compile(r"\b(last|latest|most recent|newest|previous) (reported )?quarter(ly|'s)?\b", re.I)
+_PERIOD_ENDED_RE = re.compile(r"(?:period|quarter|year) ended\s+(?:on\s+)?([A-Z][a-z]+ \d{1,2}, ?\d{4}|\d{1,2}(?:st|nd|rd|th)?[- ][A-Z][a-z]+[-, ]+\d{4})")
 RECENCY_DEFAULT_ON = True   # company-specific questions only: judged relevance unchanged there (0.555 -> 0.549), but market-wide topical nDCG@5 dipped 0.774 -> 0.749
 ROUTE_TOP_N, ROUTE_WEIGHT = 2, 3.0     # category routing; n=3 was worse, weight 3 = 10 on the judged benchmark (reports/judged_eval.json)
 RECENCY_WEIGHT = 0.5      # chosen on a tune sample, confirmed on a holdout (reports/recency_retrieval.json)
@@ -86,6 +88,35 @@ class DocsContext:
     now: Callable[[], pd.Timestamp] = lambda: pd.Timestamp.now(tz="Asia/Kolkata")
 
 
+def newest_results_filing(docs: pd.DataFrame, instrument_id: str, as_of: pd.Timestamp) -> tuple[pd.DataFrame, pd.Timestamp | None]:
+    """The company's results filing for the latest period published by ``as_of`` (empty frame and None when none states its period)."""
+    d = docs[(docs["instrument_id"] == instrument_id) & (docs["available_time"] <= as_of)]
+    d = d[~d["text"].str.contains("clarification", case=False, na=False) & d["text"].str.contains("result", case=False, na=False)]
+    ends = pd.to_datetime(d["text"].str.extract(_PERIOD_ENDED_RE)[0].str.replace(r"(?<=\d)(st|nd|rd|th)", "", regex=True), format="mixed", errors="coerce")
+    if not ends.notna().any():
+        return d.iloc[0:0], None
+    best = d[ends == ends.max()].sort_values("available_time").tail(1)
+    return best, ends.max()
+
+
+def unconfirmed_last_quarter(answer: str, pack: EvidencePack, ctx: "DocsContext", instrument_id: str, as_of: pd.Timestamp) -> str | None:
+    """B-127: why an answer about "the last quarter" cannot be trusted to be about it, or None. The store must hold results at least as new as the last
+    quarter that ended 60 days or more ago (the filing deadline), and the answer must cite that filing or name its period."""
+    filing, end = newest_results_filing(ctx.documents, instrument_id, as_of)
+    if end is None:
+        return "no results filing with a stated period is held, so the last quarter cannot be identified"
+    due = (pd.Timestamp(as_of).tz_localize(None) - pd.Timedelta(days=60)).normalize() - pd.offsets.QuarterEnd(1)
+    if end < due:
+        return f"the newest results filing held is for the period ended {end:%d %b %Y}, which is older than the last quarter"
+    cited = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
+    cites = any(i in cited and e.doc_id == filing["doc_id"].iloc[0]
+                for i, e in enumerate(sorted(pack.evidence_items, key=lambda e: e.publication_time, reverse=True), start=1))     # numbered as documents.llm does
+    names = (f"{end:%B} {end.day}, {end.year}", f"{end.day} {end:%B} {end.year}")
+    if cites or any(n.lower() in answer.lower() for n in names):
+        return None
+    return f"the answer does not use the newest results filing (period ended {end:%d %b %Y})"
+
+
 def evidence(req: EvidenceRequest, ctx: DocsContext) -> EvidenceResponse:
     now = ctx.now()
     as_of = to_ist(req.as_of) if req.as_of else now
@@ -134,6 +165,11 @@ def evidence(req: EvidenceRequest, ctx: DocsContext) -> EvidenceResponse:
         except _DOWN:
             warnings.append("embedder unavailable; BM25-only fallback")
             res, mode = hybrid_retrieve_indexed(req.query, docs, as_of, ctx.index, top_k=req.top_k, instrument_id=req.instrument_id, mode="bm25"), "bm25"
+        if req.instrument_id and anchor is None and LAST_QUARTER_RE.search(req.query):     # the newest results filing is always in the evidence (B-127)
+            filing, _ = newest_results_filing(docs, req.instrument_id, as_of)
+            if not filing.empty and filing["doc_id"].iloc[0] not in set(res.get("doc_id", [])):
+                top = res["retrieval_score"].max() if not res.empty else 1.0
+                res = pd.concat([filing.assign(retrieval_score=top), res], ignore_index=True)
         pack = build_evidence_pack(req.query, as_of, res, max_items=req.top_k)
         if not pack.temporal_valid:                      # unreachable if retrieval is correct; fail closed if it ever happens
             pack, status, warnings = None, "REFUSED", warnings + ["temporal validation failed"]
@@ -187,6 +223,11 @@ def explain(req: EvidenceRequest, ctx: DocsContext) -> ExplainResponse:
                 n = ctx.nli_fn(text, pack); ver["nli"] = {k: (round(x, 4) if isinstance(x, float) else x) for k, x in n.items() if k != "passed"}
                 if req.strict_faithfulness and n["n_claims"] and (n["max_contra"] > 0.9 or n["min_entail"] < 0.003):
                     v.passed = False; v.reason = f"NLI veto: a claim is not entailed by the evidence ({n['worst_claim'][:80]!r})"; ver["passed"], ver["reason"] = False, v.reason
+            if v.passed and req.instrument_id and not pack.is_empty and not v.abstained and LAST_QUARTER_RE.search(req.query) \
+                    and parse_time_anchor(req.query, ev.as_of) is None:
+                why = unconfirmed_last_quarter(text, pack, ctx, req.instrument_id, ev.as_of)
+                if why:
+                    v.passed = False; v.reason = why; ver["passed"], ver["reason"] = False, why
             if v.passed:
                 answer, status = text, ("ABSTAIN" if pack.is_empty or v.abstained else "OK")
             else:
