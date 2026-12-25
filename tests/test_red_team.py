@@ -2,9 +2,15 @@
 import json
 
 import pandas as pd
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
+from nifty_analyser.ops.api import create_app
 from nifty_analyser.ops.market500 import Market500
-from nifty_analyser.ops.web import WEB_DIR
+from nifty_analyser.ops.quant_api import attach_quant
+from nifty_analyser.ops.web import WEB_DIR, WebData, attach_web
+from tests.test_web import Ctx
 
 DAY = pd.Timestamp("2026-01-09", tz="Asia/Kolkata")
 FIGURES = ("close", "ret", "market_part", "sector_part", "own_part", "gap", "intraday", "surprise", "rel_volume", "rel_trades",
@@ -38,3 +44,65 @@ def test_round1_stocks_left_out_for_bad_data_are_not_called_thinly_traded(tmp_pa
 
 def test_round1_next_weekday_is_not_headed_as_a_session():
     assert "Before ${b.next_weekday}" not in page("market500.js")
+
+
+def halted_or_stale(tmp_path, halted: bool):
+    """Made-up data from 9 January, asked about on 10 January with the switch on, or on 1 February without it."""
+    ctx = Ctx(tmp_path)
+    if halted:
+        ctx.killswitch.trip("test", "t")
+    else:
+        ctx.now = pd.Timestamp("2026-02-01", tz="Asia/Kolkata")
+    return ctx
+
+
+@pytest.mark.parametrize("halted", [True, False])
+def test_round2_500_stock_page_withholds_its_forecast(tmp_path, halted):
+    m500_store(tmp_path)
+    ctx = halted_or_stale(tmp_path, halted)
+    client = TestClient(attach_web(create_app(ctx), ctx, WebData(ctx, tmp_path, tmp_path, tmp_path), market500=Market500(tmp_path, tmp_path)),
+                        base_url="http://127.0.0.1")
+    body = client.get("/api/m500/stock/INFY").json()
+    assert body["forecast"] is None and body["forecast_status"] == ("HALTED" if halted else "STALE")
+
+
+@pytest.mark.parametrize("halted", [True, False])
+def test_round2_loss_and_mix_forecasts_are_withheld(tmp_path, halted):
+    entry = {"var95_1d": {"loss": 0.02}, "var95_5d": {"loss": 0.05}, "beta": {"value": 1.0}, "sector": "IT"}
+    quant = {"as_of": "2026-01-09", "stocks": {"NSE:INFY": entry},
+             "mix": {"names": ["NSE:INFY"], "correlation": [[1.0]], "horizon_days": 5, "level_multiplier": 1.0, "loss_k": 1.6}}
+    (tmp_path / "quant.json").write_text(json.dumps(quant))
+    (tmp_path / "quant500.json").write_text(json.dumps({"as_of": "2026-01-09", "basis": "price", "stocks": {"INFY": {**entry, "segment": "large"}}}))
+    (tmp_path / "volatility_latest.json").write_text(json.dumps({"5": {"data_date": "2026-01-09", "forecasts": {"NSE:INFY": {"forecast_vol_annualised": 0.2}}}}))
+    held = {"holdings": {"NSE:INFY": 1000.0}}
+    live = TestClient(attach_quant(FastAPI(), tmp_path, ctx=Ctx(tmp_path)))
+    assert live.post("/api/quant/mix", json=held).json()["typical_move_rupees"] > 0
+    assert live.get("/api/quant/stock/NSE:INFY").json()["var95_5d"]
+
+    client = TestClient(attach_quant(FastAPI(), tmp_path, ctx=halted_or_stale(tmp_path, halted)))
+    mix = client.post("/api/quant/mix", json=held).json()
+    assert "typical_move_rupees" not in mix and "loss_95" not in mix
+    for path in ("/api/quant/stock/NSE:INFY", "/api/quant/500/INFY"):
+        body = client.get(path).json()
+        assert "var95_1d" not in body and "var95_5d" not in body and body["beta"]["value"] == 1.0
+    table = client.get("/api/quant/500").json()
+    assert table["rows"][0]["values"][:2] == [None, None]
+    after = client.post("/api/quant/whatif", json={**held, "changes": {"NSE:INFY": 500.0}}).json()
+    assert after == {"before": None, "after": None}
+
+
+def test_round2_dashboard_leaves_out_stale_forecasts(tmp_path):
+    ctx = Ctx(tmp_path)
+    ctx.meta = {"version": "test"}
+    block = {"data_date": "2026-01-09", "forecasts": {"NSE:INFY": {"prob_above_usual": 0.7, "forecast_vol_annualised": 0.2, "usual_vol_annualised": 0.18}}}
+    client = TestClient(create_app(ctx, volatility={"5": block}))
+    assert "NSE:INFY" in client.get("/v3/dashboard").text
+    ctx.now = pd.Timestamp("2026-02-01", tz="Asia/Kolkata")
+    assert "NSE:INFY" not in client.get("/v3/dashboard").text
+
+
+def test_round2_a_missing_meetings_file_is_not_reported_as_no_meetings(tmp_path):
+    ctx = Ctx(tmp_path)
+    client = TestClient(attach_web(create_app(ctx), ctx, WebData(ctx, tmp_path, tmp_path, tmp_path)), base_url="http://127.0.0.1")
+    assert client.get("/api/overview").json()["meetings_on_file"] is False
+    assert "meetings_on_file === false" in page("app.js")

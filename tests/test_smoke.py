@@ -31,7 +31,7 @@ def test_main_pages_load_on_the_local_data(browser):
     from scripts.serve import build_context
 
     ctx, psi, metrics = build_context()
-    app = attach_web(attach_quant(create_app(ctx, psi, metrics)), ctx)
+    app = attach_web(attach_quant(create_app(ctx, psi, metrics), ctx=ctx), ctx)
     overview = TestClient(app, base_url="http://127.0.0.1").get("/api/overview").json()
     with serving(app) as base:
         assert check_pages(browser, base, browser_pages(overview)) == []

@@ -97,7 +97,7 @@ def browser_pages(data: dict) -> list[str]:
 
 def main():
     ctx, psi, metrics = build_context()
-    client = TestClient(attach_web(attach_quant(create_app(ctx, psi, metrics)), ctx), base_url="http://127.0.0.1")
+    client = TestClient(attach_web(attach_quant(create_app(ctx, psi, metrics), ctx=ctx), ctx), base_url="http://127.0.0.1")
     overview = client.get("/api/overview").json()
     ids = [r["id"] for r in overview["rows"]]
     paths = ["/", "/sw.js", "/static/app.js", "/static/app.css", "/api/model", "/api/system", "/api/backup", "/api/filings", "/api/filings/categories", "/v3/health"]

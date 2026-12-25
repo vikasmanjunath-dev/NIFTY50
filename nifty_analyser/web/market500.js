@@ -130,6 +130,8 @@ export async function m500(symbol) {
       stat("Close versus VWAP", signed(l.close_vs_vwap, 2), "average traded price"), stat("Delivery", l.delivery_pct == null ? "–" : `${l.delivery_pct.toFixed(0)}%`,
         l.delivery_vs_usual == null ? "" : `${l.delivery_vs_usual > 0 ? "+" : "−"}${Math.abs(l.delivery_vs_usual).toFixed(0)} points versus usual`),
       stat("52-week high", signed(l.dist_52w_high), "distance below it"), stat("52-week low", signed(l.dist_52w_low), "distance above it")),
+    d.forecast_status ? h("div", { class: "card notice", role: "note" }, d.forecast_status === "HALTED" ? "Forecasts are withheld: the kill switch is on."
+      : "Forecasts are withheld: the data is out of date.") : null,
     f ? [h("h2", {}, "Forecast: size of moves, not direction"), h("div", { class: "grid" }, stat("Busy week", pct(f.prob_above_usual, 0), "chance the next 5 days move more than usual"),
       stat("90% range, 5 days", `${pct(f.move_low_90)} to +${pct(f.move_high_90)}`, "expected price move"))] : null,
     ...(intradayPanel(live, l.close) || []),

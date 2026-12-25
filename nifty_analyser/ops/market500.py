@@ -103,9 +103,10 @@ class Market500:
         if s.empty:
             raise HTTPException(404, "not an index stock")
         latest = s.iloc[-1]
-        forecast = self._forecast().get("stocks", {}).get(symbol.upper())
+        saved = self._forecast()
+        forecast = saved.get("stocks", {}).get(symbol.upper())
         return {"symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
-                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast,
+                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
 

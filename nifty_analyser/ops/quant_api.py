@@ -10,7 +10,7 @@ from fastapi.responses import PlainTextResponse
 
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.changes import changes
-from nifty_analyser.ops.web import _csv
+from nifty_analyser.ops.web import _csv, withheld
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import get_instrument
@@ -70,12 +70,29 @@ def _read(path: Path) -> dict:
         raise HTTPException(503, "quant values are not built yet: run scripts/build_quant.py") from exc
 
 
-def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
+LOSS = ("var95_1d", "var95_5d")        # the stored values that are forecasts; the rest describe the past
+
+
+def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -> FastAPI:
+    """With a serving context, forecast figures are withheld while the kill switch is on or their data is out of date."""
+    def held(data_date: str | None) -> bool:
+        return ctx is not None and withheld(ctx, data_date) is not None
+
+    def quant_values(name: str) -> dict:
+        values = _read(processed / name)
+        if held(values.get("as_of")):
+            values["stocks"] = {k: {x: v for x, v in s.items() if x not in LOSS} for k, s in values["stocks"].items()}
+        return values
+
+    def forecasts() -> dict:
+        block = _read(processed / "volatility_latest.json").get("5", {})
+        return {} if held(block.get("data_date")) else block
+
     def measures() -> dict:
         return {"measures": [asdict(m) for m in MEASURES]}
 
     def stock(iid: str) -> dict:
-        values = _read(processed / "quant.json")
+        values = quant_values("quant.json")
         entry = values["stocks"].get(iid)
         if entry is None:
             raise HTTPException(404, "no quant values for that stock")
@@ -87,11 +104,10 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
 
     def mix(holdings: dict[str, float] = Body(..., embed=True)) -> dict:
         _check(holdings)
-        latest = _read(processed / "volatility_latest.json")
-        return mix_risk(holdings, _read(processed / "quant.json"), latest.get("5", {}))
+        return mix_risk(holdings, quant_values("quant.json"), forecasts())
 
     def screen() -> dict:
-        return screen_table(_read(processed / "quant.json"))
+        return screen_table(quant_values("quant.json"))
 
     def charges(amount: float, round_trips: float = 1) -> dict:
         try:
@@ -105,27 +121,30 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
         _check(holdings)
         if not 0 < len(changes) <= MAX_HOLDINGS or any(not -1e13 < v < 1e13 for v in changes.values()):
             raise HTTPException(400, "send the rupees to add or take out for at least one stock")
-        latest = _read(processed / "volatility_latest.json")
-        return compare(holdings, changes, _read(processed / "quant.json"), latest.get("5", {}))
+        return compare(holdings, changes, quant_values("quant.json"), forecasts())
 
     def changed(holdings: dict[str, float] = Body(..., embed=True)) -> dict:
         _check(holdings)
-        return changes(holdings, _read(processed / "quant.json"), AuditLog(processed / "vol_ledger.jsonl").read())
+        values = _read(processed / "quant.json")
+        out = changes(holdings, values, AuditLog(processed / "vol_ledger.jsonl").read())
+        if held(values["as_of"]):
+            out["items"] = [x for x in out["items"] if x["kind"] != "forecast"]      # what happened stays; what is expected does not
+        return out
 
     app.post("/api/quant/changes")(changed)
     def screen500(segment: str = "", sort: str = "symbol", down: bool = False, page: int = 0) -> dict:
-        out = table500(_read(processed / "quant500.json"), segment, sort, down)
+        out = table500(quant_values("quant500.json"), segment, sort, down)
         page = max(0, page)
         return out | {"total": len(out["rows"]), "page": page, "page_size": PAGE_500, "rows": out["rows"][page * PAGE_500:(page + 1) * PAGE_500]}
 
     def csv500(segment: str = "", sort: str = "symbol", down: bool = False) -> PlainTextResponse:
-        out = table500(_read(processed / "quant500.json"), segment, sort, down)
+        out = table500(quant_values("quant500.json"), segment, sort, down)
         keys = [c["key"] for c in out["columns"]]
         return PlainTextResponse(_csv([{"stock": r["symbol"], "size": r["segment"], **dict(zip(keys, r["values"])),
                                         "flags": "; ".join(r["flags"]), "as_of": out["as_of"]} for r in out["rows"]]), media_type="text/csv")
 
     def stock500(symbol: str) -> dict:
-        values = _read(processed / "quant500.json")
+        values = quant_values("quant500.json")
         entry = values["stocks"].get(symbol.upper())
         if entry is None:
             raise HTTPException(404, "no figures for that stock")
