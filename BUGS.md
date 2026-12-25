@@ -113,3 +113,4 @@
 | B-109 | With one journal entry written, the public copy's `anchor.json` would carry the journal and trade entry numbers | anchor took every `*ledger*` file | personal files are left out | `tests/test_audit_findings.py` | T-339 |
 | B-110 | A journal entry written before 05:30 IST carried the previous day's date and could fall due a session early | date read from the UTC time stamp | date in IST | `tests/test_audit_findings.py` | T-339 |
 | B-111 | A saved input snapshot with an empty table could not be read back | no part was written for an empty table | keep one empty part | `tests/test_audit_findings.py` | T-339 |
+| B-112 | Two tabs opening at once: an opening lost, or 500 | unlocked read-modify-write through one temporary file | lock | `tests/test_audit_findings.py` | T-339 |
