@@ -17,6 +17,7 @@
 | [test_contracts.py](test_contracts.py) | 2 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
 | [test_corrections.py](test_corrections.py) | 5 |
+| [test_cov_study.py](test_cov_study.py) | 4 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
 | [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
@@ -46,6 +47,7 @@
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_health.py](test_health.py) | 3 |
 | [test_health_power.py](test_health_power.py) | 2 |
+| [test_holdout.py](test_holdout.py) | 2 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |

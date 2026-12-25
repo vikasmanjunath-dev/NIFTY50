@@ -137,3 +137,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 status: done T-216, T-220, T-225, T-226, T-227, T-244, T-254, T-258, T-349; part T-249.
   in progress: T-009, T-203, T-204, T-215, T-249. blocked: T-350 (B-104, owner). bugs open: B-104.
   next: T-228 co-movement study, then T-229 holdout (opened once), T-221, T-223, T-255. Branch build-loop-2026-12-25, not pushed.
+- 2026-12-25 15:18 T-228: co-movement study: EWMA correlation with level correction adopted; holdout rule and runner written

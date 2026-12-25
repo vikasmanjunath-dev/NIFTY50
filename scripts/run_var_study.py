@@ -46,7 +46,7 @@ def quantiles(r: pd.DataFrame, horizon: int) -> tuple[pd.DataFrame, dict[str, pd
     }
 
 
-def judge(target: pd.DataFrame, q: dict[str, pd.DataFrame]) -> dict:
+def judge(target: pd.DataFrame, q: dict[str, pd.DataFrame], windows: dict = WINDOWS) -> dict:
     """Every method on the same stock-days, by window, year and stock."""
     valid = target.notna()
     for frame in q.values():
@@ -58,19 +58,19 @@ def judge(target: pd.DataFrame, q: dict[str, pd.DataFrame]) -> dict:
         d = target - frame
         loss[name] = d.where(d < 0, 0).mul(LEVEL - 1) .add(d.where(d >= 0, 0).mul(LEVEL)).where(valid)
         res = {"by_year": {str(y): round(float(g.stack().mean()), 4) for y, g in breach.groupby(breach.index.year) if g.stack().size}}
-        for window, (lo, hi) in WINDOWS.items():
+        for window, (lo, hi) in windows.items():
             b = breach.loc[lo:hi]
             daily = b.mean(axis=1).dropna()
             ci = block_interval(daily.to_numpy(), level=0.90) if len(daily) else (np.nan, np.nan)
             res[window] = {"breach_rate": round(float(b.stack().mean()), 4), "interval_90": [round(c, 4) for c in ci], "days": int(len(daily)),
                            "worst_day_share": round(float(daily.max()), 3), "pinball_bp": round(float(loss[name].loc[lo:hi].stack().mean()) * 1e4, 3)}
-        recent = breach.loc[STOCK_FROM:WINDOWS["confirm"][1]]
+        recent = breach.loc[STOCK_FROM:windows["confirm"][1]]
         rates = recent.mean()[recent.count() >= 250]
         res["stocks"] = {"judged": int(len(rates)), "share_2_to_8pct": round(float(((rates >= .02) & (rates <= .08)).mean()), 3),
                          "lowest": round(float(rates.min()), 4), "highest": round(float(rates.max()), 4)}
         out[name] = res
     for name, res in out.items():
-        lo, hi = WINDOWS["confirm"]
+        lo, hi = windows["confirm"]
         gain = (loss[BASELINE] - loss[name]).loc[lo:hi].mean(axis=1).dropna()
         ci = block_interval(gain.to_numpy()) if len(gain) else (np.nan, np.nan)
         lo_b, hi_b = res["confirm"]["interval_90"]
@@ -80,14 +80,16 @@ def judge(target: pd.DataFrame, q: dict[str, pd.DataFrame]) -> dict:
     return out
 
 
-def load_returns() -> pd.DataFrame:
+def load_returns(until: str | None = HOLDOUT) -> pd.DataFrame:
+    """Returns before the holdout; only scripts/run_holdout.py passes None."""
     from nifty_analyser.config import DATA_RAW_DIR
     from nifty_analyser.data.store import load_universe_bars
 
     old = pd.read_parquet(DATA_RAW_DIR / "history" / "bars.parquet")
     old = old[old.quality_flag != "FAIL"].assign(event_time=lambda d: pd.to_datetime(d.event_time, utc=True).dt.tz_convert("Asia/Kolkata"))
     bars = pd.concat([old, load_universe_bars()])
-    bars = bars[bars.event_time < pd.Timestamp(HOLDOUT, tz="Asia/Kolkata")]
+    if until is not None:
+        bars = bars[bars.event_time < pd.Timestamp(HOLDOUT, tz="Asia/Kolkata")]
     px = bars.pivot_table(index="event_time", columns="instrument_id", values="close", aggfunc="last").sort_index()
     px.index = px.index.tz_localize(None)
     return daily_returns(px)

@@ -57,6 +57,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_blend_seeds.py](run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
 | [run_context_study.py](run_context_study.py) | T-185 pattern grid qualified by context, Yahoo 5m store. |
 | [run_cost_sensitivity.py](run_cost_sensitivity.py) | How wrong can the (uncalibrated) impact coefficient be before the conclusion flips? LightGBM walk-forward long/short, net Sharpe grid. |
+| [run_cov_study.py](run_cov_study.py) | Which co-movement method for mix volatility (T-228). |
 | [run_cpcv_full.py](run_cpcv_full.py) | CPCV with date-neutral metrics for LightGBM and the full calibrated ensemble -> reports/cpcv_full.json. |
 | [run_day_type.py](run_day_type.py) | T-174 day type and intraday HAR-RV on the Yahoo 5m store. |
 | [run_digest_eval.py](run_digest_eval.py) | Digest-fallback gate: rebuild the real evidence packs (routing + qwen3:8b rerank) for the explain-study questions, read the cached model answers and the judge answerability, sweep the reranker-score gate; tune on even ids, confirm on odd. |
@@ -67,6 +68,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_fusion_study.py](run_fusion_study.py) | Weighted-RRF study with a proper tune/holdout split (no selection on the evaluation queries): 200 instrument+category queries, weights chosen on the first 100, reported on the held-out 100. |
 | [run_guardrail_probe.py](run_guardrail_probe.py) | Offline probe of the guardrails (no LLM): real evidence packs (4 filings of one company) + planted answers. |
 | [run_guardrail_threshold.py](run_guardrail_threshold.py) | Replays the CACHED real model answers of the explain study through the guardrails at several overlap thresholds (packs rebuilt with routing+rerank, no new generation). |
+| [run_holdout.py](run_holdout.py) | Open the holdout once for the chosen candidates (T-229). |
 | [run_intraday_direction.py](run_intraday_direction.py) | Tradable intraday direction test on Yahoo HOURLY bars (~2 years). |
 | [run_judged_eval.py](run_judged_eval.py) | Content-judged retrieval evaluation: 60 natural-language queries (30 company-specific, 30 market-wide), pooled candidates from every system, graded 0-3 relevance from two independent local LLM judges (agreement reported), systems compared on graded nDCG@5 with paired bootstrap-free SEs. |
 | [run_label_study.py](run_label_study.py) | Label-design study (Blueprint §3.3): does vol-scaled triple-barrier labelling and/or uniqueness weighting beat the plain 5-day direction label -- judged on the SAME target (5d direction) with paired purged walk-forward folds x seeds -- and does a meta-label filter raise primary-trade hit rate? Pre-set: k=1.0, h=5 (no tuning). |

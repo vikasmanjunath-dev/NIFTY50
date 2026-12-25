@@ -1,0 +1,69 @@
+{
+ "rule_sha256": "692e06d3616d926562a73f75bff97c1b6bb265db1d9c1b3b61e7ab570ae8098b",
+ "data_end": "2025-12-15",
+ "methods": {
+  "sample_250": {
+   "development": {
+    "std_z": 1.2667,
+    "qlike": -6.544,
+    "dates": 673,
+    "gain_interval": [
+     0.0,
+     0.0
+    ]
+   },
+   "confirm": {
+    "std_z": 1.1589,
+    "qlike": -6.7714,
+    "dates": 232,
+    "gain_interval": [
+     0.0,
+     0.0
+    ]
+   },
+   "adopt": false
+  },
+  "ewma": {
+   "development": {
+    "std_z": 1.0194,
+    "qlike": -6.7656,
+    "dates": 569,
+    "gain_interval": [
+     0.038,
+     0.2346
+    ]
+   },
+   "confirm": {
+    "std_z": 0.926,
+    "qlike": -6.8053,
+    "dates": 232,
+    "gain_interval": [
+     -0.0939,
+     0.1913
+    ]
+   },
+   "adopt": true
+  },
+  "factor": {
+   "development": {
+    "std_z": 1.0175,
+    "qlike": -6.7644,
+    "dates": 569,
+    "gain_interval": [
+     0.0468,
+     0.2156
+    ]
+   },
+   "confirm": {
+    "std_z": 0.9208,
+    "qlike": -6.8092,
+    "dates": 232,
+    "gain_interval": [
+     -0.086,
+     0.1934
+    ]
+   },
+   "adopt": true
+  }
+ }
+}

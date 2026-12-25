@@ -33,7 +33,7 @@ def estimates(past: pd.DataFrame, market: pd.Series) -> dict[str, pd.Series]:
     return {BASELINE: b, "shrunk": 0.67 * b + 0.33, "ewma": beta(past.mul(w, axis=0), market * w)}
 
 
-def study(r: pd.DataFrame, market: pd.Series) -> dict:
+def study(r: pd.DataFrame, market: pd.Series, windows: dict = loss.WINDOWS) -> dict:
     """Squared error against the next 63 sessions, on month-spaced dates."""
     rows = []
     for i in range(250, len(r) - AHEAD + 1, STEP):
@@ -46,7 +46,7 @@ def study(r: pd.DataFrame, market: pd.Series) -> dict:
             rows.append({"date": r.index[i], "end": r.index[i + AHEAD - 1], "method": name, "error": float(((guess - truth) ** 2).mean())})
     errors = pd.DataFrame(rows)
     out = {}
-    for window, (lo, hi) in loss.WINDOWS.items():
+    for window, (lo, hi) in windows.items():
         e = errors[(errors.date >= lo) & (errors.end <= hi)].pivot(index="date", columns="method", values="error")
         for name in e.columns:
             if e.empty:
@@ -71,13 +71,17 @@ def wide_share(r: pd.DataFrame, market: pd.Series) -> float:
     return float((1.96 * se > 0.5).mean())
 
 
-def main() -> None:
+def load_market(dates: pd.DatetimeIndex) -> pd.Series:
     from nifty_analyser.config import DATA_RAW_DIR
 
-    r = loss.load_returns()
     nifty = pd.read_parquet(DATA_RAW_DIR / "global" / "nifty.parquet")
     close = nifty.set_index(pd.to_datetime(nifty.available_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.tz_localize(None).dt.normalize()).close
-    market = np.log(close[~close.index.duplicated(keep="last")].reindex(r.index)).diff()
+    return np.log(close[~close.index.duplicated(keep="last")].reindex(dates)).diff()
+
+
+def main() -> None:
+    r = loss.load_returns()
+    market = load_market(r.index)
     report = {"rule_sha256": hashlib.sha256((ROOT / "docs" / "QUANT_RULE.md").read_bytes()).hexdigest(), "data_end": str(r.index.max().date()),
               "market_days_missing": int(market.isna().sum()), "methods": study(r, market), "k11_wide_share": round(wide_share(r, market), 3)}
     (ROOT / "reports" / "beta_study.json").write_text(json.dumps(report, indent=1) + "\n")

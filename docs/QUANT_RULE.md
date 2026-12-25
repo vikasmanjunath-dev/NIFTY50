@@ -26,3 +26,13 @@ Already used before this rule: 2025-26 by `scripts/run_portfolio_backtest.py` (m
 - Mixes: 1,000 random equal-weight mixes of 5 to 15 names, seed 0.
 - Every run is recorded in [EXPERIMENTS.md](EXPERIMENTS.md), null results included.
 - No rule here changes after a confirm number has been read.
+
+## Holdout pass rule (written after confirm was read and before the holdout was opened, 2026-12-25)
+One candidate per model, chosen on development. Each is opened once, together, by `scripts/run_holdout.py`.
+| Model | Candidate | Passes if, on 2025-12-16 to the last stored session |
+|---|---|---|
+| 1-day 95% loss | `ewma_student5` | 90% date-block interval of the breach rate contains 5%, and mean pinball loss is below the baseline's |
+| 5-day 95% loss | baseline `historical_250` | the same breach interval contains 5% |
+| Beta, 63 days | shrunk | squared error below OLS |
+| Mix volatility | `ewma` with past-only level correction | standardised moves in 0.9-1.1 and QLIKE not above the baseline's |
+A candidate that fails is not shown; the baseline stays, with the holdout number beside it. No second run.

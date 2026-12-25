@@ -8,6 +8,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [beta_study.json](beta_study.json) | run_beta_study.py |
 | [blend_seeds.json](blend_seeds.json) | run_blend_seeds.py, run_stat_rigor.py |
 | [cost_sensitivity.json](cost_sensitivity.json) | run_cost_sensitivity.py |
+| [cov_study.json](cov_study.json) | run_cov_study.py |
 | [cpcv_full.json](cpcv_full.json) | run_cpcv_full.py |
 | [digest_eval.json](digest_eval.json) | run_digest_eval.py |
 | [event_classifier.json](event_classifier.json) | run_event_classifier.py |
