@@ -1,6 +1,9 @@
 """Re-read stored quarters from the filings themselves and report (or correct) any figure that disagrees.
 Run: python3 scripts/verify_fundamentals.py [--fix] [--restated] [--since 2024-03-31] [NSE:TCS ...]
+With --restated on the whole universe the result is also stored in reports/restated_fundamentals.json (run each quarter).
 With --fix the file is first copied to fundamentals_nifty50.before_verify.parquet."""
+import json
+import logging
 import shutil
 import sys
 from pathlib import Path
@@ -8,12 +11,13 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nifty_analyser.config import DATA_RAW_DIR
+from nifty_analyser.config import DATA_RAW_DIR, PROJECT_ROOT
 from nifty_analyser.data.fundamentals import (fetch_financial_results_list, fetch_integrated_results_list,
                                               first_usable_per_quarter)
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 
 PATH = DATA_RAW_DIR / "fundamentals_nifty50.parquet"
+REPORT = PROJECT_ROOT / "reports" / "restated_fundamentals.json"
 FIGURES = ("revenue", "profit", "eps_basic")
 
 
@@ -51,9 +55,10 @@ def restated(instrument_id: str, filings: pd.DataFrame) -> list[str]:
     return out
 
 
-def check(instrument_id: str, stored: pd.DataFrame, since: pd.Timestamp) -> tuple[pd.DataFrame, list[str]]:
+def check(instrument_id: str, stored: pd.DataFrame, since: pd.Timestamp,
+          filings: pd.DataFrame | None = None) -> tuple[pd.DataFrame, list[str]]:
     """Rows to replace (re-read from the filing) and one line per disagreement or unverifiable quarter."""
-    filings = filings_since(instrument_id, since)
+    filings = filings_since(instrument_id, since) if filings is None else filings
     if filings.empty:
         return stored.iloc[0:0], []
     read = first_usable_per_quarter(instrument_id, filings)
@@ -83,26 +88,58 @@ def apply(stored: pd.DataFrame, corrected: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([stored[~keys(stored).isin(keys(corrected))], corrected], ignore_index=True)
 
 
+class Unread(logging.Handler):
+    """Filings the reader could not open or parse. Their figures come back empty, so a finding on them is not a restatement."""
+
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.lines: list[str] = []
+
+    def emit(self, record):
+        message = record.getMessage()
+        if "parse failed" in message:
+            self.lines.append(message[:300])
+
+
+def write_report(path: Path, report: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(report, indent=1) + "\n")
+    tmp.replace(path)
+
+
 def run(argv) -> int:
     fix = "--fix" in argv
     since = pd.Timestamp(argv[argv.index("--since") + 1] if "--since" in argv else "2024-03-31")
-    ids = [a for a in argv if a.startswith("NSE:")] or ingestible_instrument_ids()
+    named = [a for a in argv if a.startswith("NSE:")]
+    ids = named or ingestible_instrument_ids()
     stored = pd.read_parquet(PATH)
     corrected, total, failed = [], 0, []
+    disagreements, later, no_filings = [], [], []
+    quarters = comparable = 0
+    unread = Unread()
+    logging.getLogger().addHandler(unread)
     for iid in ids:
         try:
-            rows, notes = check(iid, stored[stored.instrument_id == iid], since)
+            filings = filings_since(iid, since)
+            rows, notes = check(iid, stored[stored.instrument_id == iid], since, filings)
+            found = restated(iid, filings) if "--restated" in argv else []
         except Exception as exc:  # noqa: BLE001
             failed.append(iid)
             print(f"{iid}: could not check ({exc})", flush=True)
             continue
         total += len(notes)
-        if "--restated" in argv:
-            notes = notes + restated(iid, filings_since(iid, since))
-        for line in notes:
+        if len(filings):
+            sizes = filings.groupby("to_date").size()
+            quarters, comparable = quarters + len(sizes), comparable + int((sizes > 1).sum())
+        disagreements += notes
+        later += found
+        if filings.empty:
+            no_filings.append(iid)
+        for line in notes + found:
             print(line, flush=True)
         if len(rows):
             corrected.append(rows)
+    logging.getLogger().removeHandler(unread)
     if fix and corrected:
         shutil.copy2(PATH, PATH.with_suffix(".before_verify.parquet"))
         tmp = PATH.with_suffix(".tmp")
@@ -110,6 +147,13 @@ def run(argv) -> int:
         tmp.replace(PATH)
     print(f"checked {len(ids) - len(failed)} companies: {total} findings, {sum(map(len, corrected))} rows "
           f"{'corrected' if fix else 'would change'}, {len(failed)} not checked")
+    if "--restated" in argv and not named:
+        write_report(REPORT, {"run_at": pd.Timestamp.now(tz="Asia/Kolkata").isoformat(timespec="seconds"),
+                              "since": str(since.date()), "companies": len(ids), "checked": len(ids) - len(failed),
+                              "not_checked": failed, "no_filings_listed": no_filings,
+                              "quarters_listed": quarters, "quarters_with_a_later_filing": comparable,
+                              "unread_filings": sorted(set(unread.lines)), "restated_later": later, "disagreements_with_stored": disagreements})
+        print(f"stored {REPORT.name}: {len(later)} quarters restated later, of {comparable} with a later filing to compare")
     return 1 if failed else 0
 
 
