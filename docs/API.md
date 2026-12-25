@@ -34,6 +34,7 @@ Local server only; there is no login.
 | `GET /api/backup` | zip of the forward ledgers |
 | `GET /api/model` | progress, reliability, rejected ideas |
 | `GET /api/system` | health, audit, ledgers, forward scorecard |
+| `POST /api/holdings/parse` | read a broker holdings file into amounts; nothing is stored |
 | `GET /api/review` | forecasts that came due in the past week |
 | `POST /api/opened` | count one app open for today (app only) |
 | `POST /api/refresh` | start the daily refresh (app only) |

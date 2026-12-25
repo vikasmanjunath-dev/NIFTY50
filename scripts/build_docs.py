@@ -33,7 +33,7 @@ ROUTES = {
     "GET /api/m500/screen": "Nifty 500: filter by segment and sector, sort by a measure, 50 a page",
     "GET /api/m500/screen.csv": "the same screen as a CSV file",
     "GET /api/sector/{name}": "one sector's stocks and how they move together", "GET /api/preopen": "today's pre-open risk list, if it was generated today", "GET /api/record": "saved forecasts by date, graded as they mature; `late` marks a date saved after the next session opened (not counted, D-015)", "GET /api/backup": "zip of the forward ledgers", "GET /api/model": "progress, reliability, rejected ideas", "GET /api/system": "health, audit, ledgers, forward scorecard",
-    "GET /api/review": "forecasts that came due in the past week", "POST /api/opened": "count one app open for today (app only)", "POST /api/refresh": "start the daily refresh (app only)", "GET /api/refresh": "refresh state",
+    "POST /api/holdings/parse": "read a broker holdings file into amounts; nothing is stored", "GET /api/review": "forecasts that came due in the past week", "POST /api/opened": "count one app open for today (app only)", "POST /api/refresh": "start the daily refresh (app only)", "GET /api/refresh": "refresh state",
     "POST /v3/analyse": "direction signal or abstention", "POST /v3/evidence": "point-in-time filing evidence (opt-in)",
     "POST /v3/explain": "guarded answer from filings (opt-in)", "POST /v3/classify": "filing event type (opt-in)",
     "GET /v3/volatility": "volatility forecast for one stock", "GET /v3/health": "serving state",

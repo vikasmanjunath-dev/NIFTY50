@@ -52,6 +52,7 @@
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_health.py](test_health.py) | 3 |
 | [test_health_power.py](test_health_power.py) | 2 |
+| [test_holdings.py](test_holdings.py) | 4 |
 | [test_holdout.py](test_holdout.py) | 2 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |

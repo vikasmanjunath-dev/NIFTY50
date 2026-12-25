@@ -363,6 +363,19 @@ async function portfolio() {
     if (found.size) { saveHoldings(); draw(); }
     report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`;
   } }, "Import"), report);
+  const upload = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker holdings file (CSV)", onchange: async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const res = await fetch("/api/holdings/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: await file.text() }) }).catch(() => null);
+    const out = res?.ok ? await res.json() : null;
+    e.target.value = "";
+    if (!out) { report.textContent = "That file could not be read."; return; }
+    const found = Object.entries(out.holdings).filter(([id]) => symbols.has(id));
+    for (const [id, amount] of found) holdings.set(id, amount);
+    if (found.length) { saveHoldings(); draw(); }
+    report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}`;
+  } });
+  importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
   draw();
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), form, h("p", {}, fill), filled, importer, seg,
     h("h2", {}, "Holdings"), rows, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];

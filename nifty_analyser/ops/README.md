@@ -12,6 +12,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [disk.py](disk.py) | Free-space figures for the refresh guard and the reports (T-241, T-243, R-34). |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
+| [holdings.py](holdings.py) | Read a broker's holdings file into rupees per stock (T-269). |
 | [intraday_alerts.py](intraday_alerts.py) | Local alerts on descriptive triggers (T-191, R-18): no order links, no advice wording, desktop notification text only. |
 | [intraday_api.py](intraday_api.py) | Read-only intraday API over the stored state table and replay store (T-182, KR8.6). |
 | [intraday_feed.py](intraday_feed.py) | Live feed adapter and snapshot publisher for the intraday state table (T-181, KR8.6, D-014). |
