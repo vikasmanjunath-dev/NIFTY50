@@ -105,6 +105,7 @@
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 5 |
 | [test_preopen.py](test_preopen.py) | 4 |
+| [test_price_check.py](test_price_check.py) | 1 |
 | [test_promises.py](test_promises.py) | 3 |
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 5 |

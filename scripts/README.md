@@ -137,6 +137,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [backup_ledgers.py](backup_ledgers.py) | Copy the forward ledgers (they cannot be recreated) to a folder outside the project, verify the copies, keep the last 12. |
 | [check_intraday_quality.py](check_intraday_quality.py) | Run the intraday data-quality checks on the stored bars and measure KR8.1 (T-164). |
 | [check_intraday_storage.py](check_intraday_storage.py) | Measure intraday storage and list what retention would trim (T-165). |
+| [check_nse_daily.py](check_nse_daily.py) | Compare the stored closes of the newest day with NSE's own daily file (T-250). |
 | [check_prices500.py](check_prices500.py) | Compare 2,000 sampled stock-days of our adjusted returns with Yahoo's split-adjusted, dividend-unadjusted closes (T-131, KR6.3, K-6). |
 | [check_research_continuity.py](check_research_continuity.py) | Bar continuity of the research set against Yahoo on the sessions both hold (T-207, B-84). |
 | [cross_check_results.py](cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |

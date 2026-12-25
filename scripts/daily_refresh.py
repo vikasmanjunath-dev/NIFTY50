@@ -176,6 +176,7 @@ def main():
     for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery refresh"), ("backfill_fii_dii.py", [], "FII/DII refresh"),
                                 ("refresh_fundamentals.py", [], "quarterly results refresh")):
         optional_step(what, script, *args, timeout=1800)         # inputs of the direction study, not of the forecast
+    optional_step("price cross-check", "check_nse_daily.py", timeout=300)
     optional_step("index refresh", "backfill_global.py", timeout=600)        # the Nifty series behind beta
     optional_step("quant values", "build_quant.py", timeout=600)
     optional_step("promise scoreboard", "kept_promises.py", timeout=600)
