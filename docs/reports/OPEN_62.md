@@ -20,9 +20,9 @@ Who: agent; human labels in 288/290 cannot be done by me
 | # | Task | What | State |
 |---|---|---|---|
 | 7 | T-288 | Flag study: auditor, resignation, pledge, rating filings; precision on a hand-labelled 200 | open |
-| 8 | T-290 | Human relevance labels: `scripts/label_cli.py`, `human_agreement.py` | open |
+| 8 | T-290 | Human relevance labels: `scripts/oneoff/label_cli.py`, `scripts/oneoff/human_agreement.py` | open |
 | 9 | T-306 | 500 forward grading report and K-5 recheck | open |
-| 10 | T-313 | Restatement check run quarterly: `verify_fundamentals.py --restated` | open |
+| 10 | T-313 | Restatement check run quarterly: `scripts/oneoff/verify_fundamentals.py --restated` | open |
 | 11 | T-324 | Index-level range forecast study | open |
 
 ## C: intraday and operations
@@ -89,7 +89,7 @@ Who: prepare scripts only; no verdict before its date
 | 44 | T-263 | K-2 written verdict (runs T-217) | open |
 | 45 | T-265 | Ten-session shakedown verdict and KR8.x final (T-203, T-204) | open |
 | 46 | T-266 | S-1 and K-1 verdict with intervals (T-011), and coverage miss R-28 | open |
-| 47 | T-267 | Range fix study for R-28 under a rule written first: `scripts/run_vol_calibration.py` | open |
+| 47 | T-267 | Range fix study for R-28 under a rule written first: `scripts/study/run_vol_calibration.py` | open |
 | 48 | T-314 | Re-run pattern grid on 12 months of Yahoo bars (after 2027-09-21) | open |
 | 49 | T-315 | Volume clock forward coverage by segment | open |
 | 50 | T-316 | Range clock re-test unchanged on new data | open |

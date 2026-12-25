@@ -53,16 +53,17 @@ class BrowsePages:
     def calendar(self, days: int = 45):
         """Events from today on that were knowable today."""
         meetings, path = self._parquet("board_meetings.parquet"), self.raw / "corporate_actions.json"
-        actions = _json(path) or []
+        read = _json(path)
+        actions, missing = read or [], read is None
         if isinstance(actions, dict):
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
         if meetings is None:
-            return {"events": []}
+            return {"events": [], "actions_missing": missing}
         now = self.ctx.now_fn()
         fetched = pd.Timestamp(path.stat().st_mtime, unit="s", tz="Asia/Kolkata") if path.exists() else now
         days = min(max(days, 1), 90)
         table = events(now, meetings, actions, fetched, days=days)
-        return {"as_of": str(pd.Timestamp(now).date()), "days": days,
+        return {"as_of": str(pd.Timestamp(now).date()), "days": days, "actions_missing": missing,
                 "events": [{"id": r.instrument_id, "symbol": current_symbol(r.instrument_id), "date": str(r.date.date()), "kind": r.kind, "detail": r.detail}
                            for r in table.itertuples()]}
 

@@ -165,10 +165,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     def parse_holdings(text: str = Body(..., embed=True)):
         if len(text) > holdings.MAX_BYTES:
             raise HTTPException(413, "that file is too large for a holdings list")
-        actions = _json(data.raw / "corporate_actions.json") or []
+        read = _json(data.raw / "corporate_actions.json")
+        actions = read or []
         if isinstance(actions, dict):
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
-        return holdings.parse(text, *holdings.lookup_tables(NIFTY50, actions))
+        return {**holdings.parse(text, *holdings.lookup_tables(NIFTY50, actions)), "actions_missing": read is None}
 
     app.post("/api/holdings/parse")(parse_holdings)
 

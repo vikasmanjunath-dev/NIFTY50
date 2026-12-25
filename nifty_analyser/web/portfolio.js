@@ -118,7 +118,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const found = Object.entries(out.holdings).filter(([id]) => symbols.has(id));
     for (const [id, amount] of found) holdings.set(id, amount);
     if (found.length) { saveHoldings(); draw(); }
-    report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}`;
+    report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}${out.actions_missing ? ". The corporate actions file is missing, so rows that give only an ISIN may not be recognised." : ""}`;
   } });
   importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
   draw();

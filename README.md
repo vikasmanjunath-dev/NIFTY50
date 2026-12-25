@@ -981,7 +981,7 @@ results filed in the last week; sector pages compare results. All are descriptiv
 - Figures are read by each filing's period dates, not by its context names (B-65); revisions replace a filing that lacks the
   quarter; insurers are standalone, others consolidated where filed; no year-on-year figure is shown across the two.
 - `python3 scripts/oneoff/verify_fundamentals.py [--fix]` re-checks every stored quarter against the filings (about 5 minutes).
-- `python3 scripts/oneoff/cross_check_results.py` compares profit with Yahoo; `verify_fundamentals.py --restated` lists restatements.
+- `python3 scripts/oneoff/cross_check_results.py` compares profit with Yahoo; `scripts/oneoff/verify_fundamentals.py --restated` lists restatements.
 - On the public copy, flows and delivery drop out after 10 days and the filed-this-week list after 7, even without a publish.
 - The daily job now also refreshes delivery, FII/DII flows and quarterly results, and the System page shows each one's newest date.
 

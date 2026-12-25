@@ -26,3 +26,10 @@ def test_missing_actions_file_is_listed_and_not_read_as_no_actions(tmp_path):
     assert data.actions() is None and named()[0]["late"]
     (tmp_path / "corporate_actions.json").write_text("[]")
     assert data.actions() == [] and not named()
+
+
+def test_calendar_says_when_ex_dates_cannot_be_listed(tmp_path):
+    data = WebData(SimpleNamespace(now_fn=lambda: __import__("datetime").datetime(2026, 12, 26)), processed=tmp_path, raw=tmp_path, reports=tmp_path)
+    assert data.calendar()["actions_missing"]
+    (tmp_path / "corporate_actions.json").write_text("[]")
+    assert not data.calendar()["actions_missing"]
