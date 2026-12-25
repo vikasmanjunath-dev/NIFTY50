@@ -1,20 +1,49 @@
-"""After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist), plus how much the
-retrieval ranking conclusions change when human grades override model grades on the labelled pairs. Run: python3 scripts/human_agreement.py"""
+"""After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist).
+Only the `human_grade` column counts as human; model grades are never read into it. With no or too few labels it says so and writes nothing.
+Run: python3 scripts/human_agreement.py"""
 import json
+import os
+import sys
 from pathlib import Path
-import numpy as np, pandas as pd
+
+import numpy as np
+import pandas as pd
 from scipy.stats import spearmanr
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.documents.judge import load_human_labels, weighted_kappa
-R = Path(__file__).resolve().parents[1] / "reports"
-h = load_human_labels(R / "label_sheet.csv")
-s = pd.read_csv(R / "label_sheet.csv", dtype={"query_id": str, "doc_id": str})
-s["human"] = [h.get(q, {}).get(d, np.nan) for q, d in zip(s.query_id, s.doc_id)]
-s = s.dropna(subset=["human"])
-if len(s) < 30: raise SystemExit(f"only {len(s)} human labels; need >= 30 for a meaningful agreement estimate (python3 scripts/label_cli.py)")
-out = {"n_human": len(s), "spearman_vs_local_judges": round(float(spearmanr(s.human, s.llm_grade)[0]), 3),
-       "weighted_kappa_vs_rounded_judges": round(weighted_kappa(s.human.astype(int), np.rint(s.llm_grade).astype(int)), 3),
-       "within1": round(float((np.abs(s.human - np.rint(s.llm_grade)) <= 1).mean()), 3), "human_mean": round(float(s.human.mean()), 3), "judge_mean": round(float(s.llm_grade.mean()), 3)}
-c = pd.read_csv(R / "rater3_sample.csv", dtype={"query_id": str, "doc_id": str})[["query_id", "doc_id", "rater3_grade"]].merge(s, on=["query_id", "doc_id"])
-if len(c) >= 20:
-    out["n_overlap_with_rater3"] = len(c); out["spearman_human_vs_rater3"] = round(float(spearmanr(c.human, c.rater3_grade)[0]), 3)
-print(json.dumps(out, indent=1)); (R / "human_agreement.json").write_text(json.dumps(out, indent=1))
+
+REPORTS = Path(__file__).resolve().parents[1] / "reports"
+MINIMUM = 30
+
+
+def main() -> int:
+    sheet = Path(os.environ.get("STM_LABEL_SHEET") or REPORTS / "label_sheet.csv")
+    labels = load_human_labels(sheet)
+    table = pd.read_csv(sheet, dtype={"query_id": str, "doc_id": str})
+    total = len(table)
+    table["human"] = [labels.get(q, {}).get(d, np.nan) for q, d in zip(table.query_id, table.doc_id)]
+    table = table.dropna(subset=["human"])
+    if len(table) < MINIMUM:
+        have = "no human labels yet" if table.empty else f"only {len(table)} human labels"
+        print(f"{have} ({total} pairs on the sheet); {MINIMUM} are needed for an agreement estimate. Nothing is reported.\n"
+              "A person labels them with: python3 scripts/label_cli.py")
+        return 0
+    rounded = np.rint(table.llm_grade).astype(int)
+    out = {"n_human": len(table), "spearman_vs_local_judges": round(float(spearmanr(table.human, table.llm_grade)[0]), 3),
+           "weighted_kappa_vs_rounded_judges": round(weighted_kappa(table.human.astype(int), rounded), 3),
+           "within1": round(float((np.abs(table.human - rounded) <= 1).mean()), 3),
+           "human_mean": round(float(table.human.mean()), 3), "judge_mean": round(float(table.llm_grade.mean()), 3)}
+    third = sheet.with_name("rater3_sample.csv")
+    if third.exists():
+        both = pd.read_csv(third, dtype={"query_id": str, "doc_id": str})[["query_id", "doc_id", "rater3_grade"]].merge(table, on=["query_id", "doc_id"])
+        if len(both) >= 20:
+            out["n_overlap_with_rater3"] = len(both)
+            out["spearman_human_vs_rater3"] = round(float(spearmanr(both.human, both.rater3_grade)[0]), 3)
+    print(json.dumps(out, indent=1))
+    sheet.with_name("human_agreement.json").write_text(json.dumps(out, indent=1) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

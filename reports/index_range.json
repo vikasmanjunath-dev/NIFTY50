@@ -1,0 +1,88 @@
+{
+ "target": "next session log(high/low), Nifty 50 index",
+ "levels": [
+  0.1,
+  0.9
+ ],
+ "chosen_on_development": "linear",
+ "development": {
+  "n": 2200,
+  "from": "2012-01-03",
+  "to": "2020-12-31",
+  "pinball_bps": {
+   "ewma": 10.242,
+   "linear": 9.672,
+   "lightgbm": 9.787
+  },
+  "coverage_80": {
+   "ewma": 0.7973,
+   "linear": 0.7868,
+   "lightgbm": 0.7641
+  },
+  "mean_width_pct": {
+   "ewma": 1.226,
+   "linear": 1.214,
+   "lightgbm": 1.121
+  },
+  "gain_over_ewma": 0.0557,
+  "difference_bps": -0.57,
+  "difference_bps_ci95": [
+   -1.359,
+   -0.06
+  ]
+ },
+ "confirm": {
+  "n": 1210,
+  "from": "2021-01-01",
+  "to": "2025-12-15",
+  "pinball_bps": {
+   "ewma": 8.18,
+   "linear": 7.893,
+   "lightgbm": 7.931
+  },
+  "coverage_80": {
+   "ewma": 0.786,
+   "linear": 0.7975,
+   "lightgbm": 0.7628
+  },
+  "mean_width_pct": {
+   "ewma": 1.071,
+   "linear": 1.038,
+   "lightgbm": 0.982
+  },
+  "gain_over_ewma": 0.0351,
+  "difference_bps": -0.287,
+  "difference_bps_ci95": [
+   -0.563,
+   -0.079
+  ]
+ },
+ "confirm_passes": true,
+ "verdict": "pass",
+ "holdout": {
+  "n": 251,
+  "from": "2025-12-16",
+  "to": "2026-12-24",
+  "pinball_bps": {
+   "ewma": 7.569,
+   "linear": 6.982,
+   "lightgbm": 7.145
+  },
+  "coverage_80": {
+   "ewma": 0.8327,
+   "linear": 0.8327,
+   "lightgbm": 0.8008
+  },
+  "mean_width_pct": {
+   "ewma": 1.032,
+   "linear": 1.012,
+   "lightgbm": 0.986
+  },
+  "gain_over_ewma": 0.0775,
+  "difference_bps": -0.586,
+  "difference_bps_ci95": [
+   -0.984,
+   -0.216
+  ]
+ }
+}
