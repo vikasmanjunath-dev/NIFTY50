@@ -76,6 +76,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [preopen_stocks_v2.json](preopen_stocks_v2.json) | run_preopen_stocks.py |
 | [pretrained_direction.json](pretrained_direction.json) | run_pretrained_direction.py |
 | [price_check500.json](price_check500.json) | check_prices500.py |
+| [quant_inputs.json](quant_inputs.json) | audit_quant_inputs.py |
 | [query_study_bge-m3.json](query_study_bge-m3.json) | run_query_study.py |
 | [query_study_mxbai-embed-large.json](query_study_mxbai-embed-large.json) | run_query_study.py |
 | [query_study_qwen3-embedding.json](query_study_qwen3-embedding.json) | run_query_study.py |

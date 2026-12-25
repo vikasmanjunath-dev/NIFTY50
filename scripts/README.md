@@ -132,6 +132,7 @@ Run from the project root with `python3 scripts/<name>`.
 
 | Script | What it does |
 |---|---|
+| [audit_quant_inputs.py](audit_quant_inputs.py) | Which stock-measure pairs cannot be shown, and why (T-222). |
 | [backup_ledgers.py](backup_ledgers.py) | Copy the forward ledgers (they cannot be recreated) to a folder outside the project, verify the copies, keep the last 12. |
 | [check_intraday_quality.py](check_intraday_quality.py) | Run the intraday data-quality checks on the stored bars and measure KR8.1 (T-164). |
 | [check_intraday_storage.py](check_intraday_storage.py) | Measure intraday storage and list what retention would trim (T-165). |

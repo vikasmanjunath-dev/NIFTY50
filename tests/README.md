@@ -105,6 +105,7 @@
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 5 |
 | [test_python_version.py](test_python_version.py) | 1 |
+| [test_quant_company.py](test_quant_company.py) | 3 |
 | [test_quant_facts.py](test_quant_facts.py) | 4 |
 | [test_quant_registry.py](test_quant_registry.py) | 2 |
 | [test_quant_rule.py](test_quant_rule.py) | 1 |

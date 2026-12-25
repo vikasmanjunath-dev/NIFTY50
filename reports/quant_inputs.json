@@ -1,0 +1,108 @@
+{
+ "as_of": "2026-12-24",
+ "stocks_with_prices": 59,
+ "unusable": [
+  {
+   "stock": "NSE:ADANIENT",
+   "measure": "eps_ttm",
+   "reason": "share structure changed on 2025-11-17 and cannot be restated"
+  },
+  {
+   "stock": "NSE:ADANIENT",
+   "measure": "pe",
+   "reason": "share structure changed on 2025-11-17 and cannot be restated"
+  },
+  {
+   "stock": "NSE:ETERNAL",
+   "measure": "pe",
+   "reason": "earnings are too small against the price for a P/E (above 100)"
+  },
+  {
+   "stock": "NSE:HINDUNILVR",
+   "measure": "eps_ttm",
+   "reason": "share structure changed on 2025-12-05 and cannot be restated"
+  },
+  {
+   "stock": "NSE:HINDUNILVR",
+   "measure": "pe",
+   "reason": "share structure changed on 2025-12-05 and cannot be restated"
+  },
+  {
+   "stock": "NSE:INDIGO",
+   "measure": "pe",
+   "reason": "no profit over the last 4 quarters"
+  },
+  {
+   "stock": "NSE:INDIGO",
+   "measure": "profit_yoy",
+   "reason": "not filed for the quarter or the year-earlier quarter"
+  },
+  {
+   "stock": "NSE:TATAMOTORS",
+   "measure": "eps_ttm",
+   "reason": "share structure changed on 2025-10-14 and cannot be restated"
+  },
+  {
+   "stock": "NSE:TATAMOTORS",
+   "measure": "pe",
+   "reason": "share structure changed on 2025-10-14 and cannot be restated"
+  },
+  {
+   "stock": "NSE:HDFC",
+   "measure": "all",
+   "reason": "no price bars"
+  },
+  {
+   "stock": "NSE:DIVISLAB",
+   "measure": "pe",
+   "reason": "earnings are too small against the price for a P/E (above 100)"
+  },
+  {
+   "stock": "NSE:INDUSINDBK",
+   "measure": "profit_yoy",
+   "reason": "not filed for the quarter or the year-earlier quarter"
+  }
+ ],
+ "eps_restated_for": [
+  {
+   "stock": "NSE:KOTAKBANK",
+   "ex_date": "2026-01-14",
+   "factor": 0.2
+  },
+  {
+   "stock": "NSE:TECHM",
+   "ex_date": "2026-11-30",
+   "factor": 0.5
+  },
+  {
+   "stock": "NSE:TRENT",
+   "ex_date": "2026-06-04",
+   "factor": 0.6667
+  }
+ ],
+ "index_last_dates": {
+  "nifty": "2026-11-25"
+ },
+ "sector_sizes": {
+  "Financials": 13,
+  "Consumer": 9,
+  "Materials": 7,
+  "Auto": 6,
+  "IT": 6,
+  "Energy": 5,
+  "Industrials": 4,
+  "Pharma": 4,
+  "Healthcare": 2,
+  "Utilities": 2,
+  "Diversified": 1,
+  "Telecom": 1
+ },
+ "sectors_too_small_to_compare": [
+  "Diversified",
+  "Healthcare",
+  "Industrials",
+  "Pharma",
+  "Telecom",
+  "Utilities"
+ ]
+}
