@@ -1,0 +1,28 @@
+# Quant Lens study rule (T-220)
+
+Committed before any loss, beta or co-movement study is run. Design: [blueprint.md](../blueprint.md) §17. Kill rules: [goals.md](../goals.md) K-9, K-11.
+
+## Data windows
+| Window | Dates | Use |
+|---|---|---|
+| Development | 2008-01-01 (loss) or 2021-01-01 (others) to 2024-12-31 | choose settings |
+| Confirm | 2025-01-01 to 2025-12-15 | accept or reject |
+| Holdout | from 2025-12-16 | opened once, for winners only (T-229) |
+
+Already used before this rule: 2025-26 by `scripts/run_portfolio_backtest.py` (mix volatility multiplier) and `scripts/replay_recent.py` (price ranges). The 2026-12-25 probes read data to 2024-12-31 only. So history can reject a mix method but cannot prove it; the forward ledger decides.
+
+## Measures and candidates
+| Measure | Baseline | Candidates | Adopt only if |
+|---|---|---|---|
+| 1-day and 5-day 95% loss, expected shortfall | 250-day historical simulation | EWMA normal, Student-t, filtered historical simulation (stock and pooled residuals) | pinball score gain over the baseline with a 95% date-block interval above 0, and KR9.2 met |
+| Mix volatility | forecast volatility with 250-day correlation | EWMA correlation, market and sector factor, each with a level multiplier fitted on the past only | standardised mix moves in 0.9-1.1 and QLIKE not worse (KR9.3) |
+| Beta, next 63 days | OLS over 250 days | shrunk toward 1, EWMA | squared error lower with interval above 0 |
+
+## Protocol
+- Walk-forward; nothing fitted on data at or after the date it is judged on.
+- Intervals by date-block bootstrap, block 20, 2,000 draws, seed 0.
+- A stock verdict needs at least 250 observations; others are pooled only.
+- KR9.2 as computed (fixed 2026-12-25, before any confirm number was read): on confirm, the 90% date-block interval of the pooled breach rate contains 5%; and of stocks with 250 or more days from 2022-01-01 to the confirm end, at least 90% breach between 2% and 8%. The confirm window alone is under 250 days, so it cannot carry the per-stock test.
+- Mixes: 1,000 random equal-weight mixes of 5 to 15 names, seed 0.
+- Every run is recorded in [EXPERIMENTS.md](EXPERIMENTS.md), null results included.
+- No rule here changes after a confirm number has been read.

@@ -7,6 +7,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
 | [AUC_PLAN.md](AUC_PLAN.md) | Volatility AUC: plan and experiment tracker |
 | [BRAINSTORM.md](BRAINSTORM.md) | Brainstorm ledger (2026-12-25) |
+| [EXPERIMENTS.md](EXPERIMENTS.md) | Experiment register (T-258) |
 | [GATED_STUDY_RULE.md](GATED_STUDY_RULE.md) | Gated study: ranking mid and small caps after costs and limits (T-150, R-16): rule written before the run |
 | [INTRADAY_AUDIT.md](INTRADAY_AUDIT.md) | Audit list: intraday backend built 2026-12-20 (spikes, journal, scanner, alerts, breadth, stocks in play, wording guard) |
 | [INTRADAY_PLAN.md](INTRADAY_PLAN.md) | Intraday track: plan (2026-12-18) |
@@ -17,6 +18,7 @@
 | [OPERATIONS.md](OPERATIONS.md) | Operations |
 | [PATTERNS.md](PATTERNS.md) | Candlestick definitions (T-183, IF-09). Fixed before any pattern study (`docs/INTRADAY_RULE.md`); code: `nifty_analyser/features/intraday_patterns.py` |
 | [PLAN.md](PLAN.md) | Project plan |
+| [QUANT_RULE.md](QUANT_RULE.md) | Quant Lens study rule (T-220) |
 | [SECURITY.md](SECURITY.md) | Security and privacy |
 | [STATE.md](STATE.md) | STATE |
 | [TODAY_AUDIT.md](TODAY_AUDIT.md) | Today page audit: task list (nothing started) |

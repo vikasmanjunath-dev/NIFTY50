@@ -66,6 +66,10 @@ def duration_check(runs: list[dict]):
     return "run time", not slow, f"last run {took:.0f} min" + (" (limit 45; the Mac was probably asleep)" if slow else "")
 
 
+def contract_check(problems: dict[str, list[str]]):
+    return "data contracts", not problems, "; ".join(f"{f}: {p[0]}" for f, p in problems.items()) or "all sources as expected"
+
+
 def command(*args) -> str:
     try:
         return subprocess.run(args, capture_output=True, text=True, timeout=30).stdout
@@ -76,12 +80,15 @@ def command(*args) -> str:
 def main() -> int:
     from nifty_analyser.data.store import load_universe_bars
 
+    from nifty_analyser.data.contracts import check_all
+
     problem = disk_problem(ROOT)
     checks = [data_check(load_universe_bars().event_time.max().date(), date.today()),
               run_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
               *ledger_checks(DATA_PROCESSED_DIR), ("disk", problem is None, problem or "enough free space"),
               jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched")),
-              power_check(command("pmset", "-g", "batt")), duration_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1))]
+              power_check(command("pmset", "-g", "batt")), duration_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
+              contract_check(check_all(date.today()))]
     for name, ok, detail in checks:
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {detail}")
     return 0 if all(ok for _, ok, _ in checks) else 1

@@ -13,6 +13,7 @@
 | [test_catch_up.py](test_catch_up.py) | 2 |
 | [test_chunking.py](test_chunking.py) | 6 |
 | [test_company.py](test_company.py) | 5 |
+| [test_contracts.py](test_contracts.py) | 2 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
 | [test_corrections.py](test_corrections.py) | 5 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
@@ -33,6 +34,7 @@
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
 | [test_evidence_service.py](test_evidence_service.py) | 15 |
+| [test_experiments.py](test_experiments.py) | 2 |
 | [test_export_static.py](test_export_static.py) | 7 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
@@ -99,6 +101,7 @@
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 5 |
 | [test_python_version.py](test_python_version.py) | 1 |
+| [test_quant_rule.py](test_quant_rule.py) | 1 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
@@ -120,6 +123,7 @@
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_universe500.py](test_universe500.py) | 3 |
 | [test_unseen.py](test_unseen.py) | 2 |
+| [test_var_backtest.py](test_var_backtest.py) | 3 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |

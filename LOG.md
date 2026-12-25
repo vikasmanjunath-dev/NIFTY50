@@ -130,3 +130,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 plan audit fixes (owner: this session holds the STM checkout): filings refresh moved back before the forecast (the uncommitted reorder had it after, giving the frozen model stale filings); caffeinate -is; scripts/rule_power.py; task paths, checks and plan totals corrected. Not committed.
 - 2026-12-25 14:40 T-216, T-244, T-254: failure notification, power and run-time health checks, Python version check; tests added
 - 2026-12-25 14:40 T-349: blank vendor bar filled from NSE file (B-101)
+- 2026-12-25 14:44 T-220, T-225, T-258: study rule, loss back-test maths, experiment register; tests added
+- 2026-12-25 14:44 T-249 (partial): 9 source contracts, shown by health.py
