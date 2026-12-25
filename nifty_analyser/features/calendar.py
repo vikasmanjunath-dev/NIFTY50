@@ -26,9 +26,11 @@ def events(as_of, meetings: pd.DataFrame, actions: list[dict], fetched, changes:
             for m in meetings.itertuples() if m.instrument_id in NIFTY50]
     by_symbol = {s: iid for iid, i in NIFTY50.items() for s in (i.symbol, *i.aliases)}
     for a in actions:
-        day = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
         iid = by_symbol.get((a.get("symbol") or "").strip())
-        if iid and pd.notna(day):
+        if not iid:
+            continue
+        day = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
+        if pd.notna(day):
             rows.append((iid, _ist(day), "ex_date", " ".join((a.get("subject") or "").split()), _ist(fetched)))
     changes = build_membership_change_log() if changes is None else changes
     rows += [(c.instrument_id, _ist(c.event_time), "joins_index" if str(c.action).upper().startswith("ADD") else "leaves_index",

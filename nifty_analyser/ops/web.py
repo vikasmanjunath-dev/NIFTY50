@@ -542,7 +542,10 @@ class WebData:
 
     def price_oddities(self):
         try:
-            return anomalies.find(load_universe_bars(drop_fail=False))
+            stamp = self.raw.stat().st_mtime_ns      # files are replaced whole, so a change to the store touches the folder
+            if self._cache.get("oddities", (None,))[0] != stamp:
+                self._cache["oddities"] = (stamp, anomalies.find(load_universe_bars(drop_fail=False)))
+            return self._cache["oddities"][1]
         except Exception:  # noqa: BLE001  the health page must load even when the store cannot be read
             return None
 
@@ -626,9 +629,11 @@ def price_notes(actions, symbols: tuple, first: str, last: str) -> list[dict]:
     """Dividends, bonuses and splits with an ex-date inside the plotted prices, newest first."""
     out = {}
     for a in actions or []:
+        if (a.get("symbol") or "").strip() not in symbols:      # first: parsing 16,000 dates took half a second a page
+            continue
         day = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
         subject = " ".join((a.get("subject") or "").split())
-        if (a.get("symbol") or "").strip() in symbols and pd.notna(day) and first <= str(day.date()) <= last:
+        if pd.notna(day) and first <= str(day.date()) <= last:
             if factor(subject) or "dividend" in subject.lower():
                 out[(str(day.date()), subject.lower())] = {"date": str(day.date()), "note": subject}
     return [out[k] for k in sorted(out, reverse=True)]
