@@ -203,3 +203,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 22:39 T-337, T-338, T-339, T-340, T-341: browser smoke test, coverage (94.2% overall) and three red-team rounds, run early in December 2026; ten false statements fixed (B-115 to B-124)
 - 2026-12-25 dependency update pass (T-342, run early): web stack and lxml moved for security fixes; model libraries unchanged. System Python not yet reinstalled.
 - 2026-12-25 23:26 T-305, T-289, T-297, T-330: modules built and tested; screens and daily-job wiring not done
+- 2026-12-25 23:53 T-219, T-333, T-334, T-335, T-336: tracker history moved, web.py routes and app.js split, study and one-off scripts grouped; launchd paths unchanged
