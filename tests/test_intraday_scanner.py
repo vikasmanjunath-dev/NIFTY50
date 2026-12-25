@@ -47,3 +47,33 @@ def test_a_scan_of_500_rows_runs_well_under_a_second():
     for _ in range(20):
         sc.scan(s, [["volume_z", ">", 1], ["segment", "==", "mid"]], sort="ret")
     assert (time.perf_counter() - t) / 20 < 1.0
+
+
+def test_a_missing_value_matches_no_operator():
+    s = pd.DataFrame({"symbol": ["A", "B", "C"], "a": [1.0, None, 5.0]})
+    for op, val, n in (("!=", 5, 1), ("==", 5, 1), ("<", 9, 2), ("in", [1.0, float("nan")], 1)):
+        assert sc.scan(s, [["a", op, val]])["total"] == n, op
+
+
+@pytest.mark.parametrize("cond", [[5], [["a", ">"]], [[["a"], ">", 1]], [["ret", "in", 5]], [["segment", "in", "large"]], [["ret", ">", None]], [["ret", ">", [1]]],
+                                  [["ret", ["x"], 1]], "ret>1"])
+def test_malformed_conditions_are_value_errors_not_crashes(cond):
+    with pytest.raises(ValueError):
+        sc.scan(_states(), cond)
+
+
+def test_non_integer_paging_is_refused():
+    for kw in (dict(page=0.5), dict(size="5")):
+        with pytest.raises(ValueError):
+            sc.scan(_states(), [], **kw)
+
+
+def test_a_damaged_saved_scan_says_so_and_saving_leaves_no_temp_file(tmp_path):
+    for name, text in (("broken", "{"), ("nocond", '{"sort": "a"}'), ("list", "[1]")):
+        (tmp_path / f"{name}.json").write_text(text)
+        with pytest.raises(ValueError):
+            sc.load(tmp_path, name)
+    sc.save(tmp_path, "ok", [["ret", ">", 0]])
+    assert sorted(p.name for p in tmp_path.iterdir() if p.name.endswith(".tmp")) == []
+    with pytest.raises(ValueError):
+        sc.save(tmp_path, "bad", [["ret", ">"]])

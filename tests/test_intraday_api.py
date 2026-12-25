@@ -135,3 +135,9 @@ def test_stock_path_is_the_states_own_session_when_bars_are_stored(client, tmp_p
     assert s["replay_day"] == day and s["path"][0]["replay_end"] == "09:20"
     assert s["path"][-1]["replay_end"] == state["bar_end"][11:16] == "12:00"                  # no bar after the state's own time
     assert s["path"][-1]["last_close"] == pytest.approx(state["last_close"]) and s["path"][-1]["vwap"] == pytest.approx(state["vwap"])
+
+
+def test_bad_values_and_bad_saved_scans_are_4xx(client):
+    for cond in ("ret|>|nan", "ret|>|-inf", "ret|>|", "ret|>|abc", "ret||1"):
+        r = client.get("/api/i500/scan", params={"cond": cond})
+        assert r.status_code == 400, (cond, r.status_code, r.text[:200])

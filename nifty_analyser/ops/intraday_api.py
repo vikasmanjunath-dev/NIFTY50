@@ -91,6 +91,8 @@ class Intraday500:
             col, op, val = parts
             if op == "in":
                 v = [x for x in val.split(",") if x]
+            elif val.strip().lower().lstrip("+-") in ("nan", "inf", "infinity", ""):
+                raise HTTPException(400, f"a condition value must be a number or text, not {val!r}")
             else:
                 try:
                     v = float(val)
@@ -103,7 +105,12 @@ class Intraday500:
         return self._scan(self._states(), self._conditions(cond), sort, desc, page, size)
 
     def scan_csv(self, cond: list[str] = Query([]), sort: str | None = Query(None), desc: bool = Query(True)) -> str:
-        return _scanner().to_csv(self._scan(self._states(), self._conditions(cond), sort, desc, 0, 500)["rows"])
+        states, conds, rows, page = self._states(), self._conditions(cond), [], 0
+        while True:                     # every match, however many names the table holds
+            r = self._scan(states, conds, sort, desc, page, 500)
+            rows, page = rows + r["rows"], page + 1
+            if page >= r["pages"]:
+                return _scanner().to_csv(rows)
 
     def saved(self) -> dict:
         names = sorted(p.stem for p in self.scans_dir.glob("*.json")) if self.scans_dir.exists() else []
