@@ -1,4 +1,5 @@
 """Opens are counted per day in one local file that can be deleted, and it is never published (T-281)."""
+import importlib.util
 from pathlib import Path
 
 from nifty_analyser.ops.usage import KEEP_DAYS, count, read
@@ -25,5 +26,9 @@ def test_old_days_are_dropped(tmp_path):
     assert len(read(path)) == KEEP_DAYS
 
 
-def test_the_published_copy_never_reads_the_count():
-    assert "usage.json" not in (ROOT / "scripts" / "export_static.py").read_text()
+def test_the_published_copy_refuses_the_count(tmp_path):
+    spec = importlib.util.spec_from_file_location("export_static_for_usage", ROOT / "scripts" / "export_static.py")
+    export = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(export)
+    (tmp_path / "usage.json").write_text("{}")
+    assert export.private_files(tmp_path) == ["usage.json"]

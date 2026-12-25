@@ -50,7 +50,10 @@ def copy_web(target: Path) -> None:
 
 def public_stock(stock: dict) -> dict:
     """Next-day ranges stay on the owner's computer: publishing them was not decided (risk R-09)."""
-    return {**stock, "next_range": None, "time_of_day": None}
+    out = {**stock, "next_range": None, "time_of_day": None}
+    if "overnight_gaps" in out:
+        out["overnight_gaps"] = None      # only the position-size tool reads them, and it is not published
+    return out
 
 
 # Text in app.js that only makes sense for the local app: (as written, as published).
@@ -65,9 +68,18 @@ APP_EDITS = [
     ('h("a", { href: "#/system" }, "Refresh on the System page")', '"This hosted copy updates once a day."'),
     # the 500-stock pages need the local data and are never published (D-010)
     ('h("a", { href: "#/markets" }, "Nifty 500"), ', ""),
+    # the weekly review and the holdings file need this computer's server
+    ('h("a", { href: "#/review" }, "Past week"), ', ""),
+    ("importer.append(", "[].push("),
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
 ]
+
+
+def private_files(out: Path) -> list[str]:
+    """Files that must never be in the public copy: ledgers, holdings-related values and the usage count."""
+    return sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
+                  and (p.name in ("quant.json", "usage.json", "price_check50.json", "kept_promises.json") or p.suffix == ".jsonl"))
 
 
 def public_system(system: dict) -> dict:
@@ -168,6 +180,8 @@ def main():
         edit(worker, '"/static/intraday.js", ', "")           # a cached file that is not there would fail the whole offline install
     for path in (page, app, OUT / "static" / "manifest.webmanifest"):
         path.write_text(path.read_text().replace("Nifty Analyser", NAME))
+    if found := private_files(OUT):
+        sys.exit(f"private files in the public copy, not publishing: {found}")
     headers = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
                                           "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
                "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache"}
