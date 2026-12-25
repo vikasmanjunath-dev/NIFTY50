@@ -563,6 +563,24 @@ function refreshCard() {
   return card(button, status);
 }
 
+// Two presses, so one stray tap removes nothing. Holdings are cleared here; the journal by this computer's server.
+function wipeCard() {
+  const said = h("p", { class: "dim", role: "status" });
+  let armed = false;
+  const button = h("button", { type: "button", onclick: async () => {
+    if (!armed) { armed = true; button.textContent = "Press again to remove it all"; said.textContent = "This cannot be undone."; return; }
+    armed = false; button.textContent = "Remove my holdings and journal"; button.disabled = true;
+    holdings.clear(); saveHoldings();
+    const res = await fetch("/api/wipe", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
+    const out = res?.ok ? await res.json() : null;
+    button.disabled = false;
+    said.textContent = !out ? "Holdings removed from this browser. The journal was not removed: the app's server did not answer."
+      : `Holdings removed from this browser. ${out.removed} journal or trade file${out.removed === 1 ? "" : "s"} removed.`
+        + (out.failed.length ? ` Could not remove: ${out.failed.join(", ")}.` : "") + (out.backup_unreachable ? " The backup folder is not reachable, so copies there remain." : "");
+  }, onblur: () => { armed = false; button.textContent = "Remove my holdings and journal"; } }, "Remove my holdings and journal");
+  return h("div", { class: "card" }, h("p", {}, "Removes your holdings from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
+}
+
 async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
@@ -585,6 +603,7 @@ async function system() {
     h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
       h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
     h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
+    h("h2", {}, "Your data"), wipeCard(),
     h("h2", {}, "Forward scorecard"), Object.keys(d.scorecard).length ? h("div", { class: "grid" }, Object.entries(d.scorecard).map(([n, s]) =>
       stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3),
         `AUC (0.5 is chance) · ${pct(s.accuracy, 0)} right of ${s.n} from ${s.dates || 1} date${(s.dates || 1) === 1 ? "" : "s"}${s.coverage_90 == null ? "" : ` · ${pct(s.coverage_90, 0)} in range`}`)))

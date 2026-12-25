@@ -22,7 +22,7 @@ from nifty_analyser.features.calendar import events
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import NIFTY50, get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
-from nifty_analyser.ops import anomalies, company, filing_tags, holdings, usage
+from nifty_analyser.ops import anomalies, company, filing_tags, holdings, usage, wipe
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
@@ -689,6 +689,13 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         return {}
 
     app.post("/api/opened")(opened)
+
+    def wipe_personal(x_requested_with: str | None = Header(None), origin: str | None = Header(None), host: str = Header("")):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "data can only be removed from the app itself")
+        return wipe.wipe(data.processed)
+
+    app.post("/api/wipe")(wipe_personal)
     def parse_holdings(text: str = Body(..., embed=True)):
         if len(text) > holdings.MAX_BYTES:
             raise HTTPException(413, "that file is too large for a holdings list")

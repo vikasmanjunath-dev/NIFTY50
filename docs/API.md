@@ -38,6 +38,7 @@ Local server only; there is no login.
 | `GET /api/calendar` | company events ahead that are known today |
 | `GET /api/review` | forecasts that came due in the past week |
 | `POST /api/opened` | count one app open for today (app only) |
+| `POST /api/wipe` | remove the decision journal and trade files, here and in backups (app only) |
 | `POST /api/refresh` | start the daily refresh (app only) |
 | `GET /api/refresh` | refresh state |
 | `POST /v3/analyse` | direction signal or abstention |

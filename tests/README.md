@@ -171,3 +171,4 @@
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
 | [test_web.py](test_web.py) | 61 |
 | [test_whatif.py](test_whatif.py) | 2 |
+| [test_wipe.py](test_wipe.py) | 3 |

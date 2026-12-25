@@ -43,4 +43,5 @@ Serving, audit, kill switch, ledgers and web data.
 | [usage.py](usage.py) | How many times the app was opened each day, for the usage target (T-281). |
 | [vol_forecast.py](vol_forecast.py) | Live volatility forecasts and their forward (untainted) scorecard. |
 | [web.py](web.py) | Read-only JSON for the web app, plus the static files. |
+| [wipe.py](wipe.py) | Remove what is personal: the decision journal and any trade files, here and in the backup copies (T-298). |
 | [wording.py](wording.py) | Wording and number guard for intraday screens (T-198, R-18, D-013, KR8.6). |
