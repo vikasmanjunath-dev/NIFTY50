@@ -7,6 +7,8 @@ from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
 
+from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.changes import changes
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import get_instrument
@@ -87,6 +89,11 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
         latest = _read(processed / "volatility_latest.json")
         return compare(holdings, changes, _read(processed / "quant.json"), latest.get("5", {}))
 
+    def changed(holdings: dict[str, float] = Body(..., embed=True)) -> dict:
+        _check(holdings)
+        return changes(holdings, _read(processed / "quant.json"), AuditLog(processed / "vol_ledger.jsonl").read())
+
+    app.post("/api/quant/changes")(changed)
     app.post("/api/quant/whatif")(whatif)
     app.get("/api/quant/measures")(measures)
     app.get("/api/quant/stock/{iid}")(stock)

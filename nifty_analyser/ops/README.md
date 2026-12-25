@@ -8,6 +8,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [anomalies.py](anomalies.py) | Oddities in recent price bars, counted for the System page (T-251). |
 | [api.py](api.py) | FastAPI app for the v3 contract. |
 | [audit.py](audit.py) | Append-only, hash-chained audit log (Blueprint §5.6). |
+| [changes.py](changes.py) | What changed in your holdings since the last saved forecast (T-280). |
 | [company.py](company.py) | Figures the pages show about a company and the market: quarterly results, delivery share, institution flows. |
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [decision_journal.py](decision_journal.py) | Your own decisions and what you expected, written once and compared later (T-295). |

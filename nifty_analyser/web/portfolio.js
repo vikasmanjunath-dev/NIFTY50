@@ -1,6 +1,6 @@
 // The portfolio workbench (T-277): holdings, their risk, and trying a change. Holdings stay in this browser.
 import { pct, h, card, stat, header, meter, download, storedList } from "./ui.js";
-import { quantMix, mixSection, whatIfSection } from "./quant.js";
+import { quantMix, mixSection, whatIfSection, quantChanges, changesSection } from "./quant.js";
 
 // They are sent only to this local server to compute risk.
 export const holdings = new Map(storedList("holdings").filter((x) => Array.isArray(x) && x[1] > 0 && x[1] < 1e12));
@@ -25,13 +25,15 @@ const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id)
 export async function portfolio({ get, state, notice, watch, oldName }) {
   const data = await get("/api/overview");
   const symbols = new Map(data.rows.map((r) => [r.id, r.symbol]));
-  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" }), lens = h("div", {});
+  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" }), lens = h("div", {}), news = h("div", {});
   let latest = 0;
   const analyse = async () => {
     const mine = ++latest;
     const held = [...holdings].filter(([id]) => symbols.has(id));
     lens.replaceChildren();
+    news.replaceChildren();
     if (!held.length) return result.replaceChildren(card("Add a stock and the amount you hold to see its risk."));
+    quantChanges(held).then((c) => { if (mine === latest) news.replaceChildren(...[changesSection(c, (id) => symbols.get(id) || id)].flat(Infinity).filter(Boolean)); });
     quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id), m ? whatIfSection(held, symbols) : ""].flat(Infinity).filter(Boolean)); });
     const d = await get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`);
     if (mine !== latest) return;
@@ -116,5 +118,5 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
   draw();
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), jumps, form, h("p", {}, fill), filled, importer, seg,
-    h("h2", {}, "Holdings"), rows, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+    h("h2", {}, "Holdings"), rows, news, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
 }

@@ -49,6 +49,24 @@ export function quantSection(q, measures) {
 export const quantMix = (held) => fetch("/api/quant/mix", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
+// What changed since the last saved forecast (T-280).
+export const quantChanges = (held) => fetch("/api/quant/changes", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+export function changesSection(c, name) {
+  if (!c?.covers) return "";
+  const t = c.thresholds, say = {
+    mix: (x) => [`Your mix ${x.move > 0 ? "rose" : "fell"} ${pct(Math.abs(x.move))}`, `${inr(x.rupees)} at today's amounts`],
+    move: (x) => [`${name(x.id)} ${x.move > 0 ? "rose" : "fell"} ${pct(Math.abs(x.move))}`, `its usual day is ${pct(x.usual)}; ${inr(x.rupees)}`],
+    forecast: (x) => [`${name(x.id)} is now expected to swing ${x.after > x.before ? "more" : "less"}`, `5-day forecast ${pct(x.before)} to ${pct(x.after)} a year`],
+  };
+  return [h("h2", {}, `What changed on ${c.as_of}`), h("div", { class: "list" }, c.items.length ? c.items.map((x) => {
+    const [what, detail] = say[x.kind](x);
+    return h("div", { class: "filing" }, h("strong", {}, what), ` · ${detail}`);
+  }) : h("div", { class: "filing" }, "Nothing passed the thresholds below.")),
+  h("p", { class: "dim" }, `Listed: a stock's day ${t.move_times_usual} times its usual move, the mix moving ${pct(t.mix_move, 0)}, or a forecast ${pct(t.forecast_shift, 0)} different from ${c.compared_with || "an earlier day (none is saved yet)"}.`)];
+}
+
 const inr = (v) => `₹${Math.round(Math.abs(v)).toLocaleString("en-IN")}`;
 
 export function mixSection(m, name) {
