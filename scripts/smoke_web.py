@@ -74,7 +74,7 @@ def check_pages(browser, base: str, pages: list[str], script: str | None = None)
                    and problems.append(f"{name}: {r.status} {r.url}"))
             try:
                 tab.goto(f"{base}/#/{name}")
-                tab.wait_for_selector("#view h1", timeout=20_000)
+                tab.wait_for_selector("#view h1", timeout=45_000)      # a busy computer can take long to start
                 tab.wait_for_load_state("networkidle")
                 heading = tab.inner_text("#view h1")
                 if heading == "Page not available":

@@ -11,7 +11,8 @@ export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 function parseHoldings(text, bySymbol) {
   const found = new Map(), skipped = [];
   for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
-    const m = line.match(/^([A-Za-z0-9&-]+)[\s,:;]+₹?\s*([\d,]+(?:\.\d+)?)$/);
+    // commas only where they group thousands (or lakhs): "INFY,10,1500" is a quantity and a price, not ₹1,01,500
+    const m = line.match(/^([A-Za-z0-9&-]+)[\s,:;]+₹?\s*((?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d+)?)$/);
     const id = m && bySymbol.get(m[1].toUpperCase()), amount = m && Number(m[2].replaceAll(",", ""));
     if (id && amount > 0 && amount < 1e12) found.set(id, (found.get(id) || 0) + amount);
     else skipped.push(line);

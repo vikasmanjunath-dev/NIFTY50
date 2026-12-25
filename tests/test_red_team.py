@@ -1,5 +1,9 @@
 """Red-team rounds (T-339 to T-341, docs/reports/red_team.md): each test is one thing the app could be made to state that was false."""
 import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -11,6 +15,9 @@ from nifty_analyser.ops.market500 import Market500
 from nifty_analyser.ops.quant_api import attach_quant
 from nifty_analyser.ops.web import WEB_DIR, WebData, attach_web
 from tests.test_web import Ctx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from export_static import public_model, public_system
 
 DAY = pd.Timestamp("2026-01-09", tz="Asia/Kolkata")
 FIGURES = ("close", "ret", "market_part", "sector_part", "own_part", "gap", "intraday", "surprise", "rel_volume", "rel_trades",
@@ -106,3 +113,27 @@ def test_round2_a_missing_meetings_file_is_not_reported_as_no_meetings(tmp_path)
     client = TestClient(attach_web(create_app(ctx), ctx, WebData(ctx, tmp_path, tmp_path, tmp_path)), base_url="http://127.0.0.1")
     assert client.get("/api/overview").json()["meetings_on_file"] is False
     assert "meetings_on_file === false" in page("app.js")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_round3_a_quantity_and_price_line_is_not_read_as_one_amount():
+    source = page("portfolio.js").replace("\nexport ", "\n")
+    script = source[source.index("function parseHoldings"): source.index("// Watched stocks not yet held")] + """
+const r = parseHoldings("INFY,10,1500\\nINFY 10,5\\nTCS, 1,00,000\\nTCS 100,000", new Map([["INFY","a"],["TCS","b"]]));
+console.log(JSON.stringify([[...r.found], r.skipped]));"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [[["b", 200000]], ["INFY,10,1500", "INFY 10,5"]]
+
+
+def test_round3_public_system_page_does_not_say_nothing_was_logged():
+    assert public_system({"audit_entries": 9})["public"] is True
+    source = page("app.js")
+    for told in ('d.public ? "" : stat("Audit log"', 'd.public ? "" : d.runs.length', 'd.public ? "" : [h("h2", {}, "Recent activity")'):
+        assert told in source
+
+
+def test_round3_public_model_page_lists_only_claims_about_figures_it_shows():
+    claims = [{"claim": c, "state": "not_yet"} for c in ("5-day 90% range", "5-day probability level", "1-day 95% loss figure", "mix 5-day 95% loss figure")]
+    out = public_model({"promises": {"claims": claims, "as_of": "2026-01-09"}})
+    assert [c["claim"] for c in out["promises"]["claims"]] == ["5-day 90% range", "5-day probability level"]
+    assert public_model({"promises": None}) == {"promises": None}
