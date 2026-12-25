@@ -22,6 +22,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger (T-180, KR8.2, KR8.3, IF-26): every volume and range projection is written to a hash-chained log at the moment it is made and graded at the close, so the live scorecard cannot be tuned after the fact. |
 | [intraday_replay.py](intraday_replay.py) | Replay of a past session, bar by bar (T-193, KR8.5): the same state tables the live panels read, as they stood after each completed 5-minute bar. |
 | [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |
+| [journal_grade.py](journal_grade.py) | Mark your own expectations once their time has passed, and see how your stated chances held up (T-296). |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
 | [mix_ledger.py](mix_ledger.py) | Forward record of the mix figures (T-279), on fixed reference mixes so that nobody's holdings are written down. |

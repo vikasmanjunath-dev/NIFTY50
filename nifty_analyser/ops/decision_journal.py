@@ -3,7 +3,8 @@
 Entries are hash-chained like the forecast ledgers, so a past entry cannot be changed without it showing. The file name
 contains "ledger", so the daily backup copies it.
 
-Add:  python3 -m nifty_analyser.ops.decision_journal add "Trimmed IT" "Mix swings less than the Nifty" 20
+Add:  python3 -m nifty_analyser.ops.decision_journal add "Trimmed IT" "Mix swings less than the Nifty" 20 70
+      (the last number, your chance in percent that it comes true, is optional; grading is in ops.journal_grade)
 List: python3 -m nifty_analyser.ops.decision_journal list"""
 from __future__ import annotations
 
@@ -17,14 +18,19 @@ KIND = "decision"
 PATH = DATA_PROCESSED_DIR / "journal_ledger.jsonl"
 
 
-def add(log: AuditLog, decision: str, expectation: str, sessions: int) -> dict:
+def add(log: AuditLog, decision: str, expectation: str, sessions: int, chance: int | None = None) -> dict:
     """An entry needs what was decided, what you expect, and after how many sessions to look."""
     decision, expectation = decision.strip(), expectation.strip()
     if not decision or not expectation:
         raise ValueError("write both the decision and what you expect")
     if not 1 <= int(sessions) <= 750:
         raise ValueError("the horizon must be 1 to 750 sessions")
-    return log.append(KIND, {"decision": decision[:500], "expectation": expectation[:500], "sessions": int(sessions)})
+    entry = {"decision": decision[:500], "expectation": expectation[:500], "sessions": int(sessions)}
+    if chance is not None:
+        if not 0 <= int(chance) <= 100:
+            raise ValueError("the chance must be 0 to 100 percent")
+        entry["chance"] = int(chance) / 100
+    return log.append(KIND, entry)
 
 
 def entries(log: AuditLog) -> list[dict]:
@@ -37,8 +43,8 @@ def entries(log: AuditLog) -> list[dict]:
 
 def main(argv: list[str], path: Path = PATH) -> int:
     try:
-        if argv[:1] == ["add"] and len(argv) == 4:
-            add(AuditLog(path), argv[1], argv[2], int(argv[3]))
+        if argv[:1] == ["add"] and len(argv) in (4, 5):
+            add(AuditLog(path), argv[1], argv[2], int(argv[3]), int(argv[4]) if len(argv) == 5 else None)
             print("written")
         elif argv[:1] == ["list"]:
             for e in entries(AuditLog(path)):
