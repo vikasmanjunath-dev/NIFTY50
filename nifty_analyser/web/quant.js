@@ -65,6 +65,7 @@ export function changesSection(c, name) {
     const [what, detail] = say[x.kind](x);
     return h("div", { class: "filing" }, h("strong", {}, what), ` · ${detail}`);
   }) : h("div", { class: "filing" }, "Nothing passed the thresholds below.")),
+  c.covers < 0.999 ? h("p", { class: "dim" }, `This covers ${pct(c.covers, 0)} of your money; the rest has no figures here.`) : "",
   h("p", { class: "dim" }, `Listed: a stock's day ${t.move_times_usual} times its usual move, the mix moving ${pct(t.mix_move, 0)}, or a forecast ${pct(t.forecast_shift, 0)} different from ${c.compared_with || "an earlier day (none is saved yet)"}.`)];
 }
 
@@ -82,6 +83,7 @@ export function mixSection(m, name) {
       "How many equal, independent holdings would spread risk as these do.", "A higher number is not a safer mix in a market-wide fall."),
     m.shocks.map((s) => value("shock", `If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,
       "What this mix would tend to lose alongside such a fall.", "A real fall can differ widely, holding by holding."))),
+  !m.shocks.length && m.beta_covers <= 0.99 ? h("p", { class: "dim" }, `No market-fall figures: beta is known for only ${pct(m.beta_covers, 0)} of this money.`) : "",
   m.overlap ? [h("h3", {}, "Hidden overlap"), h("div", { class: "grid" },
     value("overlap", "Ordinary days: two holdings both fell", "FACT", pct(m.overlap.calm, 0), `of ${m.overlap.calm_days} days, averaged over pairs`,
       "Unrelated stocks would do this about a quarter of the time.", "It counts falls, not their size."),
@@ -177,7 +179,8 @@ export function whatIfSection(held, symbols) {
       body: JSON.stringify({ holdings: Object.fromEntries(held), changes }) }).catch(() => null) : null;
     const d = res?.ok ? await res.json() : null;
     out.replaceChildren(...(d?.before && d.after ? [h("div", { class: "list" }, figures.map(([k, label, show]) =>
-      h("div", { class: "filing" }, h("strong", {}, label), ` · ${show(d.before[k])} → ${show(d.after[k])}`)))]
+      h("div", { class: "filing" }, h("strong", {}, label), ` · ${show(d.before[k])} → ${show(d.after[k])}`))),
+      d.after.left_out?.length ? h("p", { class: "dim" }, `Not included, for lack of data: ${d.after.left_out.map((id) => symbols.get(id) || id).join(", ")}.`) : ""]
       : [h("p", {}, "Enter an amount that leaves something in the mix.")]));
   };
   return [h("h3", {}, "Try a change"), h("form", { class: "card", onsubmit: run }, rows.map((r) => h("div", { class: "controls" }, r)),

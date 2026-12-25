@@ -61,3 +61,20 @@ def test_own_numbers_are_shown_where_the_app_has_them_and_said_to_be_missing_whe
     assert full["unusual"] == ["Nothing held passed the thresholds on 2026-01-09."]
     assert full["coming"] == ["2026-01-20: INFY, ex date."]
     assert "like 1.0 independent" in full["together"][0]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_every_mix_answer_names_what_it_leaves_out():
+    overview = {"status": "OK", "data_date": "2026-01-09", "rows": [{"id": "NSE:INFY", "symbol": "INFY"}]}
+    mix = {"used": ["NSE:INFY"], "left_out": ["NSE:X"], "horizon_days": 5, "typical_move_rupees": 1, "amount": 10, "as_of": "d", "effective_bets": 1,
+           "loss_95": {"rupees": 2}}
+    out = _own([["NSE:INFY", 10], ["NSE:X", 5], ["NSE:GONE", 5]], {"overview": overview, "mix": mix, "changes": None, "calendar": None})
+    for key in ("move", "loss", "together"):
+        assert any("GONE" in line and "X" in line for line in out[key]), key
+
+
+def test_the_panels_say_what_they_leave_out():
+    quant, portfolio = (WEB / "quant.js").read_text(), (WEB / "portfolio.js").read_text()
+    changes = quant[quant.index("function changesSection"):quant.index("const inr")]
+    assert "c.covers < 0.999" in changes and "beta_covers" in quant and "d.after.left_out" in quant
+    assert portfolio.count("uncovered(") >= 3
