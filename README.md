@@ -123,8 +123,8 @@ Part 6's phase plan). Four phases, each with a distinct goal:
 | 4 | Operations: `/v3/analyse` API, monitoring dashboard, hash-chained audit log + replay, kill switch | ✅ 4/4 built and verified (`nifty_analyser/ops/`) |
 
 **Test count and result: [docs/STATE.md](docs/STATE.md)**; per-file counts in [tests/README.md](tests/README.md). See [TRACKER.md](TRACKER.md) for the full
-itemised checklist, every known simplification, every real bug found and fixed (27 documented
-so far), and the complete, dated work log.
+itemised checklist, every known simplification, every real bug found and fixed (see [BUGS.md](BUGS.md);
+the count is there), and the complete, dated work log.
 
 ---
 
