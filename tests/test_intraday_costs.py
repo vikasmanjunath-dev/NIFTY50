@@ -1,3 +1,6 @@
+import pytest
+
+from nifty_analyser.features import intraday_costs as ic
 import numpy as np
 
 from nifty_analyser.features import intraday_costs as c
@@ -51,3 +54,32 @@ def test_corwin_schultz_is_zero_for_flat_bars_and_grows_with_range():
 def test_impact_grows_with_the_square_root_of_size():
     one = c.impact_bps(0.02, 1e6, 1e9)
     assert np.isclose(c.impact_bps(0.02, 4e6, 1e9), 2 * one) and np.isclose(one, 0.5 * 0.02 * np.sqrt(1e6 / 1e9) * 1e4)
+
+
+def test_the_rate_in_force_on_the_trade_day_is_used():
+    old, new = dict(ic.CHARGES[-1], **{"from": "2020-01-01", "stt_sell_pct": "0.001"}), dict(ic.CHARGES[-1], **{"from": "2026-01-01"})
+    a = ic.round_trip(100, 101, 100, table=[old, new], day="2024-06-03")
+    b = ic.round_trip(100, 101, 100, table=[old, new], day="2026-06-03")
+    assert a["stt"] == 10.1 and b["stt"] == 2.53 and a["net"] < b["net"]
+    assert ic.table_for([old, new], "2019-01-01") is old and ic.table_for([old, new]) is new
+    assert ic.rates_assumed("2019-01-01", [old, new]) and not ic.rates_assumed("2024-06-03", [old, new]) and ic.rates_assumed("2024-06-03")
+
+
+def test_one_order_split_in_two_pays_one_capped_brokerage():
+    whole = ic.round_trip(1000, 1000, 200)                                     # Rs 2 lakh per leg: capped at Rs 20 each
+    halves = [ic.round_trip(1000, 1000, 100, entry_order_value=200000, exit_order_value=200000) for _ in range(2)]
+    assert whole["brokerage"] == 40.0 and sum(h["brokerage"] for h in halves) == 40.0
+
+
+@pytest.mark.parametrize("kw", [dict(entry=100, exit_=101, qty=1, side="Long"), dict(entry=100, exit_=101, qty=0), dict(entry=-1, exit_=101, qty=1),
+                                dict(entry=100, exit_=float("inf"), qty=1)])
+def test_bad_round_trips_are_refused(kw):
+    with pytest.raises(ValueError):
+        ic.round_trip(**kw)
+
+
+def test_estimates_refuse_or_return_nan_instead_of_dividing_by_zero():
+    assert ic.corwin_schultz([101], [99]) != ic.corwin_schultz([101], [99])    # NaN
+    for bad in (lambda: ic.corwin_schultz([101, 101], [99, 0]), lambda: ic.impact_bps(0.02, 1e5, 0), lambda: ic.charges(-1, 1)):
+        with pytest.raises(ValueError):
+            bad()
