@@ -109,6 +109,8 @@ No direction signal shown as usable · forecasts withheld when data > 5 days old
 | K-2 | KR1.1 below 30 dates on 2027-01-31 → fix automation before any feature work |
 | K-3 | source terms forbid republication → take the public snapshot down within 7 days |
 
+Verdict K-7 (2026-12-25, interim; the rule's date is 2027-02-15): not triggered on the latest report. `reports/intraday_quality.json`: **484 of 499 names** hold ≥99.5% of expected 5-minute bars over 60 sessions (data to 2026-12-18), against ≥450; counting a new listing's missing days it is **463**, still above. There is no second intraday source (D-030), so Yahoo becoming unusable would trigger K-7 by itself. Read again on 2027-02-15.
+
 ### Interim verdict per KR8.x (T-204, written 2026-12-20; the final one needs T-203's ten live sessions and the dates in the table)
 | Item | Verdict | Numbers |
 |---|---|---|
