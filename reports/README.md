@@ -98,6 +98,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [survivorship_comparison.json](survivorship_comparison.json) | run_survivorship_comparison.py |
 | [survivorship_comparison.md](survivorship_comparison.md) | run_survivorship_comparison.py |
 | [var_study.json](var_study.json) | build_quant.py, run_mixvar_study.py, run_var_study.py |
+| [var_study500.json](var_study500.json) | run_var_study.py |
 | [vol_500.json](vol_500.json) | run_vol_500.py |
 | [vol_ablation.json](vol_ablation.json) | run_vol_ablation.py |
 | [vol_auc_search.json](vol_auc_search.json) | run_vol_auc.py |

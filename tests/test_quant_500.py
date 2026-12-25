@@ -37,3 +37,12 @@ def test_no_figure_spans_a_quarantined_day():
 def test_refresh_runs_it_after_the_500_bars():
     source = (ROOT / "scripts" / "daily_refresh.py").read_text()
     assert source.index('"build_bars500.py"') < source.index('("build_quant.py", ["--500"], 120)')
+
+
+def test_only_cells_the_study_passed_get_a_loss_figure():
+    study = build._script("run_var_study")
+    bars = pd.concat([rows("AAA"), rows("BBB", segment="mid")])
+    cell = {"method": "ewma_student5", "show": True, "holdout": {"breach_rate": 0.06}}
+    report = {"segments": {"small": {"1": cell, "5": cell | {"show": False}}, "mid": {"1": cell | {"show": False}}}}
+    out = build.loss500(bars, report, study)
+    assert list(out) == ["AAA"] and list(out["AAA"]) == ["var95_1d"] and 0 < out["AAA"]["var95_1d"]["loss"] < 0.1

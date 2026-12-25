@@ -115,9 +115,27 @@ BASIS500 = "price return: splits and bonuses adjusted, dividends not added back"
 NEEDED500 = 475                                  # KR13.1
 
 
+def loss500(bars: pd.DataFrame, report: dict, study) -> dict[str, dict]:
+    """{symbol: {var95_1d, var95_5d}} only for segment-horizon cells the study passed (T-302); the rest get no figure."""
+    out: dict[str, dict] = {}
+    for segment, cells in report.get("segments", {}).items():
+        shown = {h: c for h, c in cells.items() if c["show"]}
+        if not shown:
+            continue
+        r = study.returns_500(bars[bars.segment == segment])
+        ahead = pd.concat([r, pd.DataFrame(np.nan, index=[r.index[-1] + pd.offsets.BDay()], columns=r.columns)])
+        for h, cell in shown.items():
+            q = study.quantiles(ahead, int(h))[1][cell["method"]].iloc[-1]
+            for symbol, v in q.items():
+                if pd.notna(v):
+                    out.setdefault(symbol, {})[f"var95_{h}d"] = {"loss": float(-np.expm1(v)), "method": cell["method"],
+                                                                  "past_breach_rate": cell["holdout"]["breach_rate"]}
+    return out
+
+
 def facts500(bars: pd.DataFrame) -> dict:
-    """Facts for today's index members from the price-return store (T-301). No loss figures: the method is not yet
-    tested on these names (T-302). History before a quarantined day is dropped, so no figure spans a bad price."""
+    """Facts for today's index members from the price-return store (T-301). Loss figures are added by `loss500`.
+    History before a quarantined day is dropped, so no figure spans a bad price."""
     as_of = bars.event_time.max()
     stocks = {}
     for symbol, g in bars[bars.segment.notna() & bars.close.notna()].groupby("symbol"):
@@ -137,7 +155,14 @@ def facts500(bars: pd.DataFrame) -> dict:
 
 def main500() -> None:
     columns = ["symbol", "segment", "sector", "event_time", "close", "volume", "suspect"]
-    out = facts500(pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=columns))
+    bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=columns)
+    out = facts500(bars)
+    study = _script("run_var_study")
+    if study.REPORT_500.exists():
+        members = bars[bars.segment.notna()]
+        for symbol, figures in loss500(members, json.loads(study.REPORT_500.read_text()), study).items():
+            if symbol in out["stocks"]:              # priced on the last day
+                out["stocks"][symbol].update(figures)
     if len(out["stocks"]) < NEEDED500:           # keep the last good file
         sys.exit(f"facts for only {len(out['stocks'])} names, {NEEDED500} needed")
     tmp = OUT500.with_suffix(".tmp")

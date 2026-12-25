@@ -1,0 +1,247 @@
+{
+ "rule_sha256": "6005995758778137493e946e767ad42e24aa40365914c21adc77b1b8a0961d8c",
+ "data_end": "2026-12-24",
+ "names": 500,
+ "segments": {
+  "large": {
+   "1": {
+    "method": "ewma_student5",
+    "development": {
+     "breach_rate": 0.0502,
+     "interval_90": [
+      0.0447,
+      0.056
+     ],
+     "days": 929,
+     "worst_day_share": 0.87,
+     "pinball_bp": 21.951
+    },
+    "confirm": {
+     "breach_rate": 0.0529,
+     "interval_90": [
+      0.0433,
+      0.0635
+     ],
+     "days": 238,
+     "worst_day_share": 0.553,
+     "pinball_bp": 18.915
+    },
+    "stocks": {
+     "judged": 95,
+     "share_2_to_8pct": 1.0,
+     "lowest": 0.0377,
+     "highest": 0.0744
+    },
+    "passes_confirm": true,
+    "holdout": {
+     "breach_rate": 0.0617,
+     "interval_90": [
+      0.0478,
+      0.0777
+     ],
+     "days": 254
+    },
+    "show": true
+   },
+   "5": {
+    "method": "ewma_student5",
+    "development": {
+     "breach_rate": 0.0527,
+     "interval_90": [
+      0.0442,
+      0.0612
+     ],
+     "days": 910,
+     "worst_day_share": 0.576,
+     "pinball_bp": 49.209
+    },
+    "confirm": {
+     "breach_rate": 0.0559,
+     "interval_90": [
+      0.0418,
+      0.0716
+     ],
+     "days": 234,
+     "worst_day_share": 0.421,
+     "pinball_bp": 43.223
+    },
+    "stocks": {
+     "judged": 95,
+     "share_2_to_8pct": 0.958,
+     "lowest": 0.0256,
+     "highest": 0.1085
+    },
+    "passes_confirm": true,
+    "holdout": {
+     "breach_rate": 0.062,
+     "interval_90": [
+      0.0447,
+      0.0823
+     ],
+     "days": 250
+    },
+    "show": true
+   }
+  },
+  "mid": {
+   "1": {
+    "method": "ewma_student5",
+    "development": {
+     "breach_rate": 0.0487,
+     "interval_90": [
+      0.0433,
+      0.0545
+     ],
+     "days": 929,
+     "worst_day_share": 0.808,
+     "pinball_bp": 23.96
+    },
+    "confirm": {
+     "breach_rate": 0.0552,
+     "interval_90": [
+      0.0443,
+      0.0681
+     ],
+     "days": 238,
+     "worst_day_share": 0.679,
+     "pinball_bp": 21.808
+    },
+    "stocks": {
+     "judged": 130,
+     "share_2_to_8pct": 1.0,
+     "lowest": 0.0336,
+     "highest": 0.0663
+    },
+    "passes_confirm": true,
+    "holdout": {
+     "breach_rate": 0.0581,
+     "interval_90": [
+      0.0455,
+      0.0723
+     ],
+     "days": 254
+    },
+    "show": true
+   },
+   "5": {
+    "method": "ewma_student5",
+    "development": {
+     "breach_rate": 0.0519,
+     "interval_90": [
+      0.0438,
+      0.0604
+     ],
+     "days": 910,
+     "worst_day_share": 0.642,
+     "pinball_bp": 53.535
+    },
+    "confirm": {
+     "breach_rate": 0.06,
+     "interval_90": [
+      0.0427,
+      0.0805
+     ],
+     "days": 234,
+     "worst_day_share": 0.515,
+     "pinball_bp": 49.594
+    },
+    "stocks": {
+     "judged": 130,
+     "share_2_to_8pct": 0.962,
+     "lowest": 0.0259,
+     "highest": 0.0931
+    },
+    "passes_confirm": true,
+    "holdout": {
+     "breach_rate": 0.061,
+     "interval_90": [
+      0.0437,
+      0.0809
+     ],
+     "days": 250
+    },
+    "show": true
+   }
+  },
+  "small": {
+   "1": {
+    "method": "filtered_pooled",
+    "development": {
+     "breach_rate": 0.0569,
+     "interval_90": [
+      0.0506,
+      0.0655
+     ],
+     "days": 929,
+     "worst_day_share": 0.842,
+     "pinball_bp": 27.162
+    },
+    "confirm": {
+     "breach_rate": 0.0575,
+     "interval_90": [
+      0.0443,
+      0.0734
+     ],
+     "days": 238,
+     "worst_day_share": 0.689,
+     "pinball_bp": 25.648
+    },
+    "stocks": {
+     "judged": 207,
+     "share_2_to_8pct": 1.0,
+     "lowest": 0.0296,
+     "highest": 0.0754
+    },
+    "passes_confirm": true,
+    "holdout": {
+     "breach_rate": 0.0547,
+     "interval_90": [
+      0.042,
+      0.0688
+     ],
+     "days": 254
+    },
+    "show": true
+   },
+   "5": {
+    "method": "ewma_student5",
+    "development": {
+     "breach_rate": 0.0492,
+     "interval_90": [
+      0.0401,
+      0.0589
+     ],
+     "days": 910,
+     "worst_day_share": 0.741,
+     "pinball_bp": 61.416
+    },
+    "confirm": {
+     "breach_rate": 0.0657,
+     "interval_90": [
+      0.0455,
+      0.0883
+     ],
+     "days": 234,
+     "worst_day_share": 0.512,
+     "pinball_bp": 61.708
+    },
+    "stocks": {
+     "judged": 207,
+     "share_2_to_8pct": 0.966,
+     "lowest": 0.0276,
+     "highest": 0.0983
+    },
+    "passes_confirm": true,
+    "holdout": {
+     "breach_rate": 0.0579,
+     "interval_90": [
+      0.0408,
+      0.0775
+     ],
+     "days": 250
+    },
+    "show": true
+   }
+  }
+ }
+}

@@ -1,5 +1,6 @@
 """Which 95% loss figure to show (T-226). Rule: docs/QUANT_RULE.md, committed first. Writes reports/var_study.json.
-Run: python3 scripts/run_var_study.py     Reads nothing on or after the holdout start (2025-12-16)."""
+Run: python3 scripts/run_var_study.py     Reads nothing on or after the holdout start (2025-12-16).
+     python3 scripts/run_var_study.py --500   The 500-name study by segment (T-302), once; writes reports/var_study500.json."""
 import hashlib
 import json
 import sys
@@ -95,6 +96,61 @@ def load_returns(until: str | None = HOLDOUT) -> pd.DataFrame:
     return daily_returns(px)
 
 
+WINDOWS_500 = {"development": ("2021-01-01", "2024-12-31"), "confirm": (CONFIRM, "2025-12-15")}
+REPORT_500 = ROOT / "reports" / "var_study500.json"
+
+
+def returns_500(bars: pd.DataFrame) -> pd.DataFrame:
+    """Price returns by date and symbol, blank on quarantined days."""
+    px = bars.pivot_table(index="event_time", columns="symbol", values="close", aggfunc="last").sort_index()
+    px.index = px.index.tz_localize(None)
+    r = daily_returns(px)
+    bad = bars[bars.suspect.fillna(False).astype(bool)]
+    for day, symbol in zip(bad.event_time.dt.tz_localize(None), bad.symbol):
+        if day in r.index:
+            r.loc[day, symbol] = np.nan
+    return r
+
+
+def judge_segment(r: pd.DataFrame, horizon: int) -> dict:
+    """One cell of the rule: pick on development, gate on confirm, then open the holdout only for a pass."""
+    early = r[r.index < HOLDOUT]                                     # nothing from the holdout is in these numbers
+    res = judge(*quantiles(early, horizon), windows=WINDOWS_500)
+    method = min(res, key=lambda name: res[name]["development"]["pinball_bp"])
+    chosen = res[method]
+    out = {"method": method, "development": chosen["development"], "confirm": chosen["confirm"], "stocks": chosen["stocks"],
+           "passes_confirm": chosen["meets_kr92"], "holdout": None, "show": False}
+    if out["passes_confirm"]:
+        target, q = quantiles(r, horizon)
+        valid = target.notna() & q[method].notna()
+        breach = (target < q[method]).astype(float).where(valid).loc[HOLDOUT:]
+        daily = breach.mean(axis=1).dropna()
+        low, high = block_interval(daily.to_numpy(), level=0.90)
+        out["holdout"] = {"breach_rate": round(float(breach.stack().mean()), 4), "interval_90": [round(low, 4), round(high, 4)], "days": int(len(daily))}
+        out["show"] = bool(low <= LEVEL <= high)
+    return out
+
+
+def main_500() -> None:
+    from nifty_analyser.config import DATA_PROCESSED_DIR
+
+    if REPORT_500.exists():
+        sys.exit(f"{REPORT_500.name} exists: the holdout is opened once")
+    bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "segment", "event_time", "close", "suspect"])
+    bars = bars[bars.segment.notna()]
+    rule = (ROOT / "docs" / "QUANT_RULE.md").read_bytes()
+    cells = {}
+    for segment, g in bars.groupby("segment"):
+        r = returns_500(g)
+        cells[segment] = {str(h): judge_segment(r, h) for h in (1, 5)}
+        for h, c in cells[segment].items():
+            print(f"{segment:6s} h={h} {c['method']:16s} confirm {c['confirm']['breach_rate']:.4f} {c['confirm']['interval_90']} "
+                  f"stocks {c['stocks']['share_2_to_8pct']} holdout {c['holdout'] and c['holdout']['breach_rate']} show={c['show']}")
+    report = {"rule_sha256": hashlib.sha256(rule).hexdigest(), "data_end": str(bars.event_time.max().date()),
+              "names": int(bars.symbol.nunique()), "segments": cells}
+    REPORT_500.write_text(json.dumps(report, indent=1) + "\n")
+
+
 def main() -> None:
     r = load_returns()
     assert r.index.max() < pd.Timestamp(HOLDOUT)
@@ -111,4 +167,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main_500() if "--500" in sys.argv[1:] else main()

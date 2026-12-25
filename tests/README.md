@@ -8,6 +8,7 @@
 | [test_adjust.py](test_adjust.py) | 8 |
 | [test_anomalies.py](test_anomalies.py) | 2 |
 | [test_attribution.py](test_attribution.py) | 2 |
+| [test_audit_findings.py](test_audit_findings.py) | 4 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
@@ -58,7 +59,7 @@
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_health.py](test_health.py) | 3 |
 | [test_health_power.py](test_health_power.py) | 2 |
-| [test_holdings.py](test_holdings.py) | 4 |
+| [test_holdings.py](test_holdings.py) | 5 |
 | [test_holdout.py](test_holdout.py) | 2 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
@@ -126,7 +127,7 @@
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 5 |
 | [test_python_version.py](test_python_version.py) | 1 |
-| [test_quant_500.py](test_quant_500.py) | 3 |
+| [test_quant_500.py](test_quant_500.py) | 4 |
 | [test_quant_api.py](test_quant_api.py) | 2 |
 | [test_quant_company.py](test_quant_company.py) | 3 |
 | [test_quant_facts.py](test_quant_facts.py) | 5 |
@@ -166,6 +167,7 @@
 | [test_usage.py](test_usage.py) | 3 |
 | [test_var_backtest.py](test_var_backtest.py) | 5 |
 | [test_var_study.py](test_var_study.py) | 4 |
+| [test_var_study_500.py](test_var_study_500.py) | 3 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
