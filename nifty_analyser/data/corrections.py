@@ -19,21 +19,31 @@ UNEXPLAINED_GAP = 0.25
 MISSING_PATH = DATA_RAW_DIR / "missing_sessions.parquet"   # scripts/backfill_missing_session.py (B-44)
 
 
+def placeholder_bars(frame: pd.DataFrame) -> pd.Series:
+    """The vendor's stand-in for a day it has no trades for: one price for open, high, low and close, and no volume (B-104)."""
+    return (frame.open == frame.high) & (frame.high == frame.low) & (frame.low == frame.close) & (frame.volume == 0)
+
+
 def add_missing_sessions(frame: pd.DataFrame, instrument_id: str, path=None) -> pd.DataFrame:
-    """Insert exchange bars for days the vendor lacks, brought onto the vendor's adjusted basis through the close of a
-    later day both have. Does nothing once the vendor has the day."""
+    """Insert exchange bars for days the vendor lacks or serves as a placeholder, brought onto the vendor's adjusted basis
+    through the close of a later day both have. Does nothing once the vendor has a real bar for the day."""
     path = path or MISSING_PATH
     if not path.exists():
         return frame
     extra = pd.read_parquet(path)
     days = frame.event_time.dt.strftime("%Y-%m-%d")
+    real = frame.close.notna() & ~placeholder_bars(frame)
     added = []
     for r in extra[extra.instrument_id == instrument_id].itertuples():
-        anchor = frame.close[days == r.anchor_day]
-        if r.day in set(days[frame.close.notna()]) or anchor.empty:
+        anchor = frame.close[real & (days == r.anchor_day)]
+        if r.day in set(days[real]) or anchor.empty:
             continue
         factor = anchor.iloc[0] / r.anchor_close
-        shares = factor if factor < 0.8 else 1.0                      # a split or bonus since; dividends leave volume alone
+        basis = factor
+        change_day, price_factor, shares_changed = BREAKS.get(instrument_id, (None, 1.0, True))
+        if not shares_changed and r.day < change_day:
+            basis /= price_factor                                     # a demerger moved earlier prices, not the share count
+        shares = basis if basis < 0.8 else 1.0                        # a split or bonus since; dividends leave volume alone
         added.append({"instrument_id": instrument_id, "event_time": to_ist(pd.Timestamp(r.day)),
                       "available_time": eod_bar_available_time(r.day), "source_id": "nse_sec_bhavdata_full", "revision_id": "v1",
                       "quality_flag": "PASS", "missing_reason": None, "volume": r.volume / shares,
