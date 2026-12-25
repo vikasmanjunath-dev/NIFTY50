@@ -5,3 +5,4 @@ One row per study run that could lead to a shown number. A report without a row 
 | Date | Study | Rule file | Rule sha256 (first 12) | Data read | Trials | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-12-25 | rule-odds simulation (`scripts/rule_power.py`) | none (describes rules) | - | prices to 2024-12-31, back-test forecasts 2022-2026 | 1 | several targets cannot be judged in a year |
+| 2026-12-25 | loss figure, 1 and 5 day (`scripts/run_var_study.py`, var_study) | docs/QUANT_RULE.md | 692e06d3616d | 2009 to 2025-12-15, holdout not read | 8 candidates | 1-day: Student-t and pooled filtered beat the baseline by about 0.4 bp; 5-day: keep baseline. An earlier run the same day was void (B-103) |

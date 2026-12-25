@@ -46,11 +46,22 @@ def shortfall_ratio(r: np.ndarray, q: np.ndarray, es: np.ndarray) -> float:
 
 
 def block_interval(by_date: np.ndarray, block: int = 20, draws: int = 2000, seed: int = 0, level: float = 0.95) -> tuple[float, float]:
-    """Interval for the mean of a per-date series, resampling runs of consecutive dates so that clustering is kept."""
+    """Interval for the mean of a per-date series, resampling runs of consecutive dates so that clustering is kept.
+    Runs wrap round from the end to the start, so every date is drawn equally often (B-102)."""
     x = np.asarray(by_date, float)
     n, size = x.size, min(block, x.size)
     rng = np.random.default_rng(seed)
-    starts = rng.integers(0, n - size + 1, (draws, -(-n // size)))
-    idx = (starts[:, :, None] + np.arange(size)).reshape(draws, -1)[:, :n]
+    starts = rng.integers(0, n, (draws, -(-n // size)))
+    idx = ((starts[:, :, None] + np.arange(size)) % n).reshape(draws, -1)[:, :n]
     lo, hi = np.quantile(x[idx].mean(axis=1), [(1 - level) / 2, (1 + level) / 2])
     return float(lo), float(hi)
+
+
+def daily_returns(prices):
+    """Log returns from a date-by-name price table. A date on which fewer than half the usual names have a price
+    (a stray or placeholder session) is dropped first: left in, it blanks every 250-day window after it (B-103).
+    The next return then spans two sessions. Moves of 40% or more are treated as unadjusted breaks."""
+    count = prices.notna().sum(axis=1)
+    kept = prices[count >= 0.5 * count.rolling(21, center=True, min_periods=1).median()]
+    r = np.log(kept).diff()
+    return r.where(r.abs() < 0.4)

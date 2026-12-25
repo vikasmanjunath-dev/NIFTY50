@@ -11,6 +11,7 @@ from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from nifty_analyser.eval.var_backtest import daily_returns
 END = pd.Timestamp("2024-12-31", tz="Asia/Kolkata")
 
 
@@ -48,7 +49,7 @@ def mix_breaches(returns: pd.DataFrame, mixes: int = 200, names: int = 10, seed:
     out = []
     for _ in range(mixes):
         p = returns[rng.choice(pool, names, replace=False)].mean(axis=1)
-        out.append((p < p.rolling(250).quantile(.05).shift(1)).loc["2009-06":].to_numpy(float))
+        out.append((p < p.rolling(250, min_periods=240).quantile(.05).shift(1)).loc["2009-06":].to_numpy(float))
     return out
 
 
@@ -60,8 +61,7 @@ def load_returns() -> pd.DataFrame:
     old = old[old.quality_flag != "FAIL"].assign(event_time=lambda d: pd.to_datetime(d.event_time, utc=True).dt.tz_convert("Asia/Kolkata"))
     bars = pd.concat([old, load_universe_bars()])
     px = bars[bars.event_time <= END].pivot_table(index="event_time", columns="instrument_id", values="close", aggfunc="last").sort_index()
-    r = np.log(px).diff()
-    return r.where(r.abs() < 0.4)
+    return daily_returns(px)
 
 
 def main() -> None:

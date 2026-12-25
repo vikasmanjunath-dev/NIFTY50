@@ -265,6 +265,8 @@ Score = value .35 + evidence feasibility .25 + data available .20 + ease .20, ea
 | Trailing four-quarter EPS | clean for 50 of 50 today | the insurer-staleness caveat was wrong and is removed |
 Limits: proxy volatility (EWMA, not the live forecaster), equal-weight pool as the market, pre-2021 rows are today's members.
 
+**Correction, 2026-12-25 (B-103):** the loss rows above were computed before stray sessions were removed, so their year and worst-date figures are unreliable. Use `reports/var_study.json`.
+
 ## Pre-mortem: it is 2027-12-31 and this failed
 | Why it died | Early sign | Counter |
 |---|---|---|

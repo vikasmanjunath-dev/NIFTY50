@@ -103,3 +103,7 @@
 | B-99 | A forecast that succeeded or half-wrote on retry was not backed up | retry backed up only after a price retry | back up after any retry that may write the ledger | `tests/test_runlog_backup.py` | not committed |
 | B-100 | The test suite waited 15 minutes per retry and held the real Mac awake | tests ran the real retry wait and `caffeinate` | both stubbed in the test module | suite runs in 96 s | not committed |
 | B-101 | 2026-12-24: Yahoo served volume but no prices for 6 of 50 names, so no forecast could be recorded | vendor gap, no fallback for a blank newest bar | NSE daily file when previous closes agree | `tests/test_blank_day.py` | see git log T-349 |
+| B-102 | Block bootstrap drew the first and last days of a window less often than the rest | non-circular moving blocks | runs wrap round | `tests/test_var_backtest.py` | T-226 |
+| B-103 | Loss study scored one stock on most days; rule odds counted blanked days as no breach | a session with one priced name left 250-day windows incomplete for all others | `daily_returns` drops thin sessions | `tests/test_var_backtest.py` | T-226 |
+| B-104 | 2025-03-18: Yahoo placeholder bar (flat, zero volume) for 58 names, so live features see a two-day return on 03-19 | vendor gap inside history; the automatic repair covers only the newest day | OPEN, blocked on owner (T-350) | — | — |
+

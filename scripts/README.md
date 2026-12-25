@@ -103,6 +103,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_stat_rigor.py](run_stat_rigor.py) | Selection-aware evidence for the faint cross-sectional signal: seed-averaged tree blend (3 seeds x LightGBM+CatBoost), market-neutral vs SECTOR-neutral long/short, Rs 10 cr impact costs, deflated Sharpe over n_trials in {10,50,100,500}, effective sample size, stationary-bootstrap CI. |
 | [run_survivorship_comparison.py](run_survivorship_comparison.py) | Survivorship-bias-free vs. biased universe: same features, labels, folds, models (Blueprint §3.4). |
 | [run_trend_study.py](run_trend_study.py) | T-186 study: when 5m, 15m and daily trend states agree, is the rest of the day's range wider, and does the 15m state persist? Rule: docs/INTRADAY_RULE.md (descriptive context on the Yahoo store, under 12 months: no cell can reach E3). |
+| [run_var_study.py](run_var_study.py) | Which 95% loss figure to show (T-226). |
 | [run_vol_500.py](run_vol_500.py) | Six accuracy candidates for the Nifty 500 track under docs/M12_RULE.md (T-138 to T-143). |
 | [run_vol_ablation.py](run_vol_ablation.py) | Does any other cached data layer improve the volatility blend? Paired, identical-row walk-forward. |
 | [run_vol_auc.py](run_vol_auc.py) | Search for higher volatility AUC without fooling ourselves. |

@@ -132,3 +132,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 14:40 T-349: blank vendor bar filled from NSE file (B-101)
 - 2026-12-25 14:44 T-220, T-225, T-258: study rule, loss back-test maths, experiment register; tests added
 - 2026-12-25 14:44 T-249 (partial): 9 source contracts, shown by health.py
+- 2026-12-25 14:48 T-226: loss study: 1-day Student-t and pooled filtered beat baseline; 5-day keeps baseline; B-102, B-103 fixed, B-104 blocked on owner
