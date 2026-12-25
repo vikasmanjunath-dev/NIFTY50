@@ -34,6 +34,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [build_docs.py](build_docs.py) | Generate the folder READMEs, the report index and the API reference from the code itself, so they cannot drift. |
 | [build_final_stats_pdf.py](build_final_stats_pdf.py) | Builds reports/FINAL_STATS.pdf (all headline results, with the honest verdict). |
 | [build_m500.py](build_m500.py) | Daily-move measures for the Nifty 500 pages: last 130 days of every index stock plus segment breadth (T-144 to T-146). |
+| [build_quant.py](build_quant.py) | Compute the Quant Lens values shown per stock and for mixes (T-230). |
 | [build_serving_artifacts.py](build_serving_artifacts.py) | Build everything the /v3 service needs: (1) the point-in-time serving feature store (UNLABELLED, so the newest day is present; membership-filtered; same-day ranks computed within the real index members), (2) the final ensemble trained on all labelled point-in-time rows, registered with a checksum. |
 | [build_tracker_xlsx.py](build_tracker_xlsx.py) | Regenerate TRACKER.xlsx from TRACKER.md (source of truth): checklist items + known simplifications, styling kept from the existing workbook. |
 | [build_vector_index.py](build_vector_index.py) | Embed the whole announcement corpus once (resumable, deduplicated), then benchmark indexed retrieval latency. |

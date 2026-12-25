@@ -1,0 +1,96 @@
+"""Compute the Quant Lens values shown per stock and for mixes (T-230). Writes data/processed/quant.json in one move,
+so a failed run leaves the previous file. Methods are the ones that passed reports/holdout.json."""
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
+from nifty_analyser.data.instrument_master import NIFTY50
+from nifty_analyser.data.store import load_universe_bars
+from nifty_analyser.eval.mix_risk import correlation, past_multiplier
+from nifty_analyser.features.quant.company import Actions, company_facts
+from nifty_analyser.features.quant.facts import stock_facts
+
+OUT = DATA_PROCESSED_DIR / "quant.json"
+HORIZON = 5
+
+
+def _script(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def loss_next(quantiles, r: pd.DataFrame) -> dict[str, dict]:
+    """The 95% loss for the next 1 and 5 sessions. A blank row after the last date stands for the next session,
+    so each method sees exactly the returns up to today."""
+    ahead = pd.concat([r, pd.DataFrame(np.nan, index=[r.index[-1] + pd.offsets.BDay()], columns=r.columns)])
+    out = {}
+    for horizon, method in ((1, "ewma_student5"), (5, "historical_250")):
+        q = quantiles(ahead, horizon)[1][method].iloc[-1]
+        out[f"var95_{horizon}d"] = {i: {"loss": float(-np.expm1(v)), "method": method} for i, v in q.items() if pd.notna(v)}
+    return out
+
+
+def shrunk_betas(estimates, r: pd.DataFrame, market: pd.Series) -> dict[str, float]:
+    past, m = r.tail(250), market.tail(250)
+    if m.tail(5).isna().all():                       # the index file is behind the prices: show nothing rather than old betas
+        return {}
+    ok = (past.notna() & m.notna().to_numpy()[:, None]).sum() >= 200
+    return {i: float(v) for i, v in estimates(past.loc[:, ok], m)["shrunk"].items() if np.isfinite(v)}
+
+
+def mix_inputs(r: pd.DataFrame, multiplier: float) -> dict:
+    """EWMA correlation of names with enough recent days, and the level correction for mix volatility."""
+    window = r.tail(250)
+    names = list(window.columns[window.notna().sum() >= 200])
+    corr = correlation(window[names].fillna(0).to_numpy(), "ewma", np.array(names))
+    return {"names": names, "correlation": np.round(corr, 4).tolist(), "level_multiplier": round(float(multiplier), 4), "horizon_days": HORIZON}
+
+
+def level_multiplier(cov, r: pd.DataFrame) -> float:
+    vol, sectors = cov.load(HORIZON)
+    days = cov.per_date(r, vol, sectors, mixes=200)
+    z2 = pd.Series({d: float(np.mean((m / s["ewma"]) ** 2)) for d, (m, s) in days.items()}).sort_index()
+    return float(past_multiplier(pd.concat([z2, pd.Series(np.nan, index=[z2.index[-1] + pd.offsets.BDay(i) for i in range(1, HORIZON + 1)])]), HORIZON).iloc[-1])
+
+
+def main() -> None:
+    loss, beta, cov = _script("run_var_study"), _script("run_beta_study"), _script("run_cov_study")
+    bars = load_universe_bars()
+    bars = bars[bars.instrument_id.isin(NIFTY50)]
+    as_of = bars.event_time.max()
+    r = loss.load_returns(until=None)
+    r = r[[c for c in r.columns if c in NIFTY50]]
+    raw = json.loads((DATA_RAW_DIR / "corporate_actions.json").read_text())
+    actions = Actions(raw if isinstance(raw, list) else next(v for v in raw.values() if isinstance(v, list)))
+    quarters = pd.concat([pd.read_parquet(DATA_RAW_DIR / f"{n}.parquet") for n in ("fundamentals_nifty50", "insurance_fundamentals_nifty50")])
+
+    stocks = {}
+    for iid, g in bars[bars.close.notna()].groupby("instrument_id"):
+        g = g.sort_values("event_time")
+        info = NIFTY50[iid]
+        values, reasons = company_facts(quarters[quarters.instrument_id == iid], actions, (info.symbol, *info.aliases), float(g.close.iloc[-1]), as_of)
+        stocks[iid] = {"sector": info.sector, "facts": stock_facts(g), "company": values, "company_missing": reasons}
+    for key, per_stock in loss_next(loss.quantiles, r).items():
+        for iid, value in per_stock.items():
+            stocks.get(iid, {})[key] = value
+    for iid, value in shrunk_betas(beta.estimates, r, beta.load_market(r.index)).items():
+        stocks.get(iid, {})["beta"] = {"value": value, "method": "shrunk"}
+    out = {"as_of": str(as_of.date()), "stocks": stocks, "mix": mix_inputs(r, level_multiplier(cov, r))}
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
+    os.replace(tmp, OUT)
+    print(f"quant values for {len(stocks)} stocks as of {out['as_of']}, mix multiplier {out['mix']['level_multiplier']}")
+
+
+if __name__ == "__main__":
+    main()

@@ -164,6 +164,8 @@ def main():
     for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery refresh"), ("backfill_fii_dii.py", [], "FII/DII refresh"),
                                 ("refresh_fundamentals.py", [], "quarterly results refresh")):
         optional_step(what, script, *args, timeout=1800)         # inputs of the direction study, not of the forecast
+    optional_step("index refresh", "backfill_global.py", timeout=600)        # the Nifty series behind beta
+    optional_step("quant values", "build_quant.py", timeout=600)
     try:   # paper trading is a side study
         dates = sorted(str(d.date()) for d in load_universe_bars().event_time.unique())
         bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
