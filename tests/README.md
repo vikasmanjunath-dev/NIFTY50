@@ -28,6 +28,7 @@
 | [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_deadline.py](test_deadline.py) | 3 |
+| [test_decision_journal.py](test_decision_journal.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
 | [test_disk_report.py](test_disk_report.py) | 1 |
