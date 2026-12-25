@@ -13,6 +13,9 @@ from nifty_analyser.features.intraday_costs import _d, _r
 from nifty_analyser.features.quant.charges import DELIVERY
 
 
+MAX_BYTES = 2_000_000
+
+
 def delivery_charges(value: float, side: int, first_sale: bool, table: dict = DELIVERY) -> float:
     """Charges of one delivery leg. side +1 buy, -1 sell; the depository fee applies once per stock per selling day."""
     v = _d(value)

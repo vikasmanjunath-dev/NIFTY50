@@ -6,6 +6,7 @@ Run after the evening refresh: python3 -m nifty_analyser.ops.thresholds"""
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 
@@ -21,10 +22,10 @@ def check_rules(rules) -> list[dict]:
     if not isinstance(rules, list):
         raise ValueError("the thresholds file must hold a list")
     for r in rules:
-        if not isinstance(r, dict) or not r.get("id") or r.get("measure") not in MEASURES:
+        if not isinstance(r, dict) or not isinstance(r.get("id"), str) or not r["id"] or r.get("measure") not in MEASURES:
             raise ValueError(f"each limit needs an id and a measure from {sorted(MEASURES)}; price and return alerts are not offered: {r}")
         sides = [k for k in ("above", "below") if k in r]
-        if len(sides) != 1 or isinstance(r[sides[0]], bool) or not isinstance(r[sides[0]], (int, float)):
+        if len(sides) != 1 or isinstance(r[sides[0]], bool) or not isinstance(r[sides[0]], (int, float)) or not math.isfinite(r[sides[0]]):
             raise ValueError(f"each limit needs one number, 'above' or 'below': {r}")
     return rules
 
@@ -50,6 +51,27 @@ def evaluate(rules: list[dict], stocks: dict, state: dict) -> tuple[list[str], d
 
 def _read(path: Path, default):
     return json.loads(path.read_text()) if path.exists() else default
+
+
+def load(folder: Path = DATA_PROCESSED_DIR) -> dict:
+    """What the editing screen shows. A damaged file is named, never read as "no limits" (saving over it would lose it)."""
+    try:
+        return {"rules": check_rules(_read(Path(folder) / "thresholds.json", [])), "measures": MEASURES, "problem": None}
+    except (ValueError, OSError) as exc:
+        return {"rules": [], "measures": MEASURES, "problem": f"thresholds.json cannot be read: {exc}"}
+
+
+def save(rules, folder: Path = DATA_PROCESSED_DIR) -> list[dict]:
+    """Replace the limits. Every id must be one the quant files know, so that a typing error cannot sit there silently never firing."""
+    folder = Path(folder)
+    rules = [{"id": r["id"].strip().upper(), "measure": r["measure"], **{k: r[k] for k in ("above", "below") if k in r}} for r in check_rules(rules)]
+    known = set(_read(folder / "quant500.json", {}).get("stocks", {})) | set(_read(folder / "quant.json", {}).get("stocks", {}))
+    if unknown := sorted({r["id"] for r in rules} - known) if known else []:
+        raise ValueError(f"no measures are held for: {', '.join(unknown)}")
+    part = folder / "thresholds.json.part"
+    part.write_text(json.dumps(rules, indent=1))
+    os.replace(part, folder / "thresholds.json")
+    return rules
 
 
 def run(folder: Path = DATA_PROCESSED_DIR, send=notify) -> list[str]:

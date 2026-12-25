@@ -43,7 +43,7 @@ def ledger_anchor(processed) -> dict:
     return out
 
 
-LOCAL_ONLY_FILES = ("size.js", "intraday.js")  # position sizing is not published (risk R-09); neither is the intraday page (D-010, R-18)
+LOCAL_ONLY_FILES = ("size.js", "intraday.js", "local.js")  # position sizing is not published (risk R-09); neither is the intraday page (D-010, R-18), nor the trade book and limits screens
 
 
 def copy_web(target: Path) -> None:
@@ -78,7 +78,7 @@ APP_EDITS = [
     # the weekly review and the holdings file need this computer's server
     ('h("a", { href: "#/review" }, "Past week"), ', ""),
     ('h("a", { href: "#/calendar" }, "Calendar"), ', ""),
-    ('h("h2", {}, "Your data"), wipeCard(),', ""),       # there is no server, so no journal to remove
+    ('h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits")),', ""),       # there is no server, so no journal to remove
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
 ]
@@ -100,7 +100,7 @@ def public_system(system: dict) -> dict:
 
 
 # Pages that need this computer's data or server: the hosted copy has nothing to show at their addresses.
-LOCAL_PAGES = ("markets", "m500", "review", "calendar")
+LOCAL_PAGES = ("markets", "m500", "review", "calendar", "trades", "limits")
 
 
 def page_redirects() -> list[dict]:
@@ -211,7 +211,7 @@ def main():
     # without the shim an offline visit would call the live API, which is not there
     edit(OUT / "sw.js", '"/static/app.js", ', '"/static/app.js", "/static/shim.js", ')
     for worker in (OUT / "sw.js", OUT / "static" / "sw.js"):
-        edit(worker, '"/static/intraday.js", ', "")           # a cached file that is not there would fail the whole offline install
+        edit(worker, '"/static/intraday.js", "/static/local.js", ', "")           # a cached file that is not there would fail the whole offline install
     for path in (page, *scripts, OUT / "static" / "manifest.webmanifest"):
         path.write_text(path.read_text().replace("Nifty Analyser", NAME))
     if found := private_files(OUT):

@@ -76,7 +76,7 @@ export async function system() {
     h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
       h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
     h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
-    h("h2", {}, "Your data"), wipeCard(),
+    h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits")),
     h("h2", {}, "Forward scorecard"), Object.keys(d.scorecard).length ? h("div", { class: "grid" }, Object.entries(d.scorecard).map(([n, s]) =>
       stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3),
         `AUC (0.5 is chance) · ${pct(s.accuracy, 0)} right of ${s.n} from ${s.dates || 1} date${(s.dates || 1) === 1 ? "" : "s"}${s.coverage_90 == null ? "" : ` · ${pct(s.coverage_90, 0)} in range`}`)))

@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import NIFTY50, get_instrument
-from nifty_analyser.ops import company, filing_tags, holdings, usage, wipe
+from nifty_analyser.ops import company, filing_tags, holdings, thresholds, tradebook, usage, wipe
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
@@ -129,7 +129,7 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report")
+PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report", "trades", "limits")
 PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
 
 
@@ -171,6 +171,26 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         return holdings.parse(text, *holdings.lookup_tables(NIFTY50, actions))
 
     app.post("/api/holdings/parse")(parse_holdings)
+
+    def trade_book(text: str = Body(..., embed=True)):   # local only: the static copy has no server, and nothing is stored
+        if len(text) > tradebook.MAX_BYTES:
+            raise HTTPException(413, "that file is too large for a trade book")
+        try:
+            return tradebook.report(text)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    def save_limits(rules: list = Body(..., embed=True), x_requested_with: str | None = Header(None), origin: str | None = Header(None), host: str = Header("")):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "limits can only be changed from the app itself")
+        try:
+            return {"rules": thresholds.save(rules, data.processed)}
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    app.post("/api/tradebook")(trade_book)
+    app.get("/api/limits")(lambda: thresholds.load(data.processed))
+    app.post("/api/limits")(save_limits)
     app.get("/api/review")(data.review)
     app.get("/api/calendar")(data.calendar)
     app.post("/api/refresh")(refresh)
