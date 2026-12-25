@@ -131,6 +131,7 @@
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_retry_steps.py](test_retry_steps.py) | 2 |
+| [test_review.py](test_review.py) | 3 |
 | [test_robustness.py](test_robustness.py) | 14 |
 | [test_rule_power.py](test_rule_power.py) | 3 |
 | [test_runlog_backup.py](test_runlog_backup.py) | 11 |

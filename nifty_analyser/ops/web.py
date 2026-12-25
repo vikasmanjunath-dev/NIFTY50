@@ -26,7 +26,7 @@ from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.runlog import missed_days, recent_runs
-from nifty_analyser.ops.vol_forecast import grade, is_late, score
+from nifty_analyser.ops.vol_forecast import grade, graded_rows, is_late, score
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 DISCLAIMER = "Forecasts the size of price moves, not their direction. Research output, not investment advice."
@@ -544,6 +544,14 @@ class WebData:
         except Exception:  # noqa: BLE001  the health page must load even when the store cannot be read
             return None
 
+    def review(self):
+        """Forecasts saved in time whose window ended in the seven days up to the newest stored session."""
+        path = self.processed / "vol_ledger.jsonl"
+        if not path.exists():
+            return {"groups": []}
+        bars = load_universe_bars()
+        return week_review(graded_rows(AuditLog(path), bars), sorted(set(bars.event_time.dt.strftime("%Y-%m-%d"))))
+
     def system(self):
         health = self.ctx.killswitch.effective(self.ctx.health_fn()).to_dict()
         ok, _ = self.ctx.audit.verify()
@@ -563,6 +571,24 @@ def overnight_gaps(bars: pd.DataFrame, sessions: int = 250) -> list[float]:
         return []
     gap = (bars.open / bars.close.shift(1) - 1).abs().tail(sessions).dropna()
     return sorted(round(float(x), 4) for x in gap)
+
+
+def week_review(graded: pd.DataFrame, sessions: list[str]) -> dict:
+    """Group the graded rows whose last session falls in the week ending at the newest session."""
+    if not sessions:
+        return {"groups": []}
+    to = sessions[-1]
+    start = str((pd.Timestamp(to) - pd.Timedelta(days=6)).date())
+    at = {d: i for i, d in enumerate(sessions)}
+    groups = []
+    if len(graded):
+        rows = graded[~graded.late.astype(bool)]
+        mask = [d in at and at[d] + h < len(sessions) and start <= sessions[at[d] + h] <= to for d, h in zip(rows.date, rows.horizon)]
+        due = rows[pd.Series(mask, index=rows.index, dtype=bool)]      # an empty plain list would select no columns
+        for h, g in due.groupby("horizon"):
+            groups.append({"horizon": int(h), "n": len(g), "dates": int(g.date.nunique()), "said": float(g.prob.mean()), "happened": float(g.y.mean()),
+                           "inside": float(g.inside.mean()) if g.inside.notna().any() else None})
+    return {"from": start, "to": to, "groups": groups}
 
 
 def warm_up(data: WebData) -> threading.Thread:
@@ -589,7 +615,7 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "filings", "ask", "model", "system", "portfolio", "compare")
+PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "filings", "ask", "model", "system", "portfolio", "compare")
 PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
 
 
@@ -615,6 +641,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         return {}
 
     app.post("/api/opened")(opened)
+    app.get("/api/review")(data.review)
     app.post("/api/refresh")(refresh)
     app.get("/api/refresh")(lambda: refresher.state)
     app.get("/api/overview")(data.overview)
