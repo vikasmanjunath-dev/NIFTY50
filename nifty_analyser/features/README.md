@@ -11,6 +11,7 @@ Feature families; each uses only what was known at the time.
 | [daily_move.py](daily_move.py) | Descriptive measures of one day's move for every covered stock (KR7.4, T-144 to T-146). |
 | [day_range.py](day_range.py) | Next-session high-low range: target and the inputs known at the previous close. |
 | [delivery.py](delivery.py) | Delivery-% features (India-specific: fraction of traded volume actually delivered). |
+| [event_moves.py](event_moves.py) | How far a stock moved around each kind of past event, against its ordinary two-session move (T-283). |
 | [events.py](events.py) | RAG -> ML fusion: late fusion of document-derived event features (Blueprint §4.8). |
 | [fii_dii_features.py](fii_dii_features.py) | FII/DII flow features, scale-free: net flow (and its 5/20-day sums) in units of the series' own typical daily size (trailing 60-day mean absolute flow). |
 | [fundamentals.py](fundamentals.py) | Fundamental feature engineering (Blueprint §2.4). |

@@ -158,3 +158,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 status: done since the last note T-249, T-250, T-251, T-252, T-257, T-259, T-282, T-323; quant record now written only for a complete day.
   blocked: T-350 (B-104, owner). bugs open: B-104. next: T-292, T-275, T-224 (30 names), T-234 replays. Branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 16:13 T-292: each panel figure states its record; all registry ids listed and tested
+- 2026-12-25 16:17 T-283: move around past events on stock pages

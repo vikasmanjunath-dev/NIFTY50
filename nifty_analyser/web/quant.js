@@ -36,6 +36,11 @@ export function quantSection(q, measures) {
   if (company.length) out.push(h("h3", {}, "Company"), h("div", { class: "grid" }, company.map(([k, label, format]) =>
     (q.company[k] != null ? value(k, label, "FACT", format(q.company[k]), `filed results, ${q.as_of}`, "From filed quarters and NSE's list of dividends, bonuses and splits.", "It does not say whether the price is fair.")
       : h("div", { class: "card stat" }, h("small", {}, label), h("b", {}, "–"), h("small", {}, `not shown: ${q.company_missing[k]}`))))));
+  const events = Object.entries(q.events || {});
+  if (events.length) out.push(h("h3", {}, "Around past events"), h("div", { class: "grid" }, events.map(([kind, e]) => (e.reason
+    ? h("div", { class: "card stat" }, h("small", {}, `Around ${kind}`), h("b", {}, "–"), h("small", {}, `not shown: ${e.reason}`))
+    : value("event_move", `Around ${kind}`, "FACT", `±${pct(e.median)}`, `${e.n} events; middle move likely ${pct(e.low)} to ${pct(e.high)}; any two days ±${pct(e.usual)}`,
+      "The middle size of the two-day move at these events.", "It does not say which way, or how large the next one will be.")))));
   out.push(h("p", { class: "dim" }, "Descriptions and measured estimates, not advice."));
   return out;
 }

@@ -16,6 +16,8 @@ from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.eval.mix_risk import correlation, past_multiplier
+from nifty_analyser.data.index_membership import build_membership_change_log
+from nifty_analyser.features.event_moves import event_moves
 from nifty_analyser.features.quant.company import Actions, company_facts
 from nifty_analyser.features.quant.facts import stock_facts
 from nifty_analyser.ops.audit import AuditLog
@@ -62,6 +64,20 @@ def complete(stocks: dict, members, as_of: str, share: float = 0.95) -> bool:
     return len(current_only(dict.fromkeys(members), stocks, as_of)) >= share * len(members)
 
 
+def past_events(iid: str, symbols: tuple, meetings: pd.DataFrame, actions: Actions, changes: pd.DataFrame, as_of) -> dict[str, list]:
+    """Dates of each kind of event up to `as_of`."""
+    today = pd.Timestamp(as_of).tz_localize(None).normalize()
+    m = meetings[meetings.instrument_id == iid]
+    day = m.meeting_date.dt.tz_localize(None)
+    mine = lambda t: t[t.symbol.isin(symbols) & (t.ex_date <= today)].ex_date.tolist()
+    c = changes[(changes.instrument_id == iid)]
+    out = {"results meetings": day[m.is_results.astype(bool) & (day <= today)].tolist(),
+           "other board meetings": day[~m.is_results.astype(bool) & (day <= today)].tolist(),
+           "ex-dividend days": mine(actions.dividends), "bonus or split days": mine(actions.factors),
+           "index changes": [d for d in c.event_time.dt.tz_localize(None) if d <= today]}
+    return out
+
+
 def mix_inputs(r: pd.DataFrame, multiplier: float) -> dict:
     """EWMA correlation of names with enough recent days, and the level correction for mix volatility."""
     window = r.tail(250)
@@ -89,11 +105,15 @@ def main() -> None:
     quarters = pd.concat([pd.read_parquet(DATA_RAW_DIR / f"{n}.parquet") for n in ("fundamentals_nifty50", "insurance_fundamentals_nifty50")])
 
     stocks = {}
+    meetings = pd.read_parquet(DATA_RAW_DIR / "board_meetings.parquet")
+    changes = build_membership_change_log()
     for iid, g in bars[bars.close.notna()].groupby("instrument_id"):
         g = g.sort_values("event_time")
         info = NIFTY50[iid]
         values, reasons = company_facts(quarters[quarters.instrument_id == iid], actions, (info.symbol, *info.aliases), float(g.close.iloc[-1]), as_of)
         stocks[iid] = {"sector": info.sector, "facts": stock_facts(g), "company": values, "company_missing": reasons}
+        close = pd.Series(g.close.to_numpy(float), index=pd.DatetimeIndex(g.event_time.dt.tz_localize(None).dt.normalize()))
+        stocks[iid]["events"] = event_moves(close, past_events(iid, (info.symbol, *info.aliases), meetings, actions, changes, as_of))
     for key, per_stock in loss_next(loss.quantiles, r).items():
         for iid, value in current_only(per_stock, stocks, str(as_of.date())).items():
             stocks.get(iid, {})[key] = value

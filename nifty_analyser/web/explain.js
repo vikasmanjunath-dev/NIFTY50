@@ -23,6 +23,7 @@ export const TRACK = {
   beta: "On held-back data its error was slightly below the plain estimate; the gain was too small to be sure of.",
   mix_swing: "On held-back data outcomes were 1.04 times this figure, against 1.23 times without the correction.",
   effective_bets: "A way of describing the holdings: nothing to grade.",
+  event_move: "A count of past moves: nothing to grade.",
   shock: "Not graded. It assumes the recent beta holds during a fall.",
   pe: "Matched an outside source on 18 of 18 figures checked in December 2026; the others are unchecked.",
   dividend_yield: "Built from NSE's list of dividends; not checked against an outside source.",

@@ -36,6 +36,7 @@
 | [test_drift_scale_free.py](test_drift_scale_free.py) | 10 |
 | [test_embeddings.py](test_embeddings.py) | 9 |
 | [test_event_classifier.py](test_event_classifier.py) | 3 |
+| [test_event_moves.py](test_event_moves.py) | 2 |
 | [test_events_features.py](test_events_features.py) | 7 |
 | [test_evidence.py](test_evidence.py) | 7 |
 | [test_evidence_service.py](test_evidence_service.py) | 15 |
