@@ -64,9 +64,9 @@ export function mixSection(m, name) {
     m.shocks.map((s) => value("shock", `If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,
       "What this mix would tend to lose alongside such a fall.", "A real fall can differ widely, holding by holding."))),
   m.overlap ? [h("h3", {}, "Hidden overlap"), h("div", { class: "grid" },
-    value("overlap", "How alike your holdings move on ordinary days", "ESTIMATE", m.overlap.calm.toFixed(2), `average correlation over ${m.overlap.calm_days} days`,
-      "0 is unrelated, 1 is in step.", "Measured on chosen days; compare it with the figure beside it."),
-    value("overlap", "On the market's worst tenth of days", "ESTIMATE", m.overlap.stress.toFixed(2), `average correlation over ${m.overlap.stress_days} days`,
+    value("overlap", "Ordinary days: two holdings both fell", "FACT", pct(m.overlap.calm, 0), `of ${m.overlap.calm_days} days, averaged over pairs`,
+      "Unrelated stocks would do this about a quarter of the time.", "It counts falls, not their size."),
+    value("overlap", "Market's worst tenth of days: both fell", "FACT", pct(m.overlap.stress, 0), `of ${m.overlap.stress_days} days, averaged over pairs`,
       "Whether spreading money still helped when the market fell hard.", "A later fall can behave differently."))] : "",
   Object.keys(m.sector_shocks || {}).length ? [h("h3", {}, "If one sector fell 5% in a day"), h("div", { class: "grid" }, Object.entries(m.sector_shocks).map(([s, x]) =>
     value("sector_shock", s, "ESTIMATE", `${x.rupees < 0 ? "−" : "+"}${inr(x.rupees)}`, `${signedPct(x.move)}; 9 in 10 between ${signedPct(x.low)} and ${signedPct(x.high)}, past year`,

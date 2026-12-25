@@ -27,7 +27,7 @@ export const TRACK = {
   replay: "Past prices applied to today's amounts: nothing to grade.",
   mix_loss: "Passed 4.4% of the time on 2025 data against 5% aimed. Not yet tested on held-back data.",
   day_parts: "An after-the-fact split, not a forecast: nothing to grade.",
-  overlap: "A description of past days: nothing to grade.",
+  overlap: "A count of past days: nothing to grade.",
   sector_shock: "Not graded. It assumes the past year's co-movement holds.",
   shock: "Not graded. It assumes the recent beta holds during a fall.",
   pe: "Matched an outside source on 18 of 18 figures checked in December 2026; the others are unchecked.",

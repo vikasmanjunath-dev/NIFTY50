@@ -1,8 +1,8 @@
-"""How much more holdings move together on the market's worst days (T-274).
+"""Do holdings fall together more on the market's worst days (T-274)?
 
-Over the last three years, "stress" days are the worst tenth of index days and "calm" days are the rest. A correlation
-measured only on chosen days is not comparable in level with one on all days; the two here are chosen the same way for
-every pair, so read the gap between mixes, not the number alone."""
+Over the last three years, "stress" days are the worst tenth of index days and "calm" days are the rest. The figure is the
+share of days on which two stocks both fell. A correlation computed only on the chosen days would mislead: picking days by
+the market's fall removes most of the shared movement it is meant to show."""
 from __future__ import annotations
 
 import numpy as np
@@ -18,8 +18,10 @@ def split_matrices(returns: pd.DataFrame, market: pd.Series) -> dict:
     stress = (m <= m.quantile(WORST)).to_numpy()
     out = {"names": list(r.columns)}
     for key, rows in (("calm", ~stress), ("stress", stress)):
-        c = r[rows].corr(min_periods=min(MIN_STRESS, max(int(rows.sum()) // 2, 2)))
-        out[key] = [[None if np.isnan(v) else round(float(v), 3) for v in row] for row in c.to_numpy()]
+        fell, seen = (r[rows] < 0).to_numpy(float), r[rows].notna().to_numpy(float)
+        both, days = fell.T @ fell, seen.T @ seen
+        need = min(MIN_STRESS, max(int(rows.sum()) // 2, 2))
+        out[key] = [[round(float(both[i, j] / days[i, j]), 3) if days[i, j] >= need else None for j in range(len(days))] for i in range(len(days))]
         out[f"{key}_days"] = int(rows.sum())
     return out
 

@@ -108,3 +108,4 @@
 | B-104 | 2025-03-18: Yahoo placeholder bar (flat, zero volume) for 58 names, so live features see a two-day return on 03-19 | vendor gap inside history; the automatic repair covers only the newest day | OPEN, blocked on owner (T-350) | — | — |
 | B-105 | Portfolio page showed "[object HTMLHeadingElement]" instead of the "Moves together" list | an array passed to `replaceChildren` | spread into the call | `tests/test_web.py` | T-234 |
 | B-106 | "Volatility against its own history" one step too high for many stocks | today compared with itself across two ways of computing a standard deviation | compare within one series | `tests/test_quant_facts.py` | T-236 |
+| B-107 | Overlap on the worst market days showed holdings moving less together | correlation measured only on days picked by the market fall | share of days both fell | `tests/test_stress_corr.py` | T-274 |
