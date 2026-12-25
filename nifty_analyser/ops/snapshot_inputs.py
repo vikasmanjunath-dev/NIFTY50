@@ -37,7 +37,7 @@ def _table(folder: Path, df: pd.DataFrame) -> dict:
     column = next((c for c in TIME_COLUMNS if c in df.columns), None)
     month = (df[column].dt.year * 100 + df[column].dt.month).fillna(0).to_numpy() if column else np.zeros(len(df))
     parts, order = [], []
-    for m in np.unique(month):
+    for m in np.unique(month) if len(df) else [0]:       # an empty table keeps one empty part, so its columns survive
         positions = np.flatnonzero(month == m)
         parts.append(_put(folder, _parquet(df.iloc[positions])))
         order.append(positions)

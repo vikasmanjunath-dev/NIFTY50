@@ -3,7 +3,9 @@ import importlib.util
 import json
 from pathlib import Path
 
-from nifty_analyser.ops import decision_journal as journal
+import pandas as pd
+
+from nifty_analyser.ops import decision_journal as journal, snapshot_inputs
 from nifty_analyser.ops.audit import AuditLog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,3 +29,10 @@ def test_journal_date_is_the_indian_date(tmp_path):
         def verify(self): return True, None
         def read(self): return [{**entry, "ts": "2026-03-04T19:30:00+00:00"}]
     assert journal.entries(Fixed())[0]["written"] == "2026-03-05"
+
+
+def test_a_snapshot_with_an_empty_table_can_be_replayed(tmp_path):
+    empty = pd.DataFrame({"event_time": pd.to_datetime([]), "close": pd.Series([], dtype=float)})
+    snapshot_inputs.save(tmp_path, "2026-01-02", {"announcements": empty}, {})
+    back = snapshot_inputs.load(tmp_path, "2026-01-02")[0]["announcements"]
+    assert len(back) == 0 and list(back.columns) == ["event_time", "close"]
