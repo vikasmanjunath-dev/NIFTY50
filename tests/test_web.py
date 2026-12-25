@@ -734,3 +734,11 @@ def test_the_linked_pairs_are_added_as_elements_not_as_one_array():
     """replaceChildren turns a nested array into "[object HTMLHeadingElement]" on screen (B-105)."""
     source = _scripts("portfolio.js")
     assert '...(d.linked.length ? [h("h2", {}, "Moves together")' in source
+
+
+def test_the_calendar_reports_the_days_it_listed(site, tmp_path):
+    _, client = site
+    pd.DataFrame({"instrument_id": ["NSE:INFY"], "meeting_date": pd.to_datetime(["2026-01-20"]), "available_time": pd.to_datetime(["2026-01-05"]),
+                  "is_results": [True]}).to_parquet(tmp_path / "board_meetings.parquet")
+    assert client.get("/api/calendar", params={"days": 100000}).json()["days"] == 90
+    assert client.get("/api/calendar", params={"days": -5}).json()["days"] == 1

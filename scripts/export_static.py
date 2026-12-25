@@ -95,10 +95,15 @@ def public_system(system: dict) -> dict:
     return {**system, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
 
 
+# Pages that need this computer's data or server: the hosted copy has nothing to show at their addresses.
+LOCAL_PAGES = ("markets", "m500", "review", "calendar")
+
+
 def page_redirects() -> list[dict]:
     """A typed or shared path such as /system opens that page instead of the host's 404 (B-49)."""
-    return [{"source": f"/:page({'|'.join(PAGES)})", "destination": "/#/:page", "permanent": False},
-            {"source": f"/:page({'|'.join(PAGES_WITH_ARGUMENT)})/:arg", "destination": "/#/:page/:arg", "permanent": False}]
+    plain, with_argument = ("|".join(p for p in pages if p not in LOCAL_PAGES) for pages in (PAGES, PAGES_WITH_ARGUMENT))
+    return [{"source": f"/:page({plain})", "destination": "/#/:page", "permanent": False},
+            {"source": f"/:page({with_argument})/:arg", "destination": "/#/:page/:arg", "permanent": False}]
 
 
 SITE = "https://nifty-tremor.vercel.app"

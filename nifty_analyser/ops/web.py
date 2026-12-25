@@ -573,7 +573,8 @@ class WebData:
             return {"events": []}
         now = self.ctx.now_fn()
         fetched = pd.Timestamp(path.stat().st_mtime, unit="s", tz="Asia/Kolkata") if path.exists() else now
-        table = events(now, meetings, actions, fetched, days=min(max(days, 1), 90))
+        days = min(max(days, 1), 90)
+        table = events(now, meetings, actions, fetched, days=days)
         return {"as_of": str(pd.Timestamp(now).date()), "days": days,
                 "events": [{"id": r.instrument_id, "symbol": current_symbol(r.instrument_id), "date": str(r.date.date()), "kind": r.kind, "detail": r.detail}
                            for r in table.itertuples()]}

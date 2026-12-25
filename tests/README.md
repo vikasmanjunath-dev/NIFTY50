@@ -8,7 +8,7 @@
 | [test_adjust.py](test_adjust.py) | 8 |
 | [test_anomalies.py](test_anomalies.py) | 2 |
 | [test_attribution.py](test_attribution.py) | 2 |
-| [test_audit_findings.py](test_audit_findings.py) | 4 |
+| [test_audit_findings.py](test_audit_findings.py) | 5 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
@@ -172,6 +172,6 @@
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
-| [test_web.py](test_web.py) | 61 |
+| [test_web.py](test_web.py) | 62 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 3 |

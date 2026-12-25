@@ -43,3 +43,15 @@ def test_openings_counted_together_are_all_kept(tmp_path):
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda _: usage.count(tmp_path / "usage.json", "2026-01-02"), range(200)))
     assert usage.read(tmp_path / "usage.json") == {"2026-01-02": 200}
+
+
+def test_the_hosted_copy_has_no_address_for_local_only_pages():
+    import sys
+
+    from nifty_analyser.ops.web import WEB_DIR
+    sys.path.insert(0, str(WEB_DIR.parents[1] / "scripts"))
+    from export_static import page_redirects
+
+    sources = " ".join(r["source"] for r in page_redirects())
+    assert "system" in sources and not any(p in sources for p in ("markets", "m500", "review", "calendar"))
+
