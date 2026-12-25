@@ -139,4 +139,4 @@
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
-| [test_web.py](test_web.py) | 60 |
+| [test_web.py](test_web.py) | 61 |

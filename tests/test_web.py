@@ -723,3 +723,9 @@ def test_accessibility_media_rules_stay_in_the_stylesheet():
         assert rule in css, rule
     assert "transition:none!important" in css
     assert ".links,.controls{display:none!important}" in css.replace("nav,.noprint,.skip,", "")
+
+
+def test_the_linked_pairs_are_added_as_elements_not_as_one_array():
+    """replaceChildren turns a nested array into "[object HTMLHeadingElement]" on screen (B-105)."""
+    source = (WEB_DIR / "app.js").read_text()
+    assert '...(d.linked.length ? [h("h2", {}, "Moves together")' in source

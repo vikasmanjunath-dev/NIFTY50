@@ -2,7 +2,7 @@
 import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
-import { quantSection } from "./quant.js";
+import { quantSection, quantMix, mixSection } from "./quant.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -306,12 +306,14 @@ const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id)
 async function portfolio() {
   const data = await get("/api/overview");
   const symbols = new Map(data.rows.map((r) => [r.id, r.symbol]));
-  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" });
+  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" }), lens = h("div", {});
   let latest = 0;
   const analyse = async () => {
     const mine = ++latest;
     const held = [...holdings].filter(([id]) => symbols.has(id));
+    lens.replaceChildren();
     if (!held.length) return result.replaceChildren(card("Add a stock and the amount you hold to see its risk."));
+    quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id)].flat(Infinity).filter(Boolean)); });
     const d = await get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`);
     if (mine !== latest) return;
     if (d.status !== "OK") return result.replaceChildren(notice(d.status) || card("No forecast available."));
@@ -327,8 +329,8 @@ async function portfolio() {
         h("strong", {}, p.symbol), meter(Math.max(0, Math.min(1, p.risk_share))), h("span", {}, `${pct(p.weight, 0)} of money`),
         h("span", { class: "dim" }, `${pct(p.volatility)} volatility`,
           p.without != null ? ` · mix without it: ${pct(p.without)}` : "")))),
-      d.linked.length ? [h("h2", {}, "Moves together"), h("div", { class: "list" }, d.linked.map((x) => h("div", { class: "filing" },
-        h("strong", {}, `${x.a} and ${x.b}`), ` · correlation ${x.correlation.toFixed(2)} over the past year`)))] : "");
+      ...(d.linked.length ? [h("h2", {}, "Moves together"), h("div", { class: "list" }, d.linked.map((x) => h("div", { class: "filing" },
+        h("strong", {}, `${x.a} and ${x.b}`), ` · correlation ${x.correlation.toFixed(2)} over the past year`)))] : []));
   };
   const draw = () => {
     rows.replaceChildren(...[...holdings].filter(([id]) => symbols.has(id)).map(([id, amount]) => h("div", { class: "filing holding" },
@@ -360,7 +362,7 @@ async function portfolio() {
   } }, "Import"), report);
   draw();
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), form, h("p", {}, fill), filled, importer, seg,
-    h("h2", {}, "Holdings"), rows, result, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+    h("h2", {}, "Holdings"), rows, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
 }
 
 const GUIDE = [

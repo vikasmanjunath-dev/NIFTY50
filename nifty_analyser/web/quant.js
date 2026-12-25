@@ -38,3 +38,24 @@ export function quantSection(q, measures) {
   out.push(h("p", { class: "dim" }, "Descriptions and measured estimates, not advice."));
   return out;
 }
+
+// Mix panel (T-234). Holdings go to this computer's server in the request body.
+export const quantMix = (held) => fetch("/api/quant/mix", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+const inr = (v) => `₹${Math.round(Math.abs(v)).toLocaleString("en-IN")}`;
+
+export function mixSection(m, name) {
+  if (!m?.used?.length) return "";
+  const basis = `from ${m.as_of}`;
+  return [h("h2", {}, "Numbers on this mix"), h("div", { class: "grid" },
+    value(`Typical ${m.horizon_days}-day swing, level-corrected`, "FORECAST", `±${inr(m.typical_move_rupees)}`, `${pct(m.typical_move)} of ${inr(m.amount)}, ${basis}`,
+      "One standard deviation of the mix over five sessions, raised to match past outcomes. The uncorrected figure ran about a fifth low in testing.", "Moves can be far larger."),
+    value("Effective number of bets", "ESTIMATE", m.effective_bets.toFixed(1), `${m.used.length} holdings, ${basis}`,
+      "How many equal, independent holdings would spread risk as these do.", "A higher number is not a safer mix in a market-wide fall."),
+    m.shocks.map((s) => value(`If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,
+      "What this mix would tend to lose alongside such a fall.", "A real fall can differ widely, holding by holding."))),
+  h("h3", {}, "By sector"), h("div", { class: "list" }, Object.entries(m.sector_weights).map(([s, w]) => h("div", { class: "filing" }, h("strong", {}, s), ` · ${pct(w, 0)} of money`))),
+  m.left_out.length ? h("p", { class: "dim" }, `Not included, for lack of data: ${m.left_out.map(name).join(", ")}.`) : "",
+  h("p", { class: "dim" }, "Descriptions and measured estimates, not advice.")];
+}
