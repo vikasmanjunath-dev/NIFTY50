@@ -1,60 +1,105 @@
 """Trade journal, step 1 (T-192): read a broker trade book and pair fills into intraday round trips. Local only: the file is read from disk or
 the browser and never stored or uploaded (R-18, D-014).
 
-Accepted columns (Zerodha-style names, case-insensitive): symbol, trade_date, trade_type (buy|sell), quantity, price, order_execution_time (optional).
-Fills are paired first-in-first-out per symbol and day; a sell before a buy opens a short. Quantity left open at the end of the day is reported as
-`open_qty`, not guessed. Costs use the dated charge table in `intraday_costs` for the trade date."""
+Accepted columns (Zerodha-style names, case-insensitive): symbol, trade_date, trade_type (buy|sell), quantity, price; optional
+order_execution_time, order_id, trade_id. Dates are yyyy-mm-dd or, the Indian way, dd-mm-yyyy. Times are India time unless they carry an offset.
+Fills are paired first-in-first-out per symbol and day; a sell before a buy (or selling more than is open) opens a short. Quantity left open at
+the end of the day is reported as `open_qty`, not guessed. Without times, the file's own order is the fill order, so export oldest first.
+
+Charges come from the table in `intraday_costs` for the trade date; brokerage is capped once per order (order_id, else each fill is an order).
+`rates_assumed` is True on trades older than the day the rates were read: nothing shows those rates applied then."""
 from __future__ import annotations
 
 import io
+import re
 
+import numpy as np
 import pandas as pd
 
-from nifty_analyser.features.intraday_costs import round_trip
+from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.features.intraday_costs import rates_assumed, round_trip
 
 NEED = {"symbol", "trade_date", "trade_type", "quantity", "price"}
+SERIES = re.compile(r"-(EQ|BE|BZ)$")          # NSE series suffixes; BAJAJ-AUTO keeps its hyphen
+TRIP_COLS = ["symbol", "day", "side", "qty", "entry_time", "exit_time", "entry", "exit", "hold_min", "gross", "charges", "net", "rates_assumed"]
+
+
+def _day(value) -> str:
+    s = str(value).strip()
+    ts = pd.to_datetime(s, errors="coerce", dayfirst=not re.match(r"^\d{4}-", s))
+    if pd.isna(ts):
+        raise ValueError(f"trade_date {s!r} is not a date")
+    return ts.strftime("%Y-%m-%d")
+
+
+def _time(value, day: str):
+    """India time without an offset, or NaT. A bare clock time belongs to the trade date, not to today."""
+    s = "" if pd.isna(value) else str(value).strip()
+    if not s:
+        return pd.NaT
+    if re.match(r"^\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?$", s):
+        s = f"{day} {s}"
+    ts = pd.to_datetime(s, errors="coerce", dayfirst=not re.match(r"^\d{4}-", s))
+    if pd.isna(ts):
+        raise ValueError(f"order_execution_time {s!r} is not a time")
+    return ts if ts.tzinfo is None else ts.tz_convert(IST).tz_localize(None)
+
+
+def _number(col: pd.Series) -> pd.Series:
+    return pd.to_numeric(col.astype(str).str.replace(",", "", regex=False).str.strip(), errors="coerce")
 
 
 def parse(csv_text: str) -> pd.DataFrame:
-    """CSV text -> fills with columns symbol, day, time, side (+1 buy, -1 sell), qty, price, sorted in execution order. Bad rows raise ValueError."""
-    df = pd.read_csv(io.StringIO(csv_text))
+    """CSV text -> fills with columns symbol, day, time, side (+1 buy, -1 sell), qty, price, order, sorted in execution order. Bad rows raise ValueError."""
+    df = pd.read_csv(io.StringIO(csv_text.lstrip("\ufeff")), dtype=str, skipinitialspace=True)
     df.columns = [str(c).strip().lower() for c in df.columns]
     missing = NEED - set(df.columns)
     if missing:
         raise ValueError(f"missing columns: {sorted(missing)}")
+    if "trade_id" in df.columns:             # the same file exported twice and joined must not count a fill twice
+        df = df[df.trade_id.isna() | ~df.duplicated(["trade_id", "symbol", "trade_date", "trade_type"])].reset_index(drop=True)
     kind = df.trade_type.astype(str).str.strip().str.lower()
     if not kind.isin(["buy", "sell"]).all():
         raise ValueError("trade_type must be buy or sell")
-    qty, price = pd.to_numeric(df.quantity, errors="coerce"), pd.to_numeric(df.price, errors="coerce")
-    if (qty.isna() | price.isna() | (qty <= 0) | (price <= 0)).any():
+    qty, price = _number(df.quantity), _number(df.price)
+    if not (np.isfinite(qty) & np.isfinite(price) & (qty > 0) & (price > 0)).all():
         raise ValueError("quantity and price must be positive numbers")
-    day = pd.to_datetime(df.trade_date).dt.strftime("%Y-%m-%d")
-    stamp = pd.to_datetime(df.get("order_execution_time", day), errors="coerce")
-    out = pd.DataFrame({"symbol": df.symbol.astype(str).str.strip().str.upper(), "day": day, "time": stamp, "side": kind.map({"buy": 1, "sell": -1}),
-                        "qty": qty.astype(int), "price": price.astype(float)})
+    if (qty % 1 != 0).any():
+        raise ValueError("quantity must be a whole number of shares")
+    symbol = df.symbol.fillna("").astype(str).str.strip().str.upper().str.replace(SERIES, "", regex=True)
+    if (symbol == "").any():
+        raise ValueError("symbol must not be blank")
+    day = [_day(v) for v in df.trade_date]
+    stamp = df.order_execution_time if "order_execution_time" in df.columns else [None] * len(df)
+    out = pd.DataFrame({"symbol": symbol, "day": day, "time": pd.to_datetime(pd.Series([_time(t, d) for t, d in zip(stamp, day)], dtype=object)),
+                        "side": kind.map({"buy": 1, "sell": -1}), "qty": qty.astype(int), "price": price.astype(float)})
+    own = pd.Series([f"fill{i}" for i in range(len(df))], index=df.index)
+    out["order"] = df.order_id.str.strip().fillna(own) if "order_id" in df.columns else own
     return out.sort_values(["day", "symbol", "time"], kind="stable").reset_index(drop=True)
 
 
 def pair(fills: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """FIFO pairing. Returns (trips, open_positions). trips: symbol, day, side (long|short), qty, entry_time, exit_time, entry, exit, hold_min, gross, charges, net."""
+    """FIFO pairing. Returns (trips, open_positions). trips: TRIP_COLS (also when empty)."""
     trips, left = [], []
+    value = fills.assign(v=fills.qty * fills.price).groupby(["day", "symbol", "side", "order"]).v.sum().to_dict()
     for (sym, day), g in fills.groupby(["symbol", "day"], sort=True):
-        book: list[list] = []   # open lots [signed qty, price, time]
+        book: list[list] = []   # open lots [signed qty, price, time, order value]
         for r in g.itertuples():
             q = r.qty * r.side
+            whole = value[(day, sym, r.side, r.order)]
             while q != 0 and book and book[0][0] * q < 0:   # offsets the oldest open lot
                 lot = book[0]
                 take = min(abs(lot[0]), abs(q))
                 kind = "long" if lot[0] > 0 else "short"
-                rt = round_trip(lot[1], r.price, take, kind)
+                rt = round_trip(lot[1], r.price, take, kind, day=day, entry_order_value=lot[3], exit_order_value=whole)
                 hold = (r.time - lot[2]).total_seconds() / 60 if pd.notna(r.time) and pd.notna(lot[2]) else float("nan")
                 trips.append(dict(symbol=sym, day=day, side=kind, qty=take, entry_time=lot[2], exit_time=r.time, entry=lot[1], exit=r.price,
-                                  hold_min=hold, gross=rt["gross"], charges=float(rt["total"]), net=rt["net"]))
+                                  hold_min=hold, gross=rt["gross"], charges=float(rt["total"]), net=rt["net"], rates_assumed=rates_assumed(day)))
                 lot[0] += take if lot[0] < 0 else -take
                 q += take if q < 0 else -take
                 if lot[0] == 0:
                     book.pop(0)
             if q != 0:
-                book.append([q, r.price, r.time])
+                book.append([q, r.price, r.time, whole])
         left += [dict(symbol=sym, day=day, open_qty=sum(b[0] for b in book))] if book else []
-    return pd.DataFrame(trips), pd.DataFrame(left, columns=["symbol", "day", "open_qty"])
+    return pd.DataFrame(trips, columns=TRIP_COLS), pd.DataFrame(left, columns=["symbol", "day", "open_qty"])
