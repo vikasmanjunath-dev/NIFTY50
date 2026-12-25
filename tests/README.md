@@ -28,6 +28,7 @@
 | [test_corrections.py](test_corrections.py) | 9 |
 | [test_cov_study.py](test_cov_study.py) | 4 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
+| [test_daily_backup_and_disk.py](test_daily_backup_and_disk.py) | 4 |
 | [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_deadline.py](test_deadline.py) | 3 |
@@ -107,6 +108,7 @@
 | [test_journal_summary.py](test_journal_summary.py) | 7 |
 | [test_judge.py](test_judge.py) | 5 |
 | [test_keep_awake.py](test_keep_awake.py) | 2 |
+| [test_known_gaps.py](test_known_gaps.py) | 2 |
 | [test_late_records.py](test_late_records.py) | 2 |
 | [test_launcher.py](test_launcher.py) | 1 |
 | [test_limits.py](test_limits.py) | 3 |
@@ -114,6 +116,7 @@
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_live_drift.py](test_live_drift.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
+| [test_local_screens.py](test_local_screens.py) | 3 |
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 11 |
@@ -194,7 +197,7 @@
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
-| [test_web.py](test_web.py) | 62 |
+| [test_web.py](test_web.py) | 63 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 3 |
 | [test_yoy_table.py](test_yoy_table.py) | 2 |

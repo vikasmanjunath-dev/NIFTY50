@@ -35,15 +35,15 @@ Local server only; there is no login.
 | `GET /api/model` | progress, reliability, rejected ideas |
 | `GET /api/system` | health, audit, ledgers, forward scorecard |
 | `POST /api/holdings/parse` | read a broker holdings file into amounts; nothing is stored |
-| `POST /api/tradebook` | turnover, charges and holding time from a broker trade book; local, nothing is stored |
-| `GET /api/limits` | your own limits on risk and trading measures; local |
-| `POST /api/limits` | replace your limits (only from the app itself) |
 | `GET /api/calendar` | company events ahead that are known today |
 | `GET /api/review` | forecasts that came due in the past week |
 | `POST /api/opened` | count one app open for today (app only) |
 | `POST /api/wipe` | remove the decision journal and trade files, here and in backups (app only) |
 | `POST /api/refresh` | start the daily refresh (app only) |
 | `GET /api/refresh` | refresh state |
+| `POST /api/tradebook` | turnover, charges and holding time from a broker trade book; local, nothing is stored |
+| `GET /api/limits` | your own limits on risk and trading measures; local |
+| `POST /api/limits` | replace your limits (only from the app itself) |
 | `POST /v3/analyse` | direction signal or abstention |
 | `POST /v3/evidence` | point-in-time filing evidence (opt-in) |
 | `POST /v3/explain` | guarded answer from filings (opt-in) |
