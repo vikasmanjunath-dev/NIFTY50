@@ -19,6 +19,7 @@ from nifty_analyser.eval.mix_risk import correlation, past_multiplier
 from nifty_analyser.features.quant.mix_view import episode_moves
 from nifty_analyser.data.index_membership import build_membership_change_log
 from nifty_analyser.features.event_moves import event_moves
+from nifty_analyser.features.quant.attribution import stock_parts
 from nifty_analyser.features.quant.company import Actions, company_facts
 from nifty_analyser.features.quant.facts import stock_facts
 from nifty_analyser.ops import mix_ledger
@@ -81,6 +82,16 @@ def past_events(iid: str, symbols: tuple, meetings: pd.DataFrame, actions: Actio
     return out
 
 
+def day_parts(bars: pd.DataFrame, stocks: dict, market_today: float, as_of: str) -> dict:
+    """Split of the newest session's move, for names with a price on both of the last two sessions and a beta."""
+    moves = {}
+    close = bars[bars.close.notna()].assign(day=bars.event_time.dt.strftime("%Y-%m-%d")).pivot_table(index="day", columns="instrument_id", values="close")
+    if len(close) >= 2 and close.index[-1] == as_of:
+        moves = {i: float(v) for i, v in (close.iloc[-1] / close.iloc[-2] - 1).items() if pd.notna(v) and abs(v) < 0.4}
+    betas = {i: s["beta"]["value"] for i, s in stocks.items() if "beta" in s}
+    return stock_parts(moves, betas, {i: s["sector"] for i, s in stocks.items()}, market_today) if np.isfinite(market_today) else {}
+
+
 def mix_inputs(r: pd.DataFrame, multiplier: float) -> dict:
     """EWMA correlation of names with enough recent days, and the level correction for mix volatility."""
     window = r.tail(250)
@@ -123,6 +134,9 @@ def main() -> None:
             stocks.get(iid, {})[key] = value
     for iid, value in current_only(shrunk_betas(beta.estimates, r, beta.load_market(r.index)), stocks, str(as_of.date())).items():
         stocks.get(iid, {})["beta"] = {"value": value, "method": "shrunk"}
+    market = beta.load_market(r.index)
+    for iid, parts in day_parts(bars, stocks, float(np.expm1(market.iloc[-1])), str(as_of.date())).items():
+        stocks[iid]["today"] = parts
     out = {"as_of": str(as_of.date()), "stocks": stocks, "episodes": episode_moves(r, list(stocks)), "mix": mix_inputs(r, level_multiplier(cov, r))}
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))

@@ -63,6 +63,10 @@ export function mixSection(m, name) {
       "How many equal, independent holdings would spread risk as these do.", "A higher number is not a safer mix in a market-wide fall."),
     m.shocks.map((s) => value("shock", `If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,
       "What this mix would tend to lose alongside such a fall.", "A real fall can differ widely, holding by holding."))),
+  m.day ? [h("h3", {}, `Why the mix moved on ${m.as_of}`), h("div", { class: "grid" },
+    [["total", "The whole move"], ["market", "Came with the market"], ["sector", "Came with the sectors"], ["own", "The stocks' own"]].map(([k, label]) =>
+      value("day_parts", label, "ESTIMATE", `${m.day.rupees[k] < 0 ? "−" : "+"}${inr(m.day.rupees[k])}`, `${signedPct(m.day[k])}, at today's amounts, ${pct(m.day.covers, 0)} of the mix`,
+        "Market is beta times the index move; sector is what peers did beyond that; the rest is the stock's own.", "It splits the move by arithmetic. It does not say what caused it.")))] : "",
   m.replays?.length ? [h("h3", {}, "The same mix in past falls"), h("div", { class: "grid" }, m.replays.map((r) => value("replay", r.label, "FACT",
     `${r.rupees < 0 ? "−" : "+"}${inr(r.rupees)}`, `${signedPct(r.move)} on the ${pct(r.covers, 0)} of money that traded then`,
     "Today's amounts moved by each stock's price change over that period.", r.without.length ? `Not trading then: ${r.without.map(name).join(", ")}.` : "A later fall can be worse.")))] : "",

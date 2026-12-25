@@ -7,6 +7,7 @@
 |---|---|
 | [test_adjust.py](test_adjust.py) | 8 |
 | [test_anomalies.py](test_anomalies.py) | 2 |
+| [test_attribution.py](test_attribution.py) | 2 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
