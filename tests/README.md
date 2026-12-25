@@ -103,6 +103,7 @@
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 11 |
 | [test_mix.py](test_mix.py) | 3 |
+| [test_mix_ledger.py](test_mix_ledger.py) | 2 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
 | [test_notify.py](test_notify.py) | 2 |
 | [test_ops.py](test_ops.py) | 26 |

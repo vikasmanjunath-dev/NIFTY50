@@ -22,6 +22,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
+| [mix_ledger.py](mix_ledger.py) | Forward record of the mix figures (T-279), on fixed reference mixes so that nobody's holdings are written down. |
 | [notify.py](notify.py) | A macOS notification when the evening run needs a person (T-216). |
 | [overnight.py](overnight.py) | Pre-open direction signal for the Nifty from the US close (point-in-time: the US session closes ~02:00 IST, before the Indian open). |
 | [paper.py](paper.py) | Forward paper-trading ledger: the only evidence that cannot have been tuned on is data that did not exist yet. |

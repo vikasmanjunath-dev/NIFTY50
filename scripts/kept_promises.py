@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.eval.promises import judge, rate, volatility_claims
-from nifty_analyser.ops import quant_ledger
+from nifty_analyser.ops import mix_ledger, quant_ledger
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.vol_forecast import graded_rows
 
@@ -20,6 +20,9 @@ def main() -> None:
     claims = volatility_claims(graded_rows(AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl"), bars))
     loss = quant_ledger.graded(AuditLog(DATA_PROCESSED_DIR / "quant_ledger.jsonl"), bars)
     claims += [judge(f"{h}-day 95% loss figure", loss[loss.horizon == h].groupby("date").breach.mean(), 0.05, h) for h in (1, 5)]
+    mixes = mix_ledger.graded(AuditLog(DATA_PROCESSED_DIR / "mix_ledger.jsonl"), bars)
+    claims += [judge("mix swing size (mean squared, 1 is right)", mixes.set_index("date").z2, 1.0, 5),
+               judge("mix 5-day 95% loss figure", mixes.set_index("date").breach, 0.05, 5)]
     report = {"as_of": str(date.today()), "claims": claims, "kept_rate": rate(claims)}
     (DATA_PROCESSED_DIR / "kept_promises.json").write_text(json.dumps(report, indent=1) + "\n")
     for c in claims:

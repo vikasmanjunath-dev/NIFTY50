@@ -173,3 +173,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
   blocked: T-317 (owner: which stocks should alerts watch), T-350 (B-104, owner). note: in the week to 12-24, 5-day forecasts said 47% busier, 26% were.
 - 2026-12-25 17:10 T-236: independent recompute: 4773 values, 0 mismatches after fixing the volatility percentile (B-106)
 - 2026-12-25 17:17 T-237, T-271: guard tests; public copy no longer gets the weekly-review link or the file upload; mix calibration was covered by T-228
+- 2026-12-25 17:20 T-279: forward record of 20 reference mixes; no personal holdings stored; graded in the scoreboard

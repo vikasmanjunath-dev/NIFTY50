@@ -21,12 +21,14 @@ from nifty_analyser.data.index_membership import build_membership_change_log
 from nifty_analyser.features.event_moves import event_moves
 from nifty_analyser.features.quant.company import Actions, company_facts
 from nifty_analyser.features.quant.facts import stock_facts
+from nifty_analyser.ops import mix_ledger
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.quant_ledger import record
 
 OUT = DATA_PROCESSED_DIR / "quant.json"
 HORIZON = 5
 LEDGER = DATA_PROCESSED_DIR / "quant_ledger.jsonl"
+MIX_LEDGER = DATA_PROCESSED_DIR / "mix_ledger.jsonl"
 
 
 def _script(name: str):
@@ -129,6 +131,10 @@ def main() -> None:
         print("loss figures not recorded: prices for", out["as_of"], "are incomplete")
     elif record(AuditLog(LEDGER), out):
         print("loss figures recorded for", out["as_of"])
+    latest = DATA_PROCESSED_DIR / "volatility_latest.json"
+    if latest.exists() and complete(stocks, instrument_ids_as_of(as_of), out["as_of"]):
+        if mix_ledger.record(AuditLog(MIX_LEDGER), out, json.loads(latest.read_text()).get("5", {})):
+            print("reference mixes recorded for", out["as_of"])
     print(f"quant values for {len(stocks)} stocks as of {out['as_of']}, mix multiplier {out['mix']['level_multiplier']}")
 
 
