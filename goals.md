@@ -232,3 +232,10 @@ Source: back-test forecasts 2022–2026 (about 16 independent 70-date windows, s
 | Refresh p95 (KR10.3) | 2 timed runs only | ≤45 min | not measurable yet |
 | Refresh runs ok | 51 of 73 | — | 70% |
 No verdict is due before 2027-01-31; no `Verdict` line is written yet.
+
+### Quant study results, 2026-12-25 (`reports/holdout.json`)
+| Measure | Result | State |
+|---|---|---|
+| 1-day loss figure (KR9.2) | Student-t passes confirm and holdout; 90% interval of the breach rate contains 5% | met, with holdout breaches at 6.2% |
+| Mix volatility (KR9.3) | standardised moves 1.04 on holdout against 1.23 for the method the app uses today | met; the live page understates swings until T-234 |
+| Beta shock (K-11) | 0% of names have a wide interval | not triggered |

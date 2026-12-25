@@ -138,3 +138,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
   in progress: T-009, T-203, T-204, T-215, T-249. blocked: T-350 (B-104, owner). bugs open: B-104.
   next: T-228 co-movement study, then T-229 holdout (opened once), T-221, T-223, T-255. Branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 15:18 T-228: co-movement study: EWMA correlation with level correction adopted; holdout rule and runner written
+- 2026-12-25 15:18 T-229: holdout opened once: all four candidates pass; live mix volatility understated by about 23%

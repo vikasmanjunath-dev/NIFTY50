@@ -320,3 +320,13 @@ Do patterns work better in a context (volume spike, side of VWAP, 5m trend state
 **Why this was not believed:** the same reversal in every bucket and both directions is too regular. Checked against Yahoo on shared sessions: 15m open and close differ by a median 10 to 12 bps and a close sits 15 bps from the next open (Yahoo 1.1); 5m is 3.9 against 1.05. High, low and volume match. A rule that selects large bodies on noisy open and close picks up noise that then reverses.
 **Result:** the holdout was **not opened** (a result on those bars would prove nothing and the holdout works once). No E3. The 8 are recorded as E2, data-limited, not confirmed (B-84). Failure and lesson: a confirm pass is not a validity check; check the data's own consistency first. `data/intraday_quality.continuity_bps` now exists for that, and every future store must pass it.
 **K-8:** stays in force by default (no rule-based output). It becomes testable at 12 months of Yahoo bars (about 2027-09-21) or with a clean multi-year source.
+
+## VaR, beta and covariance holdout (T-229, opened once 2026-12-25; 2025-12-16 to 2026-12-24)
+Rule: [QUANT_RULE.md](QUANT_RULE.md). Numbers: `reports/holdout.json`.
+| Model | Chosen | Holdout | Baseline on the same days | Verdict |
+|---|---|---|---|---|
+| 1-day 95% loss | EWMA Student-t (5) | breaches 6.2% (90% interval 4.7-7.8), pinball 19.40 bp | 6.9% (4.9-9.1), 19.89 bp | pass |
+| 5-day 95% loss | 250-day historical | breaches 6.9% (4.5-9.9) | — | baseline kept |
+| Beta, 63 days | shrunk | RMSE 0.358 on 9 dates | 0.363 | pass, gain not distinguishable from zero |
+| Mix volatility | EWMA correlation, past-only level correction | standardised moves 1.04 | 1.23 | pass |
+Read with care: breach rates ran above 5% for every loss method, one day saw 54-78% of names breach together, and the intervals are wide.

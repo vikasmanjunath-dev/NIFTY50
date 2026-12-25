@@ -103,6 +103,7 @@ Parallel lanes: T-226, T-227, T-228 (separate files). Critical path: T-220 → T
 **Ready:** formula, window, min n, files and pass check named. **Done:** test seen failing then passing, value checked on real data, docs regenerated. **Change control:** slip >20% of a milestone → decision record and replan; if K-2 fails, M23 onward pauses.
 
 ## Year plan 2027 (M26 to M39, T-239 to T-345; with M18 to M25 already open)
+**Open risk found 2026-12-25:** the portfolio page's mix volatility runs about 23% low (holdout); fix with T-234.
 **Status 2026-12-25** (detail in [TRACKER.md](TRACKER.md#execution-tracker)): M26 2/4 · M27 5/12 · M28 1/9 · all other 2027 milestones 0. Done early: T-241, T-243, T-245 to T-247, T-253, T-346. Behind: nothing is past its date.
 Goals [goals.md](goals.md) · ideas [docs/BRAINSTORM.md](docs/BRAINSTORM.md) · design [blueprint.md](blueprint.md) §17, §18. Sequence by D-023: record, then trust, then product, then breadth.
 Dates are 2027 unless shown. Task ids per milestone are contiguous in [TRACKER.md](TRACKER.md#execution-tracker) except upkeep.
@@ -141,7 +142,7 @@ Upkeep (M39, 57 h) is spread over the year.
 | 01-04 | T-243 ✅, T-244 ✅, T-245 ✅, T-346 ✅ | 0 |
 | 01-11 | T-220 ✅, T-221, T-222, T-225 ✅, T-261 | 11 |
 | 01-18 | T-223, T-226 ✅, T-227 ✅ | 8 |
-| 01-25 | T-228 ✅, T-229, T-246 ✅, T-249 | 10 |
+| 01-25 | T-228 ✅, T-229 ✅, T-246 ✅, T-249 | 8 |
 | 02-01 | T-248, T-250, T-251, T-253 ✅, T-263 | 18 |
 | 02-08 | T-252, T-254 ✅, T-255, T-256, T-264 | 18 |
 | 02-15 | T-257, T-258 ✅, T-259, T-262 | 15 |

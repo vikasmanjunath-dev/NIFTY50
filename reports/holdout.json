@@ -1,0 +1,83 @@
+{
+ "rule_sha256": "e0f57a90c5667784625113c6a80947f6fcca3d45192eb65f43e6bd5644511763",
+ "window": [
+  "2025-12-16",
+  "2026-12-24"
+ ],
+ "loss_1d": {
+  "historical_250": {
+   "breach_rate": 0.0686,
+   "interval_90": [
+    0.0493,
+    0.0908
+   ],
+   "days": 253,
+   "worst_day_share": 0.78,
+   "pinball_bp": 19.886
+  },
+  "ewma_student5": {
+   "breach_rate": 0.0616,
+   "interval_90": [
+    0.0474,
+    0.0775
+   ],
+   "days": 253,
+   "worst_day_share": 0.661,
+   "pinball_bp": 19.399
+  }
+ },
+ "loss_5d": {
+  "breach_rate": 0.0687,
+  "interval_90": [
+   0.0447,
+   0.0986
+  ],
+  "days": 249,
+  "worst_day_share": 0.542,
+  "pinball_bp": 41.916
+ },
+ "beta": {
+  "ols_250": {
+   "rmse": 0.363,
+   "dates": 9,
+   "gain_interval": [
+    0.0,
+    0.0
+   ]
+  },
+  "shrunk": {
+   "rmse": 0.3581,
+   "dates": 9,
+   "gain_interval": [
+    -0.015,
+    0.0208
+   ]
+  }
+ },
+ "mix": {
+  "sample_250": {
+   "std_z": 1.2349,
+   "qlike": -6.4895,
+   "dates": 226,
+   "gain_interval": [
+    0.0,
+    0.0
+   ]
+  },
+  "ewma": {
+   "std_z": 1.036,
+   "qlike": -6.5683,
+   "dates": 226,
+   "gain_interval": [
+    -0.0516,
+    0.2267
+   ]
+  }
+ },
+ "passes": {
+  "loss_1d_student": true,
+  "loss_5d_baseline": true,
+  "beta_shrunk": true,
+  "mix_ewma": true
+ }
+}
