@@ -2,7 +2,7 @@
 Goals: [goals.md](goals.md). Design, risks, decisions: [blueprint.md](blueprint.md). Task state: [TRACKER.md](TRACKER.md#execution-tracker). History: [docs/PLAN.md](docs/PLAN.md).
 
 ## Milestones
-Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot).
+Done: M0 foundation, M1 walking skeleton, M2 MVP (forecaster, web app, snapshot). Current sequence: the year plan 2027 below.
 
 | M | Goal | Tasks | Exit criteria (testable) | P50 / P90 h (+20% buffer on P90) | Risks | Demo |
 |---|---|---|---|---|---|---|
@@ -67,7 +67,153 @@ flowchart LR
   T203[T-203 ten sessions] --> T204[T-204 verdicts]
 ```
 
+## Round of 2026-12-25: Quant Lens (M21 to M25, T-220 to T-238)
+Design: [blueprint.md §17](blueprint.md). Goals O9. Studies run offline; nothing on screen changes before the K-2 check (T-217, 2027-01-31).
+
+| M | Goal | Tasks | Exit criteria (testable) | Window | P50 / P90 h (+20%) | Risks | Demo |
+|---|---|---|---|---|---|---|---|
+| M21 Rules and facts | definitions fixed, inputs audited, exact metrics | T-220…T-224 | rule file committed before any study; truncation tests pass; input report written | 01-11 to 02-26 | 30 / 42 (50) | R-31 R-33 | one stock's facts in a terminal |
+| M22 Risk engine | loss, beta and co-movement methods chosen by test | T-225…T-229 | KR9.2 KR9.3 verdicts; holdout opened once | 01-11 to 02-12 | 28 / 42 (50) | R-30 R-32 | study table |
+| M23 Daily build | numbers produced and recorded each evening | T-230…T-232 | 5 evenings in a row; step ≤180 s; loss ledger graded once | 02-22 to 03-12 | 17 / 24 (29) | R-33 R-34 | API response |
+| M24 Screens | stock, mix, compare | T-233…T-235 | KR9.1; no overflow at 375 px; keyboard use | 03-01 to 03-26 | 22 / 32 (38) | R-30 | browser walk-through |
+| M25 Proof | recompute, wording, usability | T-236…T-238 | KR9.4 KR9.5; export holds no quant file | 03-29 to 04-23 | 14 / 20 (24) | R-30 R-31 | owner test |
+
+Total 111 / 160 (192) h; at ~22 h a week (A-15) about 9 weeks of build inside a 16-week window. Buffer is the gaps: 01-31 gate, 03-31 verdict (M19 has priority).
+
+```mermaid
+flowchart LR
+  T220-->T222-->T223-->T224
+  T221-->T223
+  T220-->T225-->T226-->T229
+  T223-->T227-->T229
+  T225-->T228-->T229-->T230
+  G{K-2 passed 01-31}-->T230-->T231
+  T230-->T232-->T233-->T234-->T235-->T236-->T237-->T238
+```
+Parallel lanes: T-226, T-227, T-228 (separate files). Critical path: T-220 → T-225 → T-228 → T-229 → T-230 → T-232 → T-233 → T-238.
+| Red-team gap | Fix |
+|---|---|
+| pooled exceedance can pass while losses cluster on the same days | T-225 also tests the daily count of exceedances across stocks, resampling whole dates |
+| 50 stocks move together, so 60 ledger sessions are far fewer than 3,000 observations | forward verdicts quote dates and interval; none before 250 sessions |
+| pre-2021 history is today's members only | loss study reported with and without it (T-226) |
+| a K-2 failure would also hold back exact facts that need no forecast | owner may release M21 facts alone by decision record |
+| the only usability tester helped define the screens | T-238 asks for one second person if the owner can name one; else recorded as a limit |
+
+**Release:** behind `serve.py --quant` until T-237 passes, then default; local only. **Rollback:** drop the flag and the build step; no existing file or ledger changes. **Comms:** tracker changelog line per milestone.
+**Ready:** formula, window, min n, files and pass check named. **Done:** test seen failing then passing, value checked on real data, docs regenerated. **Change control:** slip >20% of a milestone → decision record and replan; if K-2 fails, M23 onward pauses.
+
+## Year plan 2027 (M26 to M39, T-239 to T-345; with M18 to M25 already open)
+**Status 2026-12-25** (detail in [TRACKER.md](TRACKER.md#execution-tracker)): M26 2/4 · M27 5/12 · M28 1/9 · all other 2027 milestones 0. Done early: T-241, T-243, T-245 to T-247, T-253, T-346. Behind: nothing is past its date.
+Goals [goals.md](goals.md) · ideas [docs/BRAINSTORM.md](docs/BRAINSTORM.md) · design [blueprint.md](blueprint.md) §17, §18. Sequence by D-023: record, then trust, then product, then breadth.
+Dates are 2027 unless shown. Task ids per milestone are contiguous in [TRACKER.md](TRACKER.md#execution-tracker) except upkeep.
+
+| M | Goal | Tasks (count) | Exit criteria (testable) | Window | P50 / P90 h (+20%) | Risks | Demo |
+|---|---|---|---|---|---|---|---|
+| M26 | Week 0 rescue | T-239… (4) | the 12-24 record saved; tree clean; ≥10 GB free | 12-26 to 12-31 | 5 / 7 (8) | R-06 R-34 | a timely row in the forward report |
+| M27 | Reliability and data trust | T-243… (12) | 20 sessions in a row recorded before the open; refresh p95 ≤45 min; nightly price check live | 01-04 to 02-26 | 56 / 81 (97) | R-06 R-34 R-39 | health command and run log |
+| M28 | Evidence engine | T-255… (9) | kept-promise scoreboard live; every report has a register row | 01-04 to 03-26 | 43 / 62 (74) | R-37 R-41 | scoreboard page |
+| M29 | First verdicts | T-263… (6) | K-2, K-7, S-1, K-1 and KR8.x written with numbers | 01-31 to 04-09 | 18 / 26 (31) | R-01 R-28 | verdict table |
+| M30 | Mix workbench | T-269… (14) | holdings to risk view ≤2 min; mix ledger running | 04-05 to 06-25 | 82 / 119 (143) | R-30 R-36 | own-holdings walk-through |
+| M31 | Events and filings | T-282… (10) | calendar and morning brief in daily use | 05-03 to 07-30 | 54 / 78 (94) | R-31 R-36 | brief for a results week |
+| M32 | Explain and learn | T-292… (9) | every measure explained; two outside readers pass | 07-05 to 09-24 | 50 / 72 (86) | R-30 R-35 | comprehension test |
+| M33 | Nifty 500 panels | T-301… (7) | ≥475 names; per-segment loss verdict | 07-05 to 09-30 | 40 / 58 (70) | R-14 R-36 | screener |
+| M34 | New data spikes | T-308… (7) | a build-or-drop ADR per source | 06-07 to 08-31 | 28 / 41 (49) | R-36 R-43 | spike notes |
+| M35 | Intraday year-end | T-314… (7) | E3 verdict on 12 months; keep-or-cut ADR | 07-05 to 10-29 | 30 / 44 (53) | R-20 R-39 | study table |
+| M36 | Model lifecycle | T-321… (5) | annual keep, replace or retire decision | 10-04 to 11-26 | 26 / 38 (46) | R-01 R-37 | challenger record |
+| M37 | Distribution, privacy, legal | T-326… (7) | terms read; written view filed; clean install ≤30 min | 07-05 to 10-29 | 29 / 42 (50) | R-03 R-09 R-40 | second-machine install |
+| M38 | Year close | T-343… (3) | every KR and K rule has a verdict; 2028 plan | 12-01 to 12-31 | 14 / 20 (24) | R-35 | annual review |
+| M39 | Upkeep and red team | T-333… (10) | quarterly red team done; suite green | all year | 57 / 83 (100) | R-07 R-42 R-44 | bug list |
+
+### Quarters
+| Q | Theme | Ships | Gate at the end | New P50 h |
+|---|---|---|---|---|
+| Q0 (last week of 2026) | rescue | timely record, disk room | tree clean | 5 |
+| Q1 | the record and the numbers can be trusted | reliability, scoreboard, Quant Lens rules, studies, first build | 03-31: S-1 / K-1; re-baseline | 117 + M21–M24 |
+| Q2 | the user sees their own risk | Quant Lens screens, mix workbench, calendar | 06-30: K-12 usage | 136 + M25 |
+| Q3 | understand, and widen | explanations, journal, 500, data spikes, legal | 09-30: K-14, M34 gate | 177 |
+| Q4 | decide what survives | intraday E3, model review, annual verdict, 2028 plan | 12-31 | 40 |
+Upkeep (M39, 57 h) is spread over the year.
+
+### Q1 week by week (from task hours and dependencies; cap 22 agent h a week, A-15; ✅ tasks count 0 h)
+| Week of | Tasks | Agent h |
+|---|---|---|
+| 12-28 | T-239 ✅, T-240, T-241 ✅, T-242, T-247 ✅ | 2 |
+| 01-04 | T-243 ✅, T-244, T-245 ✅, T-346 ✅ | 3 |
+| 01-11 | T-220, T-221, T-222, T-225, T-261 | 21 |
+| 01-18 | T-223, T-226, T-227 | 20 |
+| 01-25 | T-228, T-229, T-246 ✅, T-249 | 18 |
+| 02-01 | T-248, T-250, T-251, T-253 ✅, T-263 | 18 |
+| 02-08 | T-252, T-254, T-255, T-256, T-264 | 19 |
+| 02-15 | T-257, T-258, T-259, T-262 | 19 |
+| 02-22 | T-224, T-230, T-260 | 20 |
+| 03-01 | T-231, T-232, T-233, T-265 | 22 |
+| 03-08 | T-234, T-235 | 14 |
+| 03-29 | T-266, T-267, T-268 | 13 |
+
+Fixed gates: **K-2 01-31** · **K-7 02-15** · **S-1, K-1 03-31**. Owner actions first week: record 12-24, commit, disk approval. If M24 slips past 03-31, M25 keeps its 04-23 end only if T-236 starts by 04-05.
+
+### Releases (each behind a flag until its exit test passes; rollback = flag off, ledgers untouched)
+| Release | By | Contents | Rollback trigger |
+|---|---|---|---|
+| R1 trustworthy record | 02-26 | M26, M27 | two missed days in a week |
+| R2 Quant Lens | 04-23 | M21–M25, M28 | recompute mismatch |
+| R3 your mix | 06-25 | M30 | own-mix breaches above 22% over 40 sessions (correct method: under 1%) |
+| R4 calendar and learning | 09-24 | M31, M32 | wording or comprehension failure |
+| R5 wider market | 09-30 | M33 | segment verdict fails |
+| R6 year-end review | 12-31 | M35, M36, M38 | — |
+
+### Capacity and buffer
+| Item | Hours |
+|---|---|
+| New tasks (110) P50 | 532 |
+| Already planned (M21–M25, open M18–M20) P50 | 120 |
+| Total P50 / P90 | 652 / 946 |
+| With 20% buffer on P90 | 1135 |
+| Agent capacity, 52 weeks × 22 h (A-15) `[A]` | 1144 |
+| Spare after buffer | 9 h (1%): the year is full; add only by cutting |
+P90 = 1.45 × P50 `[A]`. Binding limits are calendar (forward data) and owner time (A-04, ~5 h a week; at most 3 owner actions open), not agent hours. Budget ₹0; the only possible spend (small computer, adviser, licensed data) needs a decision record.
+
+```mermaid
+flowchart LR
+  M26-->M27-->M28-->M29
+  M27-->M21M25[M21-M25 Quant Lens]-->M30-->M31-->M32
+  M21M25-->M33
+  M29-->M36-->M38
+  M30-->M37-->M38
+  M34-->M38
+  M35-->M38
+```
+Critical path: M26 → M27 → M21–M25 → M30 → M32 → M38. Parallel lanes: evidence (M28, M29, M36) · product (M30–M32) · breadth (M33, M34) · intraday (M35) · upkeep (M39).
+
+### Communication
+Tracker changelog each session · one verdict table per gate · quarterly re-baseline (T-268) · nothing announced publicly without T-331.
+
+### If less capacity turns up (new tasks plus M21–M25, P50)
+| Case | Agent h a week | What gets done by 12-31 | Dropped |
+|---|---|---|---|
+| Full | 22 | all 643 h | nothing, but no room for new ideas |
+| Half | 11 | record and verdicts 122 h, Quant Lens 111 h | mix workbench partly; calendar onward |
+| Quarter | 5 | record and verdicts 122 h | every new screen |
+Order of protection: record → verdicts → Quant Lens → mix workbench → the rest (328 h). Past pace is bursty (602 commits, mostly between 11-27 and 12-23), so weekly hours are the weakest assumption `[A]`.
+
+Parked to fit capacity (⏸ in the tracker, 10 h): insider-disclosure spike and index-range study. Hours above exclude parked tasks; counts include them.
+
+### Red-team pass on the year plan
+| Gap | Fix |
+|---|---|
+| plan assumes agent sessions happen weekly; none are scheduled | each week starts from the next-5 list; two empty weeks → re-baseline |
+| features could ship while the record still has holes | M30 may not start unless T-247 is done and timely rate ≥90% in March |
+| forward tests of mix loss cannot mature before year end if M30 slips past June | ledger (T-279) is built first inside M30 |
+| owner is the sole tester | T-299 needs two others; if none, KR12.1 is reported as unmet |
+| many studies on the same history | register (T-258), one holdout each, forward record decides |
+| summer breadth work competes with maintenance | M34 spikes are time-boxed and droppable first |
+
+### Cut order when capacity or a gate forces it
+M34 → intraday beyond T-314 and T-317 → M33 screens → M32 journal and trade book → M31 flags. Never cut: M27, ledgers, recompute audit, wording tests.
+
 ## Dates
+2027: see the year plan above (R1 02-26 · R2 04-23 · R3 06-25 · R4 09-24 · R5 09-30 · R6 12-31). Gates: K-2 01-31 · K-7 02-15 · S-1/K-1 03-31 · K-12 06-30 · K-14 09-30 · S-2 12-31.
+Earlier rounds, kept as history:
 M3 by 2026-12-05 · M4 by 2026-12-19 · M5 review 2027-01-31 (interim), 2027-03-31 (final) · M6 any time after M4.
 Capacity `[A]` A-04: ~5 h/week → M3 alone is 18 h against 1 week to 2026-12-05, and M3+M4 are 43 h ≈ 9 weeks. The dates hold **only if** assistant sessions do the build tasks and the owner does T-001, T-002, T-007 (4 h) in time.
 

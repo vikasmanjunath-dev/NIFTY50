@@ -153,6 +153,18 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | D-015 | evidence = ledger entries written before the next session's 09:15 IST; later ones are reported separately, never dropped from the ledger. Scores (honesty .5, sample .3, effort .2): this 4.5 · same evening only 3.9 · all entries 3.5 | 11-25, 11-26, 12-22 leave KR1.x (17 of 20 dates stay). Chosen after seeing AUC 0.690, so both figures are always shown. Adopted by the owner 2026-12-23 | before the first KR1.x verdict (2027-01-31); frozen after it |
 | D-016 | publish guard: check clean tree and same HEAD again after export, before deploy. Scores (safety .5, effort .3, breakage .2): this 4.0 · export from a HEAD worktree 3.7 · start-only check (now) 3.0 | an edit during a run stops the deploy; a change made and reverted during export still passes | it happens again → worktree export |
 | D-017 | jobs hold the Mac awake while running (reuse `ops/preopen.keep_awake`). Scores (coverage .5, effort .2, risk .3): this 4.0 · this plus `pmset repeat` wake 4.0 (owner, sudo) · cloud host 3.3 (data leaves, D-014) | does not wake a sleeping Mac or survive a closed lid | still <95% on 2027-01-15 → owner sets the wake |
+| D-018 | Quant Lens shows separate evidence-tagged measures, no composite. Scores (honesty .4, user value .35, effort .25): tagged panel 4.40 · raw export only 3.95 · 0–100 score 2.95 · factor ranking signals 1.95 | user does the judging; no rating to defend or validate | a measure set passes a pre-written forward test as a ranking |
+| D-019 | risk methods are picked by walk-forward test under a rule written first, not by preference. Scores (honesty .4, risk .4, effort .2): test-selected 4.6 · standard textbook (normal VaR, sample covariance) 2.8 · vendor model 2.0 | about 28 h of study; a method may be rejected and nothing new shown | data frequency or universe changes |
+| D-020 | measures precomputed each evening to Parquet, mix maths done on request. Scores (speed .4, simplicity .3, audit .3): precompute 4.5 · compute per page 3.0 · database 2.6 | values are reproducible per date; one more refresh step | a user needs intraday recompute |
+| D-021 | Nifty 50 first; 500 names only after M25. Scores (evidence .5, effort .3, value .2): 50 first 4.3 · both at once 2.8 · 500 only 2.2 | long history (2008) behind loss figures | M25 done and refresh p95 ≤45 min |
+| D-022 | north star is kept-promise rate. Scores (honesty .4, user value .35, measurability .25): kept-promise 4.40 · forward AUC 3.95 · weekly use 2.70 | every shown claim needs a ledger | fewer than 3 claim types by 06-30 |
+| D-023 | 2027 order: record, trust, product, breadth. Scores (risk .4, value .35, effort .25): trust first 4.3 · features first 2.8 · models first 2.5 | screens arrive in Q2 | timely rate ≥95% for two months |
+| D-024 | idea space lives in `docs/BRAINSTORM.md` with verdicts. Scores (findability .5, upkeep .5): own file 4.5 · inside blueprint 3.0 · discard 2.0 | one more file, reviewed quarterly | unused for two quarters |
+| D-025 | stay local and installable; no hosted service in 2027. Scores (risk .5, effort .3, reach .2): local 4.2 · hosted with login 1.9 · static only 3.0 | second users install it | legal note and demand |
+| D-026 | second price check is the NSE daily file. Scores (independence .4, cost .3, effort .3): NSE file 4.4 · paid feed 3.0 · none 2.0 | nightly comparison | NSE withdraws the file |
+| D-027 | champion stays frozen; challengers record in shadow; one review a year. Scores (evidence .5, effort .2, risk .3): shadow 4.5 · quarterly retrain-and-swap 2.6 · never change 3.0 | forward record stays clean | champion breaks K-1 or K-14 |
+| D-028 | a gate is judged against the spread a correct method would show, with both error chances stated. Scores (honest .5, simple .2, usable .3): acceptance band 4.3 · fixed range 2.4 · no gate 2.1 | wide bands let weak claims pass; the band is shown | enough dates that a fixed range errs under 10% |
+| D-029 | fix the evening run by order, mains power and morning catch-up first. Root cause 2026-12-24: asleep on battery, the job advanced only in brief background wakes (1,051 min; price step capped at 30 took 440). Scores (reliability .5, cost .25, effort .25): order + mains + catch-up (`com.stm.catch-up.plist`) 4.3 · `pmset disablesleep` 3.2 · always-on machine 3.0 · cloud 2.0 | lid and charger matter; no sudo change | under 95% timely over 20 sessions → always-on machine (K-15) |
 
 ## 14b. Intraday risk design
 | Part | Design |
@@ -197,6 +209,22 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 | R-27 | forecast written after its outcome window opened is counted as forward proof | 3×4=12 | D-015, T-213 | dev | entry timestamp after next 09:15 |
 | R-28 | KR1.3 missed high: 5-day ranges held 95% against 85–93% | 4×2=8 | model stays frozen (D-009); report the miss; candidate fix only after the verdict | owner | verdict 2027-03-31 |
 | R-29 | two sessions edit one checkout: half-done files get tested, run or committed | 3×3=9 | one writer per file set; commit by path | owner | tree changes under a running job |
+| R-30 | a loss figure or percentile is read as a limit or a recommendation | 4×4=16 | class and caveat beside each number, wording test, no colour meaning good or bad | dev | T-238 wrong reading |
+| R-31 | P/E or history distorted: split between quarters, dividend-adjusted past prices, late or restated filings | 4×3=12 | split-adjust EPS, price-only series for history, hide quarters over 140 days old (trailing EPS was clean for 50 of 50 on 2026-12-25) | dev | spot check <95% within 5% |
+| R-32 | loss model calm-period fit understates crash losses | 3×5=15 | show worst observed windows beside VaR/ES; 2008 and 2020 in development data | dev | exceedance >7% over 60 sessions |
+| R-33 | Quant Lens work displaces or disturbs the forward test | 3×4=12 | separate files and ledger, K-2 gate, step runs after the forecast | owner | a missed forecast day |
+| R-34 | disk 98% full (8.8 GB free, 2026-12-25) stops writes | 4×4=16 | free space before M22; quant outputs ≤200 MB | owner | <5 GB free |
+| R-35 | owner time runs out; actions queue | 4×4=16 | at most 3 open owner actions, each ≤30 min | owner | one waits over 14 days |
+| R-36 | scope spreads and nothing is finished | 4×4=16 | 1% spare: add only by cutting; cut order in PLAN | owner | a new idea enters mid-quarter |
+| R-37 | a year of studies yields a lucky result | 3×4=12 | experiment register, one holdout, forward record | dev | gain absent forward |
+| R-38 | agent sessions are not scheduled, so weeks pass idle | 4×3=12 | next-5 list; re-baseline after two empty weeks | owner | no changelog line for 14 days |
+| R-39 | Yahoo stops serving or blocks | 3×5=15 | NSE daily-file path, cached history, K-13 | dev | 2 failed days |
+| R-40 | a second user arrives before the legal note | 2×5=10 | KR14.3 gate | owner | any sharing request |
+| R-41 | tuning toward the scoreboard | 3×4=12 | rules frozen per period, late records shown apart | dev | a tolerance edited after results |
+| R-42 | a page breaks without a test noticing | 3×3=9 | browser smoke test | dev | manual find of a blank page |
+| R-43 | new data sources cost more than planned | 4×2=8 | time-boxed spikes, ADR gate | dev | a spike passes 8 h |
+| R-44 | OS, Python or library update breaks the job | 3×4=12 | lock file, health command | dev | failed run after an update |
+| R-45 | a verdict is decided by chance: a sound method fails or a weak one passes | 4×4=16 | operating characteristics before each rule, shadow mixes, intervals shown | owner | any rule whose false alarm exceeds 30% |
 | R-08 | public repo had no licence file (closed, T-013) | 3×2=6 | choose one | owner | outside use |
 
 ## 14. Assumptions and open questions
@@ -221,6 +249,13 @@ Decided: backup to iCloud Drive; licence all rights reserved. Open: A-06, A-07.
 | A-15 | agent sessions deliver ~22 h a week; owner time ≤12 h in 13 weeks | weekly hours in the tracker |
 | A-16 | five-minute snapshots are fast enough for planning (not scalping) | feedback after T-203 |
 | A-17 | the derivatives expiry weekday is read from the exchange calendar, not assumed | T-161 |
+| A-18 | users are the owner and people running the app on their own computer; no hosted multi-user service | owner says otherwise → licence, SEBI and login work first |
+| A-19 | Quant Lens stays off the public copy until the owner asks (extends D-014) | owner asks to publish |
+| A-20 | **false** (2026-12-25): `run_portfolio_backtest.py` and `replay_recent.py` already used 2025–26 for mix and range checks. Loss confirm and holdout are not used by a loss study; mix results on history are contaminated, so only the forward ledger counts | T-220 records each prior use |
+| A-21 | NSE daily files and announcement endpoints stay reachable through 2027 | nightly check count |
+| A-22 | half-yearly XBRL carries a usable balance sheet | T-308 |
+| A-23 | the owner will import holdings rather than type them | diary and use count |
+| A-24 | 2027 trading days come from the exchange calendar; no holiday is assumed here | first closed day in the run log |
 
 ## Pre-mortem (dead by 2027-05)
 Laptop asleep at 19:00 so the record has holes → R-06. Disk lost → R-02. Takedown notice → R-03. Numbers read as buy signals → guardrail in goals. Forward AUC near 0.5 → K-1.
@@ -287,3 +322,166 @@ Reviewer: the engineering session that built it. `[F]` = checked by a test or a 
 | 11 | Source terms (R-19) | `[R]` open: Yahoo's endpoint is unofficial and personal-use only; the research-set licence is MIT. A-14 (cost-rate source) still cites a broker copy, not the circulars | `docs/INTRADAY_SOURCES.md` |
 | 12 | Privacy of the owner's activity | `[F]` pass: no intraday route records what the owner looks at; saved scans hold conditions only | code read of `intraday_api.py` |
 Verdict: no blocker for local use. Three `[R]` items stay with the owner (2, 10, 11).
+
+## 17. Quant Lens design (added 2026-12-25)
+Goals O9 · order [PLAN.md](PLAN.md) · tasks T-220…T-238.
+
+### 17.1 What the brainstorm kept
+| Lens | Insight | Effect |
+|---|---|---|
+| User | evening question is "what can hurt my holdings", not "which stock"; a figure without context is unreadable | the mix is a first-class view; every value carries its own-history percentile |
+| Alternatives | screeners list hundreds of ratios with no reliability | the difference is n, interval, class and back-test per number |
+| Core loop | open mix → see top risk source → check that stock → see what is coming | mix panel links to stock panel and events |
+| States | short history, stale source, corporate action, late results | each shows a reason in place of a number |
+| Data | adjusted prices (50) vs price-only (500); no share count or balance sheet | label return basis; drop ROE, P/B, debt, market cap |
+| Evidence | direction, ranking and patterns failed here; size of move did not | build risk and context only |
+| Pre-mortem | dead because: too many numbers; one wrong number destroys trust; read as advice; record breaks while building | 6 panels, ≤6 numbers open by default; KR9.4; R-30; R-33 |
+| Upside | loss forecast with its own forward record is rarer than any indicator list | ledger from T-231 |
+| Cheapest test | loss coverage on stored out-of-sample forecasts, before any screen | T-226 first |
+
+### 17.2 Classes (shown on screen)
+| Class | Meaning | Must show |
+|---|---|---|
+| FACT | exact arithmetic on stored data | as-of, window |
+| ESTIMATE | a fitted quantity | n, interval, how well it held in the next window |
+| FORECAST | a statement about the future | back-test result, forward record, where it failed |
+
+### 17.3 Measure catalogue
+`pct` = percentile against the stock's own 5 years; `peer` = against the 50, or its sector when the sector has ≥5 names (Financials, Consumer, Auto, Materials, IT).
+
+| Panel | Measure | Definition | Class | Min n |
+|---|---|---|---|---|
+| Move size | chance of busier-than-usual 5/20 days; 90% range; next-day band | existing model, unchanged | FORECAST | as now |
+| | realised volatility 20/66d, pct | annualised daily returns | FACT | 250 |
+| Loss risk | 1d and 5d VaR95 and ES95, % and ₹ | best candidate of 17.4 | FORECAST | 500 |
+| | current and worst 1y drawdown, recovery days | from running peak | FACT | 250 |
+| | worst 5 days and worst 20-day window on record | dated | FACT | 250 |
+| What moves it | beta, up and down beta | 252d vs Nifty, shrunk | ESTIMATE | 200 (60 per side) |
+| | share of variance: market, sector, own | regression, sector index of the other members | ESTIMATE | 200 |
+| Trend and position | return 1, 3, 6, 12 months, also minus Nifty and sector; distance from 52-week high/low, 50 and 200-day averages | price arithmetic, `peer` | FACT | window |
+| Activity | median ₹ traded, relative volume, delivery vs usual, pct | 20d vs 250d | FACT | 250 |
+| | days to exit the user's amount at 10% of median value traded | amount ÷ (0.1 × median) | ESTIMATE | 60 |
+| Events | next announced meeting; size of past results-day moves vs ordinary | existing | FACT | 4 events |
+| Company | revenue, profit, margin, year-on-year growth; trailing P/E and its own range; trailing dividend yield | 4 filed quarters, NSE actions | FACT (P/E: ESTIMATE) | 4 quarters |
+| Mix | volatility, VaR95, ES95 | 17.4 | FORECAST | 250 common days |
+| | risk share per holding; effective number of bets 1/Σshare²; sector weights; most linked pairs | from covariance | ESTIMATE | 250 |
+| | what if Nifty falls 3% or 5% | Σ weight × beta × shock, 80% residual band | ESTIMATE | 200 |
+| | today's mix through 2008, March 2020, 2024-06-04 | replay; names without data listed | FACT | n/a |
+
+Each value: `what it says` (one sentence) and `what it does not say` (one sentence).
+
+### 17.4 Models, candidates and adoption (rule file `docs/QUANT_RULE.md`, T-220)
+Data: development 2008/2021 to 2024; confirm 2025-01-01 to 2025-12-15; holdout from 2025-12-16, opened once. A-20 is false for mix results, so history can reject a mix method but not prove it. Walk-forward, date-purged; intervals by date-block bootstrap.
+
+| Model | Baseline | Candidates | Scores | Adopt when (confirm) |
+|---|---|---|---|---|
+| Loss (VaR, ES) | 250d historical simulation | EWMA normal · Student-t · filtered historical simulation on forecast volatility (`vol_oos_h5`, EWMA for 1 day) · same with residuals pooled over stocks | pinball and joint VaR/ES score, breaches by year, stock and date, Kupiec, Christoffersen | KR9.2 met; replaces the baseline only if its score gain interval is above 0 |
+| Co-movement | forecast vol × 250d correlation (live today) | EWMA correlation · market + sector factor · each with a level multiplier fitted on the past only · Ledoit–Wolf as control | QLIKE and std(r/σ) on 1,000 fixed random mixes of 5–15 names | std in 0.9–1.1 and QLIKE not worse than baseline |
+| Beta | 252d least squares | Vasicek shrinkage · EWMA | squared error against next 63 days' beta | gain interval >0 |
+
+No winner → keep the baseline, label it, publish the null. History already searched for volatility, so the forward ledger is the clean test.
+
+### 17.5 Architecture and data
+```mermaid
+flowchart LR
+  U((User)) --> W[web/quant.js] --> A[ops/quant_api.py, 127.0.0.1]
+  R[(data/raw)] --> B[scripts/build_quant.py]
+  V[(vol forecasts, vol_oos)] --> B
+  B --> Q[(quant_latest.parquet, quant_cov.parquet)] --> A
+  B --> L[(quant_ledger.jsonl)]
+  A --> M[mix maths on request]
+```
+| Component | Owns |
+|---|---|
+| `features/quant/registry.py` | one spec per measure: id, panel, class, unit, window, min n, two sentences |
+| `features/quant/{facts,market,company,risk}.py` | pure functions of bars up to a date |
+| `eval/var_backtest.py` | coverage and loss tests |
+| `scripts/build_quant.py` | evening step after the forecast; atomic write |
+| `ops/quant_api.py`, `web/quant.js` | read-only serving and panels |
+
+Table `quant_latest`: `instrument_id, metric_id, value, lo, hi, pct_own, pct_peer, n, as_of, class, reason` (value empty ⇔ reason set). Ledger payload: `date, model, rows[instrument_id, var95_1d, es95_1d]`, append-only, once per date, same chain and late rule as D-015. Keep: latest table plus one dated copy per month; ≤200 MB.
+
+| Interface | Returns | Errors |
+|---|---|---|
+| `GET /api/quant/stock/{iid}` | panels of values | 404 unknown id, 503 no build |
+| `POST /api/quant/portfolio` `{holdings:[{id,amount}]}` | mix panel; a body, so amounts stay out of access logs (today's GET `/api/portfolio` puts them in the URL) | 422 bad input |
+| `GET /api/quant/screen?metric=&sort=&page=` and `.csv` | one row per stock | 422 unknown metric |
+
+`/api/quant` is private to the app; new fields are additive; same date and inputs give the same output.
+
+```mermaid
+sequenceDiagram
+  participant J as Refresh
+  participant B as build_quant
+  participant F as Files
+  participant A as App
+  J->>B: after forecast
+  B->>F: atomic write, append ledger once
+  A->>F: read
+  Note over B,F: failure 1: crash mid-build, previous file stays, page shows its as-of date
+  Note over B,A: failure 2: stale or missing source, value empty, reason shown, other panels unaffected
+```
+
+### 17.6 Quality, security, operations
+| Area | Target |
+|---|---|
+| Speed | build ≤180 s for 50 stocks; API p95 <200 ms warm, mix of 50 names <500 ms |
+| Availability | a quant failure never fails the forecast step |
+| Recovery | ledger in the existing iCloud copy (RPO ≤7 days); all else rebuildable ≤1 h |
+| Cost | ₹0 |
+| Access | WCAG 2.1 AA; every chart has a text value; no meaning by colour alone |
+| Security | existing host check and CSP; `textContent` only; CSV formula guard; no new login or secret; holdings never stored server side |
+| Observability | build step in the run log with seconds; count of empty values by reason on System |
+| Tests | unit on synthetic series with known answers · truncation test on every measure · independent recompute (T-236) · wording scan · export excludes `quant*` · fuzzed API, no 5xx |
+| Not used | language models: every number and sentence is deterministic |
+
+Glossary: **VaR95** loss exceeded on 1 day in 20 · **ES95** average loss on those days · **beta** typical move per 1% Nifty move · **effective bets** how many independent positions the mix behaves like.
+
+## 18. 2027 architecture additions
+```mermaid
+flowchart LR
+  subgraph ext[untrusted]
+    Y[Yahoo]; N[NSE]; H[holdings or trade CSV]
+  end
+  Y & N --> C[data contracts] --> S[(parquet store)]
+  C -->|reject| Qn[(quarantine)]
+  N --> X[price cross-check] --> C
+  S --> F[forecast step, first] --> L[(ledgers: vol, range, loss, mix, challenger)]
+  S --> Q[quant build] --> P[(quant tables)]
+  H --> M[mix engine, on device] --> L
+  P --> M --> UI[local web]
+  L --> E[eval/promises] --> UI
+  S --> V[calendar] --> UI
+  U((user)) --> J[(journal, append only)] --> E
+```
+| Component | Task range | Contract |
+|---|---|---|
+| `data/contracts.py`, `check_nse_daily.py` | M27 | a failing source never overwrites a good file |
+| `eval/promises.py` | M28 | `{claim, n_dates, observed, low, high, state: kept, broken, not_yet}` |
+| `ops/holdings.py` | M30 | CSV to `[{instrument_id, quantity, cost?}]`; unknown lines returned, never guessed |
+| mix routes | M30 | POST only; response carries method id, data date, class and tolerance |
+| `features/calendar.py` | M31 | `{instrument_id, kind, date, known_at}`; shown only if `known_at` ≤ now |
+| journal | M32 | hash-chained like ledgers; user may add, not edit |
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as App
+  participant M as Mix engine
+  participant L as Ledger
+  U->>A: choose holdings file
+  A->>M: POST rows
+  M-->>A: figures and unreadable lines
+  M->>L: record mix forecast, once per date
+  Note over A,M: failure 1: unknown symbol, listed and left out, total says so
+  Note over M,L: failure 2: ledger write fails, figures shown marked unrecorded, health flags it
+```
+| NFR 2027 | Target |
+|---|---|
+| forecast written after data ready | ≤20 min even if side steps hang |
+| mix of 50 holdings | p95 <1 s |
+| storage growth | ≤2 GB in the year; refuse to run under 5 GB free |
+| RPO / RTO | 1 day / 2 h on a second machine |
+| privacy | holdings, trades, journal: local files, excluded from export and backup unless the owner opts in |
+
+STRIDE additions: tampering with a holdings file → strict parser, size cap, formula-safe export · information disclosure through logs → POST bodies, no query strings · repudiation of journal entries → hash chain.

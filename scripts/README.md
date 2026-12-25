@@ -134,11 +134,13 @@ Run from the project root with `python3 scripts/<name>`.
 | [check_prices500.py](check_prices500.py) | Compare 2,000 sampled stock-days of our adjusted returns with Yahoo's split-adjusted, dividend-unadjusted closes (T-131, KR6.3, K-6). |
 | [check_research_continuity.py](check_research_continuity.py) | Bar continuity of the research set against Yahoo on the sessions both hold (T-207, B-84). |
 | [cross_check_results.py](cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
+| [disk_report.py](disk_report.py) | Print free disk space and the 15 largest paths under data/. |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |
 | [fetch_corporate_actions.py](fetch_corporate_actions.py) | Save NSE's corporate actions since 2020 and its symbol-change list (T-129). |
 | [fetch_index_lists.py](fetch_index_lists.py) | Save today's official index member lists under data/raw/index_lists/<date>/ (T-130, T-132). |
 | [fetch_intraday_yahoo.py](fetch_intraday_yahoo.py) | Fetch intraday bars for every Nifty 500 stock from Yahoo Finance (via yfinance) into monthly Parquet files (T-163, D-011, D-012). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
+| [health.py](health.py) | One command for the state of the daily system: data age, last run, ledger chains, free disk, scheduled jobs, wake time. |
 | [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger commands (T-180). |
 | [intraday_shakedown.py](intraday_shakedown.py) | Ten-session forward shakedown driver (T-203, KR8.2, KR8.3). |
 | [measure_intraday_budget.py](measure_intraday_budget.py) | Time and memory budget for the intraday jobs on the last stored session of 499 names (T-200, KR8.6). |
@@ -148,6 +150,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
 | [replay_day.py](replay_day.py) | Store and verify bar-by-bar states for one stored session (T-193). `python3 scripts/replay_day.py [YYYY-MM-DD]` (default: the last session). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
+| [rule_power.py](rule_power.py) | How often each verdict rule passes by chance (T-346). |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
 | [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |
 | [verify_fundamentals.py](verify_fundamentals.py) | Re-read stored quarters from the filings themselves and report (or correct) any figure that disagrees. |

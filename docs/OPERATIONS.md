@@ -81,3 +81,9 @@ If the price vendor omits a whole session, fetch it from NSE once: `python3 scri
 
 Restore the forward ledgers: copy the `*.jsonl` files from the newest `nifty-ledgers-*` folder in the backup location into
 `data/processed/`, then check the System page says the record is intact. Never overwrite a live ledger that has more entries.
+
+## Health and recovery
+
+- `python3 scripts/health.py`: data age, last run, ledger chains, free disk, scheduled jobs, wake time. Non-zero exit on any failure.
+- `python3 scripts/disk_report.py`: free space and the largest paths under `data/`. A refresh does not start under 5 GB free.
+- Jobs and the wake schedule: [../scripts/launchd/README.md](../scripts/launchd/README.md).

@@ -2,14 +2,14 @@
 
 The working plan. Item-level history is in [TRACKER.md](../TRACKER.md); model experiments are in [AUC_PLAN.md](AUC_PLAN.md).
 
-## Where things stand (2026-11-27)
+## Where things stand (2026-12-25)
 | Area | State |
 |---|---|
 | Direction forecasting | No demonstrated edge (AUC about 0.50). Closed. |
 | Volatility forecasting | Live. AUC 0.691 (5-day), 0.750 (20-day) on 2021+ out-of-sample rows. |
 | Filing intelligence | Retrieval, guarded answers, event classifier. |
 | Web app | Today, stock, compare, portfolio, filings, ask, model, system, guide. |
-| Forward record | Started; no forecast has matured yet. |
+| Forward record | 17 data dates in time; 746 five-day forecasts graded (AUC 0.664, too few dates for a verdict). Current plan: [../PLAN.md](../PLAN.md). |
 
 ## Now
 | # | Item | Done when | State |

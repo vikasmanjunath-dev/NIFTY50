@@ -120,3 +120,115 @@ No direction signal shown as usable · forecasts withheld when data > 5 days old
 | Verdict on KR8.6 | built, one measurement missing | stock panel, breadth, scanner, journal and replay exist; snapshot p95 0.68 s (≤20 s) and scanner p95 1 ms (≤1 s); live network time unmeasured |
 | Verdict on K-8 | in force by default | T-207 ran on the 2022 to 2026 research set: 84 fit discoveries, 8 passed confirm (all 15m engulfing reversals), holdout deliberately not opened because the set's 15m open and close fail the continuity check against Yahoo (B-84). No E3 anywhere. Nothing rule-based is shown. Testable at 12 months of Yahoo bars (about 2027-09-21) or with a clean multi-year source (T-160) |
 
+## Quant Lens (added 2026-12-25)
+Design: [blueprint.md §17](blueprint.md). Purpose: a user judges a stock or their own mix from numbers, each saying how far to trust it. No rating, score, pick or direction (D-018).
+
+**Six questions it must answer:** how far can it move · how much can I lose · what moves it (market, sector, itself) · is today unusual · what is coming · what do my holdings do together.
+
+| ID | Objective / key result | Baseline → target | By | Measured by |
+|---|---|---|---|---|
+| O9 | Answer the six questions with numbers that state their reliability | | | |
+| KR9.1 | stock-page metrics showing class, n and as-of date | 0 → 100% | 2027-03-26 | API test (T-232, T-233) |
+| KR9.2 | 1-day 95% loss figure holds | pooled 5.4% in a probe to 2024 → pooled rate inside the 90% acceptance band of a correct method for that period, ≥90% of stocks with ≥250 days in 2–8%; each year reported, not gated | 2027-02-12 | `reports/var_study.json` (T-226, T-229, T-346) |
+| KR9.3 | mix volatility is not understated | standardised mix moves about 1.25 in a proxy probe → 0.9–1.1, and QLIKE no worse than today's method | 2027-02-12 | `reports/cov_study.json` (T-228) |
+| KR9.4 | shown values reproduced by independent code from raw files | none → 100% of metrics, 50 stocks | 2027-04-23 | T-236 |
+| KR9.5 | owner answers the six questions for 3 stocks and own mix | unmeasured → ≤5 min, no help, no wrong reading | 2027-04-23 | T-238 |
+
+**Guardrails:** forward ledger and frozen model untouched (D-009) · no buy, sell, target, score or rating wording · evening refresh +≤3 min · no Quant Lens file in the public copy · a metric short of its minimum n shows the reason, not a number.
+
+| ID | Kill / pivot rule |
+|---|---|
+| K-9 | no loss method meets KR9.2 on confirm → show only historical facts (worst days, drawdown), no VaR |
+| K-10 | KR9.5 failed twice → cut to the panels the owner used |
+
+**Non-goals:** stock picking, ranking by expected return, price targets, factor or alpha signals (tested: `reports/rank_study500.json`, no evidence), ROE, P/B, debt or market-cap metrics (no balance sheet or share count), live prices, hosting for other people.
+
+## 2027 (added 2026-12-25; ideas [docs/BRAINSTORM.md](docs/BRAINSTORM.md), order [PLAN.md](PLAN.md))
+**Vision 2027:** one place where an investor sees what they hold, what could hurt it, why it moved and what is coming, and can check how often each number has been right.
+
+**Problem:** screeners show many figures; none found in a 2026-12-25 web search states per-figure reliability `[A]`. This project's own record has holes (81% timely) and its evening run succeeded in 50 of 72 tries `[F]`, so trust has to be earned before features.
+
+### Personas
+| ID | Who | Job | Pain | Priority |
+|---|---|---|---|---|
+| P1 | owner-investor | each evening: what changed in my risk | numbers without reliability | primary |
+| P3 | long-term holder (view preset) | how concentrated, how deep can it fall | intraday noise | second |
+| P4 | learner | understand each number on own holdings | jargon | second |
+| P5 | a second local user | install and read it unaided | setup, wording | only after KR14.3 |
+
+### North star: kept-promise rate (D-022)
+Share of the app's claim types (probability, range, band, loss figure, mix swing) inside their stated tolerance on forward records. A claim type with too few dates counts as "not yet", never as kept. Forward 5-day AUC (KR1.2) remains the verdict metric until 2027-03-31.
+
+| Input metric | Definition |
+|---|---|
+| timely record rate | trading days recorded before the next open |
+| coverage | index members with a forecast |
+| freshness | sources inside their limit |
+| claims under forward check | claim types with a ledger ÷ claim types shown |
+| weekly use | days per week the owner opens a risk view (local count) |
+
+### Objectives
+| ID | Objective / key result | Baseline → target | By | Measured by |
+|---|---|---|---|---|
+| O10 | Keep every promise | | | |
+| KR10.1 | kept-promise rate | unmeasured → ≥5 claim types judged and ≥80% inside their 90% acceptance band (a correct set of 5 passes 92% of the time if independent) | 2027-12-31 | `reports/kept_promises.json` (T-255…) |
+| KR10.2 | timely record rate | 81% → ≥90% in March, ≥95% over the year (≥98% stretch) | 2027-12-31 | `forward_report.py` |
+| KR10.3 | evening refresh p95 | 136 min → ≤45 | 2027-03-31 | run log |
+| KR10.4 | stock-days differing from NSE by >0.5 point, unexplained | unmeasured nightly → ≤0.5% | 2027-03-31 | `reports/price_check50.json` (T-250) |
+| KR1.4 | forward 5-day AUC over ≥200 timely dates | 0.668 on 17 dates → ≥0.60 with its interval (a model as good as back-test passes about 2 in 3) | 2027-12-31 | `forward_report.py` |
+| O11 | A mix workbench the owner uses | | | |
+| KR11.1 | holdings file to risk view | manual typing → ≤2 min | 2027-06-25 | timed run (T-269, x9) |
+| KR11.2 | forward mix loss breaches, 100 fixed shadow mixes | none → pooled 3–8.5% over ≥125 sessions; the owner's own mix is reported, not judged | 2027-12-31 | mix ledger (T-279, T-347) |
+| KR11.3 | weeks with ≥3 days of use | unmeasured → 8 in a row | 2027-09-30 | local count |
+| O12 | A reader understands it | | | |
+| KR12.1 | two outside readers answer the six questions | 0 → 2, ≤8 min, no wrong reading | 2027-09-24 | T-299 |
+| KR12.2 | shown measures with a definition and limit | 0 → 100% | 2027-09-24 | registry test |
+| KR12.3 | journal entries graded | 0 → ≥30 | 2027-12-31 | journal |
+| O13 | Widen only where it holds | | | |
+| KR13.1 | names with quant panels | 0 → ≥475, failed segments show no loss figure | 2027-09-30 | coverage check |
+| KR13.2 | build-or-drop verdict per new data source | 0 → 4 | 2027-08-31 | ADR |
+| O14 | Survive the owner's laptop and absence | | | |
+| KR14.1 | restore drills on a second machine | 0 → 4 (one a quarter) | 2027-12-31 | tracker |
+| KR14.2 | clean install to first screen | unmeasured → ≤30 min | 2027-10-29 | timed run |
+| KR14.3 | written legal position before anyone else uses it | none → filed | 2027-10-29 | T-327 |
+
+### 2027 scope
+| MoSCoW | Items |
+|---|---|
+| Must | timely record, data contracts, price cross-check, scoreboard, verdicts, loss and mix figures that passed their tests |
+| Should | holdings import, mix workbench, calendar and brief, explanations |
+| Could | 500 panels, journal, trade book, new data spikes, packaging spike |
+| Won't | signals, targets, ratings, order routing, hosted accounts, paid product, derivatives, direction models |
+
+### Guardrails
+Those above, plus: no new feature while two or more trading days were missed in the past 20 · no figure whose forward breach rate left its bounds for 40 sessions · no price-move alerts · no model change without a rule committed first · no holdings in a URL, log or export.
+
+### Success and kill, 2027
+| ID | Date | Rule |
+|---|---|---|
+| S-2 | 2027-12-31 | success: KR10.1 met, KR10.2 ≥95% over the year, KR11.3 met |
+| K-11 | 2027-02-12 | beta interval half-width over 0.5 for more than 30% of names → no per-stock shock, mix shock only |
+| K-12 | 2027-06-30 | owner opens a risk view on fewer than 1 day a week for 8 weeks → stop features, keep the record |
+| K-13 | any | price source broken over 14 days with no second path → freeze forecasts, show history |
+| K-14 | 2027-09-30 | kept-promise rate under 50% → withdraw the failing figures |
+| K-15 | 2027-03-31 | timely rate under 90% in March → move the job to an always-on machine or lower the claim to "when recorded" |
+
+### Can these targets be judged? (simulated 2026-12-25, block resampling; reproduced by `scripts/rule_power.py` → `reports/rule_power.json`)
+| Rule | If the method is as good as history says | Meaning |
+|---|---|---|
+| S-1 / KR1.2: 5-day AUC ≥0.65 at 60–70 dates | passes about 13% | a miss on 03-31 would say little. Rule left as set before results; read it with its interval |
+| K-1: AUC <0.55 at ≥60 dates | fires about 15–20% | a trigger may be chance. Rule unchanged; owner may decide a confirmation period before 03-31 results are read |
+| one-mix loss breaches in 3–7%, 125 sessions | fails about 60% | useless as a gate, so KR11.2 uses 100 shadow mixes and a wider band |
+| mix volatility level in 0.9–1.1, 230 sessions | passes about 97% | KR9.3 is judgeable |
+| Q4 timely rate ≥98% | passes 65% at a 2% miss rate, 18% at 5% | kept as a stretch only |
+Source: back-test forecasts 2022–2026 (about 16 independent 70-date windows, so these odds are themselves rough) and prices to 2024.
+
+### Readings, 2026-12-25 (`scripts/forward_report.py`, run log)
+| Measure | Reading | Target | State |
+|---|---|---|---|
+| Dates recorded in time (KR1.1) | 17 (2026-12-24 counts once the 12-28 bar is stored) | 60 by 03-31 | open; K-2 needs 30 by 01-31 |
+| Forward 5-day AUC (KR1.2) | 0.664 on 746 graded, no interval yet | ≥0.65 by 03-31 | too early |
+| 90% range coverage (KR1.3) | 95% | 85–93% | off (R-28) |
+| Refresh p95 (KR10.3) | 2 timed runs only | ≤45 min | not measurable yet |
+| Refresh runs ok | 51 of 73 | — | 70% |
+No verdict is due before 2027-01-31; no `Verdict` line is written yet.

@@ -86,6 +86,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [retrieval_ablation.json](retrieval_ablation.json) | run_retrieval_ablation.py |
 | [robustness.json](robustness.json) | run_robustness.py |
 | [robustness.md](robustness.md) | run_blend_seeds.py, run_robustness.py |
+| [rule_power.json](rule_power.json) | rule_power.py |
 | [scale_free_comparison.json](scale_free_comparison.json) | run_scale_free_validation.py |
 | [spread_estimates.json](spread_estimates.json) | - |
 | [stat_rigor.json](stat_rigor.json) | run_stat_rigor.py |
@@ -102,8 +103,8 @@ Locked results. The script column is matched by file name and may be approximate
 | [vol_chronos_h5.json](vol_chronos_h5.json) | run_vol_chronos.py |
 | [vol_events.json](vol_events.json) | run_vol_events.py |
 | [vol_fomc.json](vol_fomc.json) | run_vol_fomc.py |
-| [vol_forecast_h20.json](vol_forecast_h20.json) | forecast_500.py, forecast_volatility.py, forward_report.py |
-| [vol_forecast_h5.json](vol_forecast_h5.json) | forecast_500.py, forecast_volatility.py, forward_report.py |
+| [vol_forecast_h20.json](vol_forecast_h20.json) | daily_refresh.py, forecast_500.py, forecast_volatility.py |
+| [vol_forecast_h5.json](vol_forecast_h5.json) | daily_refresh.py, forecast_500.py, forecast_volatility.py |
 | [vol_forecast_v2_h20.json](vol_forecast_v2_h20.json) | run_range_study.py, run_range_width_study.py, run_vol_ablation.py |
 | [vol_forecast_v2_h5.json](vol_forecast_v2_h5.json) | run_range_study.py, run_range_width_study.py, run_vol_ablation.py |
 | [vol_history.json](vol_history.json) | run_vol_history.py |

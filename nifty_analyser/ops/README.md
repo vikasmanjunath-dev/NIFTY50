@@ -9,6 +9,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [audit.py](audit.py) | Append-only, hash-chained audit log (Blueprint §5.6). |
 | [company.py](company.py) | Figures the pages show about a company and the market: quarterly results, delivery share, institution flows. |
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
+| [disk.py](disk.py) | Free-space figures for the refresh guard and the reports (T-241, T-243, R-34). |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [intraday_alerts.py](intraday_alerts.py) | Local alerts on descriptive triggers (T-191, R-18): no order links, no advice wording, desktop notification text only. |
 | [intraday_api.py](intraday_api.py) | Read-only intraday API over the stored state table and replay store (T-182, KR8.6). |

@@ -127,3 +127,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-23 T-212: publish stops if the project changes mid-run (script replaced by rename, the running publish kept the old copy). T-214: macro download tried three times a minute apart.
 - 2026-12-23 T-215 built: each refresh step is timed (wall clock) and the slowest p95 printed; B-96 fixed (shared retry waits).
 - 2026-12-23 T-213 (D-015): forecasts saved after the next session opened are scored apart (report and record page); 5-day in-time AUC 0.668 on 696 graded against 0.690 on 786 with late ones; cache v98
+- 2026-12-25 plan audit fixes (owner: this session holds the STM checkout): filings refresh moved back before the forecast (the uncommitted reorder had it after, giving the frozen model stale filings); caffeinate -is; scripts/rule_power.py; task paths, checks and plan totals corrected. Not committed.
