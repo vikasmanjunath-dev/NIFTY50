@@ -57,3 +57,9 @@ def test_a_failed_build_leaves_the_old_file(tmp_path, monkeypatch):
 def test_the_daily_run_builds_after_the_forecast_and_never_depends_on_it():
     source = (ROOT / "scripts" / "daily_refresh.py").read_text()
     assert source.index('run("forecast_volatility.py"') < source.index('"build_quant.py"')
+
+
+def test_incomplete_days_are_not_recorded_and_stale_names_get_no_figure():
+    stocks = {n: {"facts": {"return_1m": {"as_of": d}}} for n, d in (("A", "2030-01-02"), ("B", "2030-01-02"), ("C", "2030-01-01"))}
+    assert b.current_only({"A": 1, "C": 2, "Z": 3}, stocks, "2030-01-02") == {"A": 1}
+    assert not b.complete(stocks, {"A", "B", "C"}, "2030-01-02") and b.complete(stocks, {"A", "B"}, "2030-01-02")

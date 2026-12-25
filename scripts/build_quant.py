@@ -12,6 +12,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
+from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.eval.mix_risk import correlation, past_multiplier
@@ -51,6 +52,16 @@ def shrunk_betas(estimates, r: pd.DataFrame, market: pd.Series) -> dict[str, flo
     return {i: float(v) for i, v in estimates(past.loc[:, ok], m)["shrunk"].items() if np.isfinite(v)}
 
 
+def current_only(values: dict, stocks: dict, as_of: str) -> dict:
+    """Keep values only for names with a price on `as_of`: a figure computed past a name's last bar is about another day."""
+    return {i: v for i, v in values.items() if stocks.get(i, {}).get("facts", {}).get("return_1m", {}).get("as_of") == as_of}
+
+
+def complete(stocks: dict, members, as_of: str, share: float = 0.95) -> bool:
+    """The record is written once per date, so only when the day's prices are in, as for the forecast."""
+    return len(current_only(dict.fromkeys(members), stocks, as_of)) >= share * len(members)
+
+
 def mix_inputs(r: pd.DataFrame, multiplier: float) -> dict:
     """EWMA correlation of names with enough recent days, and the level correction for mix volatility."""
     window = r.tail(250)
@@ -84,15 +95,17 @@ def main() -> None:
         values, reasons = company_facts(quarters[quarters.instrument_id == iid], actions, (info.symbol, *info.aliases), float(g.close.iloc[-1]), as_of)
         stocks[iid] = {"sector": info.sector, "facts": stock_facts(g), "company": values, "company_missing": reasons}
     for key, per_stock in loss_next(loss.quantiles, r).items():
-        for iid, value in per_stock.items():
+        for iid, value in current_only(per_stock, stocks, str(as_of.date())).items():
             stocks.get(iid, {})[key] = value
-    for iid, value in shrunk_betas(beta.estimates, r, beta.load_market(r.index)).items():
+    for iid, value in current_only(shrunk_betas(beta.estimates, r, beta.load_market(r.index)), stocks, str(as_of.date())).items():
         stocks.get(iid, {})["beta"] = {"value": value, "method": "shrunk"}
     out = {"as_of": str(as_of.date()), "stocks": stocks, "mix": mix_inputs(r, level_multiplier(cov, r))}
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     os.replace(tmp, OUT)
-    if record(AuditLog(LEDGER), out):
+    if not complete(stocks, instrument_ids_as_of(as_of), out["as_of"]):
+        print("loss figures not recorded: prices for", out["as_of"], "are incomplete")
+    elif record(AuditLog(LEDGER), out):
         print("loss figures recorded for", out["as_of"])
     print(f"quant values for {len(stocks)} stocks as of {out['as_of']}, mix multiplier {out['mix']['level_multiplier']}")
 
