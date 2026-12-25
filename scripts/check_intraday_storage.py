@@ -1,4 +1,4 @@
-"""Measure intraday storage and list what retention would trim (T-165). Dry run only; `--apply` rewrites files and needs the owner's say-so."""
+"""Measure intraday storage and rotate it (T-165, T-319). A dry run unless `--apply` is given, which deletes bars for good and needs the owner's say-so."""
 import json
 import sys
 from pathlib import Path
@@ -10,16 +10,22 @@ from nifty_analyser.config import DATA_RAW_DIR, PROJECT_ROOT
 from nifty_analyser.data import intraday_storage as s
 
 
-def main() -> int:
-    root, today = DATA_RAW_DIR / "intraday_bars", pd.Timestamp.today().normalize()
+def main(argv: list[str] | None = None, root: Path = DATA_RAW_DIR / "intraday_bars", out: Path = PROJECT_ROOT / "reports" / "intraday_storage.json",
+         today=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    today = pd.Timestamp.today().normalize() if today is None else today
     report = s.size_report(root)
     steps = s.plan(root, today)
     report["retention_would"] = steps
-    (PROJECT_ROOT / "reports" / "intraday_storage.json").write_text(json.dumps(report, indent=1))
-    print(json.dumps({k: v for k, v in report.items() if k != "retention_would"}, indent=1), f"\n{len(steps)} files would be trimmed or dropped")
-    if "--apply" in sys.argv[1:]:
+    out.write_text(json.dumps(report, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k != "retention_would"}, indent=1), f"\n{len(steps)} files would be trimmed or dropped, {sum(x['rows_expired'] for x in steps)} bars removed")
+    for x in steps:
+        print(f"  {x['action']} {x['interval']} {Path(x['file']).name}: {x['rows_expired']} of {x['rows']} bars")
+    if "--apply" in argv:
         s.apply(steps, today)
         print("applied")
+    else:
+        print("dry run: nothing changed")
     return 0
 
 
