@@ -119,5 +119,30 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
   draw();
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), jumps, form, h("p", {}, fill), filled, importer, seg,
-    h("h2", {}, "Holdings"), rows, news, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+    h("p", {}, h("a", { href: "#/report" }, "Printable monthly report")), h("h2", {}, "Holdings"), rows, news, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+}
+
+// A one to two page record of the mix, for printing (T-294). Figures are those of the Portfolio page; filings are the last 31 days.
+export async function report({ get, state, notice }) {
+  const data = await get("/api/overview");
+  const back = h("a", { href: "#/portfolio", class: "noprint" }, "‹ Portfolio");
+  const known = new Set(data.rows.map((r) => r.id));
+  const held = [...holdings].filter(([id]) => known.has(id));
+  if (!held.length) return [back, ...header("Monthly mix report", ""), card("Add holdings on the Portfolio page to print a report.")];
+  const ids = encodeURIComponent(held.map(([i]) => i).join(","));
+  const [d, filed] = await Promise.all([get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`),
+    get(`/api/filings?limit=100&instrument=${ids}`).catch(() => null)]);
+  if (d.status !== "OK") return [back, ...header("Monthly mix report", ""), notice(d.status) || card("No forecast available.")];
+  const from = new Date(Date.parse(d.data_date) - 31 * 864e5).toISOString().slice(0, 10);
+  const month = (filed || []).filter((x) => x.date.slice(0, 10) >= from);
+  const table = (head, rows) => h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", {}, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))));
+  return [back, h("div", { class: "report" }, ...header("Monthly mix report", `Market data to ${d.data_date} · ${rupees(d.total)} in ${d.parts.length} stocks`),
+    h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"),
+    h("h2", {}, "The mix"), table(["Figure", "Value"], [["Expected volatility (yearly)", `${pct(d.volatility)} (usual for this mix ${pct(d.usual_volatility)})`],
+      [`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}`], ["Rough 1-in-10 swing", `±${rupees(d.large_move)}`],
+      ["Volatility saved by diversification", pct(d.undiversified - d.volatility)]]),
+    h("h2", {}, "Each holding"), table(["Stock", "Share of money", "Share of risk", "Volatility"], d.parts.map((p) => [p.symbol, pct(p.weight, 0), pct(p.risk_share, 0), pct(p.volatility)])),
+    h("h2", {}, `Filings since ${from}`), !filed ? h("p", {}, "Filings could not be loaded.") : month.length ? [table(["Date", "Stock", "Type"], month.slice(0, 25).map((x) => [x.date.slice(0, 10), x.symbol, x.category])),
+      month.length > 25 || filed.length === 100 ? h("p", { class: "dim" }, `Showing the newest ${Math.min(25, month.length)}; there are more on the Filings page.`) : ""] : h("p", {}, "None on file."),
+    h("footer", {}, data.disclaimer))];
 }

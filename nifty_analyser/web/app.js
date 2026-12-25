@@ -4,7 +4,7 @@ import { markets, m500 } from "./market500.js";
 import { flowsSection, reportedSection, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
-import { portfolio as workbench, holdings, saveHoldings } from "./portfolio.js";
+import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
 import { oldName, watch, star, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
@@ -198,8 +198,9 @@ async function summary() {
 
 const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)
 const portfolio = () => workbench({ get, state, notice, watch, oldName });
+const report = () => mixReport({ get, state, notice });
 const guide = () => guidePage(get);
-const routes = { markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
+const routes = { markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
@@ -217,7 +218,7 @@ async function route() {
   const page = routes[name] || today;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "markets", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : ["preopen", "stock", "markets", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;
