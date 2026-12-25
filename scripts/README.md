@@ -149,6 +149,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [fetch_corporate_actions.py](fetch_corporate_actions.py) | Save NSE's corporate actions since 2020 and its symbol-change list (T-129). |
 | [fetch_index_lists.py](fetch_index_lists.py) | Save today's official index member lists under data/raw/index_lists/<date>/ (T-130, T-132). |
 | [fetch_intraday_yahoo.py](fetch_intraday_yahoo.py) | Fetch intraday bars for every Nifty 500 stock from Yahoo Finance (via yfinance) into monthly Parquet files (T-163, D-011, D-012). |
+| [first_run.py](first_run.py) | Set up the data on a fresh clone (T-328). |
 | [forward_report.py](forward_report.py) | Write a plain-text report of the forward record (data/processed/forward_report.md): what has been forecast, what has matured, and how it scored. |
 | [health.py](health.py) | One command for the state of the daily system: data age, last run, ledger chains, free disk, scheduled jobs, wake time. |
 | [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger commands (T-180). |

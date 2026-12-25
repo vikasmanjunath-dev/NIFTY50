@@ -23,6 +23,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |
 | [journal_grade.py](journal_grade.py) | Mark your own expectations once their time has passed, and see how your stated chances held up (T-296). |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
+| [ledger_crypt.py](ledger_crypt.py) | An encrypted copy of the forward ledgers, safe to keep off this machine (T-330). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
 | [mix_ledger.py](mix_ledger.py) | Forward record of the mix figures (T-279), on fixed reference mixes so that nobody's holdings are written down. |
 | [notify.py](notify.py) | A macOS notification when the evening run needs a person (T-216). |
@@ -39,6 +40,8 @@ Serving, audit, kill switch, ledgers and web data.
 | [service.py](service.py) | ``/v3/analyse`` contract and serving core (Blueprint §5.4). |
 | [snapshot_inputs.py](snapshot_inputs.py) | Keep the exact inputs of each forecast date so it can be replayed (T-259). |
 | [temporal.py](temporal.py) | Temporal intent of a question. |
+| [thresholds.py](thresholds.py) | Limits the owner sets on risk and trading measures, with a local notification when one is crossed (T-289). |
+| [tradebook.py](tradebook.py) | Trade book import (T-297): turnover, what the charges took, and how long positions were held. |
 | [usage.py](usage.py) | How many times the app was opened each day, for the usage target (T-281). |
 | [vol_forecast.py](vol_forecast.py) | Live volatility forecasts and their forward (untainted) scorecard. |
 | [web.py](web.py) | Read-only JSON for the web app, plus the static files. |

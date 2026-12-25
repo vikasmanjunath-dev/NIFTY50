@@ -9,6 +9,7 @@
 | [test_anomalies.py](test_anomalies.py) | 2 |
 | [test_attribution.py](test_attribution.py) | 2 |
 | [test_audit_findings.py](test_audit_findings.py) | 5 |
+| [test_backup_encrypt.py](test_backup_encrypt.py) | 2 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
@@ -52,6 +53,7 @@
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_filing_tags.py](test_filing_tags.py) | 2 |
+| [test_first_run.py](test_first_run.py) | 3 |
 | [test_flag_study.py](test_flag_study.py) | 6 |
 | [test_forecast500.py](test_forecast500.py) | 7 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
@@ -176,9 +178,12 @@
 | [test_step_budget.py](test_step_budget.py) | 5 |
 | [test_stress_corr.py](test_stress_corr.py) | 2 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
+| [test_thresholds.py](test_thresholds.py) | 2 |
+| [test_tradebook.py](test_tradebook.py) | 2 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_universe500.py](test_universe500.py) | 3 |
 | [test_unseen.py](test_unseen.py) | 2 |
+| [test_unusual.py](test_unusual.py) | 2 |
 | [test_usage.py](test_usage.py) | 3 |
 | [test_var_backtest.py](test_var_backtest.py) | 5 |
 | [test_var_study.py](test_var_study.py) | 4 |
