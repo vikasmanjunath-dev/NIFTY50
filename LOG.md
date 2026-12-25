@@ -200,3 +200,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 22:23 T-317, T-319: desktop alerts module removed (owner approved); intraday rotation built, dry run unless --apply, would remove 0 bars today, not scheduled
 - 2026-12-25 22:24 T-350: owner approved: 2025-03-18 replaced from the NSE file, 59 of 59 names priced; this changed inputs of the frozen model during its forward test; previous files kept in data/processed/before_T350
 - 2026-12-25 22:27 T-313, T-324: restatement report stored (0 restatements in 13 comparable quarters); index range study passes its rule (holdout loss 7.8% lower), not shown in the app
+- 2026-12-25 22:39 T-337, T-338, T-339, T-340, T-341: browser smoke test, coverage (94.2% overall) and three red-team rounds, run early in December 2026; ten false statements fixed (B-115 to B-124)
+- 2026-12-25 dependency update pass (T-342, run early): web stack and lxml moved for security fixes; model libraries unchanged. System Python not yet reinstalled.

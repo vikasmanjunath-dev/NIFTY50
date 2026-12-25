@@ -116,3 +116,13 @@
 | B-112 | Two tabs opening at once: an opening lost, or 500 | unlocked read-modify-write through one temporary file | lock | `tests/test_audit_findings.py` | T-339 |
 | B-113 | The public copy redirected /review, /calendar and /markets to pages it has no data for | the redirect list reused every local page | local-only pages left out | `tests/test_audit_findings.py` | T-339 |
 | B-114 | `/api/calendar?days=100000` said 100000 days and listed 90 | the echoed value was not the clamped one | echo what was listed | `tests/test_web.py` | T-339 |
+| B-115 | Stock page called the last 1250 volatility windows "on record" and said "higher than" while counting equal days (red team) | series cut to five years; rank uses <= | say "the last N windows" and "as high as or higher than" | `tests/test_red_team.py` | T-339 |
+| B-116 | Nifty 500 page said every stock left out trades too thinly, including ones left out for untrusted prices (red team) | one subtraction explained two exclusions | count them apart | `tests/test_red_team.py` | T-339 |
+| B-117 | Nifty 500 brief headed "Before 2026-12-25", an exchange holiday (red team) | next weekday shown as next session | "Before the next session" | `tests/test_red_team.py` | T-339 |
+| B-118 | 500 stock page showed its forecast with the kill switch on or data out of date (red team) | route checked neither | same withholding rule, with a notice | `tests/test_red_team.py` | T-340 |
+| B-119 | Loss figures and mix swing still shown while halted or stale (red team) | quant routes had no serving context | withhold forecast figures | `tests/test_red_team.py` | T-340 |
+| B-120 | /v3/dashboard listed out-of-date forecasts that /v3/volatility refuses (red team) | only kill switch checked | leave stale blocks out | `tests/test_red_team.py` | T-340 |
+| B-121 | "No announced meetings" when the meetings file was missing or unreadable (red team) | absent data looked like an empty list | say the file cannot be read | `tests/test_red_team.py` | T-340 |
+| B-122 | Pasted "INFY,10,1500" read as Rs 1,01,500 (red team) | commas accepted anywhere in an amount | only thousand or lakh grouping | `tests/test_red_team.py` | T-341 |
+| B-123 | Public copy showed "0 entries" and other owner-activity blocks (red team) | activity blanked but still described | hide those blocks; reword | `tests/test_red_team.py` | T-341 |
+| B-124 | Public model page listed loss-figure and mix claims the copy does not show (red team) | promises travel inside model.json | publish only range and probability claims | `tests/test_red_team.py` | T-341 |

@@ -165,7 +165,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [report_forward500.py](report_forward500.py) | T-306: per-segment forward grading of the 500 track and the K-5 recheck. |
 | [rule_power.py](rule_power.py) | How often each verdict rule passes by chance (T-346). |
-| [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
+| [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data: every route, then the main pages in a real browser. |
 | [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |
 | [spike_balance_sheet.py](spike_balance_sheet.py) | Spike T-308: a balance sheet from half-yearly XBRL. |
 | [spike_insider.py](spike_insider.py) | Spike T-311: insider trade disclosures. |

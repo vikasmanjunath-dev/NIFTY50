@@ -911,12 +911,12 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-334 | M39 | Split `ops/web.py` by page group | refactor | P2 | 8 | ⬜ | T-232 | route tests unchanged and pass. Files: `nifty_analyser/ops/web.py`, `nifty_analyser/ops/routes/`, `tests/test_web_routes_split.py`. Check: `pytest -q tests/test_web_routes_split.py` | R-07 |
 | T-335 | M39 | Split `web/app.js` page modules further | refactor | P3 | 8 | ⬜ | T-277 | `smoke_web.py` passes. Files: `nifty_analyser/web/app.js`. Check: `python3 scripts/smoke_web.py` | R-07 |
 | T-336 | M39 | Group `scripts/` into daily, study, one-off; update launchd paths and docs | refactor | P3 | 6 | ⬜ | T-253 | jobs run; docs test passes. Files: `scripts/`, `scripts/launchd/`, `tests/test_script_layout.py`. Check: `pytest -q tests/test_script_layout.py` | R-07 |
-| T-337 | M39 | Browser smoke test of main pages | test | P2 | 8 | ⬜ | T-277 | fails on a planted script error. Files: `scripts/smoke_web.py`, `tests/test_smoke.py`. Check: `pytest -q tests/test_smoke.py` | R-42 |
-| T-338 | M39 | Coverage report for `ops/`, `features/quant/`, `data/` | test | P3 | 3 | ⬜ | — | numbers in STATE.md. Files: `docs/STATE.md`. Check: `python3 -m pytest --cov=nifty_analyser -q` | quality R-07 |
-| T-339 | M39 | Red-team week Q2: try to make the app state something false | test | P1 | 6 | ⬜ | T-237 | findings logged as bugs. Files: `BUGS.md`. Check: `grep -n -e 'red team' BUGS.md` | R-30 |
-| T-340 | M39 | Red-team week Q3 | test | P1 | 6 | ⬜ | T-339 T-304 | findings logged. Files: `BUGS.md`. Check: `grep -n -e 'red team' BUGS.md` | R-30 |
-| T-341 | M39 | Red-team week Q4 | test | P1 | 6 | ⬜ | T-340 | findings logged. Files: `BUGS.md`. Check: `grep -n -e 'red team' BUGS.md` | R-30 |
-| T-342 | M39 | Dependency and security update pass, mid-year | ops | P2 | 4 | ⬜ | T-254 | suite passes on new pins. Files: `requirements.lock`, `LOG.md`. Check: `grep -n '^- 2027-.*dependency update pass' LOG.md` | R-44 |
+| T-337 | M39 | Browser smoke test of main pages | test | P2 | 8 | ✅ | T-277 | fails on a planted script error. Files: `scripts/smoke_web.py`, `tests/test_smoke.py`. Check: `pytest -q tests/test_smoke.py` | R-42 |
+| T-338 | M39 | Coverage report for `ops/`, `features/quant/`, `data/` | test | P3 | 3 | ✅ | — | numbers in STATE.md. Files: `docs/STATE.md`. Check: `python3 -m pytest --cov=nifty_analyser -q` | quality R-07 |
+| T-339 | M39 | Red-team week Q2: try to make the app state something false | test | P1 | 6 | ✅ | T-237 | findings logged as bugs. Files: `BUGS.md`. Check: `grep -n -e 'red team' BUGS.md` | R-30 |
+| T-340 | M39 | Red-team week Q3 | test | P1 | 6 | ✅ | T-339 T-304 | findings logged. Files: `BUGS.md`. Check: `grep -n -e 'red team' BUGS.md` | R-30 |
+| T-341 | M39 | Red-team week Q4 | test | P1 | 6 | ✅ | T-340 | findings logged. Files: `BUGS.md`. Check: `grep -n -e 'red team' BUGS.md` | R-30 |
+| T-342 | M39 | Dependency and security update pass, mid-year | ops | P2 | 4 | 🟦 | T-254 | suite passes on new pins. Files: `requirements.lock`, `LOG.md`. Check: `grep -n '^- 2027-.*dependency update pass' LOG.md` | R-44 |
 | T-343 | M38 | Annual verdict on every KR and K rule | decision | P0 | 4 | ⬜ | T-325 | goals.md table with numbers. Files: `goals.md`. Check: `grep -n -e 'Annual verdict' goals.md` | all KRs KR1.4 |
 | T-344 | M38 | Re-run the brainstorm; score 2027 verdicts against what happened | docs | P1 | 4 | ⬜ | T-343 | BRAINSTORM.md updated. Files: `docs/BRAINSTORM.md`. Check: `grep -n '^## Scored against 2027' docs/BRAINSTORM.md` | M38 KR10.1 |
 | T-345 | M38 | 2028 plan | docs | P0 | 6 | ⬜ | T-343 T-344 T-312 T-331 | goals, plan, tracker updated. Files: `goals.md`, `PLAN.md`, `TRACKER.md`. Check: `grep -n '^## 2028' goals.md` | M38 KR10.1 |

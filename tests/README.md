@@ -146,6 +146,7 @@
 | [test_quant_screen.py](test_quant_screen.py) | 2 |
 | [test_quant_screen500.py](test_quant_screen500.py) | 5 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
+| [test_red_team.py](test_red_team.py) | 10 |
 | [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
@@ -166,6 +167,7 @@
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_shocks.py](test_shocks.py) | 2 |
 | [test_size.py](test_size.py) | 2 |
+| [test_smoke.py](test_smoke.py) | 2 |
 | [test_snapshot_states.py](test_snapshot_states.py) | 6 |
 | [test_spike_balance_sheet.py](test_spike_balance_sheet.py) | 1 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
