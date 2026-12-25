@@ -15,7 +15,10 @@ done = 0
 for i, r in todo.head(n).iterrows():
     print(f"[{done + 1}/{min(n, len(todo))}] QUERY: {r['query']}   (as of {r.as_of})\n  {r.company}: {str(r.text)[:500]}")
     while True:
-        a = input("  grade> ").strip().lower()
+        try:
+            a = input("  grade> ").strip().lower()
+        except (EOFError, KeyboardInterrupt):                    # no terminal, or Ctrl-C: everything answered is already saved
+            a = "q"
         if a in {"0", "1", "2", "3"}:
             df.loc[i, "human_grade"] = a; df.to_csv(P, index=False); done += 1; break
         if a == "s": break
