@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from nifty_analyser.data import contracts
+from nifty_analyser.ops import refresh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backup_ledgers import backup
@@ -23,6 +24,7 @@ def _no_real_waits(monkeypatch):
     monkeypatch.setattr(time, "sleep", lambda seconds: None)
     monkeypatch.setattr(preopen, "keep_awake", lambda pid: None)
     monkeypatch.setattr(alerts, "notify", lambda text: None)       # no real notification from a test
+    monkeypatch.setattr(refresh, "disk_problem", lambda path: None)  # this machine's free space is not under test (test_disk_guard.py)
     monkeypatch.setattr(contracts, "hold_aside", lambda *a, **k: [])    # nor a check that could move real data files
 
 
