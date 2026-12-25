@@ -48,7 +48,8 @@ def run(script, *args, timeout=None, optional=False):
         print(f"{script} skipped: the run is past its deadline")
         return
     try:
-        with timed(script.removesuffix(".py") + (f" {args[1]}" if args[:1] == ("--interval",) else "")):
+        kind = f" {args[1]}" if args[:1] == ("--interval",) else " --500" if args[:1] == ("--500",) else ""   # one script, several steps
+        with timed(script.removesuffix(".py") + kind):
             subprocess.run([sys.executable, str(root / "scripts" / script), *args], cwd=root, check=True, timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         failed.append(script)
