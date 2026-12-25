@@ -110,7 +110,7 @@ Loss is 6.3% below EWMA; 95% interval of the difference -1.38 to -0.83 bps. Same
 
 ## 20-day range width (T-038, 2026-11-30): not adopted
 
-Rule written in `scripts/run_range_width_study.py` before the run. Selection (outcomes ended before 2025-11-01): the current
+Rule written in `scripts/study/run_range_width_study.py` before the run. Selection (outcomes ended before 2025-11-01): the current
 all-history quantiles held 89.6%; the only qualifier, a 500-day window, was effectively tied. On the later year it held 85.8%
 against 85.1% with worse tail loss (167.6 vs 167.1 bps), so it was not adopted. Using 3%-97% quantiles would have held 90.1%
 there, but it failed selection (93.6% before the split), so choosing it now would be fitting to the test year. The shortfall
@@ -118,7 +118,7 @@ is specific to that year so far; the forward record decides.
 
 ## Round 9 (2026-12-09): recency weighting, rule written before the run
 Candidates: equal weights (live) and training-row half-lives of 2, 4 and 8 years, same features and blend. Half-life chosen on 2008-2020,
-confirmed once on 2021+. Adopt only if the 95% date-block interval of the AUC gain is above zero (`scripts/run_vol_recency.py`).
+confirmed once on 2021+. Adopt only if the 95% date-block interval of the AUC gain is above zero (`scripts/study/run_vol_recency.py`).
 
 **Result (`reports/vol_recency.json`): rejected.** On 2008-2020 equal weights beat every half-life at both horizons (5-day 0.6669 vs 0.6663 best weighted;
 20-day 0.6789 vs 0.6780), so 2021+ was not touched.
@@ -133,7 +133,7 @@ Budget dates not tested (the listing page has none).
 20-day 0.6789 vs 0.6754), so 2021+ was not touched. One 2012 date missed by the first parse was added and the run repeated; same outcome.
 
 ## 2026-12-15: fundamentals + FII/DII ablation re-run after B-66
-`scripts/run_phase2_fundamentals_fii_dii_ablation.py`, 63,880 rows, 4 purged folds. Mean gain from adding the 11 columns:
+`scripts/study/run_phase2_fundamentals_fii_dii_ablation.py`, 63,880 rows, 4 purged folds. Mean gain from adding the 11 columns:
 
 | fundamentals file | accuracy | AUC | IC | log loss |
 |---|---|---|---|---|
@@ -176,7 +176,7 @@ Weekly top-tenth minus equal-weight group, gross / net of costs. Dev 2020-07 to 
 
 **Result: no evidence.** No test had a net interval above zero in both windows; four of four net-negative in confirm. Nothing is built or shown as a signal. Direction and ranking on mid and small caps stay closed until a new, separately pre-registered idea.
 
-## Trend alignment study (T-186, `reports/intraday_trend.json`, rule `docs/INTRADAY_RULE.md`; `scripts/run_trend_study.py`)
+## Trend alignment study (T-186, `reports/intraday_trend.json`, rule `docs/INTRADAY_RULE.md`; `scripts/study/run_trend_study.py`)
 
 Yahoo 5m/15m store (about 60 sessions, ~500 names) plus daily bars from earlier sessions. Aligned (5m, 15m, daily states agree, |score| ≥ 0.75) against mixed, by time bucket. The store is under 12 months, so nothing can pass E3; this is context only.
 
@@ -189,7 +189,7 @@ Nothing is shown as a signal. 3-minute bars left out (7 sessions of 1-minute dat
 
 ## Duplicate alignment run, discarded (T-186, 2026-12-20)
 
-A second session ran the same question on the same store with a different outcome: at 11:00, alignment of 5m, 15m and daily states (score ±1) against the rest-of-day range as log(range / the stock's earlier median), 29,231 stock-days, 497 stocks, 59 sessions. Aligned mornings had a **narrower** rest-of-day range (−0.047, day-block interval −0.085 to −0.010; not aligned +0.011, −0.028 to +0.056; permutation p 0.004, one test, no FDR). Same-sign share of the rest-of-day return was 0.480 (Wilson 0.468 to 0.492) against an up-day base rate of 0.455. This does not match `reports/intraday_trend.json` (no evidence in bps by time bucket); the two differ in normalisation and buckets, and a narrower range after a trending morning is the usual decay of morning volatility, not a finding. The script and report were removed so `scripts/run_trend_study.py` stays the single source; the result is kept here because a failed or contradicting run is still a run.
+A second session ran the same question on the same store with a different outcome: at 11:00, alignment of 5m, 15m and daily states (score ±1) against the rest-of-day range as log(range / the stock's earlier median), 29,231 stock-days, 497 stocks, 59 sessions. Aligned mornings had a **narrower** rest-of-day range (−0.047, day-block interval −0.085 to −0.010; not aligned +0.011, −0.028 to +0.056; permutation p 0.004, one test, no FDR). Same-sign share of the rest-of-day return was 0.480 (Wilson 0.468 to 0.492) against an up-day base rate of 0.455. This does not match `reports/intraday_trend.json` (no evidence in bps by time bucket); the two differ in normalisation and buckets, and a narrower range after a trending morning is the usual decay of morning volatility, not a finding. The script and report were removed so `scripts/study/run_trend_study.py` stays the single source; the result is kept here because a failed or contradicting run is still a run.
 
 ## Pattern grid and direction gate (T-184, T-187; `reports/pattern_evidence.json`, `reports/intraday_direction_gate.json`; rule `docs/INTRADAY_RULE.md` section 9, committed first)
 
@@ -212,7 +212,7 @@ Yahoo 5m and 15m store, 61 sessions, 499 names, one window (no confirm or holdou
 **Verdict: no evidence that patterns or timeframe alignment give direction after costs; nothing renders (rule section 6).** The pattern's own direction is slightly anti-predictive (AUC 0.47 to 0.49, where the earlier daily-intraday history gave 0.51): a short-term reversal worth under 5 bps against about 20 bps of cost. It may partly be bid-ask bounce in last-trade closes. Alignment adds nothing. Re-run unchanged on the 59-name minute data (new download, owner's decision) or on a 12-month archive for confirm and holdout.
 Not adopted, not built: any pattern signal or hit rate on a screen. Stays as context at class E1/E2 with n and interval (guardrail).
 
-## Range clock (T-173, `reports/intraday_range.json`, rule `docs/INTRADAY_RULE.md` section 10 committed first; `scripts/run_range_clock.py`)
+## Range clock (T-173, `reports/intraday_range.json`, rule `docs/INTRADAY_RULE.md` section 10 committed first; `scripts/study/run_range_clock.py`)
 
 Remaining-day range (to 15:10) as 10/50/90% quantiles at 10:30, 11:30, 13:00, in ATR units; Yahoo 5m store, 61 sessions, 497 names; walk-forward from the 31st session (about 15,360 test rows per snapshot). One window, so nothing can be adopted whatever the numbers.
 
@@ -225,7 +225,7 @@ Remaining-day range (to 15:10) as 10/50/90% quantiles at 10:30, 11:30, 13:00, in
 **Result: KR8.3 line not met** (needs ≥ 3% better at 10:30 and 13:00 with the interval above zero). The stock's own 60-bar EWMA of range is the best forecast at every snapshot; boosting with the range so far, market range and return so far adds nothing at 10:30 and is worse later (by segment, Nifty 50 worst: −7.5% at 13:00). Conformal widening fixes boosting's under-coverage (71–73% → 78%), as do the EWMA and time-profile baselines on their own (75–79%).
 Decision: the range clock panel uses the EWMA baseline with its empirical quantiles and shows its 80% band (coverage 77–79%, inside the 75–85% target); no learned model is shipped. Not tried (one change at a time, section 10): volume-so-far features (T-171 profile), a longer history, per-stock EWMA spans.
 
-## Volume clock (T-172, `reports/intraday_volume.json`, rule `docs/INTRADAY_RULE.md` section 11 committed first; `scripts/run_volume_clock.py`)
+## Volume clock (T-172, `reports/intraday_volume.json`, rule `docs/INTRADAY_RULE.md` section 11 committed first; `scripts/study/run_volume_clock.py`)
 
 Projected full-day (body) volume with an 80% band at 10:30, 11:30, 13:00. Yahoo 5m store: 50 sessions have an ADV, walk-forward test from the 31st (about 20 sessions, 9,784 rows per snapshot, 497 names). One window, so nothing is adopted whatever the numbers (section 5 needs confirm and holdout).
 
@@ -238,7 +238,7 @@ Projected full-day (body) volume with an 80% band at 10:30, 11:30, 13:00. Yahoo 
 **Result: the KR8.2 line is met on this window by the conformal variant.** At 10:30 its band covers 77, 77 and 84% in the three segments (Nifty 50 84, Midcap 150 77, other 78) and its error is 19.7% below the better baseline with the interval above zero; raw boosting fails the coverage test (74% in Midcap 150 and other). The profile baseline alone covers 78 to 83%. The gain is largest early and fades by 13:00 (interval includes 0), as the day's volume is mostly known by then.
 **Decision (rule section 5):** not adopted yet, because there is no confirm or holdout window. Until the archive allows one, the intraday panels show the static-profile projection and its empirical band (coverage 78 to 83% at 10:30), labelled as such; the boosting model is the candidate to re-test unchanged on a confirm window (about 60 further sessions) and on the 59-name minute data. Weaknesses: about 20 test sessions, one regime, the 09:15 bar lacks the opening auction so the target is about 95% of exchange volume, ADV comes from at most 20 stored sessions.
 
-## Opening range and gap (T-175, `reports/intraday_opening.json`, rule `docs/INTRADAY_RULE.md` section 12 committed first; `scripts/run_opening_study.py`)
+## Opening range and gap (T-175, `reports/intraday_opening.json`, rule `docs/INTRADAY_RULE.md` section 12 committed first; `scripts/study/run_opening_study.py`)
 
 14 flags (OR15 and OR30 × break, fail, retest × up, down; gap up, gap down at 09:20) on the Yahoo 5m store, 61 sessions, 497 names, 30,414 stock-sessions. Look-ahead truncation check on the events: 3,320,422 rows compared, 0 mismatches. Grid as T-184 (three-bar horizon, matched baseline, two-stage test, BH-FDR 5%, median round-trip cost 20.6 bps): 210 cells published, 69 E0 (too few), 141 E1, **0 E2, 0 E3**. Only 2 cells passed the screen, both OR fail-down in 13:30-15:00 (other segment, n 313 and 369, favoured side short, excess about −5.7 bps); neither survives the permutation test and FDR, and net of cost both are about −13 bps with intervals below zero. One window, so nothing is adopted either way.
 
@@ -249,7 +249,7 @@ Projected full-day (body) volume with an 80% band at 10:30, 11:30, 13:00. Yahoo 
 - **Gap fill (price trades back to the previous close by 15:10):** −0.2 to −0.5 ATR gaps 57%, +0.2 to +0.5 62%; beyond 0.5 ATR it falls: 0.5 to 1 ATR up 34% [29, 42], 1 ATR and over 11% [6, 17]; down gaps −0.5 to −1 ATR 32%, below −1 ATR 13% (n 148). Median time to fill grows with size (5 to 65 minutes); 16 to 41% of fills happen inside the first 5-minute bar.
 **Reading:** the opening range and gaps describe the session (small ranges get broken, big gaps usually stay unfilled) but no flag predicts the next 15 minutes after costs. Weaknesses: one window of 61 sessions, large-gap buckets are small (n 148 to 219), Yahoo bars, and fill counts include the opening bar's own range.
 
-## Day type and intraday HAR-RV (T-174, `reports/intraday_day_type.json`, rule `docs/INTRADAY_RULE.md` section 13 committed first; `scripts/run_day_type.py`)
+## Day type and intraday HAR-RV (T-174, `reports/intraday_day_type.json`, rule `docs/INTRADAY_RULE.md` section 13 committed first; `scripts/study/run_day_type.py`)
 
 Classes from the whole day (reversal: first-30-minute move of at least 0.25 ATR that is fully reversed by 15:10; trend: otherwise efficiency ratio ≥ 0.5; range: the rest), predicted at 09:45 from the first six 5m bars. Yahoo 5m store, 50 sessions with history, walk-forward from the 31st (about 20 test sessions, 9,782 stock-sessions, 497 names; test shares range 47.6%, trend 45.2%, reversal 7.2%). One window, nothing adopted.
 
@@ -260,7 +260,7 @@ Classes from the whole day (reversal: first-30-minute move of at least 0.25 ATR 
 
 
 ## Volume clock at 10:30 (T-172, KR8.2; rule `docs/INTRADAY_RULE.md` section 5), 2026-12-20
-Research set: 58 Nifty 50 names, 5-minute bars 2022-01-03 to 2026-11-13 (`scripts/backfill_research_bars.py`, 120 MB). One segment only (large). Walk-forward, refit each quarter, 5-session purge, 1,000 date-block bootstrap resamples.
+Research set: 58 Nifty 50 names, 5-minute bars 2022-01-03 to 2026-11-13 (`scripts/oneoff/backfill_research_bars.py`, 120 MB). One segment only (large). Walk-forward, refit each quarter, 5-session purge, 1,000 date-block bootstrap resamples.
 
 | Window | Rows | Candidate MAPE | vs ADV x static profile (KR8.2 baseline) | vs cum / share (stronger) | 80% coverage |
 |---|---|---|---|---|---|
@@ -274,7 +274,7 @@ Reading: the candidate clears the 10% bar and the coverage band on dev and confi
 gain 37.0% over the KR8.2 baseline and 24.9% over the stronger one, intervals above zero, coverage 78.7%. Not shown for mid and small caps: the rule asks for coverage in every segment
 and only one segment has a long history, so those names keep the static-profile projection until the archive allows a test.
 
-## Volume spikes and absorption (T-177, `reports/intraday_spikes.json`, rule `docs/INTRADAY_RULE.md` section 14 committed first; `scripts/run_spike_study.py`)
+## Volume spikes and absorption (T-177, `reports/intraday_spikes.json`, rule `docs/INTRADAY_RULE.md` section 14 committed first; `scripts/study/run_spike_study.py`)
 
 Does the next 5-minute bar's range exceed what is usual for its slot after a volume spike? Spike = volume ≥ 3 robust deviations above the slot's median over earlier sessions (`features/intraday_spikes.py`); absorption = spike with a range at or below the slot median; wide spike = the rest. Outcome ln(next range ÷ the stock's median range for that slot), excess against non-spike bars of the same slot and segment. Yahoo 5m store, 41 sessions after the 20-session profile start, 497 names, 3 groups × 5 buckets × 3 segments = 45 cells, 198,592 spikes. This replaces the earlier unrun draft script (its next ÷ this range ratio falls after any big bar by regression to the mean). One window, so nothing is adopted.
 
@@ -305,7 +305,7 @@ Baselines: time-profile x ATR and EWMA (the better one is the yardstick). Metric
 tuned after seeing this, and the holdout was not opened for it. The live range panels keep the EWMA baseline.
 The edge over EWMA is real but small (about 3 to 5% of pinball loss) and shrinks out of sample: dev 5%, confirm 3%. Only the 58 Nifty 50 names were tested.
 
-## Context filters on the pattern grid (T-185, `reports/pattern_context.json`, rule `docs/INTRADAY_RULE.md` section 15 committed first; `scripts/run_context_study.py`)
+## Context filters on the pattern grid (T-185, `reports/pattern_context.json`, rule `docs/INTRADAY_RULE.md` section 15 committed first; `scripts/study/run_context_study.py`)
 
 Do patterns work better in a context (volume spike, side of VWAP, 5m trend state, at the day high or low)? 20 patterns × 7 contexts × 5 buckets × 3 segments = 2,100 cells on the Yahoo 5m store (61 sessions, 497 names; the store grew since T-184 so bars are recomputed, not taken from its cache). Baseline is context-matched (all bars in the same context, bucket, segment and volatility tercile), so a context's own drift never counts. One BH-FDR 5% family over all 1,328 eligible cells. Look-ahead truncation check on the context flags: 1,660,211 rows compared, 0 mismatches. One window, so nothing is adopted.
 
@@ -313,7 +313,7 @@ Do patterns work better in a context (volume spike, side of VWAP, 5m trend state
 **Context alone (excess 15-minute return against all bars of the same bucket, segment and tercile):** volume spike +0.78 bps [−0.22, 1.73], day high +0.50 [−0.41, 1.31], day low +0.06, above VWAP +0.08, below VWAP −0.10, trend up −0.02, trend down +0.02; every interval includes zero. Bars in each context: spike 9.4% of bars, above VWAP 42%, below 57%, trend up 46%, down 54%, day high 4.5%, day low 7.3%.
 **Reading:** context does not rescue the patterns. Qualifying by volume, VWAP, trend or day extreme finds no cell where a signal beats its own context after costs; the gross effect stays a few bps of short-term reversal, far below cost. Not tried: 15m context grids, combinations of two contexts, other thresholds (z 6, VWAP bands).
 
-## T-207: pattern grid on the research set, fit / confirm / holdout (`reports/pattern_research.json`, rule `docs/INTRADAY_RULE.md` sections 10 and 10a; `scripts/run_pattern_research.py`)
+## T-207: pattern grid on the research set, fit / confirm / holdout (`reports/pattern_research.json`, rule `docs/INTRADAY_RULE.md` sections 10 and 10a; `scripts/study/run_pattern_research.py`)
 
 58 Nifty 50-heavy names (49 in the Nifty 50), 5m and 15m, 2022-01-03 to 2026-11-13; fit 735 sessions, confirm 210, holdout 248 (five sessions dropped before each boundary); each window prepared on its own bars; look-ahead truncation on the detectors: 34.6M rows compared, 0 mismatches; no split gaps found.
 **Stage a (fit):** 600 cells, 138 eligible, **84 discoveries** after FDR (45 on 5m, 39 on 15m). **Stage b (confirm):** 8 pass (Holm 5%, net mean above zero, interval above zero), all 15m: bull engulfing then short and bear engulfing then long in every bucket, net +9.6 to +22.8 bps per signal after about 21 bps of cost. 62 more fit discoveries were eligible on confirm and failed; 14 had too few signals. Across all 84, the mean confirm net was −4.3 bps.

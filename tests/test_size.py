@@ -30,6 +30,6 @@ def test_hosted_export_never_contains_the_calculator(tmp_path):
     copy_web(tmp_path)
     assert (tmp_path / "app.js").exists() and not (tmp_path / "size.js").exists()
     assert public_stock({"next_range": {"high": 0.03}})["next_range"] is None  # so the page never asks for it
-    app = (tmp_path / "app.js").read_text()
+    app = (tmp_path / "stock.js").read_text()
     assert 'import("./size.js")' in app and 'from "./size.js"' not in app  # loaded on demand only
     assert "size.js" not in (tmp_path / "sw.js").read_text()

@@ -82,7 +82,7 @@ def judge(target: pd.DataFrame, q: dict[str, pd.DataFrame], windows: dict = WIND
 
 
 def load_returns(until: str | None = HOLDOUT) -> pd.DataFrame:
-    """Returns before the holdout; only scripts/run_holdout.py passes None."""
+    """Returns before the holdout; only scripts/study/run_holdout.py passes None."""
     from nifty_analyser.config import DATA_RAW_DIR
     from nifty_analyser.data.store import load_universe_bars
 

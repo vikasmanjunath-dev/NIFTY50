@@ -3,6 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from export_static import public_system
+from appsource import app_source
 
 
 def test_hosted_snapshot_omits_owner_activity():
@@ -27,7 +28,7 @@ def test_published_app_has_no_local_only_instructions():
 
     from nifty_analyser.ops.web import WEB_DIR
 
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     for old, new in APP_EDITS:
         assert old in app, old
         app = app.replace(old, new)
@@ -56,7 +57,7 @@ def test_the_public_copy_drops_the_nifty_500_link_and_has_no_500_data():
     spec = importlib.util.spec_from_file_location("export_static", Path(__file__).resolve().parents[1] / "scripts" / "export_static.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    app = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "app.js").read_text()
+    app = app_source()
     published = app
     for old, new in module.APP_EDITS:
         published = published.replace(old, new)
@@ -73,7 +74,7 @@ def test_the_public_copy_has_no_intraday_page_file_or_cache_entry_or_import(tmp_
     module.copy_web(tmp_path / "static")
     assert not (tmp_path / "static" / "intraday.js").exists() and not (tmp_path / "static" / "size.js").exists()
     web = Path(module.WEB_DIR)
-    assert 'from "./intraday.js"' not in (web / "app.js").read_text()                 # a static import would break the whole public app
+    assert 'from "./intraday.js"' not in app_source()                 # a static import would break the whole public app
     sw = (web / "sw.js").read_text()
     assert '"/static/intraday.js", ' in sw                                              # the local copy caches it; the export strips exactly this text
     src = Path(module.__file__).read_text()

@@ -121,7 +121,7 @@ Secrets: only `STM_ADMIN_TOKEN` (env) and Vercel CLI login; none in repo. PII: n
 ## 9. AI components
 | Use | Model | Guardrail | Budget | Eval |
 |---|---|---|---|---|
-| explain | `qwen3:8b` local | citations, numbers, overlap, abstain | local, no fee | `scripts/run_explain_eval.py` |
+| explain | `qwen3:8b` local | citations, numbers, overlap, abstain | local, no fee | `scripts/study/run_explain_eval.py` |
 | retrieval | `mxbai-embed-large` + BM25 | time firewall | local | `reports/judged_eval.json` |
 Fallback: evidence-only digest, or BM25 only.
 

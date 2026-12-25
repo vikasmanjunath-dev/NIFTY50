@@ -14,6 +14,7 @@ from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.kill_switch import Health, KillSwitch
 from nifty_analyser.ops.refresh import Refresher
 from nifty_analyser.ops.web import WEB_DIR, WebData, attach_web
+from appsource import APP_FILES, app_source
 
 
 class Ctx:
@@ -63,7 +64,7 @@ def test_filings_filter_and_drop_unsafe_links(site):
 def test_pages_static_files_and_system(site):
     _, client = site
     assert "Nifty Analyser" in client.get("/").text
-    for name in ("app.js", "ui.js", "company.js", "quant.js", "portfolio.js", "guide.js", "explain.js", "review.js", "calendar.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
+    for name in (*APP_FILES, "ui.js", "company.js", "quant.js", "portfolio.js", "guide.js", "explain.js", "review.js", "calendar.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
         assert client.get(f"/static/{name}").status_code == 200
     for path in ("/", "/static/app.js", "/api/overview"):
         assert client.get(path).headers["cache-control"] == "no-cache"
@@ -71,7 +72,7 @@ def test_pages_static_files_and_system(site):
     assert worker.headers["content-type"].startswith("text/javascript") and "/api/" not in worker.text.split("const SHELL")[1].split(";")[0]
     assert client.get("/api/system").json()["audit_ok"] and client.get("/api/model").json()["rounds"]
     assert client.get("/api/stock/NSE:NOPE").status_code == 404
-    script = "".join((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "company.js", "quant.js", "portfolio.js", "guide.js", "explain.js", "review.js", "calendar.js"))
+    script = "".join((WEB_DIR / n).read_text() for n in (*APP_FILES, "ui.js", "company.js", "quant.js", "portfolio.js", "guide.js", "explain.js", "review.js", "calendar.js"))
     assert "innerHTML =" not in script and ".flat()" not in script  # shallow flattening silently drops nested sections
 
 
@@ -103,7 +104,7 @@ def test_ask_page_numbers_sources_like_the_prompt_does():
     from nifty_analyser.documents import llm
 
     assert "sorted(pack.evidence_items, key=lambda e: e.publication_time, reverse=True)" in inspect.getsource(llm)
-    assert "String(b.publication_time).localeCompare(String(a.publication_time))" in (WEB_DIR / "app.js").read_text()
+    assert "String(b.publication_time).localeCompare(String(a.publication_time))" in app_source()
 
 
 def test_refresh_only_from_the_app_itself_and_foreign_hosts_are_rejected(site):
@@ -210,7 +211,7 @@ def test_filings_for_several_instruments(site):
 
 def _scripts(*names):
     """Page scripts as plain text for node: without `export`, which a `-e` script cannot hold."""
-    return "\n".join((WEB_DIR / n).read_text() for n in names).replace("\nexport ", "\n")
+    return "\n".join((WEB_DIR / n).read_text() for name in names for n in (APP_FILES if name == "app.js" else (name,))).replace("\nexport ", "\n")
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
@@ -241,8 +242,8 @@ def test_results_moves_and_sector_peers(site, tmp_path):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_restored_list_keeps_only_well_formed_entries():
-    source = (WEB_DIR / "app.js").read_text()
-    function = source[source.index("function readSaved"): source.index("function toggleWatch")]
+    source = app_source()
+    function = source[source.index("function readSaved"): source.index("\n}\n", source.index("function readSaved")) + 3]
     script = function + """console.log(JSON.stringify(readSaved(JSON.stringify({watch:["NSE:M&M","<img>",5],
       holdings:[["NSE:TCS",10],["NSE:TCS",-1],["bad",3],["NSE:INFY","9"],7]}))));"""
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
@@ -311,7 +312,7 @@ def test_system_lists_recent_activity_without_payloads(site):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_meetings_are_grouped_by_date_and_past_ones_dropped():
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     function = source[source.index("function byDate"):source.index("async function meetings")]
     items = [{"date": "2026-01-03", "symbol": "B"}, {"date": "2026-01-01", "symbol": "OLD"}, {"date": "2026-01-02", "symbol": "Z"},
              {"date": "2026-01-03", "symbol": "A"}]
@@ -322,7 +323,7 @@ def test_meetings_are_grouped_by_date_and_past_ones_dropped():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_shared_watchlist_link_keeps_only_known_stocks_once():
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     line = next(x for x in source.splitlines() if x.startswith("const sharedIds"))
     script = f"{line}\nconsole.log(JSON.stringify(sharedIds('TCS,<img>,TCS,M&M,ZZZ', ['NSE:TCS','NSE:M&M'])))"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
@@ -331,7 +332,7 @@ def test_shared_watchlist_link_keeps_only_known_stocks_once():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_test_forecast_csv_rows_line_up_by_date():
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     function = source[source.index("const recordRows"):source.index("async function stock")]
     script = f"{function}\nconsole.log(JSON.stringify(recordRows({{'5': {{dates: ['d1', 'd2'], forecast: [1, 2], actual: [3, 4]}}}})))"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
@@ -340,7 +341,7 @@ def test_test_forecast_csv_rows_line_up_by_date():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_today_sort_orders():
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     function = source[source.index("const sorters"):source.index("async function today")]
     rows = [{"symbol": s, "h5": {"prob_above_usual": p, "forecast_vol_annualised": v, "usual_vol_annualised": u}}
             for s, p, v, u in (("A", 0.4, 0.5, 0.5), ("B", 0.7, 0.3, 0.2), ("C", 0.5, 0.2, 0.2))]
@@ -419,7 +420,7 @@ def test_text_colours_meet_wcag_aa_and_errors_have_a_heading():
     # status badges sit on a grey fill over white; tile captions sit on an orange tint
     assert _contrast(token("green"), "#efeff0") >= 4.5 and ".tile span{display:block;color:var(--text)}" in css
     assert "main button,main select,main input{min-height:32px}" in css  # touch targets
-    script = (WEB_DIR / "app.js").read_text()
+    script = app_source()
     assert '"Page not available"' in script and "safeDecode(arg)" in script
 
 
@@ -475,7 +476,7 @@ def test_warm_up_runs_in_the_background_and_never_raises(site, tmp_path, monkeyp
 def test_script_modules_import_only_what_exists_and_are_cached_offline():
     import re
 
-    app, ui, worker = ((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "sw.js"))
+    app, ui, worker = app_source(), (WEB_DIR / "ui.js").read_text(), (WEB_DIR / "sw.js").read_text()
     imported = re.search(r'^import \{ (.+) \} from "\./ui\.js";', app, re.M)[1].split(", ")
     exported = re.findall(r"^export (?:async )?(?:function|const) (\w+)", ui, re.M)
     assert set(imported) <= set(exported)
@@ -487,12 +488,15 @@ def test_script_modules_import_only_what_exists_and_are_cached_offline():
 def test_every_shared_helper_used_by_the_app_is_imported():
     import re
 
-    app, ui = ((WEB_DIR / n).read_text() for n in ("app.js", "ui.js"))
-    imported = set(re.search(r'^import \{ (.+) \} from "\./ui\.js";', app, re.M)[1].split(", "))
-    body = re.sub(r'^import .*$|//.*$|"[^"\n]*"', "", app, flags=re.M).replace("...", " ")
-    used = {n for n in re.findall(r"^export (?:async )?(?:function|const) (\w+)", ui, re.M)
-            if re.search(rf"(?<![\w.]){n}\(", body)}
-    assert used <= imported, f"used but not imported: {used - imported}"
+    ui = (WEB_DIR / "ui.js").read_text()
+    for name in APP_FILES:
+        app = (WEB_DIR / name).read_text()
+        found = re.search(r'^import \{ (.+) \} from "\./ui\.js";', app, re.M)
+        imported = set(found[1].split(", ")) if found else set()
+        body = re.sub(r'^import .*$|//.*$|"[^"\n]*"', "", app, flags=re.M).replace("...", " ")
+        used = {n for n in re.findall(r"^export (?:async )?(?:function|const) (\w+)", ui, re.M)
+                if re.search(rf"(?<![\w.]){n}\(", body)}
+        assert used <= imported, f"{name}: used but not imported: {used - imported}"
 
 
 def test_next_day_range_is_withheld_when_stale_or_halted(site, tmp_path):
@@ -530,7 +534,7 @@ def test_time_of_day_labels_and_absence(site, tmp_path):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_sector_peers_and_sector_csv_rows():
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     peers = next(x for x in source.splitlines() if x.startswith("const sectorPeers"))
     table = source[source.index("const sectorRows"):source.index("async function sector(")]
     rows = [{"id": i, "symbol": i, "sector": s, "h5": h} for i, s, h in
@@ -560,7 +564,7 @@ def test_damaged_saved_data_and_absurd_amounts_are_ignored():
     lines = source.splitlines()
     reads = "\n".join(x for x in lines if x.startswith(("const storedList", "const watch =", "const holdings =")))
     parse = source[source.index("function parseHoldings"):source.index("// Watched stocks not yet held")]
-    saved = source[source.index("function readSaved"):source.index("function toggleWatch")]
+    saved = source[source.index("function readSaved"):source.index("\n}\n", source.index("function readSaved")) + 3]
     script = ("const store = { watch: '{\"a\":1}', holdings: '[5, null, [\"NSE:TCS\", 10], [\"NSE:INFY\", 1e12]]' };\n"
               f"const localStorage = {{ getItem: (k) => store[k] }};\n{reads}\n{parse}\n{saved}\n"
               "const p = parseHoldings('TCS 1000000000000', new Map([['TCS', 'NSE:TCS']]));\n"
@@ -588,7 +592,7 @@ def test_screen_readers_hear_updates_not_the_whole_page():
 
 
 def test_every_sort_choice_is_remembered_and_theme_overrides_the_device():
-    app, css = (WEB_DIR / "app.js").read_text(), (WEB_DIR / "app.css").read_text()
+    app, css = app_source(), (WEB_DIR / "app.css").read_text()
     offered = re.findall(r'\["(\w+)", "[^"]+"\]', app[app.index('"aria-label": "Sort by"'):app.index('"aria-label": "Search"')])
     allowed = re.search(r"if \(\[([^\]]+)\]\.includes\(saved\.sort\)\)", app)[1]
     assert len(offered) == 5 and all(f'"{o}"' in allowed for o in offered)
@@ -599,7 +603,7 @@ def test_plain_page_paths_open_the_page_locally_and_hosted(site):
     from nifty_analyser.ops.web import PAGES, PAGES_WITH_ARGUMENT
 
     _, client = site
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     names = set(re.search(r"const routes = \{([^}]*)\}", app)[1].replace(":", ",").replace(" ", "").split(",")) - {""}
     assert set(PAGES) <= names and set(PAGES_WITH_ARGUMENT) <= names
     for path, target in (("/system", "/#/system"), ("/stock/NSE:INFY", "/#/stock/NSE%3AINFY")):
@@ -620,7 +624,7 @@ def test_the_hosted_copy_redirects_the_same_paths():
 
 
 def test_forecast_cards_are_labelled_rows_and_counts_read_correctly():
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     assert "forecastCard(d, n, v)" in app and 'h("dl", { class: "facts" }' in app
     assert 'strong call${strong === 1 ? "" : "s"}' in app
 
@@ -634,7 +638,7 @@ def test_a_renamed_company_shows_its_current_ticker_and_is_found_by_either_name(
 
 
 def test_ask_says_it_is_off_before_a_question_is_typed():
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     assert 'fetch("/v3/explain").then((r) => r.status === 404' in app and app.count("ASK_OFF") == 3 and "ASK_EXAMPLES.map" in app
 
 
@@ -650,12 +654,12 @@ def test_pending_record_rows_say_when_they_are_due_and_the_stock_page_has_sectio
     price.write_bytes(b"x")
     monkeypatch.setattr(web, "cache_path", lambda i: price)
     assert client.get("/api/record").json()["rows"][0]["days_left"] == 3
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     assert "withJumps(parts.flat(Infinity)" in app and "due after ${r.days_left}" in app
 
 
 def test_compare_shows_each_stocks_range_and_call_strength():
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     compare = app[app.index("async function compare"):]
     assert "-day 9-in-10 price move" in compare and "-day call" in compare and "strength(s.forecasts[n].prob_above_usual)" in compare
 
@@ -669,7 +673,7 @@ def test_an_empty_bar_from_the_vendor_is_not_fresh_data(site, tmp_path):
 
 
 def test_a_slow_page_says_so_and_offers_a_retry():
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     router = source[source.index("async function route()"):]
     assert "Still loading" in router and router.index("clearTimeout(stuck)") < router.index("if (mine !== visit) return;")
 
@@ -701,7 +705,7 @@ def test_a_damaged_data_file_hides_its_section_not_the_page(site, tmp_path, monk
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_busy_threshold_has_one_home():
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     assert "prob_above_usual >= 0.6" not in app and "60% or higher" not in app
     script = f"import('{(WEB_DIR / 'ui.js').as_uri()}').then((m) => console.log(JSON.stringify([m.BUSY, m.pct(m.BUSY, 0)])))"
     assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == [0.6, "60%"]
@@ -716,7 +720,7 @@ def test_csv_cell_quotes_and_blocks_formulas():
 
 
 def test_today_headline_counts_only_scored_stocks_and_handles_none():
-    app = (WEB_DIR / "app.js").read_text()
+    app = app_source()
     assert "scored.filter((r) => r.h5.prob_above_usual >= BUSY)" in app
     assert '`${high} of ${scored.length}`' in app and "No forecasts yet" in app
     assert 'h("h2", { tabindex: "-1" }, "All stocks")' in app and "board.focus(" in app

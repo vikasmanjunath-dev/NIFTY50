@@ -70,16 +70,17 @@ def render() -> dict[str, str]:
         out[f"nifty_analyser/{name}/README.md"] = f"# {name}\n\n{about}\n\n{table(['Module', 'What it does'], rows)}"
     out["nifty_analyser/README.md"] = "# nifty_analyser\n\n" + table(
         ["Folder", "Purpose"], [[f"[{n}]({n}/README.md)", a] for n, a in PACKAGES.items()] + [["[web](web)", "The web app (HTML, CSS, JavaScript)."]])
-    scripts = sorted((ROOT / "scripts").glob("*.py"))
+    scripts = sorted((ROOT / "scripts").rglob("*.py"), key=lambda p: p.name)
+    link = lambda p: "[{0}]({0})".format(p.relative_to(ROOT / "scripts").as_posix())
     groups = {"Data": "backfill_", "Build and serve": ("build_", "serve", "train_", "calibrate_", "forecast_", "daily_", "paper_", "label_", "human_", "overnight_"),
               "Studies": "run_"}
-    text = "# scripts\n\nRun from the project root with `python3 scripts/<name>`.\n"
+    text = "# scripts\n\nRun from the project root with `python3 scripts/<name>`, where the name includes `study/` or `oneoff/` if shown. Scheduled jobs call the top-level ones.\n"
     listed = set()
     for title, prefix in groups.items():
-        rows = [[f"[{p.name}]({p.name})", summary(p)] for p in scripts if p.name.startswith(prefix) and p.name != "__init__.py"]
+        rows = [[link(p), summary(p)] for p in scripts if p.name.startswith(prefix) and p.name != "__init__.py"]
         listed |= {r[0] for r in rows}
         text += f"\n## {title}\n\n{table(['Script', 'What it does'], rows)}"
-    rest = [[f"[{p.name}]({p.name})", summary(p)] for p in scripts if p.name != "__init__.py" and f"[{p.name}]({p.name})" not in listed]
+    rest = [[link(p), summary(p)] for p in scripts if p.name != "__init__.py" and link(p) not in listed]
     out["scripts/README.md"] = text + (f"\n## Other\n\n{table(['Script', 'What it does'], rest)}" if rest else "")
     tests = [[f"[{p.name}]({p.name})", str(len(re.findall(r"^\s*def test_", p.read_text(), re.M)))] for p in sorted((ROOT / "tests").glob("test_*.py"))]
     out["tests/README.md"] = "# tests\n\n`python3 -m pytest -q`. Counts are test functions (parametrised ones run more than once).\n\n" + table(["File", "Tests"], tests)

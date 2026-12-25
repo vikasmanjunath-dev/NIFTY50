@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-spec = importlib.util.spec_from_file_location("holdout", Path(__file__).resolve().parents[1] / "scripts" / "run_holdout.py")
+spec = importlib.util.spec_from_file_location("holdout", Path(__file__).resolve().parents[1] / "scripts" / "study" / "run_holdout.py")
 h = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h)
 

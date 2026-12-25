@@ -1,0 +1,111 @@
+// One stock's page.
+import { pct, h, card, stat, chart, legend, meter, range, download } from "./ui.js";
+import { resultsSection, deliverySection } from "./company.js";
+import { quantSection, chargesSection } from "./quant.js";
+import { star, notice, get, strength, filingList } from "./common.js";
+import { meetings } from "./lists.js";
+import { filings } from "./filings.js";
+import { record } from "./model.js";
+
+function priceCard(prices, notes) {
+  const spans = [["1M", 22], ["6M", 126], ["1Y", 260]];
+  const holder = h("div");
+  const seg = h("div", { class: "segmented", role: "group", "aria-label": "Price range" });
+  const show = (n) => {
+    const part = prices.slice(-n);
+    holder.replaceChildren(chart([{ values: part.map((p) => p[1]) }], part.map((p) => p[0]), (v) => `₹${Math.round(v).toLocaleString("en-IN")}`));
+    for (const b of seg.children) b.setAttribute("aria-pressed", Number(b.dataset.n) === n);
+  };
+  seg.append(...spans.map(([label, n]) => h("button", { type: "button", "data-n": n, onclick: () => show(n) }, label)));
+  show(260);
+  return card(seg, holder, notes?.length ? h("details", {}, h("summary", {}, `Dividends, bonuses and splits in this period (${notes.length})`),
+    notes.map((x) => h("div", { class: "dim" }, `${x.date} · ${x.note}`)),
+    h("p", { class: "dim" }, "On these dates the price can step down because holders receive something, not because the company lost value.")) : "");
+}
+
+// One row per past test forecast; volatility figures are yearly.
+const recordRows = (record) => [["horizon_days", "date", "forecast_vol", "actual_vol"],
+  ...Object.entries(record).flatMap(([n, r]) => r.dates.map((d, i) => [Number(n), d, r.forecast[i], r.actual[i]]))];
+
+// Loaded only when a next-day range is present, which is never the case on the hosted copy.
+async function sizing(d) {
+  if (!d.next_range || !d.prices.length) return null;
+  const { sizeCard } = await import("./size.js");
+  const [asOf, price] = d.prices.at(-1);
+  return [h("h2", {}, "Position size for a chosen risk"), sizeCard(price, d.next_range.high, asOf, d.overnight_gaps)];
+}
+
+// Same-sector stocks, highest 5-day chance first.
+const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.sector && r.id !== d.id && r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual);
+
+// One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
+function forecastCard(d, n, v) {
+  const rows = [["Forecast volatility (yearly)", pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
+    ["9-in-10 price move", range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
+    d.range_held?.[n] && ["Range held last year, all stocks", pct(d.range_held[n], 0)]].filter(Boolean);
+  return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
+    h("small", {}, "chance of above-usual volatility"), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
+    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
+}
+
+export async function stock(id) {
+  const d = await get(`/api/stock/${encodeURIComponent(id)}`);
+  const size = await sizing(d).catch(() => null);
+  const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
+  const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
+  const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
+  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
+    h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
+    d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
+      stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
+      stat("Live check so far", d.next_range.score.n ? pct(d.next_range.score.coverage_80, 0) : "–",
+        d.next_range.score.n ? `inside the band over ${d.next_range.score.sessions} saved day(s); target 80%` : "no saved band has matured yet")),
+      h("p", { class: "dim" }, `Fixed at the close of ${d.next_range.data_date}. It does not say which way the price will move, and an opening gap can jump past it. Not a stop-loss level.`)],
+    size,
+    quantSection(quant, measures?.measures || []),
+    quant ? chargesSection() : "",
+    d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
+      h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
+      h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
+    h("h2", {}, "Price"), priceCard(d.prices, d.price_notes),
+    h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
+      Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
+    resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),
+    Object.entries(d.record).map(([n, r]) => [h("h2", {}, `${n}-day volatility: forecast against what happened`),
+      card(legend("Forecast", "Actual"), chart([{ name: "forecast", values: r.forecast }, { name: "actual", values: r.actual }], r.dates, (v) => pct(v, 0)),
+        h("p", { class: "dim" }, "Past test forecasts, each made without seeing its outcome. Not the live record."))]),
+    h("h2", {}, "Saved forecasts (live record)"), h("div", { class: "list" }, d.forward.length ? d.forward.map((x) => h("div", { class: "filing" },
+      h("strong", {}, x.date), ` · ${x.horizon}-day · said ${pct(x.prob, 0)} · `, x.above_usual == null
+        ? h("span", { class: "badge" }, x.days_left == null ? "cannot be graded: that day's price is missing" : `pending, ${x.days_left} trading days left`)
+        : h("span", { class: `badge ${x.above_usual === x.prob > 0.5 ? "OK" : "STALE"}` }, x.above_usual ? "was above usual" : "stayed usual or calmer"),
+      x.inside_range != null && ` · price ${x.inside_range ? "stayed inside" : "went outside"} its range`))
+      : h("div", { class: "empty" }, "None saved yet.")),
+    d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, as high as or higher than ${pct(d.unusual.rank, 0)} of the last ${d.unusual.windows} twenty-day windows.`),
+      chart([{ values: d.unusual.history.map((x) => x[1]) }], d.unusual.history.map((x) => x[0]), (v) => pct(v, 0)))],
+    d.results_moves && [h("h2", {}, "Around past results"), h("div", { class: "grid" },
+      stat("Typical 2-day move at results", `±${pct(d.results_moves.typical_results)}`, `last ${d.results_moves.events.length} results meetings`),
+      stat("Typical 2-day move otherwise", `±${pct(d.results_moves.typical_any)}`, "past year")),
+      h("div", { class: "list" }, d.results_moves.events.map((x) => h("div", { class: "filing" }, h("strong", {}, x.date), ` · ${x.move > 0 ? "+" : ""}${pct(x.move)}`)))],
+    h("h2", {}, "Announced board meetings"), h("div", { class: "list" }, d.meetings.length ? d.meetings.map((m) =>
+      h("div", { class: "filing" }, h("strong", {}, m.date), " ", m.results && h("span", { class: "badge" }, "Results"))) : h("div", { class: "empty" }, "None on record.")),
+    others.length ? [h("h2", {}, `Other ${d.sector} stocks`), h("div", { class: "tiles" }, others.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` },
+      h("strong", {}, r.symbol), h("div", { class: "dim" }, `${pct(r.h5.prob_above_usual, 0)} chance of a busy week`))))] : "",
+    h("h2", {}, "Latest filings"), filingList(d.filings), h("footer", {}, d.disclaimer)];
+  return withJumps(parts.flat(Infinity).filter(Boolean));
+}
+
+const SHORT_NAMES = [[/^Next trading day/, "Next day"], [/^Position size/, "Position size"], [/^When in the day/, "Time of day"],
+  [/^Numbers on this stock/, "Numbers"], [/^What trading this costs/, "Costs"], [/^(\d+)-day volatility/, "$1-day history"], [/^Saved forecasts/, "Live record"], [/^How unusual/, "How unusual"], [/^Around past results/, "Results"],
+  [/^Latest quarterly results/, "Earnings"], [/^Delivery/, "Delivery"], [/^Announced board meetings/, "Meetings"], [/^Other /, "Sector"], [/^Latest filings/, "Filings"]];
+const shortName = (title) => { const hit = SHORT_NAMES.find(([pattern]) => pattern.test(title)); return hit ? title.match(hit[0])[0].replace(hit[0], hit[1]) : title; };
+
+// The stock page is long: one button per section, placed under the title block. (Plain anchors would change the route.)
+function withJumps(nodes) {
+  const headings = nodes.filter((n) => n.tagName === "H2");
+  const bar = h("div", { class: "jumps noprint", role: "group", "aria-label": "Jump to a section" }, headings.map((head) => {
+    head.tabIndex = -1;
+    return h("button", { type: "button", onclick: () => { head.scrollIntoView(); head.focus({ preventScroll: true }); } }, shortName(head.textContent));
+  }));
+  const at = nodes.findIndex((n) => n.classList?.contains("sub")) + 1;
+  return [...nodes.slice(0, at), bar, ...nodes.slice(at)];
+}

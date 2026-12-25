@@ -60,7 +60,9 @@ def public_stock(stock: dict) -> dict:
     return out
 
 
-# Text in app.js that only makes sense for the local app: (as written, as published).
+APP_FILES = ("app.js", "common.js", "stock.js", "lists.js", "filings.js", "model.js", "system.js")
+
+# Text in the app scripts (APP_FILES) that only makes sense for the local app: (as written, as published).
 APP_EDITS = [
     ("Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).",
      "Question answering is not available on the hosted snapshot; it needs the local app."),
@@ -197,16 +199,20 @@ def main():
     public_extras(OUT)
     shutil.copy(ROOT / "scripts" / "static_shim.js", OUT / "static" / "shim.js")
     shutil.copy(WEB_DIR / "sw.js", OUT / "sw.js")
-    app = OUT / "static" / "app.js"
+    scripts = [OUT / "static" / name for name in APP_FILES]
     for old, new in APP_EDITS:
-        edit(app, old, new)
+        holders = [p for p in scripts if old in p.read_text()]
+        if not holders:
+            sys.exit(f"app scripts: expected text not found: {old}")
+        for path in holders:
+            edit(path, old, new)
     for old, new in PORTFOLIO_EDITS:
         edit(OUT / "static" / "portfolio.js", old, new)
     # without the shim an offline visit would call the live API, which is not there
     edit(OUT / "sw.js", '"/static/app.js", ', '"/static/app.js", "/static/shim.js", ')
     for worker in (OUT / "sw.js", OUT / "static" / "sw.js"):
         edit(worker, '"/static/intraday.js", ', "")           # a cached file that is not there would fail the whole offline install
-    for path in (page, app, OUT / "static" / "manifest.webmanifest"):
+    for path in (page, *scripts, OUT / "static" / "manifest.webmanifest"):
         path.write_text(path.read_text().replace("Nifty Analyser", NAME))
     if found := private_files(OUT):
         sys.exit(f"private files in the public copy, not publishing: {found}")

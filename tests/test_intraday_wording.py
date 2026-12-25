@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from appsource import app_source
 from nifty_analyser.ops import wording as w
 
 WEB = Path(__file__).resolve().parents[1] / "nifty_analyser" / "web"
@@ -33,7 +34,7 @@ def test_intraday_front_end_files_use_no_advice_words():
 
 def test_intraday_page_is_routed_cached_and_uses_only_the_documented_endpoints():
     import re
-    app, sw, page = [(WEB / n).read_text() for n in ("app.js", "sw.js", "intraday.js")]
+    app, sw, page = app_source(), (WEB / "sw.js").read_text(), (WEB / "intraday.js").read_text()
     assert "intraday" in app.split("const routes")[1].split("}")[0] and "/static/intraday.js" in sw
     used = set(re.findall(r"/api/i500/([a-z.]+)", page))
     assert used <= {"health", "breadth", "play", "scan"}, used                      # read-only routes only

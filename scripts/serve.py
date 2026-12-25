@@ -37,7 +37,7 @@ def build_context():
     changed = Changed(watched)
     cache = {}
     cal_path = DATA_PROCESSED_DIR / "models" / "drift_calibration.json"
-    # Calibrated thresholds if scripts/calibrate_drift.py has been run; otherwise textbook defaults, which are known
+    # Calibrated thresholds if scripts/study/calibrate_drift.py has been run; otherwise textbook defaults, which are known
     # to over-alarm on these autocorrelated features (see monitoring.drift.calibrate_drift_thresholds).
     th = Thresholds.calibrated(json.loads(cal_path.read_text())) if cal_path.exists() else Thresholds()
 
@@ -70,7 +70,7 @@ if __name__ == "__main__":
     ap.add_argument("--quant", action="store_true", help="also serve /api/quant (per-stock values and mix risk; needs scripts/build_quant.py)")
     ap.add_argument("--rerank", action="store_true", help="enable the LLM reranker for /v3/evidence (needs Ollama)")
     ap.add_argument("--explain", action="store_true", help="also serve /v3/explain (guarded LLM answers; needs --evidence and Ollama)")
-    ap.add_argument("--classify", action="store_true", help="also serve /v3/classify (needs data/processed/models/event_classifier*.joblib from scripts/train_event_classifier.py)")
+    ap.add_argument("--classify", action="store_true", help="also serve /v3/classify (needs data/processed/models/event_classifier*.joblib from scripts/oneoff/train_event_classifier.py)")
     ap.add_argument("--nli", action="store_true", help="load the pretrained NLI faithfulness model (advisory scores; veto when a request sets strict_faithfulness)")
     args = ap.parse_args()
     ctx, psi, metrics = build_context()

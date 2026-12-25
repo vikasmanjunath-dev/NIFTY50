@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from nifty_analyser.ops.web import overnight_gaps
+from appsource import app_source
 
 WEB = Path(__file__).resolve().parents[1] / "nifty_analyser/web"
 
@@ -25,4 +26,4 @@ def test_the_share_beyond_the_distance(tmp_path):
     (tmp_path / "run.js").write_text('import { gapShare } from "./size.js"; console.log(JSON.stringify([gapShare([0.01, 0.02, 0.03, 0.04], 0.025), gapShare([], 0.1)]));')
     out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [0.5, None]
-    assert "sizeCard(price, d.next_range.high, asOf, d.overnight_gaps)" in (WEB / "app.js").read_text()
+    assert "sizeCard(price, d.next_range.high, asOf, d.overnight_gaps)" in app_source()

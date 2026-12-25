@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from nifty_analyser.ops import wording
+from appsource import app_source
 
 WEB = Path(__file__).resolve().parents[1] / "nifty_analyser" / "web"
 GUIDE = (WEB / "guide.js").read_text()
@@ -26,7 +27,7 @@ def test_no_advice_words():
 
 
 def test_the_app_routes_to_it_and_the_shell_caches_it():
-    app = (WEB / "app.js").read_text()
+    app = app_source()
     assert "guidePage(get)" in app and "const GUIDE" not in app
     assert '"/static/guide.js"' in (WEB / "sw.js").read_text()
 

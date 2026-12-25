@@ -1,7 +1,7 @@
 """A split inside the plotted period is labelled; other companies, other actions and other years are not (T-285)."""
-from pathlib import Path
 
 from nifty_analyser.ops.web import price_notes
+from appsource import app_source
 
 
 def action(symbol, day, subject):
@@ -19,4 +19,4 @@ def test_fixture_split_is_labelled():
 
 
 def test_the_chart_is_given_the_notes():
-    assert "priceCard(d.prices, d.price_notes)" in (Path(__file__).resolve().parents[1] / "nifty_analyser/web/app.js").read_text()
+    assert "priceCard(d.prices, d.price_notes)" in app_source()

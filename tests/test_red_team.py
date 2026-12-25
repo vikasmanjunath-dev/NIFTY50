@@ -18,6 +18,7 @@ from tests.test_web import Ctx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from export_static import public_model, public_system
+from appsource import app_source
 
 DAY = pd.Timestamp("2026-01-09", tz="Asia/Kolkata")
 FIGURES = ("close", "ret", "market_part", "sector_part", "own_part", "gap", "intraday", "surprise", "rel_volume", "rel_trades",
@@ -39,7 +40,7 @@ def m500_store(folder):
 
 
 def test_round1_window_count_is_not_called_the_whole_record():
-    assert "windows on record" not in page("app.js")
+    assert "windows on record" not in app_source()
 
 
 def test_round1_stocks_left_out_for_bad_data_are_not_called_thinly_traded(tmp_path):
@@ -112,7 +113,7 @@ def test_round2_a_missing_meetings_file_is_not_reported_as_no_meetings(tmp_path)
     ctx = Ctx(tmp_path)
     client = TestClient(attach_web(create_app(ctx), ctx, WebData(ctx, tmp_path, tmp_path, tmp_path)), base_url="http://127.0.0.1")
     assert client.get("/api/overview").json()["meetings_on_file"] is False
-    assert "meetings_on_file === false" in page("app.js")
+    assert "meetings_on_file === false" in app_source()
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
@@ -127,7 +128,7 @@ console.log(JSON.stringify([[...r.found], r.skipped]));"""
 
 def test_round3_public_system_page_does_not_say_nothing_was_logged():
     assert public_system({"audit_entries": 9})["public"] is True
-    source = page("app.js")
+    source = app_source()
     for told in ('d.public ? "" : stat("Audit log"', 'd.public ? "" : d.runs.length', 'd.public ? "" : [h("h2", {}, "Recent activity")'):
         assert told in source
 

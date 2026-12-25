@@ -1,0 +1,36 @@
+// What the page modules share: the data call, the watchlist, and small pieces used on more than one page.
+import { h, storedList } from "./ui.js";
+
+// Ids keep a renamed company's old ticker, so people can still search by it.
+export const oldName = (id) => id.split(":").pop();
+// The watchlist is a per-browser convenience; storage can be unavailable (private windows).
+// Damaged browser storage must not leave the whole app blank.
+export const watch = new Set(storedList("watch"));
+function toggleWatch(id) {
+  watch.has(id) ? watch.delete(id) : watch.add(id);
+  try { localStorage.setItem("watch", JSON.stringify([...watch])); } catch { /* keep it for this visit only */ }
+}
+export function star(id, after) {
+  const b = h("button", { class: "star", type: "button" });
+  const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));
+    b.setAttribute("aria-label", watch.has(id) ? "Remove from watchlist" : "Add to watchlist"); };
+  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleWatch(id); paint(); after?.(); });
+  paint();
+  return b;
+}
+const notices = { HALTED: "Forecasts are withheld: the kill switch is on.", STALE: "Forecasts are withheld: the data is out of date. Run scripts/daily_refresh.py.",
+  NO_DATA: "No forecasts yet. Run scripts/forecast_volatility.py." };
+export const notice = (status) => notices[status] && h("div", { class: "card notice" }, notices[status]);
+
+export async function get(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(res.status === 404 ? "Not found." : `The server returned ${res.status}.`);
+  return res.json();
+}
+// Plain words for how far a chance is from even: most are close to it, and that should be visible.
+export const strength = (p) => (p >= 0.7 ? "Strong call: busier than usual" : p <= 0.3 ? "Strong call: calmer than usual"
+  : p >= 0.6 ? "Leaning busier" : p <= 0.4 ? "Leaning calmer" : "Close to even: weak call");
+
+export const filingList = (items) => h("div", { class: "list" }, items.length ? items.map((x) => h("article", { class: "filing" },
+  h("strong", {}, x.symbol), " ", h("span", { class: "badge" }, x.category), " ", x.guess ? h("span", { class: "dim" }, `guessed type: ${x.guess} · `) : "", h("span", { class: "dim" }, x.date),
+  h("p", {}, x.text), x.url && h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, "Open document"))) : h("div", { class: "empty" }, "No filings found."));

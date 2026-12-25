@@ -19,7 +19,7 @@ def sheet(tmp_path, n=40, human=None):
 
 
 def run(script, path, answers=""):
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / script)], input=answers, capture_output=True, text=True,
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / "oneoff" / script)], input=answers, capture_output=True, text=True,
                           env={**os.environ, "STM_LABEL_SHEET": str(path)})
 
 

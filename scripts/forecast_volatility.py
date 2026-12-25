@@ -38,7 +38,7 @@ tmp.write_text(json.dumps(latest))
 tmp.replace(DATA_PROCESSED_DIR / "volatility_latest.json")      # readers never see half a file
 print("forward scorecard:", json.dumps(score(ledger, bars)) or "{}", "| chain ok:", ledger.verify()[0])
 
-if any_new:   # what this record saw, for scripts/replay_forecast.py; never blocks the forecast
+if any_new:   # what this record saw, for scripts/study/replay_forecast.py; never blocks the forecast
     try:
         save(DATA_PROCESSED_DIR / "input_snapshots", date, seen, {"quantiles": quantiles_used})
     except Exception as exc:  # noqa: BLE001
