@@ -70,7 +70,7 @@ async function get(path) {
 }
 
 const mood = (m) => m ? [h("h2", {}, "Market mood"), h("details", { class: "card" },
-  h("summary", {}, `India VIX ${m.vix} on ${m.date}: higher than ${pct(m.rank, 0)} of days in the past year`),
+  h("summary", {}, `India VIX ${m.vix} on ${m.date}: as high as or higher than ${pct(m.rank, 0)} of days in the past year`),
   chart([{ values: m.history.map((x) => x[1]) }], m.history.map((x) => x[0]), (v) => v.toFixed(1)),
   h("p", { class: "dim" }, "VIX reflects how much the options market expects the Nifty to swing. It says nothing about direction."))] : [];
 
