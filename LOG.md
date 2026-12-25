@@ -176,3 +176,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 17:20 T-279: forward record of 20 reference mixes; no personal holdings stored; graded in the scoreboard
 - 2026-12-25 17:23 T-278: mix panel splits the latest move into market, sector and own
 - 2026-12-25 17:26 T-272: what-if on the portfolio page: add, trim or swap
+- 2026-12-25 17:32 T-284: calendar page with holdings first

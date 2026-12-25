@@ -20,7 +20,7 @@ def main():
     overview = client.get("/api/overview").json()
     ids = [r["id"] for r in overview["rows"]]
     paths = ["/", "/sw.js", "/static/app.js", "/static/app.css", "/api/model", "/api/system", "/api/backup", "/api/filings", "/api/filings/categories", "/v3/health"]
-    paths += [f"/api/stock/{i}" for i in ids] + ["/static/quant.js", "/api/quant/measures"] + [f"/api/quant/stock/{i}" for i in ids]
+    paths += [f"/api/stock/{i}" for i in ids] + ["/static/quant.js", "/api/quant/measures", "/api/calendar", "/api/review", "/static/calendar.js"] + [f"/api/quant/stock/{i}" for i in ids]
     if ids:
         paths.append("/api/portfolio?holdings=" + ",".join(f"{i}:1000" for i in ids[:5]))
     bad = [(p, r.status_code) for p in paths if (r := client.get(p)).status_code != 200]

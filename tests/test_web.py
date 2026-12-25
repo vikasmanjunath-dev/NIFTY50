@@ -63,7 +63,7 @@ def test_filings_filter_and_drop_unsafe_links(site):
 def test_pages_static_files_and_system(site):
     _, client = site
     assert "Nifty Analyser" in client.get("/").text
-    for name in ("app.js", "ui.js", "company.js", "quant.js", "explain.js", "review.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
+    for name in ("app.js", "ui.js", "company.js", "quant.js", "explain.js", "review.js", "calendar.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
         assert client.get(f"/static/{name}").status_code == 200
     for path in ("/", "/static/app.js", "/api/overview"):
         assert client.get(path).headers["cache-control"] == "no-cache"
@@ -71,7 +71,7 @@ def test_pages_static_files_and_system(site):
     assert worker.headers["content-type"].startswith("text/javascript") and "/api/" not in worker.text.split("const SHELL")[1].split(";")[0]
     assert client.get("/api/system").json()["audit_ok"] and client.get("/api/model").json()["rounds"]
     assert client.get("/api/stock/NSE:NOPE").status_code == 404
-    script = "".join((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "company.js", "quant.js", "explain.js", "review.js"))
+    script = "".join((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "company.js", "quant.js", "explain.js", "review.js", "calendar.js"))
     assert "innerHTML =" not in script and ".flat()" not in script  # shallow flattening silently drops nested sections
 
 

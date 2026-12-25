@@ -14,6 +14,7 @@
 | [test_blank_day.py](test_blank_day.py) | 4 |
 | [test_build_quant.py](test_build_quant.py) | 5 |
 | [test_calendar.py](test_calendar.py) | 3 |
+| [test_calendar_page.py](test_calendar_page.py) | 1 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_catch_up.py](test_catch_up.py) | 2 |
 | [test_charges.py](test_charges.py) | 3 |

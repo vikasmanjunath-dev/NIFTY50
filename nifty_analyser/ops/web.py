@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.adjust import factor
+from nifty_analyser.features.calendar import events
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import NIFTY50, get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
@@ -559,6 +560,21 @@ class WebData:
             self._cache["classifier"] = filing_tags.load(self.processed)
         return self._cache["classifier"]
 
+    def calendar(self, days: int = 45):
+        """Events from today on that were knowable today."""
+        meetings, path = self._parquet("board_meetings.parquet"), self.raw / "corporate_actions.json"
+        actions = _json(path) or []
+        if isinstance(actions, dict):
+            actions = next((v for v in actions.values() if isinstance(v, list)), [])
+        if meetings is None:
+            return {"events": []}
+        now = self.ctx.now_fn()
+        fetched = pd.Timestamp(path.stat().st_mtime, unit="s", tz="Asia/Kolkata") if path.exists() else now
+        table = events(now, meetings, actions, fetched, days=min(max(days, 1), 90))
+        return {"as_of": str(pd.Timestamp(now).date()), "days": days,
+                "events": [{"id": r.instrument_id, "symbol": current_symbol(r.instrument_id), "date": str(r.date.date()), "kind": r.kind, "detail": r.detail}
+                           for r in table.itertuples()]}
+
     def review(self):
         """Forecasts saved in time whose window ended in the seven days up to the newest stored session."""
         path = self.processed / "vol_ledger.jsonl"
@@ -642,7 +658,7 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "filings", "ask", "model", "system", "portfolio", "compare")
+PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare")
 PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
 
 
@@ -678,6 +694,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
 
     app.post("/api/holdings/parse")(parse_holdings)
     app.get("/api/review")(data.review)
+    app.get("/api/calendar")(data.calendar)
     app.post("/api/refresh")(refresh)
     app.get("/api/refresh")(lambda: refresher.state)
     app.get("/api/overview")(data.overview)

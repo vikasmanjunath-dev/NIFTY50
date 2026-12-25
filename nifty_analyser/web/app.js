@@ -3,6 +3,7 @@ import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY
 import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
+import { calendarNodes } from "./calendar.js";
 import { quantSection, quantMix, mixSection, promiseSection, screenSection, chargesSection, whatIfSection } from "./quant.js";
 
 const view = document.getElementById("view");
@@ -121,7 +122,7 @@ async function today() {
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const scored = data.rows.filter((r) => r.h5), high = scored.filter((r) => r.h5.prob_above_usual >= BUSY).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
+    h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const hits = data.rows.filter((r) => watch.has(r.id)).map((r) => ({ r, chance: r.h5?.prob_above_usual, meeting: data.upcoming.find((u) => u.id === r.id) }))
@@ -395,6 +396,10 @@ const GUIDE = [
 
 async function review() {
   return reviewNodes(await get("/api/review"));
+}
+
+async function calendar() {
+  return calendarNodes(await get("/api/calendar"), holdings);
 }
 
 async function guide() {
@@ -720,7 +725,7 @@ async function shared(arg) {
 }
 
 const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)
-const routes = { markets, m500, intraday, preopen, record, review, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
+const routes = { markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
@@ -738,7 +743,7 @@ async function route() {
   const page = routes[name] || today;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "markets", "m500", "intraday", "shared", "meetings", "guide", "review", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "record" ? "model" : ["preopen", "stock", "markets", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;

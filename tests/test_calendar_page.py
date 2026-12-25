@@ -1,0 +1,20 @@
+"""Weekend events sit with the following Monday (T-284)."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+WEB = Path(__file__).resolve().parents[1] / "nifty_analyser/web"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_events_across_a_weekend_are_grouped(tmp_path):
+    for name in ("calendar.js", "ui.js"):
+        (tmp_path / name).write_text((WEB / name).read_text())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    events = [{"date": d, "symbol": d} for d in ("2026-12-26", "2026-12-27", "2026-12-28", "2026-12-25")]
+    (tmp_path / "run.js").write_text(f'import {{ byDay }} from "./calendar.js"; console.log(JSON.stringify(byDay({json.dumps(events)}).map(([d, l]) => [d, l.length])));')
+    out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [["2026-12-25", 1], ["2026-12-28", 3]]

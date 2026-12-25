@@ -71,6 +71,7 @@ APP_EDITS = [
     # the weekly review and the holdings file need this computer's server
     ('h("a", { href: "#/review" }, "Past week"), ', ""),
     ("importer.append(", "[].push("),
+    ('h("a", { href: "#/calendar" }, "Calendar"), ', ""),
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
 ]
