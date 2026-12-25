@@ -198,7 +198,7 @@ async function sizing(d) {
   if (!d.next_range || !d.prices.length) return null;
   const { sizeCard } = await import("./size.js");
   const [asOf, price] = d.prices.at(-1);
-  return [h("h2", {}, "Position size for a chosen risk"), sizeCard(price, d.next_range.high, asOf)];
+  return [h("h2", {}, "Position size for a chosen risk"), sizeCard(price, d.next_range.high, asOf, d.overnight_gaps)];
 }
 
 // Same-sector stocks, highest 5-day chance first.

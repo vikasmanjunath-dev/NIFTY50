@@ -160,3 +160,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 16:13 T-292: each panel figure states its record; all registry ids listed and tested
 - 2026-12-25 16:17 T-283: move around past events on stock pages
 - 2026-12-25 16:22 T-235: all-stocks table with CSV on the compare page
+- 2026-12-25 16:27 T-276: position size shows how often a gap alone passed the chosen distance

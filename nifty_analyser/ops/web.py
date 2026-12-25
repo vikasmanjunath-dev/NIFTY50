@@ -364,7 +364,7 @@ class WebData:
         inst = get_instrument(iid)
         out = {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None), "status": status,
                "prices": [[str(t.date()), round(float(c), 2)] for t, c in zip(bars.event_time, bars.close)],
-               "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
+               "overnight_gaps": overnight_gaps(bars), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
@@ -555,6 +555,14 @@ class WebData:
                 "ledger_entries": ledgers, "forecast_status": self.forecasts()[0], "scorecard": self.scorecard(), "runs": recent_runs(self.processed / "refresh_runs.jsonl"), "missed": self.missed(),
                 "recent": [{"time": e["ts"][:19], "kind": e["kind"]} for e in self.ctx.audit.read()[-10:]][::-1],
                 "sources": self.freshness(), "anomalies": self.price_oddities()}
+
+
+def overnight_gaps(bars: pd.DataFrame, sessions: int = 250) -> list[float]:
+    """Size of each opening gap against the previous close, past year, smallest first."""
+    if "open" not in bars:
+        return []
+    gap = (bars.open / bars.close.shift(1) - 1).abs().tail(sessions).dropna()
+    return sorted(round(float(x), 4) for x in gap)
 
 
 def warm_up(data: WebData) -> threading.Thread:
