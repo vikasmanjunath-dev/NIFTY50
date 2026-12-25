@@ -17,9 +17,12 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.eval.mix_risk import correlation, past_multiplier
 from nifty_analyser.features.quant.company import Actions, company_facts
 from nifty_analyser.features.quant.facts import stock_facts
+from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.quant_ledger import record
 
 OUT = DATA_PROCESSED_DIR / "quant.json"
 HORIZON = 5
+LEDGER = DATA_PROCESSED_DIR / "quant_ledger.jsonl"
 
 
 def _script(name: str):
@@ -89,6 +92,8 @@ def main() -> None:
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     os.replace(tmp, OUT)
+    if record(AuditLog(LEDGER), out):
+        print("loss figures recorded for", out["as_of"])
     print(f"quant values for {len(stocks)} stocks as of {out['as_of']}, mix multiplier {out['mix']['level_multiplier']}")
 
 

@@ -40,6 +40,26 @@
    "low": null,
    "high": null,
    "state": "not_yet"
+  },
+  {
+   "claim": "1-day 95% loss figure",
+   "promised": 0.05,
+   "n_dates": 0,
+   "dates_needed": 6,
+   "observed": null,
+   "low": null,
+   "high": null,
+   "state": "not_yet"
+  },
+  {
+   "claim": "5-day 95% loss figure",
+   "promised": 0.05,
+   "n_dates": 0,
+   "dates_needed": 30,
+   "observed": null,
+   "low": null,
+   "high": null,
+   "state": "not_yet"
   }
  ],
  "kept_rate": null
