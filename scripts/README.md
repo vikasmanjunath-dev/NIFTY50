@@ -19,7 +19,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [backfill_insurance_fundamentals.py](backfill_insurance_fundamentals.py) | Extract SBILIFE/HDFCLIFE fundamentals from their filing PDFs (found via the cached announcements). |
 | [backfill_intraday.py](backfill_intraday.py) | Daily intraday-volatility summaries from the public 1-minute NSE dataset on Hugging Face (MIT, sourced from Upstox). |
 | [backfill_meetings500.py](backfill_meetings500.py) | NSE board-meeting dates for every non-Nifty-50 stock that was ever in the liquidity universe (T-156). |
-| [backfill_missing_session.py](backfill_missing_session.py) | Fetch from NSE a trading session the price vendor omits (B-44) into data/raw/missing_sessions.parquet. |
+| [backfill_missing_session.py](backfill_missing_session.py) | Fetch from NSE a trading session the price vendor omits (B-44) or serves as a placeholder (B-104) into data/raw/missing_sessions.parquet. |
 | [backfill_options.py](backfill_options.py) | Stream NSE daily F&O bhavcopy zips (2021 onwards), keep only a per-symbol option summary. |
 | [backfill_research_bars.py](backfill_research_bars.py) | Research-set intraday bars: the public 1-minute NSE dataset on Hugging Face (MIT, sourced from Upstox), 59 names, 2022 to 2026-11 (T-172, T-173). |
 | [backfill_time_of_day.py](backfill_time_of_day.py) | T-025: stream the public 1-minute NSE data again (approved) and keep only each symbol's half-hour variance shares. |
@@ -137,7 +137,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [audit_quant_inputs.py](audit_quant_inputs.py) | Which stock-measure pairs cannot be shown, and why (T-222). |
 | [backup_ledgers.py](backup_ledgers.py) | Copy the forward ledgers (they cannot be recreated) to a folder outside the project, verify the copies, keep the last 12. |
 | [check_intraday_quality.py](check_intraday_quality.py) | Run the intraday data-quality checks on the stored bars and measure KR8.1 (T-164). |
-| [check_intraday_storage.py](check_intraday_storage.py) | Measure intraday storage and list what retention would trim (T-165). |
+| [check_intraday_storage.py](check_intraday_storage.py) | Measure intraday storage and rotate it (T-165, T-319). |
 | [check_nse_daily.py](check_nse_daily.py) | Compare the stored closes of the newest day with NSE's own daily file (T-250). |
 | [check_prices500.py](check_prices500.py) | Compare 2,000 sampled stock-days of our adjusted returns with Yahoo's split-adjusted, dividend-unadjusted closes (T-131, KR6.3, K-6). |
 | [check_research_continuity.py](check_research_continuity.py) | Bar continuity of the research set against Yahoo on the sessions both hold (T-207, B-84). |

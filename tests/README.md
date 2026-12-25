@@ -24,7 +24,7 @@
 | [test_company.py](test_company.py) | 5 |
 | [test_contracts.py](test_contracts.py) | 4 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
-| [test_corrections.py](test_corrections.py) | 5 |
+| [test_corrections.py](test_corrections.py) | 9 |
 | [test_cov_study.py](test_cov_study.py) | 4 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
 | [test_daily_move.py](test_daily_move.py) | 3 |
@@ -65,7 +65,7 @@
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
-| [test_intraday_alerts.py](test_intraday_alerts.py) | 6 |
+| [test_intraday_alerts_wired.py](test_intraday_alerts_wired.py) | 2 |
 | [test_intraday_api.py](test_intraday_api.py) | 15 |
 | [test_intraday_bars.py](test_intraday_bars.py) | 10 |
 | [test_intraday_breadth.py](test_intraday_breadth.py) | 3 |
@@ -82,6 +82,7 @@
 | [test_intraday_quality.py](test_intraday_quality.py) | 12 |
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
+| [test_intraday_rotation.py](test_intraday_rotation.py) | 4 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 9 |
 | [test_intraday_shakedown.py](test_intraday_shakedown.py) | 13 |
 | [test_intraday_shakedown_faults.py](test_intraday_shakedown_faults.py) | 2 |
@@ -142,6 +143,7 @@
 | [test_quant_screen.py](test_quant_screen.py) | 2 |
 | [test_quant_screen500.py](test_quant_screen500.py) | 5 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
+| [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
 | [test_rename.py](test_rename.py) | 2 |
@@ -164,6 +166,7 @@
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 5 |
+| [test_step_budget.py](test_step_budget.py) | 5 |
 | [test_stress_corr.py](test_stress_corr.py) | 2 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |

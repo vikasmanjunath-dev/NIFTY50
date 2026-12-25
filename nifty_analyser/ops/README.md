@@ -16,7 +16,6 @@ Serving, audit, kill switch, ledgers and web data.
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [filing_tags.py](filing_tags.py) | A guessed type for filings NSE labels only "Updates" (T-286), from the existing classifier, which may decline. |
 | [holdings.py](holdings.py) | Read a broker's holdings file into rupees per stock (T-269). |
-| [intraday_alerts.py](intraday_alerts.py) | Local alerts on descriptive triggers (T-191, R-18): no order links, no advice wording, desktop notification text only. |
 | [intraday_api.py](intraday_api.py) | Read-only intraday API over the stored state table and replay store (T-182, KR8.6). |
 | [intraday_feed.py](intraday_feed.py) | Live feed adapter and snapshot publisher for the intraday state table (T-181, KR8.6, D-014). |
 | [intraday_ledger.py](intraday_ledger.py) | Forward intraday ledger (T-180, KR8.2, KR8.3, IF-26): every volume and range projection is written to a hash-chained log at the moment it is made and graded at the close, so the live scorecard cannot be tuned after the fact. |

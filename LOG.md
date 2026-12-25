@@ -197,3 +197,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 22:10 T-240, T-242: owner approved in chat: planning files are committed and the tree clean; two unused indexes and the pattern research cache removed; 22 GB free
 - 2026-12-25 22:18 T-308, T-309, T-310, T-311, T-312, T-348: spikes merged: balance sheet, shareholding, insider and surveillance lists not collectable under NSE/BSE terms (null); AMFI market cap usable for 498 of 500; D-030 drops the filing-based items
 - 2026-12-25 22:21 T-318, T-320, T-264, T-332: decisions merged: no broker feed (D-031), intraday pages kept (D-032), K-7 not triggered on data to 2026-12-18, packaging no-go for now. T-326, T-331, T-293 wait for the owner; T-268 waits for a verdict
+- 2026-12-25 22:23 T-317, T-319: desktop alerts module removed (owner approved); intraday rotation built, dry run unless --apply, would remove 0 bars today, not scheduled
