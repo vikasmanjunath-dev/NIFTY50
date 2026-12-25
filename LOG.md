@@ -199,3 +199,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 22:21 T-318, T-320, T-264, T-332: decisions merged: no broker feed (D-031), intraday pages kept (D-032), K-7 not triggered on data to 2026-12-18, packaging no-go for now. T-326, T-331, T-293 wait for the owner; T-268 waits for a verdict
 - 2026-12-25 22:23 T-317, T-319: desktop alerts module removed (owner approved); intraday rotation built, dry run unless --apply, would remove 0 bars today, not scheduled
 - 2026-12-25 22:24 T-350: owner approved: 2025-03-18 replaced from the NSE file, 59 of 59 names priced; this changed inputs of the frozen model during its forward test; previous files kept in data/processed/before_T350
+- 2026-12-25 22:27 T-313, T-324: restatement report stored (0 restatements in 13 comparable quarters); index range study passes its rule (holdout loss 7.8% lower), not shown in the app

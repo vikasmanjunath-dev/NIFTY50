@@ -32,12 +32,14 @@ Locked results. The script column is matched by file name and may be approximate
 | [filing_qa_qwen3-8b_w400_s41.json](filing_qa_qwen3-8b_w400_s41.json) | run_filing_qa.py, run_recency_retrieval.py |
 | [filing_qa_qwen3-8b_w400_s47.json](filing_qa_qwen3-8b_w400_s47.json) | run_filing_qa.py, run_recency_retrieval.py |
 | [filing_qa_qwen3-8b_w800_s43_hist.json](filing_qa_qwen3-8b_w800_s43_hist.json) | run_filing_qa.py, run_recency_retrieval.py |
+| [flag_study.json](flag_study.json) | run_flag_study.py |
 | [fullscale_retrieval.json](fullscale_retrieval.json) | run_phase3_fullscale_eval.py |
 | [fullscale_retrieval_instrument_filter.json](fullscale_retrieval_instrument_filter.json) | run_phase3_fullscale_eval.py |
 | [fusion_study.json](fusion_study.json) | run_fusion_study.py |
 | [guardrail_probe.json](guardrail_probe.json) | run_guardrail_probe.py |
 | [guardrail_threshold.json](guardrail_threshold.json) | run_guardrail_threshold.py |
 | [holdout.json](holdout.json) | build_quant.py, run_holdout.py |
+| [index_range.json](index_range.json) | run_index_range.py |
 | [intraday_budget.json](intraday_budget.json) | measure_intraday_budget.py |
 | [intraday_closing_gap.json](intraday_closing_gap.json) | - |
 | [intraday_day_type.json](intraday_day_type.json) | run_day_type.py |
@@ -88,6 +90,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [replay_recent.json](replay_recent.json) | replay_recent.py |
 | [rerank_eval.json](rerank_eval.json) | run_phase3_rerank_eval.py |
 | [research_continuity.json](research_continuity.json) | check_research_continuity.py |
+| [restated_fundamentals.json](restated_fundamentals.json) | verify_fundamentals.py |
 | [retrieval_ablation.json](retrieval_ablation.json) | run_retrieval_ablation.py |
 | [robustness.json](robustness.json) | run_robustness.py |
 | [robustness.md](robustness.md) | run_blend_seeds.py, run_robustness.py |
@@ -125,5 +128,5 @@ Locked results. The script column is matched by file name and may be approximate
 | [vol_ranges_h20.json](vol_ranges_h20.json) | forecast_volatility.py, replay_recent.py, run_vol_calibration.py |
 | [vol_ranges_h5.json](vol_ranges_h5.json) | forecast_volatility.py, replay_recent.py, run_vol_calibration.py |
 | [vol_recency.json](vol_recency.json) | run_vol_recency.py |
-| [vol_unseen.json](vol_unseen.json) | forecast_500.py, run_vol_unseen.py |
+| [vol_unseen.json](vol_unseen.json) | forecast_500.py, report_forward500.py, run_vol_unseen.py |
 | [vwap_halflife.json](vwap_halflife.json) | run_vwap_halflife.py |

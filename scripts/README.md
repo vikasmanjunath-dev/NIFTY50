@@ -43,7 +43,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [daily_refresh.py](daily_refresh.py) | One command to keep the forward test accruing (safe to run daily; books are only added at rebalances): Yahoo bars refresh -> rebuild serving features (and refit the model only when a rebalance is due: >= hold_days trading days since the last book) -> paper_trade -> forecasts. |
 | [forecast_500.py](forecast_500.py) | Forecast 5-day volatility for current non-Nifty-50 index stocks, record in their own ledger, score matured ones (T-151). |
 | [forecast_volatility.py](forecast_volatility.py) | Forecast 5- and 20-day volatility for current index members, record them in the forward ledger, score matured ones. |
-| [human_agreement.py](human_agreement.py) | After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist), plus how much the retrieval ranking conclusions change when human grades override model grades on the labelled pairs. |
+| [human_agreement.py](human_agreement.py) | After labelling: agreement of the human grades with the local LLM judges (and with the third LLM rater's grades where both exist). |
 | [label_cli.py](label_cli.py) | Blind human relevance labelling (model grades are NOT shown). |
 | [overnight_signal.py](overnight_signal.py) | Today's pre-open Nifty direction signal from the latest S&P 500 close (needs network). |
 | [paper_trade.py](paper_trade.py) | Record today's pre-registered paper book if a rebalance is due (never edits history), then score the ledger so far. |
@@ -66,10 +66,12 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_event_classifier_v2.py](run_event_classifier_v2.py) | v2 (train<=2024-12, val 2025-01..05 for ALL tuning, test>=2025-06 touched once). |
 | [run_explain_eval.py](run_explain_eval.py) | Faithfulness study of /v3/explain: 50 questions (30 with a 365-day window, 20 with a 14-day window where relevant evidence often does not exist), real llama3.2:3b answers through retrieve -> generate -> guardrails (the answer text is captured even when the guardrails withhold it). |
 | [run_filing_qa.py](run_filing_qa.py) | Filing QA accuracy with machine-verifiable gold answers: (1) dividend RECORD DATE, (2) financial-results PERIOD-END date. |
+| [run_flag_study.py](run_flag_study.py) | T-288: how often is a filing warning flag right? The rule is docs/FLAG_RULE.md, written before any label. |
 | [run_fusion_study.py](run_fusion_study.py) | Weighted-RRF study with a proper tune/holdout split (no selection on the evaluation queries): 200 instrument+category queries, weights chosen on the first 100, reported on the held-out 100. |
 | [run_guardrail_probe.py](run_guardrail_probe.py) | Offline probe of the guardrails (no LLM): real evidence packs (4 filings of one company) + planted answers. |
 | [run_guardrail_threshold.py](run_guardrail_threshold.py) | Replays the CACHED real model answers of the explain study through the guardrails at several overlap thresholds (packs rebuilt with routing+rerank, no new generation). |
 | [run_holdout.py](run_holdout.py) | Open the holdout once for the chosen candidates (T-229). |
+| [run_index_range.py](run_index_range.py) | T-324: does a next-session range band for the Nifty 50 index beat EWMA? The rule is docs/INDEX_RANGE_RULE.md, written before the first run. |
 | [run_intraday_direction.py](run_intraday_direction.py) | Tradable intraday direction test on Yahoo HOURLY bars (~2 years). |
 | [run_judged_eval.py](run_judged_eval.py) | Content-judged retrieval evaluation: 60 natural-language queries (30 company-specific, 30 market-wide), pooled candidates from every system, graded 0-3 relevance from two independent local LLM judges (agreement reported), systems compared on graded nDCG@5 with paired bootstrap-free SEs. |
 | [run_label_study.py](run_label_study.py) | Label-design study (Blueprint §3.3): does vol-scaled triple-barrier labelling and/or uniqueness weighting beat the plain 5-day direction label -- judged on the SAME target (5d direction) with paired purged walk-forward folds x seeds -- and does a meta-label filter raise primary-trade hit rate? Pre-set: k=1.0, h=5 (no tuning). |
@@ -161,6 +163,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [replay_day.py](replay_day.py) | Store and verify bar-by-bar states for one stored session (T-193). `python3 scripts/replay_day.py [YYYY-MM-DD]` (default: the last session). |
 | [replay_forecast.py](replay_forecast.py) | Recompute one recorded forecast date from its saved inputs and compare with the ledger (T-259). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
+| [report_forward500.py](report_forward500.py) | T-306: per-segment forward grading of the 500 track and the K-5 recheck. |
 | [rule_power.py](rule_power.py) | How often each verdict rule passes by chance (T-346). |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
 | [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |

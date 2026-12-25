@@ -52,6 +52,7 @@
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_filing_tags.py](test_filing_tags.py) | 2 |
+| [test_flag_study.py](test_flag_study.py) | 6 |
 | [test_forecast500.py](test_forecast500.py) | 7 |
 | [test_forward_report.py](test_forward_report.py) | 3 |
 | [test_fundamentals.py](test_fundamentals.py) | 20 |
@@ -62,8 +63,10 @@
 | [test_health_power.py](test_health_power.py) | 2 |
 | [test_holdings.py](test_holdings.py) | 5 |
 | [test_holdout.py](test_holdout.py) | 2 |
+| [test_human_labels.py](test_human_labels.py) | 3 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
+| [test_index_range.py](test_index_range.py) | 3 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_alerts_wired.py](test_intraday_alerts_wired.py) | 2 |
 | [test_intraday_api.py](test_intraday_api.py) | 15 |
@@ -148,8 +151,10 @@
 | [test_reload.py](test_reload.py) | 2 |
 | [test_rename.py](test_rename.py) | 2 |
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
+| [test_report_forward500.py](test_report_forward500.py) | 4 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
+| [test_restatement_report.py](test_restatement_report.py) | 2 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_retry_steps.py](test_retry_steps.py) | 2 |
 | [test_review.py](test_review.py) | 3 |

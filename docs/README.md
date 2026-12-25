@@ -8,7 +8,10 @@
 | [AUC_PLAN.md](AUC_PLAN.md) | Volatility AUC: plan and experiment tracker |
 | [BRAINSTORM.md](BRAINSTORM.md) | Brainstorm ledger (2026-12-25) |
 | [EXPERIMENTS.md](EXPERIMENTS.md) | Experiment register (T-258) |
+| [FLAG_RULE.md](FLAG_RULE.md) | Filing warning flags: rule written before any label exists (T-288) |
+| [FORWARD500_RULE.md](FORWARD500_RULE.md) | 500-track forward grading: rule written before any forward outcome was scored (T-306) |
 | [GATED_STUDY_RULE.md](GATED_STUDY_RULE.md) | Gated study: ranking mid and small caps after costs and limits (T-150, R-16): rule written before the run |
+| [INDEX_RANGE_RULE.md](INDEX_RANGE_RULE.md) | Nifty 50 index next-day range: rule written before any run (T-324) |
 | [INTRADAY_AUDIT.md](INTRADAY_AUDIT.md) | Audit list: intraday backend built 2026-12-20 (spikes, journal, scanner, alerts, breadth, stocks in play, wording guard) |
 | [INTRADAY_PLAN.md](INTRADAY_PLAN.md) | Intraday track: plan (2026-12-18) |
 | [INTRADAY_RULE.md](INTRADAY_RULE.md) | Intraday studies: rule written before any study (T-167, R-20, KR8.4, D-013) |
