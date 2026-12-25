@@ -118,7 +118,7 @@ Dates are 2027 unless shown. Task ids per milestone are contiguous in [TRACKER.m
 | M31 | Events and filings | T-282… (10) | calendar and morning brief in daily use | 05-03 to 07-30 | 54 / 78 (94) | R-31 R-36 | brief for a results week |
 | M32 | Explain and learn | T-292… (9) | every measure explained; two outside readers pass | 07-05 to 09-24 | 50 / 72 (86) | R-30 R-35 | comprehension test |
 | M33 | Nifty 500 panels | T-301… (7) | ≥475 names; per-segment loss verdict | 07-05 to 09-30 | 40 / 58 (70) | R-14 R-36 | screener |
-| M34 | New data spikes | T-308… (7) | a build-or-drop ADR per source | 06-07 to 08-31 | 28 / 41 (49) | R-36 R-43 | spike notes |
+| M34 | New data spikes | T-308… (7) | a build-or-drop ADR per source | 06-07 to 08-31 | 32 / 41 (49) | R-36 R-43 | spike notes |
 | M35 | Intraday year-end | T-314… (7) | E3 verdict on 12 months; keep-or-cut ADR | 07-05 to 10-29 | 30 / 44 (53) | R-20 R-39 | study table |
 | M36 | Model lifecycle | T-321… (5) | annual keep, replace or retire decision | 10-04 to 11-26 | 26 / 38 (46) | R-01 R-37 | challenger record |
 | M37 | Distribution, privacy, legal | T-326… (7) | terms read; written view filed; clean install ≤30 min | 07-05 to 10-29 | 29 / 42 (50) | R-03 R-09 R-40 | second-machine install |
@@ -166,7 +166,7 @@ Fixed gates: **K-2 01-31** · **K-7 02-15** · **S-1, K-1 03-31**. Owner actions
 ### Capacity and buffer
 | Item | Hours |
 |---|---|
-| New tasks (112) P50 | 536 |
+| New tasks (112) P50 | 540 |
 | Already planned (M21–M25, open M18–M20) P50 | 120 |
 | Total P50 / P90 | 652 / 946 |
 | With 20% buffer on P90 | 1135 |
