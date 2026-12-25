@@ -1,6 +1,6 @@
 # Gated study: ranking mid and small caps after costs and limits (T-150, R-16): rule written before the run
 
-Written 2026-12-17, committed before `scripts/run_rank_study.py` is first run. Nothing here is shown in the app as a signal, whatever the result.
+Written 2026-12-17, committed before `scripts/study/run_rank_study.py` is first run. Nothing here is shown in the app as a signal, whatever the result.
 
 **Question.** Does a simple cross-sectional ranking of mid and small stocks earn more than the equal-weight group after realistic costs?
 Descriptive research only: a pass records evidence, it does not create a forecast or a recommendation.

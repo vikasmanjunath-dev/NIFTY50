@@ -1,6 +1,6 @@
 # 500-track forward grading: rule written before any forward outcome was scored (T-306)
 
-Written 2026-12-25 and committed before `scripts/report_forward500.py` was first run. Not changed afterwards.
+Written 2026-12-25 and committed before `scripts/study/report_forward500.py` was first run. Not changed afterwards.
 
 **Question.** On forecasts recorded in `data/processed/vol_ledger500.jsonl` before their outcome could start, does the 5-day model still rank well
 enough per segment to keep showing it (K-5, KR7.1)?

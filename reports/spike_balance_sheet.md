@@ -9,7 +9,7 @@
 | [BSE disclaimer](https://www.bseindia.com/static/about/disclaimer) (the page renders by script; read from the site's own script file) | "No part of the information on this Website, including text, graphics and html code, may be reproduced or transmitted in any form by any means, without the express written consent of BSE." | no clause names automated collection, but keeping a copy of filings is not allowed without consent |
 
 ## What exists
-- `scripts/spike_balance_sheet.py` reads instance files from `data/raw/xbrl_manual/` and checks assets = equity + liabilities. It is tested on a made-up file only; its tag names have not been checked against a real filing.
+- `scripts/study/spike_balance_sheet.py` reads instance files from `data/raw/xbrl_manual/` and checks assets = equity + liabilities. It is tested on a made-up file only; its tag names have not been checked against a real filing.
 - Already on disk: profit-and-loss figures only, 1,773 rows for 59 companies, quarter ends 2017-03-31 to 2026-09-30, each with the exchange's broadcast time. They came from NSE by automated requests (`nifty_analyser/data/fundamentals.py`), which the terms above do not allow.
 
 ## Not known

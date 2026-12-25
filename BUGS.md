@@ -126,3 +126,4 @@
 | B-122 | Pasted "INFY,10,1500" read as Rs 1,01,500 (red team) | commas accepted anywhere in an amount | only thousand or lakh grouping | `tests/test_red_team.py` | T-341 |
 | B-123 | Public copy showed "0 entries" and other owner-activity blocks (red team) | activity blanked but still described | hide those blocks; reword | `tests/test_red_team.py` | T-341 |
 | B-124 | Public model page listed loss-figure and mix claims the copy does not show (red team) | promises travel inside model.json | publish only range and probability claims | `tests/test_red_team.py` | T-341 |
+| B-125 | Importing most study and one-off scripts runs the whole study and can overwrite its report (seen with reports/blend_seeds.json, restored) | no main guard | not fixed; the start check runs only their import lines | `tests/test_moved_scripts.py` | next tasks 16 |

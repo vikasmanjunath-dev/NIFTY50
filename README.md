@@ -34,7 +34,7 @@ Keep the Vercel project disconnected from Git: a push-triggered build has no sit
 Backtesting only today's Nifty 50 projected backward is a documented bias (Blueprint §3.4). `nifty_analyser/data/index_membership.py`
 reconstructs the *real* membership on any date from 2021-09-20 (sourced, dated replacement history; announcement dates kept as
 `available_time`), `data/instrument_master.py` holds the 60-name pool (59 ingestible; HDFC's data no longer exists on Yahoo), and
-`scripts/run_survivorship_comparison.py` runs identical features, labels, date folds and models on both universes.
+`scripts/study/run_survivorship_comparison.py` runs identical features, labels, date folds and models on both universes.
 
 | Measured on real data (2021-09 → 2026-11) | Result |
 |---|---|
@@ -43,7 +43,7 @@ reconstructs the *real* membership on any date from 2021-09-20 (sourced, dated r
 | Equal-weight universe, biased vs point-in-time | **+11.8% vs +9.2%/yr** → premium **+2.6%/yr, t = 3.13** |
 | Model skill (LightGBM / Elastic-Net, 4 folds) | accuracy 50.3–51.1%, AUC 0.507–0.510 in **both** universes — no edge to inflate |
 
-Run: `python3 scripts/backfill_bars.py && python3 scripts/run_survivorship_comparison.py` → `reports/survivorship_comparison.md`.
+Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship_comparison.py` → `reports/survivorship_comparison.md`.
 
 ---
 
@@ -588,7 +588,7 @@ general lesson recorded in the code: a guardrail's definition of "the evidence" 
 match what the model was given, or it cannot correctly judge groundedness.
 
 **Evaluation and the ablation test** (`documents/eval.py`, `scripts/run_phase3_pipeline.py`,
-`scripts/run_phase3_ablation.py`) — retrieval quality is measured with Recall@k, Precision@k,
+`scripts/study/run_phase3_ablation.py`) — retrieval quality is measured with Recall@k, Precision@k,
 and Mean Reciprocal Rank (MRR 0.886 on a real evaluation pool — the correct company's document
 is almost always ranked first). But the test that actually matters is the **ablation**: a
 paired, identical-fold comparison of the Phase 2 model *with* vs. *without* the new RAG event
@@ -670,15 +670,14 @@ The Phase 1/2 pipelines have no such dependency and run with only the packages i
 pytest
 
 # End-to-end phase pipelines (produce reports/ output)
-python scripts/run_phase1_baseline.py
 python scripts/run_phase2_pipeline.py
 python scripts/run_phase3_pipeline.py       # requires local Ollama running
-python scripts/run_phase3_ablation.py       # the RAG-vs-no-RAG paired comparison
-python scripts/run_phase2_fundamentals_fii_dii_ablation.py   # fundamentals+FII/DII-vs-without paired comparison
+python scripts/study/run_phase3_ablation.py       # the RAG-vs-no-RAG paired comparison
+python scripts/study/run_phase2_fundamentals_fii_dii_ablation.py   # fundamentals+FII/DII-vs-without paired comparison
 
 # Data backfills (each hits real external sources)
 python scripts/backfill_delivery.py
-python scripts/backfill_fundamentals.py
+python scripts/oneoff/backfill_fundamentals.py
 python scripts/backfill_announcements.py
 ```
 
@@ -705,7 +704,7 @@ not a cherry-picked or illustrative figure.
 | **1** (technicals-only baseline) | LightGBM: 51.4% ± 3.3% accuracy, IC +0.012 ± 0.053. Logistic: 51.5% ± 3.4% accuracy, IC −0.010 ± 0.049. **Statistically indistinguishable from no edge** — expected and correct for an untuned, technicals-only baseline. |
 | **2** (98-feature: technical + delivery + cross-sectional + macro + regime + calibrated ensemble, 2026-09-19) | 50.4% ± 4.4% accuracy, ROC-AUC 0.519 ± 0.044, IC +0.045 ± 0.093. Still no statistically robust edge. Cost-stressed Sharpe: **−0.48 at baseline cost, −1.50 at 2×, −4.21 at 5×.** |
 | **2, re-run** (110-feature: adds fundamentals + FII/DII flow, 2026-09-22) | 50.10% ± 5.23% accuracy, ROC-AUC 0.5069 ± 0.0212, IC +0.0065 ± 0.0540 — flat to slightly worse than the 98-feature version on classification metrics (both within noise of "no edge"). Cost-stressed Sharpe: **+0.149 at baseline cost, −0.685 at 2×, −3.057 at 5×** — improved at baseline, still not robust to cost stress. DII columns were entirely `NaN` in 3 of 4 folds' training windows (its real coverage starts June 2026). |
-| **2, fundamentals + FII/DII ablation** (2026-09-23) | Paired, identical-fold comparison (`scripts/run_phase2_fundamentals_fii_dii_ablation.py`): mean IC difference **−0.0089, but not uniformly negative** (per-fold: +0.0418, −0.0783, +0.0020, −0.0012) — a high-variance, sign-flipping pattern that is itself the signature of no real incremental signal, not a consistent effect either way. Same disciplined non-conclusion as the Phase 3 ablation below: not evidence to promote, not grounds to remove. |
+| **2, fundamentals + FII/DII ablation** (2026-09-23) | Paired, identical-fold comparison (`scripts/study/run_phase2_fundamentals_fii_dii_ablation.py`): mean IC difference **−0.0089, but not uniformly negative** (per-fold: +0.0418, −0.0783, +0.0020, −0.0012) — a high-variance, sign-flipping pattern that is itself the signature of no real incremental signal, not a consistent effect either way. Same disciplined non-conclusion as the Phase 3 ablation below: not evidence to promote, not grounds to remove. |
 | **3** (RAG event-feature ablation) | Mean IC difference with vs. without RAG features: **−0.011, negative in all 4 folds** — no incremental trading value found; features kept in the research/explanation layer only. |
 | **Robustness** (2026-11-24, `reports/robustness.md`) | **CPCV** (8 groups, 7 paths): ROC-AUC **0.494** (0.488–0.502), IC −0.009 — no path shows edge. **Impact-cost model**: strategy Sharpe 0.68 gross → −0.24 net at Rs 10 cr (negative from Rs 1 cr to Rs 1000 cr) vs equal-weight buy&hold 0.77. **Learned GMM regime** vs rule-based: AUC −0.004 ± 0.004 — no benefit, not adopted. |
 | **Nested HPO + reranker** (2026-11-24) | Nested random search (5 outer folds): tuned AUC 0.513 vs default 0.509, **+0.003 ± 0.007** — no edge; inner scores overstate outer by +0.0074 (selection bias). LLM reranker (opt-in `documents/rerank.py`): nDCG@5 0.760 → 0.791 (+0.031 ± 0.015) on a 40-query metadata-labelled benchmark — modest, small sample. |
@@ -756,7 +755,7 @@ Plan: [docs/INTRADAY_PLAN.md](docs/INTRADAY_PLAN.md) (T-159…T-204). Principle:
 **What exists**
 - **Pages (local app):** `#/intraday` (breadth by segment, leaders and laggards by own move, names that stand out, a scanner with chips, paging and CSV), an **Intraday** block on every `#/m500/<symbol>` page (since close and open, VWAP, place in range, volume pace with n, price and VWAP chart, pattern caption taken from the study's own report), and a "Before the next session" list on `#/markets`.
 - **API:** 11 read-only `GET /api/i500/*` routes ([docs/API.md](docs/API.md)); times keep the India offset.
-- **Jobs:** `scripts/snapshot_states.py` (state table, 499 names, p95 0.68 s), `scripts/run_live_states.py` (poll Yahoo 3 s after each 5-minute bar; `--simulate DAY` replays a stored session: p95 3.7 s from bar to table), `scripts/replay_day.py` (bar-by-bar replay, 0 mismatches over 1,047,900 cells), forward ledger for volume and range projections (T-180), `scripts/measure_intraday_budget.py` ([budget table](docs/OPERATIONS.md)).
+- **Jobs:** `scripts/snapshot_states.py` (state table, 499 names, p95 0.68 s), `scripts/study/run_live_states.py` (poll Yahoo 3 s after each 5-minute bar; `--simulate DAY` replays a stored session: p95 3.7 s from bar to table), `scripts/replay_day.py` (bar-by-bar replay, 0 mismatches over 1,047,900 cells), forward ledger for volume and range projections (T-180), `scripts/measure_intraday_budget.py` ([budget table](docs/OPERATIONS.md)).
 - **Findings** (rules written first, [docs/INTRADAY_RULE.md](docs/INTRADAY_RULE.md); log in [docs/AUC_PLAN.md](docs/AUC_PLAN.md)): the **volume clock** (projected day volume at 10:30) is adopted for the 58 Nifty 50 names with a gain of 37.0% [34.5, 39.3] over the named baseline on a holdout opened once; mid and small caps keep the static profile. The **range clock** is not adopted (2.7% against a 3% bar). No candlestick pattern reaches better than class E2 (E0 164, E1 424, E2 12 of 600 tests on the 60-session Yahoo store). A rerun on the 2022 to 2026 research set (T-207) found 8 cells that passed confirm, all 15-minute engulfing reversals, but that set's open and close are unreliable (B-84), so the holdout was kept closed and nothing is E3. VWAP gaps last 3 to 4 bars at the open and 26 to 32 at midday, mostly arithmetic.
 - **Guards:** look-ahead truncation tests (VWAP, bands, 20 candlestick detectors, volume and range clock inputs), wording scan of every intraday string, security review signed in [blueprint.md §16a](blueprint.md).
 
@@ -778,7 +777,7 @@ Drift monitoring is deliberately **scale-free and self-calibrated**: unit-bearin
 revenue) are excluded, market-wide features are monitored per distinct day, and the alert levels are learned from the model's own history
 (textbook PSI cut-offs would have alarmed in 100% of historical months). Honest operating note: with the validated no-edge model, all 50
 current constituents return **ABSTAIN** (confidence below 0.10); all 101 model features are scale-free and monitored. The API
-has no authentication of its own — keep it on localhost or behind a gateway. `python3 scripts/calibrate_drift.py` re-learns the alert levels.
+has no authentication of its own — keep it on localhost or behind a gateway. `python3 scripts/study/calibrate_drift.py` re-learns the alert levels.
 
 Remaining refinements (all optional): a trained cross-encoder reranker for retrieval, a learned regime model, combinatorial purged CV, a fuller
 cost/market-impact model, scale-free drift features, and rebuilding `TRACKER.xlsx`.
@@ -788,7 +787,7 @@ cost/market-impact model, scale-free drift features, and rebuilding `TRACKER.xls
 ## Robustness tooling (2026-11-24)
 `validation/cpcv.py` (combinatorial purged CV), `eval/costs.py: ImpactCostModel` (spread + square-root impact vs ADV),
 `features/regime_learned.py` (fold-wise GMM regime), `eval/dataset.py` (fast labelled PIT dataset); run
-`python3 scripts/run_robustness.py` -> `reports/robustness.{md,json}`; `validation/nested.py` (nested HPO, `scripts/run_nested_hpo.py`); `documents/index.py` (`scripts/build_vector_index.py`, `scripts/run_phase3_fullscale_eval.py`); `labels/triple_barrier.py` (`scripts/run_label_study.py`); `eval/longshort.py` (market-neutral test, `scripts/run_longshort.py`, `scripts/run_cpcv_full.py`); `documents/rerank.py` (LLM reranker, `scripts/run_phase3_rerank_eval.py`). Result: no edge, costs and complexity do not help.
+`python3 scripts/run_robustness.py` -> `reports/robustness.{md,json}`; `validation/nested.py` (nested HPO, `scripts/study/run_nested_hpo.py`); `documents/index.py` (`scripts/build_vector_index.py`, `scripts/study/run_phase3_fullscale_eval.py`); `labels/triple_barrier.py` (`scripts/study/run_label_study.py`); `eval/longshort.py` (market-neutral test, `scripts/study/run_longshort.py`, `scripts/study/run_cpcv_full.py`); `documents/rerank.py` (LLM reranker, `scripts/study/run_phase3_rerank_eval.py`). Result: no edge, costs and complexity do not help.
 
 ## Forward paper trading (`ops/paper.py`)
 Historical results have been looked at many times, so the only untainted evidence is the future. A **pre-registered**
@@ -799,17 +798,17 @@ a hash-chained, append-only ledger (`data/processed/paper_ledger.jsonl`) using o
 
 ## Content-judged retrieval evaluation (`documents/judge.py`)
 Metadata-derived relevance (same instrument + category) was a weak proxy, so retrieval is now also scored on 60 natural-language
-topical queries with graded 0–3 relevance from two local LLM judges (κ = 0.89): `python3 scripts/run_judged_eval.py` →
+topical queries with graded 0–3 relevance from two local LLM judges (κ = 0.89): `python3 scripts/study/run_judged_eval.py` →
 `reports/judged_eval.json`. Result: classic RRF (w=1) beats the earlier metadata-tuned BM25 weight (default changed to 1.0);
 LLM reranking is a robust gain (qwen3:8b +0.075 ± 0.015 nDCG@5, now the default reranker model). A label sheet
 (`reports/label_sheet.csv`) is exported for a **human** to fill `human_grade` (0–3); `load_human_labels` overrides model grades.
-LLM judges are a proxy, not ground truth. `scripts/run_longshort_models.py` runs the market-neutral test for every model family:
+LLM judges are a proxy, not ground truth. `scripts/study/run_longshort_models.py` runs the market-neutral test for every model family:
 LightGBM/CatBoost carry the faint gross cross-sectional signal; the production stacked ensemble carries none.
 
 ## Cost calibration & robustness add-ons
-`eval/calibrate_impact.py` + `python3 scripts/calibrate_impact.py fills.csv` fit the impact-cost model from real executions (none exist yet:
-the coefficient is still an assumption). `scripts/run_cost_sensitivity.py`: at Rs 10 cr the 20-day-hold long/short stays net-positive across all
-tested fee/impact assumptions (Sharpe 0.24–0.59) while the 5-day hold does not. `scripts/run_blend_seeds.py`: the faint cross-sectional signal is
+`eval/calibrate_impact.py` + `python3 scripts/study/calibrate_impact.py fills.csv` fit the impact-cost model from real executions (none exist yet:
+the coefficient is still an assumption). `scripts/study/run_cost_sensitivity.py`: at Rs 10 cr the 20-day-hold long/short stays net-positive across all
+tested fee/impact assumptions (Sharpe 0.24–0.59) while the 5-day hold does not. `scripts/study/run_blend_seeds.py`: the faint cross-sectional signal is
 positive in 9/9 seed runs of LightGBM/CatBoost/blend; the blend is no better than its parts. Selection is in-sample — only the forward ledger is clean.
 `python3 scripts/build_tracker_xlsx.py` regenerates `TRACKER.xlsx` from `TRACKER.md`.
 
@@ -821,7 +820,7 @@ half-spreads — loose upper bounds, not usable for calibration; real fills are 
 (240 graded pairs, κ 0.855 vs the local judges) supports the judged benchmark but is not a human labelling.
 
 ## Selection-aware statistics (`eval/stat_rigor.py`)
-`python3 scripts/run_stat_rigor.py`: deflated Sharpe, effective sample size, bootstrap CIs and a sector-neutral long/short on a seed-averaged tree blend.
+`python3 scripts/study/run_stat_rigor.py`: deflated Sharpe, effective sample size, bootstrap CIs and a sector-neutral long/short on a seed-averaged tree blend.
 Honest bottom line: gross Sharpe ≈0.5 (earlier single-seed ≈1.0 was optimistic), hold-20 net +0.14 with a CI spanning zero, deflated Sharpe ≈0.03, and the signal
 vanishes when sector bets are removed — the faint ranking signal is mostly sector rotation. No statistically established, tradable edge.
 
@@ -837,15 +836,15 @@ top 5 for 0 of 50 companies; with it, all 50 (45 ranked first). Newest dividend 
 ## `/v3/explain` (2026-11-25)
 `python3 scripts/serve.py --evidence --explain` adds `POST /v3/explain` (same request as `/v3/evidence`): the local LLM answers only from the retrieved evidence, then guardrails
 (citations exist, numbers appear in the evidence, claim overlap, abstention) decide whether the text is released — otherwise it is withheld (BLOCKED) and only the evidence is returned.
-No evidence → the model is not called; LLM down → evidence only. Guardrails check support, not full semantic faithfulness. A 50-question study (`scripts/run_explain_eval.py`) found and fixed an over-blocking bug (explicit abstentions were withheld) and moved the default generator to `qwen3:8b` (answers 50% of answerable questions vs 29% for `llama3.2:3b`, no unfaithful releases under a `qwen3:14b` judge; the judge is lenient, see TRACKER).
+No evidence → the model is not called; LLM down → evidence only. Guardrails check support, not full semantic faithfulness. A 50-question study (`scripts/study/run_explain_eval.py`) found and fixed an over-blocking bug (explicit abstentions were withheld) and moved the default generator to `qwen3:8b` (answers 50% of answerable questions vs 29% for `llama3.2:3b`, no unfaithful releases under a `qwen3:14b` judge; the judge is lenient, see TRACKER).
 
 ## Where high accuracy is real (2026-11-26)
-Return/direction forecasting stays at chance (AUC ≈ 0.50, LLM 52%). Understanding the filings is a different story: `scripts/run_event_classifier.py` recovers the announcement type
-(category string masked, time-split holdout) at **85% on all rows (v1, conservative)**, **92%** (v2, 14-way, content-bearing texts only) and **97%** (v2 with NSE's 2025 results/board-outcome taxonomy drift merged); `scripts/run_filing_qa.py` answers dividend-record-date / results-period questions through `/v3/explain`
+Return/direction forecasting stays at chance (AUC ≈ 0.50, LLM 52%). Understanding the filings is a different story: `scripts/study/run_event_classifier.py` recovers the announcement type
+(category string masked, time-split holdout) at **85% on all rows (v1, conservative)**, **92%** (v2, 14-way, content-bearing texts only) and **97%** (v2 with NSE's 2025 results/board-outcome taxonomy drift merged); `scripts/study/run_filing_qa.py` answers dividend-record-date / results-period questions through `/v3/explain`
 at **96.7%** on fresh questions (the pipeline now lists evidence newest-first with an as-of time, which moved a hard-window dev set from 57.5% to 91.2%). Recency is now handled by default — `ops/temporal.py` restricts a question that names a month/year to that period, otherwise company-specific questions favour the freshest filing (`prefer_recent` overrides) — which takes the no-flag pipeline from **57.5% to 100% on a fresh 120-question draw and 99.1% on 108 historical-period questions** (with a guardrail overlap fix and a former-names hint) on 120 fresh questions; the benchmark asks for the *latest* filing, so it rewards recency by construction. Caveats are in TRACKER.md.
 
 ## `/v3/classify` (2026-11-26)
-`python3 scripts/train_event_classifier.py [--final]` trains/evaluates/saves the event-type classifier; `python3 scripts/serve.py --classify` serves `POST /v3/classify` (`{text, category?}` → label +
+`python3 scripts/oneoff/train_event_classifier.py [--final]` trains/evaluates/saves the event-type classifier; `python3 scripts/serve.py --classify` serves `POST /v3/classify` (`{text, category?}` → label +
 confidence, ABSTAIN when unsure). Untouched test period: 97.3% raw, **99.5% on the 94% of texts it accepts** (threshold chosen on validation). Labels are NSE's own category field.
 
 ## Topical search & answer quality (2026-11-26)
@@ -867,17 +866,17 @@ answer rate on answerable questions 54% → **76.9%**, every released answer jud
 This is real and leak-free but **not a trading edge**: the gap is set in the pre-open auction after the US move is known, and the tradable part (open → close) is at chance (47–48%). Tradable direction accuracy remains ≈ 50%.
 
 ## Tradable direction — every horizon tested (2026-11-26)
-Hourly-bar test (`scripts/run_intraday_direction.py`): predicting the remainder-of-day direction after the first or fourth hour is 51% (AUC 0.51), naive intraday momentum 49–50%. With the daily, LLM, FinBERT, Chronos
+Hourly-bar test (`scripts/study/run_intraday_direction.py`): predicting the remainder-of-day direction after the first or fourth hour is 51% (AUC 0.51), naive intraday momentum 49–50%. With the daily, LLM, FinBERT, Chronos
 and overnight-US results, **no tradable direction signal exists at any horizon from intraday to 20 days**; only the non-tradable opening gap is predictable (78–86% on big US-move days).
 
 ## Pre-open direction model (2026-11-26)
-`python3 scripts/run_preopen_direction.py`: US indices, VIX, dollar, Brent, gold, US yields and USD/INR (all known at 09:00 IST) give the Nifty **opening-gap direction AUC 0.75** (accuracy 68.6%; 88% on the most confident quarter), stocks AUC 0.69, close-to-close AUC 0.60/0.56 —
+`python3 scripts/study/run_preopen_direction.py`: US indices, VIX, dollar, Brent, gold, US yields and USD/INR (all known at 09:00 IST) give the Nifty **opening-gap direction AUC 0.75** (accuracy 68.6%; 88% on the most confident quarter), stocks AUC 0.69, close-to-close AUC 0.60/0.56 —
 but the open-to-close part, the only part tradable after the open, stays at AUC ≈ 0.50.
 
 ## Needs a human (2026-11-25)
-`python3 scripts/label_cli.py --n 120` (blind relevance labels, ~15 min) then `python3 scripts/human_agreement.py`. To keep the forward test accruing unattended:
+`python3 scripts/oneoff/label_cli.py --n 120` (blind relevance labels, ~15 min) then `python3 scripts/oneoff/human_agreement.py`. To keep the forward test accruing unattended:
 `cp scripts/launchd/com.stm.daily-refresh.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.stm.daily-refresh.plist`
-(installed 2026-11-28). Real execution fills for `scripts/calibrate_impact.py` must come from your broker.
+(installed 2026-11-28). Real execution fills for `scripts/study/calibrate_impact.py` must come from your broker.
 
 ## Volatility forecasting (2026-11-27)
 Direction stays at chance; the **size** of moves is forecastable. `features/volatility.py` (range-based HAR terms, own-median ratios, market and India VIX state,
@@ -894,7 +893,7 @@ universe (`scripts/run_vol_forecast_v2.py`). Target: will the next h-day realise
 | Out-of-sample R² of log volatility | 0.198 | 0.143 (LightGBM alone 0.267, post-hoc) |
 
 At 20 days the blend ranks better than persistence but its 0.5-threshold accuracy is slightly **worse**. Zero-shot Hugging Face `amazon/chronos-bolt-small`
-(`scripts/run_vol_chronos.py`, non-overlapping dates): AUC 0.638 vs our 0.661 at 5 days, 0.676 vs 0.673 at 20 days (only 38 dates); averaging the two looks helpful at 20 days
+(`scripts/study/run_vol_chronos.py`, non-overlapping dates): AUC 0.638 vs our 0.661 at 5 days, 0.676 vs 0.673 at 20 days (only 38 dates); averaging the two looks helpful at 20 days
 and is untested forward. The same history has been examined many times, so `scripts/forecast_volatility.py` records live forecasts in a hash-chained ledger
 (`data/processed/vol_ledger.jsonl`, first entry 2026-11-25) and grades them as they mature; `daily_refresh.py` runs it and `scripts/serve.py` serves
 `GET /v3/volatility?instrument_id=NSE:INFY&horizon_days=5`. This is a risk forecast, not a direction or trading signal.
@@ -910,12 +909,12 @@ and is untested forward. The same history has been examined many times, so `scri
 
 The model's ranges are narrower but cover slightly less than 90% (widths are log-return units). **Portfolio test:** inverse-forecast-volatility weighting
 (net Sharpe 0.96 / 1.03) beats inverse-trailing-volatility (0.83 / 0.98) with far less turnover, but does **not** meaningfully beat equal weight (0.97 / 1.02).
-**Ablation** (`scripts/run_vol_ablation.py`): delivery % and announcement counts add nothing; FII flows with FX/Brent volatility make it worse. None adopted.
+**Ablation** (`scripts/study/run_vol_ablation.py`): delivery % and announcement counts add nothing; FII flows with FX/Brent volatility make it worse. None adopted.
 
-**Calibration follow-up** (`scripts/run_vol_calibration.py`, rules set first): adaptive ranges restore coverage (89.8% / 89.0%) but cost 1.8% pinball loss at 20 days,
+**Calibration follow-up** (`scripts/study/run_vol_calibration.py`, rules set first): adaptive ranges restore coverage (89.8% / 89.0%) but cost 1.8% pinball loss at 20 days,
 and probability recalibration does not improve the Brier score — **neither adopted**. `/v3/dashboard` now shows the ten names most likely to be more volatile than usual.
 
-### AUC search (`scripts/run_vol_auc.py`)
+### AUC search (`scripts/study/run_vol_auc.py`)
 Seven candidates (more frequent refits, 18 extra features, zero-shot Chronos as a feature, a four-model ensemble) were chosen on the first 60% of out-of-sample dates and
 the winner scored once on the rest. Holdout AUC: **5-day 0.6973 → 0.7011** (95% interval of gain -0.0002 to +0.0084), **20-day 0.7288 → 0.7355** (-0.005 to +0.021).
 Neither interval clears zero, so **nothing was adopted**; the extra features made 20-day development AUC clearly worse. The holdout period scores higher than the full
@@ -923,7 +922,7 @@ history for both models, so compare only within a row. The model is near what da
 
 ### Longer training history — adopted (current live model)
 `scripts/backfill_history.py` adds 2008–2020 Yahoo bars and India VIX (57 stocks, ~170k rows, `data/raw/history/`) as **training rows only**; scoring uses the same 2021+ rows.
-One pre-set variant, adoption rule fixed first (`scripts/run_vol_history.py`, `reports/vol_history.json`):
+One pre-set variant, adoption rule fixed first (`scripts/study/run_vol_history.py`, `reports/vol_history.json`):
 
 | Same out-of-sample rows | 5-day before → after | 20-day before → after |
 |---|---|---|
@@ -938,7 +937,7 @@ Caveats: the older rows carry survivorship bias (today's pool, training only), h
 ledger (entries tagged `v3-history` from the next data date) is the clean test. Run order: `run_vol_forecast_v2.py`, `run_vol_history.py`, `run_vol_ranges.py`.
 
 ### Second AUC search, with history — 20-day extra features adopted
-`scripts/build_chronos_history.py` then `scripts/run_vol_auc2.py` (`reports/vol_auc_search2.json`); same develop-then-holdout protocol against the history model.
+`scripts/oneoff/build_chronos_history.py` then `scripts/study/run_vol_auc2.py` (`reports/vol_auc_search2.json`); same develop-then-holdout protocol against the history model.
 
 | | winner | holdout AUC live → winner | 95% interval of gain | decision |
 |---|---|---|---|---|
@@ -949,19 +948,19 @@ Over all out-of-sample dates the 20-day AUC goes 0.739 → **0.752** (that figur
 The live 20-day classifier now uses `features/volatility_extra.py` (without index features); the 5-day model, the volatility-level regression and the ranges are unchanged.
 **Direction** with the same data stays at chance: AUC 0.517 / 0.494 (up, 5/20-day) and about 0.51 for beating the median stock.
 
-Round 4 (selection on 2008-2020 only, `scripts/run_vol_auc3.py`) adopted nothing; every trial and the plan are in [docs/AUC_PLAN.md](docs/AUC_PLAN.md). Round 5 added overnight US and Nifty-index features (`scripts/backfill_global.py`, `scripts/run_vol_auc4.py`): also no gain.
+Round 4 (selection on 2008-2020 only, `scripts/study/run_vol_auc3.py`) adopted nothing; every trial and the plan are in [docs/AUC_PLAN.md](docs/AUC_PLAN.md). Round 5 added overnight US and Nifty-index features (`scripts/backfill_global.py`, `scripts/study/run_vol_auc4.py`): also no gain.
 
-Round 6 tested true intraday realised volatility from public 1-minute data (`scripts/backfill_intraday.py`, `features/volatility_intraday.py`, `scripts/run_vol_intraday.py`): also no reliable gain.
+Round 6 tested true intraday realised volatility from public 1-minute data (`scripts/oneoff/backfill_intraday.py`, `features/volatility_intraday.py`, `scripts/study/run_vol_intraday.py`): also no reliable gain.
 
 ### Announced board meetings — adopted at 5 days
 `scripts/backfill_board_meetings.py` + `features/volatility_events.py`: days to the next announced meeting/results date, using only intimations already published.
 Chosen on 2010-2020, confirmed on 2021+: **5-day AUC 0.684 → 0.691** (gain +0.004 to +0.011); 20-day did not confirm. Live for the 5-day classifier; `daily_refresh.py` refreshes the dates.
 
-Round 8 tested option-implied volatility from NSE F&O files (`scripts/backfill_options.py`, `features/volatility_options.py`, `scripts/run_vol_options.py`): not adopted.
+Round 8 tested option-implied volatility from NSE F&O files (`scripts/oneoff/backfill_options.py`, `features/volatility_options.py`, `scripts/study/run_vol_options.py`): not adopted.
 
 Ingestion drops the still-forming bar of an open session, and forecasts use the newest date for which at least 95% of members have data.
 
-**Next-day range (back-test only):** an 80% high-low band from `scripts/run_range_study.py` has 6.3% lower quantile loss than the best simple rule (EWMA) and is narrower; shown locally on stock pages and graded in `range_ledger.jsonl`; not on the public copy.
+**Next-day range (back-test only):** an 80% high-low band from `scripts/study/run_range_study.py` has 6.3% lower quantile loss than the best simple rule (EWMA) and is narrower; shown locally on stock pages and graded in `range_ledger.jsonl`; not on the public copy.
 
 ## Web app
 Double-click `Nifty Analyser.command` in Finder to start and open it (adds the Ask page if Ollama is running). System has a refresh button that runs
@@ -969,7 +968,7 @@ Double-click `Nifty Analyser.command` in Finder to start and open it (adds the A
 
 `python3 scripts/serve.py` then open http://127.0.0.1:8310/. Apple-style, no build step, no external scripts; light and dark, desktop and phone, installable to the home screen.
 Stock pages show past forecasts against outcomes; Model shows reliability. A plain-language guide is linked from Today; stock pages link to a two-stock comparison. Today also shows the biggest changes since the previous forecast, lists announced meetings and exports CSV. The page leads with how many stocks look busier than usual, then your watchlist and the stock table; sectors, meetings, results, institution flows and market mood follow it. Pages: Today (volatility board, sectors, watchlist), Portfolio (risk of your own mix; amounts stay in the browser), stock detail (price, forecasts, board meetings, filings), Filings search, Ask (guarded local-model answers with sources; start with `--evidence --explain`), Model (progress and what was rejected), System
-(health, audit, forward scorecard). Code: `nifty_analyser/web/`, `ops/web.py`. The app shell works offline (data never cached). Portfolio swing figures are calibrated by `scripts/run_portfolio_backtest.py`
+(health, audit, forward scorecard). Code: `nifty_analyser/web/`, `ops/web.py`. The app shell works offline (data never cached). Portfolio swing figures are calibrated by `scripts/study/run_portfolio_backtest.py`
 (`reports/portfolio_backtest.json`): the bell-curve 1-in-10 figure held only 83% (5-day) / 88% (20-day), so the measured multiplier is used. No login: keep it on localhost.
 
 ## Company figures (2026-12-14)
@@ -981,8 +980,8 @@ results filed in the last week; sector pages compare results. All are descriptiv
   figures are in lakh and are converted to rupees when loaded.
 - Figures are read by each filing's period dates, not by its context names (B-65); revisions replace a filing that lacks the
   quarter; insurers are standalone, others consolidated where filed; no year-on-year figure is shown across the two.
-- `python3 scripts/verify_fundamentals.py [--fix]` re-checks every stored quarter against the filings (about 5 minutes).
-- `python3 scripts/cross_check_results.py` compares profit with Yahoo; `verify_fundamentals.py --restated` lists restatements.
+- `python3 scripts/oneoff/verify_fundamentals.py [--fix]` re-checks every stored quarter against the filings (about 5 minutes).
+- `python3 scripts/oneoff/cross_check_results.py` compares profit with Yahoo; `verify_fundamentals.py --restated` lists restatements.
 - On the public copy, flows and delivery drop out after 10 days and the filed-this-week list after 7, even without a publish.
 - The daily job now also refreshes delivery, FII/DII flows and quarterly results, and the System page shows each one's newest date.
 

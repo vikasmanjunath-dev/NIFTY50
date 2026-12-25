@@ -36,8 +36,8 @@ Found while building; not yet tracker rows. [me] = buildable now, [you] = needs 
 24. [you] Six-question sheet (docs/QUESTION_SHEET.md)
 25. [you] Read the new guide page
 26. [you] Read docs/SECURITY.md on source terms
-27. [you] Label 200 filings: scripts/run_flag_study.py --label
-28. [you] Label relevance pairs: scripts/label_cli.py
+27. [you] Label 200 filings: scripts/study/run_flag_study.py --label
+28. [you] Label relevance pairs: scripts/oneoff/label_cli.py
 29. [you] Keep the two-week question diary
 
 ## Dated checks

@@ -2,7 +2,7 @@
 
 Written 2026-12-25 and committed before any filing was labelled. Not changed afterwards.
 
-**Flags.** Found by the fixed patterns in `scripts/run_flag_study.py`, on the filing's exchange category and text.
+**Flags.** Found by the fixed patterns in `scripts/study/run_flag_study.py`, on the filing's exchange category and text.
 | Flag | A flagged filing is correct only if it reports that |
 |---|---|
 | auditor | a statutory auditor resigned, was removed, or was replaced (a routine re-appointment is not) |

@@ -1,7 +1,7 @@
 # 500-track forward record and K-5 recheck (T-306)
 
 Rule: [FORWARD500_RULE.md](../FORWARD500_RULE.md), committed before this report was first produced.
-Made by `python3 scripts/report_forward500.py` from prices up to 2026-12-24. Hash chain intact: yes.
+Made by `python3 scripts/study/report_forward500.py` from prices up to 2026-12-24. Hash chain intact: yes.
 
 ## Record
 

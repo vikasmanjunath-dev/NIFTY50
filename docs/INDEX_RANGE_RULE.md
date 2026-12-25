@@ -1,6 +1,6 @@
 # Nifty 50 index next-day range: rule written before any run (T-324)
 
-Written 2026-12-25 and committed before `scripts/run_index_range.py` was first run. Not changed afterwards.
+Written 2026-12-25 and committed before `scripts/study/run_index_range.py` was first run. Not changed afterwards.
 
 **Target.** Next session's log(high/low) of the Nifty 50 index. Forecast: its 10% and 90% quantiles (an 80% band).
 

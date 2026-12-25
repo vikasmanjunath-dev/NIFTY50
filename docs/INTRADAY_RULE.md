@@ -55,7 +55,7 @@ today; names delisted before 2026 are absent, so results describe survivors.
 Every cell, null included, goes to `reports/pattern_evidence.json` with n, stocks, share of stock-days, interval and class. Counting rule: cells tested = cells published.
 
 ## 9. T-184 pattern grid and T-187 direction gate: specifics (added 2026-12-20, before the first run of either; sections 1 to 8 unchanged)
-**Data actually available.** Only daily summaries of the 59-name minute set were saved (`scripts/backfill_intraday.py` writes nothing else), so no fit, confirm or holdout split exists locally.
+**Data actually available.** Only daily summaries of the 59-name minute set were saved (`scripts/oneoff/backfill_intraday.py` writes nothing else), so no fit, confirm or holdout split exists locally.
 Both studies therefore run on the Yahoo 5m and 15m store (every session present at run time, ~500 names, daily bars for tags, ADV and volatility) as one window. By section 4 **no cell can pass E3**:
 the best class is E2. Re-run unchanged on the 59-name minute data (needs a new download, owner's decision) or once the archive holds 12 months, with sections 1 and 4 applied.
 **Grid (T-184).** 20 patterns of `docs/PATTERNS.md` × timeframe 5m and 15m (3m: 7 sessions of 1-minute data, left out and counted) × the five buckets of section 2 (by signal-bar start) × segment Nifty 50, Midcap 150, other
@@ -105,7 +105,7 @@ Nulls are published like the rest (cells tested = cells published).
 Both results go to `docs/AUC_PLAN.md` whatever they are.
 
 ## 14. T-177 volume spikes and absorption: specifics (added 2026-12-20, before the first run; sections 1 to 13 unchanged)
-**Supersedes the unrun draft `scripts/run_spike_study.py` (d553183)**, which compared next-bar range ÷ this-bar range against all other bars: a spike bar is large, so that ratio falls by regression to the mean alone, and bars of other slots are not comparable. This section fixes the outcome and baseline instead.
+**Supersedes the unrun draft `scripts/study/run_spike_study.py` (d553183)**, which compared next-bar range ÷ this-bar range against all other bars: a spike bar is large, so that ratio falls by regression to the mean alone, and bars of other slots are not comparable. This section fixes the outcome and baseline instead.
 **Data and window.** Yahoo 5m store, one window; sessions from the 21st on (the profile needs 20 earlier sessions); no confirm or holdout, so best class E2 and nothing is adopted.
 **Flags (section features/intraday_spikes.py).** Volume profile per stock and slot = median and 1.4826 × MAD of volume over the up to 60 earlier sessions (at least 20 present), slot usable when volume is zero in at most 20% of those sessions. Bar flagged **spike** when (volume − median) ÷ MAD ≥ 3; **absorption** = spike with high − low ≤ the stock's median range for that slot (same window); **wide spike** = spike that is not absorption. Slots 09:15 and the closing slots (15:15 and later) never flag; the next bar must be a body slot (up to 15:10) of the same session.
 **Outcome.** y = ln(next-bar range ÷ the stock's median range for the next slot over the same earlier sessions), i.e. range expansion against what is usual for that time of day. Excess = y minus the mean y of non-spike bars in the same slot and segment.

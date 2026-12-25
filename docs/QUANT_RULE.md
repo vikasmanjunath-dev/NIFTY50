@@ -9,7 +9,7 @@ Committed before any loss, beta or co-movement study is run. Design: [blueprint.
 | Confirm | 2025-01-01 to 2025-12-15 | accept or reject |
 | Holdout | from 2025-12-16 | opened once, for winners only (T-229) |
 
-Already used before this rule: 2025-26 by `scripts/run_portfolio_backtest.py` (mix volatility multiplier) and `scripts/replay_recent.py` (price ranges). The 2026-12-25 probes read data to 2024-12-31 only. So history can reject a mix method but cannot prove it; the forward ledger decides.
+Already used before this rule: 2025-26 by `scripts/study/run_portfolio_backtest.py` (mix volatility multiplier) and `scripts/replay_recent.py` (price ranges). The 2026-12-25 probes read data to 2024-12-31 only. So history can reject a mix method but cannot prove it; the forward ledger decides.
 
 ## Measures and candidates
 | Measure | Baseline | Candidates | Adopt only if |
@@ -28,7 +28,7 @@ Already used before this rule: 2025-26 by `scripts/run_portfolio_backtest.py` (m
 - No rule here changes after a confirm number has been read.
 
 ## Holdout pass rule (written after confirm was read and before the holdout was opened, 2026-12-25)
-One candidate per model, chosen on development. Each is opened once, together, by `scripts/run_holdout.py`.
+One candidate per model, chosen on development. Each is opened once, together, by `scripts/study/run_holdout.py`.
 | Model | Candidate | Passes if, on 2025-12-16 to the last stored session |
 |---|---|---|
 | 1-day 95% loss | `ewma_student5` | 90% date-block interval of the breach rate contains 5%, and mean pinball loss is below the baseline's |
