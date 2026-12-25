@@ -157,7 +157,7 @@ async function today() {
   return parts;
 }
 
-function priceCard(prices) {
+function priceCard(prices, notes) {
   const spans = [["1M", 22], ["6M", 126], ["1Y", 260]];
   const holder = h("div");
   const seg = h("div", { class: "segmented", role: "group", "aria-label": "Price range" });
@@ -168,7 +168,9 @@ function priceCard(prices) {
   };
   seg.append(...spans.map(([label, n]) => h("button", { type: "button", "data-n": n, onclick: () => show(n) }, label)));
   show(260);
-  return card(seg, holder);
+  return card(seg, holder, notes?.length ? h("details", {}, h("summary", {}, `Dividends, bonuses and splits in this period (${notes.length})`),
+    notes.map((x) => h("div", { class: "dim" }, `${x.date} · ${x.note}`)),
+    h("p", { class: "dim" }, "On these dates the price can step down because holders receive something, not because the company lost value.")) : "");
 }
 
 // Cmd-K / Ctrl-K: jump to a stock from anywhere.
@@ -237,7 +239,7 @@ async function stock(id) {
     d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
-    h("h2", {}, "Price"), priceCard(d.prices),
+    h("h2", {}, "Price"), priceCard(d.prices, d.price_notes),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
     resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),

@@ -164,3 +164,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 16:31 T-281: local count of app opens per day
 - 2026-12-25 16:34 T-234: mix panel complete: replays of 2008, 2020 and 4 June 2024
 - 2026-12-25 16:41 T-260: weekly review page of claims that came due
+- 2026-12-25 16:46 T-285: dividend, bonus and split notes under the price chart

@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse,
 from fastapi.staticfiles import StaticFiles
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
+from nifty_analyser.data.adjust import factor
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
@@ -364,7 +365,7 @@ class WebData:
         inst = get_instrument(iid)
         out = {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None), "status": status,
                "prices": [[str(t.date()), round(float(c), 2)] for t, c in zip(bars.event_time, bars.close)],
-               "overnight_gaps": overnight_gaps(bars), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
+               "overnight_gaps": overnight_gaps(bars), "price_notes": self.price_notes_for(iid, bars), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
@@ -544,6 +545,15 @@ class WebData:
         except Exception:  # noqa: BLE001  the health page must load even when the store cannot be read
             return None
 
+    def price_notes_for(self, iid: str, bars: pd.DataFrame) -> list[dict]:
+        actions = _json(self.raw / "corporate_actions.json")
+        if isinstance(actions, dict):
+            actions = next((v for v in actions.values() if isinstance(v, list)), [])
+        if not len(bars):
+            return []
+        stock = get_instrument(iid)
+        return price_notes(actions, (stock.symbol, *stock.aliases), str(bars.event_time.min().date()), str(bars.event_time.max().date()))
+
     def review(self):
         """Forecasts saved in time whose window ended in the seven days up to the newest stored session."""
         path = self.processed / "vol_ledger.jsonl"
@@ -589,6 +599,18 @@ def week_review(graded: pd.DataFrame, sessions: list[str]) -> dict:
             groups.append({"horizon": int(h), "n": len(g), "dates": int(g.date.nunique()), "said": float(g.prob.mean()), "happened": float(g.y.mean()),
                            "inside": float(g.inside.mean()) if g.inside.notna().any() else None})
     return {"from": start, "to": to, "groups": groups}
+
+
+def price_notes(actions, symbols: tuple, first: str, last: str) -> list[dict]:
+    """Dividends, bonuses and splits with an ex-date inside the plotted prices, newest first."""
+    out = {}
+    for a in actions or []:
+        day = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
+        subject = " ".join((a.get("subject") or "").split())
+        if (a.get("symbol") or "").strip() in symbols and pd.notna(day) and first <= str(day.date()) <= last:
+            if factor(subject) or "dividend" in subject.lower():
+                out[(str(day.date()), subject.lower())] = {"date": str(day.date()), "note": subject}
+    return [out[k] for k in sorted(out, reverse=True)]
 
 
 def warm_up(data: WebData) -> threading.Thread:
