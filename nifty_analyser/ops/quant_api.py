@@ -8,10 +8,36 @@ from pathlib import Path
 from fastapi import Body, FastAPI, HTTPException
 
 from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.data.index_membership import instrument_ids_as_of
+from nifty_analyser.data.instrument_master import get_instrument
 from nifty_analyser.features.quant.mix_view import mix_risk
 from nifty_analyser.features.quant.registry import MEASURES
 
 MAX_HOLDINGS = 100
+
+COLUMNS = (("var95_1d", "1-day loss, 1 in 20", "FORECAST", lambda s: s.get("var95_1d", {}).get("loss")),
+           ("var95_5d", "5-day loss, 1 in 20", "FORECAST", lambda s: s.get("var95_5d", {}).get("loss")),
+           ("beta", "Beta", "ESTIMATE", lambda s: s.get("beta", {}).get("value")),
+           ("vol_66d", "Volatility, 3 months", "FACT", lambda s: s.get("facts", {}).get("vol_66d", {}).get("value")),
+           ("return_12m", "Return, 12 months", "FACT", lambda s: s.get("facts", {}).get("return_12m", {}).get("value")),
+           ("from_high", "From 1-year high", "FACT", lambda s: s.get("facts", {}).get("from_high", {}).get("value")),
+           ("pe", "P/E", "FACT", lambda s: s.get("company", {}).get("pe")),
+           ("dividend_yield", "Dividend yield", "FACT", lambda s: s.get("company", {}).get("dividend_yield")))
+
+
+def screen_table(values: dict) -> dict:
+    """Every current name side by side, in name order: no order here says which to pick."""
+    rows = [{"id": iid, "symbol": _symbol(iid), "values": [get(s) for *_, get in COLUMNS]}
+            for iid, s in values["stocks"].items() if iid in instrument_ids_as_of(values["as_of"])]
+    return {"as_of": values["as_of"], "columns": [{"key": k, "label": label, "kind": kind} for k, label, kind, _ in COLUMNS],
+            "rows": sorted(rows, key=lambda r: r["symbol"])}
+
+
+def _symbol(iid: str) -> str:
+    try:
+        return get_instrument(iid).symbol
+    except KeyError:
+        return iid.split(":")[-1]
 
 
 def _read(path: Path) -> dict:
@@ -38,6 +64,10 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
         latest = _read(processed / "volatility_latest.json")
         return mix_risk(holdings, _read(processed / "quant.json"), latest.get("5", {}))
 
+    def screen() -> dict:
+        return screen_table(_read(processed / "quant.json"))
+
+    app.get("/api/quant/screen")(screen)
     app.get("/api/quant/measures")(measures)
     app.get("/api/quant/stock/{iid}")(stock)
     app.post("/api/quant/mix")(mix)

@@ -148,7 +148,7 @@ Upkeep (M39, 57 h) is spread over the year.
 | 02-15 | T-257 ✅, T-258 ✅, T-259 ✅, T-262 | 3 |
 | 02-22 | T-224, T-230 ✅, T-260 | 14 |
 | 03-01 | T-231 ✅, T-232 ✅, T-233 ✅, T-265 | 3 |
-| 03-08 | T-234, T-235 | 14 |
+| 03-08 | T-234, T-235 ✅ | 8 |
 | 03-29 | T-266, T-267, T-268 | 13 |
 
 Fixed gates: **K-2 01-31** · **K-7 02-15** · **S-1, K-1 03-31**. Owner actions first week: record 12-24, commit, disk approval. If M24 slips past 03-31, M25 keeps its 04-23 end only if T-236 starts by 04-05.

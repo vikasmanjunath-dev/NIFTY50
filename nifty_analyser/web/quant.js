@@ -1,5 +1,5 @@
 // Quant Lens panels on the stock page (T-233). Every value carries its class, sample size and date. Text goes in with textContent (ui.js h).
-import { pct, h } from "./ui.js";
+import { pct, h, download } from "./ui.js";
 import { trackRecord } from "./explain.js";
 
 const signedPct = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${pct(Math.abs(v))}`;
@@ -75,4 +75,31 @@ export function promiseSection(p) {
     h("p", { class: "dim" }, c.state === "not_yet" ? `${c.n_dates} of ${c.dates_needed} saved dates needed`
       : `observed ${c.observed} against ${c.promised} promised, 90% interval ${c.low} to ${c.high}, ${c.n_dates} dates`)))),
   h("p", { class: "dim" }, `Forecasts saved before the outcome only. As of ${p.as_of}.`)];
+}
+
+// Every stock side by side (T-235). Name order until the reader chooses a column; missing values stay at the bottom.
+export const sortRows = (rows, column, down) => [...rows].sort((a, b) => {
+  if (column < 0) return a.symbol.localeCompare(b.symbol) * (down ? -1 : 1);
+  const [x, y] = [a.values[column], b.values[column]];
+  return x == null || y == null ? (x == null) - (y == null) : (x - y) * (down ? -1 : 1);
+});
+const cell = (key, v) => (v == null ? "–" : key === "beta" ? v.toFixed(2) : key === "pe" ? v.toFixed(1) : SIGNED.test(key) ? signedPct(v) : pct(v));
+export const screenRows = (t, rows) => [["stock", ...t.columns.map((c) => c.key), "as_of"], ...rows.map((r) => [r.symbol, ...r.values, t.as_of])];
+
+export function screenSection(t) {
+  if (!t?.rows?.length) return "";
+  let column = -1, down = false;
+  const body = h("tbody", {}), head = h("tr", {});
+  const draw = () => {
+    const rows = sortRows(t.rows, column, down);
+    body.replaceChildren(...rows.map((r) => h("tr", {}, h("th", { scope: "row" }, h("a", { href: `#/stock/${encodeURIComponent(r.id)}` }, r.symbol)),
+      r.values.map((v, i) => h("td", {}, cell(t.columns[i].key, v))))));
+    head.replaceChildren(...[{ label: "Stock" }, ...t.columns].map((c, i) => h("th", { scope: "col", "aria-sort": i - 1 === column ? (down ? "descending" : "ascending") : "none" },
+      h("button", { type: "button", class: "plain", onclick: () => { down = column === i - 1 ? !down : false; column = i - 1; draw(); } }, c.label),
+      c.kind ? h("small", { class: "dim" }, ` ${c.kind}`) : "")));
+  };
+  draw();
+  return [h("h2", {}, "All stocks side by side"), h("p", { class: "dim" }, `As of ${t.as_of}. In name order until you choose a column. Not a ranking of what to buy or sell.`),
+    h("p", {}, h("button", { type: "button", onclick: () => download(`stocks-${t.as_of}.csv`, screenRows(t, sortRows(t.rows, column, down))) }, "Table as CSV")),
+    h("div", { class: "card" }, h("table", {}, h("thead", {}, head), body))];
 }

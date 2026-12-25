@@ -2,7 +2,7 @@
 import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
-import { quantSection, quantMix, mixSection, promiseSection } from "./quant.js";
+import { quantSection, quantMix, mixSection, promiseSection, screenSection } from "./quant.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -393,6 +393,7 @@ async function compare(pair) {
     const next = [...chosen]; next[i] = e.target.value; location.hash = `#/compare/${encodeURIComponent(next.join(","))}`; } },
     [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id, selected: r.id === chosen[i] }, r.symbol)));
   const stocks = await Promise.all(chosen.map((id) => get(`/api/stock/${encodeURIComponent(id)}`)));
+  const table = await get("/api/quant/screen").catch(() => null);
   // line the two price histories up by date and start both at 100
   const maps = stocks.map((s) => new Map(s.prices));
   const dates = stocks[0].prices.map((p) => p[0]).filter((d) => maps[1].has(d));
@@ -405,6 +406,7 @@ async function compare(pair) {
     h("div", { class: "list" }, h("div", { class: "row head three" }, h("span", {}, ""), stocks.map((s) => h("span", {}, s.symbol))),
       rows.map(([label, a, b]) => h("div", { class: "row three" }, h("span", {}, label), h("strong", {}, a), h("strong", {}, b)))),
     dates.length > 1 ? [h("h2", {}, "Price, past year (both start at 100)"), card(legend(stocks[0].symbol, stocks[1].symbol), chart(series, dates, (v) => v.toFixed(0)))] : [],
+    ...[screenSection(table)].flat(Infinity).filter(Boolean),
     h("footer", {}, data.disclaimer)];
 }
 

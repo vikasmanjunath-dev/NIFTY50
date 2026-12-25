@@ -159,3 +159,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
   blocked: T-350 (B-104, owner). bugs open: B-104. next: T-292, T-275, T-224 (30 names), T-234 replays. Branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 16:13 T-292: each panel figure states its record; all registry ids listed and tested
 - 2026-12-25 16:17 T-283: move around past events on stock pages
+- 2026-12-25 16:22 T-235: all-stocks table with CSV on the compare page
