@@ -1,0 +1,40 @@
+"""Dated company events with the time each became known (T-282).
+
+Meetings carry their filing time and index changes their announcement date. NSE's corporate-action list carries no
+announcement time, so an ex-date is known only from the day our copy of the list was fetched: asked about any earlier
+moment, it is left out rather than assumed."""
+from __future__ import annotations
+
+import pandas as pd
+
+from nifty_analyser.data.index_membership import build_membership_change_log
+from nifty_analyser.data.instrument_master import NIFTY50
+
+COLUMNS = ["instrument_id", "date", "kind", "detail", "known_at"]
+
+
+def _ist(t) -> pd.Timestamp:
+    t = pd.Timestamp(t)
+    return t.tz_convert("Asia/Kolkata") if t.tzinfo else t.tz_localize("Asia/Kolkata")
+
+
+def events(as_of, meetings: pd.DataFrame, actions: list[dict], fetched, changes: pd.DataFrame | None = None, days: int = 45) -> pd.DataFrame:
+    """Events dated from `as_of` to `days` ahead that were knowable at `as_of`, soonest first."""
+    now = _ist(as_of)
+    first, last = now.normalize(), now.normalize() + pd.Timedelta(days=days)
+    rows = [(m.instrument_id, _ist(m.meeting_date), "results" if m.is_results else "meeting", "board meeting", _ist(m.available_time))
+            for m in meetings.itertuples() if m.instrument_id in NIFTY50]
+    by_symbol = {s: iid for iid, i in NIFTY50.items() for s in (i.symbol, *i.aliases)}
+    for a in actions:
+        day = pd.to_datetime(a.get("exDate"), format="%d-%b-%Y", errors="coerce")
+        iid = by_symbol.get((a.get("symbol") or "").strip())
+        if iid and pd.notna(day):
+            rows.append((iid, _ist(day), "ex_date", " ".join((a.get("subject") or "").split()), _ist(fetched)))
+    changes = build_membership_change_log() if changes is None else changes
+    rows += [(c.instrument_id, _ist(c.event_time), "joins_index" if str(c.action).upper().startswith("ADD") else "leaves_index",
+              c.reason, _ist(c.available_time)) for c in changes.itertuples()]
+    out = pd.DataFrame(rows, columns=COLUMNS)
+    if out.empty:
+        return out
+    out = out[(out.date >= first) & (out.date <= last) & (out.known_at <= now)]
+    return out.drop_duplicates(["instrument_id", "date", "kind", "detail"]).sort_values(["date", "instrument_id"]).reset_index(drop=True)
