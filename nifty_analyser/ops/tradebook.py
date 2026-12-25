@@ -1,0 +1,89 @@
+"""Trade book import (T-297): turnover, what the charges took, and how long positions were held. Local only, like the journal it builds on.
+
+Same-day round trips are paired and charged by `journal_pairs`. What is left open at the end of a day is delivery: it is matched first-in-first-out
+across days and charged at the dated delivery table. A sale with no earlier purchase in the file counts in turnover and charges, not in hold time."""
+from __future__ import annotations
+
+from datetime import date
+
+import pandas as pd
+
+from nifty_analyser.features import journal_pairs as jp
+from nifty_analyser.features.intraday_costs import _d, _r
+from nifty_analyser.features.quant.charges import DELIVERY
+
+
+def delivery_charges(value: float, side: int, first_sale: bool, table: dict = DELIVERY) -> float:
+    """Charges of one delivery leg. side +1 buy, -1 sell; the depository fee applies once per stock per selling day."""
+    v = _d(value)
+    brokerage, exchange = _r(v * _d(table["brokerage_pct"])), _r(v * _d(table["exchange_pct"]))
+    sebi = _r(v * _d(table["sebi_per_crore"]) / _d("10000000"))
+    total = brokerage + exchange + sebi + _r(v * _d(table["stt_pct"])) + _r((brokerage + exchange + sebi) * _d(table["gst_pct"]))
+    if side > 0:
+        total += _r(v * _d(table["stamp_buy_pct"]))
+    elif first_sale:
+        total += _d(table["dp_per_sale"])
+    return float(total)
+
+
+def _leftover_value(fills: pd.DataFrame, symbol: str, day: str, open_qty: int) -> float:
+    """Value of the unmatched shares: under first-in-first-out they are the latest fills on the excess side."""
+    side, need, value = 1 if open_qty > 0 else -1, abs(open_qty), 0.0
+    for r in fills[(fills.symbol == symbol) & (fills.day == day) & (fills.side == side)].iloc[::-1].itertuples():
+        take = min(need, r.qty)
+        value, need = value + take * r.price, need - take
+        if not need:
+            break
+    return value
+
+
+def report(csv_text: str) -> dict:
+    fills = jp.parse(csv_text)
+    trips, left = jp.pair(fills)
+    turnover = float((fills.qty * fills.price).sum())
+    charges, gross = float(trips.charges.sum()), float(trips.gross.sum())
+    lots: dict[str, list] = {}       # open delivery purchases [qty, price, day]
+    held: list[tuple[int, int]] = []  # (shares, calendar days)
+    unmatched = 0
+    for r in left.sort_values(["day", "symbol"]).itertuples():
+        qty, value = abs(r.open_qty), _leftover_value(fills, r.symbol, r.day, r.open_qty)
+        side, price = 1 if r.open_qty > 0 else -1, value / abs(r.open_qty)
+        charges += delivery_charges(value, side, first_sale=True)
+        book = lots.setdefault(r.symbol, [])
+        if side > 0:
+            book.append([qty, price, r.day])
+            continue
+        while qty and book:
+            lot = book[0]
+            take = min(qty, lot[0])
+            gross += take * (price - lot[1])
+            held.append((take, (date.fromisoformat(r.day) - date.fromisoformat(lot[2])).days))
+            lot[0], qty = lot[0] - take, qty - take
+            if not lot[0]:
+                book.pop(0)
+        unmatched += qty
+    shares = sum(q for q, _ in held)
+    minutes = trips.dropna(subset=["hold_min"])
+    return {"fills": len(fills), "first_day": min(fills.day, default=None), "last_day": max(fills.day, default=None),
+            "turnover": round(turnover, 2), "charges": round(charges, 2), "gross_realised": round(gross, 2), "net_realised": round(gross - charges, 2),
+            "charges_share_of_turnover": charges / turnover if turnover else None,
+            "intraday": {"round_trips": len(trips), "avg_hold_min": float((minutes.hold_min * minutes.qty).sum() / minutes.qty.sum()) if len(minutes) else None},
+            "delivery": {"shares_closed": shares, "avg_hold_days": sum(q * d for q, d in held) / shares if shares else None,
+                         "shares_still_held": sum(lot[0] for book in lots.values() for lot in book), "shares_sold_without_purchase": unmatched},
+            "rates_as_of": DELIVERY["as_of"], "rates_assumed": bool(trips.rates_assumed.any()) or any(d < DELIVERY["as_of"] for d in left.day)}
+
+
+def main():
+    import json
+    import sys
+    from pathlib import Path
+    if len(sys.argv) != 2:
+        sys.exit("Run: python3 -m nifty_analyser.ops.tradebook <tradebook.csv>")
+    try:
+        print(json.dumps(report(Path(sys.argv[1]).read_text(encoding="utf-8-sig")), indent=2))
+    except (ValueError, OSError) as exc:
+        sys.exit(f"could not read the trade book: {exc}")
+
+
+if __name__ == "__main__":
+    main()
