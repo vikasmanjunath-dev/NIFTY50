@@ -52,3 +52,27 @@ def test_disk_sizes_skip_symlinks_and_largest_lists_two_levels(tmp_path):
     assert disk.sizes(tmp_path / "missing") == {}
     assert disk.largest(tmp_path / "a" / "..", 1)[0] == ("a/deep", 10)
     assert disk.free_gb(tmp_path) > 0
+
+
+def _review_setup(tmp_path):
+    source, target = tmp_path / "p", tmp_path / "t"
+    source.mkdir()
+    (source / "journal_ledger.jsonl").write_text("")
+    (source / "backup_dir.txt").write_text(str(target))
+    return source, target
+
+
+def test_hand_made_encrypted_copy_does_not_break_backup_and_is_wiped(tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import backup_ledgers
+    from nifty_analyser.ops import wipe
+    from nifty_analyser.ops.ledger_crypt import encrypted_copy
+    source, target = _review_setup(tmp_path)
+    copy = encrypted_copy(source, target, "x" * 12, "20990101-000000")      # sorts after the dated folders
+    backup_ledgers.backup(source, target, "20260102-000000", keep=1)
+    assert backup_ledgers.add_to_latest(source / "journal_ledger.jsonl", target) == "nifty-ledgers-20260102-000000"
+    assert copy.exists()
+    wipe.wipe(source)
+    assert not copy.exists()

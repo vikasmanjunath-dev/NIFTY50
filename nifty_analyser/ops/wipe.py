@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 PERSONAL = ("journal_ledger.jsonl", "trades_ledger.jsonl")
+UNFINISHED = "wipe_unfinished"      # left when a copy could not be removed, so that pressing again still looks for it
 
 
 def backup_folder(processed: Path) -> Path | None:
@@ -22,7 +23,10 @@ def personal_files(processed: Path) -> list[Path]:
         folders += sorted(p for p in target.glob("nifty-ledgers-*") if p.is_dir())
     found = [folder / name for folder in folders for name in PERSONAL if (folder / name).is_file()]
     # the daily encrypted copies hold these ledgers too and cannot be edited: they go, and the next backup makes a new one
-    return found + (sorted((target / "encrypted").glob("nifty-ledgers-*.enc")) if found and target else [])
+    if not target or not (found or (Path(processed) / UNFINISHED).exists()):
+        return found
+    # also a copy made by hand (ledger_crypt copy) into the backup folder itself
+    return found + sorted((target / "encrypted").glob("nifty-ledgers-*.enc")) + sorted(target.glob("nifty-ledgers-*.enc"))
 
 
 def wipe(processed: Path) -> dict:
@@ -35,4 +39,8 @@ def wipe(processed: Path) -> dict:
         except OSError:
             failed.append(str(path))
     target = backup_folder(processed)
+    if failed:
+        (Path(processed) / UNFINISHED).touch()
+    elif not (target and not target.is_dir()):
+        (Path(processed) / UNFINISHED).unlink(missing_ok=True)
     return {"removed": removed, "failed": failed, "backup_unreachable": bool(target and not target.is_dir())}

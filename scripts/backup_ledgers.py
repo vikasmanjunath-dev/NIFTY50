@@ -32,9 +32,14 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
             broken.append(ledger.name)
     if broken:  # keep older copies: they may be the last good ones
         raise ValueError(f"copied, but the hash chain does not verify: {', '.join(broken)}")
-    for old in sorted(target.glob("nifty-ledgers-*"))[:-keep]:
+    for old in _dated(target)[:-keep]:
         shutil.rmtree(old)
     return [ledger.name for ledger in ledgers]
+
+
+def _dated(target: Path) -> list[Path]:
+    """The dated backup folders, oldest first. An encrypted copy kept in the same folder is a file and is not one."""
+    return sorted(p for p in target.glob("nifty-ledgers-*") if p.is_dir())
 
 
 def add_to_latest(ledger: Path, target: Path, project: Path = ROOT) -> str | None:
@@ -42,7 +47,7 @@ def add_to_latest(ledger: Path, target: Path, project: Path = ROOT) -> str | Non
     target = Path(target).expanduser().resolve()
     if target == project or project in target.parents:
         raise ValueError("choose a folder outside the project: a copy beside the original is not a backup")
-    folders = sorted(target.glob("nifty-ledgers-*"))
+    folders = _dated(target)
     if not folders or not Path(ledger).exists():
         return None
     shutil.copy2(ledger, folders[-1] / Path(ledger).name)
