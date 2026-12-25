@@ -67,6 +67,9 @@ _ABSTAIN_PATTERN = re.compile(r"insufficient (evidence|information)|(cannot|can'
                               r"(does|do|did) not (mention|provide|contain|include|have)|no (relevant )?(information|evidence)", re.I)
 
 
+_CONCLUDES_ABSTAINING = re.compile(r"(^|[.!?]\s+)(therefore|thus|hence)[,:]?\s+(there is )?insufficient (evidence|information)[^.!?]*[.!]?$", re.I)
+
+
 def is_abstaining(response_text: str) -> bool:
     """The answer declines to answer. True when it OPENS with a refusal/insufficiency statement, or contains a refusal phrase and no concrete content
     (digits, ignoring [n] citation markers). A partial answer that states facts and then notes what is missing ("announced X on 2024-07-18; details
@@ -75,6 +78,8 @@ def is_abstaining(response_text: str) -> bool:
     t = (response_text or "").strip()
     if not _ABSTAIN_PATTERN.search(t):
         return False
+    if _CONCLUDES_ABSTAINING.search(t):      # states what it saw, then concludes it cannot answer: that is not an answer (B-126)
+        return True
     opens_with_refusal = bool(_ABSTAIN_PATTERN.search(t[:70]))
     no_content = not re.search(r"\d", re.sub(r"\[\d+\]", "", t))
     return opens_with_refusal or no_content

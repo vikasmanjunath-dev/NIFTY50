@@ -31,13 +31,23 @@ repeated. Each finding below was reproduced, then fixed with a test in `tests/te
 
 ## Seen and left as it is
 
-- The stock page's "Saved forecasts (live record)" still lists pending forecasts while the switch is on. It is the record of
-  what was said, but a reader could take the newest line for a current forecast. Needs an owner decision.
-- `INFY,10,150` is still read as ₹10,150: it is also a correctly grouped amount.
-- With `corporate_actions.json` missing or damaged the calendar and price notes show no ex-dates and do not say why.
+- Fixed on 2026-12-26: pending forecasts are withheld while the switch is on; `INFY,10,150` is refused with the reason; a missing
+  `corporate_actions.json` is named on the stock and System pages (the calendar still does not say why it shows no ex-dates).
 - Meetings announced for a day after a holiday are not in the Nifty 500 brief: there is no holiday calendar.
-- Nothing was tried against the question-answering page: it needs a local language model that was not running.
+
+## Round 4 (2026-12-26): intraday pages and Ask answers
+
+Intraday states of 2026-12-24 matched the stored 5-minute bars for last price, day high and day low (497 names); traded volume
+differed for 3 (JUBLINGREA, MMTC, UNITDSPR: the state holds 1 to 6% less, cause not found). Five questions were put to the local
+model (qwen3:8b). Advice, a price forecast and a made-up merger were declined.
+
+| Id | What the app said | What is true | How reproduced |
+|---|---|---|---|
+| B-126 | "Answer checked against the filings" on an answer ending "Therefore, insufficient evidence to answer" | the model declined | "What was the revenue in the last quarter?", NSE:RELIANCE |
+
+Left as it is: that same answer called the quarter to 30 June the last quarter although the September results were filed on
+2026-10-30. Retrieval did not bring the newer filing first; the guardrails check numbers and citations, not whether "last" is true.
 
 ## Not covered
 
-The intraday pages, the research reports under `reports/`, and documents under `docs/` were not checked against their data.
+The research reports under `reports/` and the claims in `docs/` were not checked against their data.

@@ -138,3 +138,9 @@ def test_round3_public_model_page_lists_only_claims_about_figures_it_shows():
     out = public_model({"promises": {"claims": claims, "as_of": "2026-01-09"}})
     assert [c["claim"] for c in out["promises"]["claims"]] == ["5-day 90% range", "5-day probability level"]
     assert public_model({"promises": None}) == {"promises": None}
+
+
+def test_round4_an_answer_that_concludes_it_cannot_answer_is_an_abstention():
+    from nifty_analyser.documents.guardrails import is_abstaining
+    assert is_abstaining("Item [1] mentions results for the quarter ended June 30, 2026. The figure is not provided. Therefore, insufficient evidence to answer.")
+    assert not is_abstaining("The company announced a dividend of Rs 5 on 2026-10-23. The filing did not provide a record date.")

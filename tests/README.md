@@ -153,7 +153,7 @@
 | [test_quant_screen.py](test_quant_screen.py) | 2 |
 | [test_quant_screen500.py](test_quant_screen500.py) | 5 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
-| [test_red_team.py](test_red_team.py) | 10 |
+| [test_red_team.py](test_red_team.py) | 11 |
 | [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
