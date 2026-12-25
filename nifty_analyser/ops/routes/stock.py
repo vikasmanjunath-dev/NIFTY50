@@ -128,6 +128,10 @@ class StockPages:
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": filing_tags.tag(self.filings(instrument=iid, limit=8), self._classifier()), "disclaimer": DISCLAIMER}
+        if status == "HALTED":      # a forecast still waiting for its outcome is a live forecast: hidden with the others
+            out["forward_hidden"] = sum(x["above_usual"] is None for x in out["forward"])
+            out["forward"] = [x for x in out["forward"] if x["above_usual"] is not None]
+        out["actions_missing"] = self.actions() is None
         table = self.results()
         out["results"] = company.quarter_history(table, iid)
         out["results_old"] = iid in company.behind_on_results(table, self.ctx.now_fn())
@@ -138,10 +142,15 @@ class StockPages:
             out["meetings"] = [{"date": str(r.meeting_date.date()), "results": bool(r.is_results)} for r in m.itertuples()][::-1]
         return out
 
-    def price_notes_for(self, iid: str, bars: pd.DataFrame) -> list[dict]:
+    def actions(self) -> list | None:
+        """NSE corporate actions; None when the file is missing or unreadable, which is not the same as no actions."""
         actions = _json(self.raw / "corporate_actions.json")
         if isinstance(actions, dict):
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
+        return actions
+
+    def price_notes_for(self, iid: str, bars: pd.DataFrame) -> list[dict]:
+        actions = self.actions()
         if not len(bars):
             return []
         stock = get_instrument(iid)

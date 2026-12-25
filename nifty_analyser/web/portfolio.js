@@ -9,15 +9,17 @@ export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 
 // Lines like "INFY, 1,00,000" or "TCS 50000"; `bySymbol` maps SYMBOL -> id. Lines it cannot read are returned, not guessed.
 function parseHoldings(text, bySymbol) {
-  const found = new Map(), skipped = [];
+  const found = new Map(), skipped = [], unclear = [];
   for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
     // commas only where they group thousands (or lakhs): "INFY,10,1500" is a quantity and a price, not ₹1,01,500
+    // "INFY,10,150" reads like symbol, quantity, price as much as like ₹10,150: refused, with the reason
+    if (/^[^\s,;:]+,₹?\d+(,\d+)+(\.\d+)?$/.test(line)) { unclear.push(line); continue; }
     const m = line.match(/^([A-Za-z0-9&-]+)[\s,:;]+₹?\s*((?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d+)?)$/);
     const id = m && bySymbol.get(m[1].toUpperCase()), amount = m && Number(m[2].replaceAll(",", ""));
     if (id && amount > 0 && amount < 1e12) found.set(id, (found.get(id) || 0) + amount);
     else skipped.push(line);
   }
-  return { found, skipped };
+  return { found, skipped, unclear };
 }
 
 // Watched stocks not yet held, each at the same amount; existing holdings are never changed.
@@ -99,10 +101,11 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   const box = h("textarea", { rows: "4", "aria-label": "Holdings to import", placeholder: "One per line, e.g.\nINFY, 100000\nTCS, 50000" });
   const report = h("p", { class: "dim", role: "status" });
   const importer = h("details", {}, h("summary", {}, "Paste a list"), box, h("button", { type: "button", class: "primary", onclick: () => {
-    const { found, skipped } = parseHoldings(box.value, new Map([...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])));
+    const { found, skipped, unclear } = parseHoldings(box.value, new Map([...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])));
     for (const [id, amount] of found) holdings.set(id, amount); // replaces that stock's amount
     if (found.size) { saveHoldings(); draw(); }
-    report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`;
+    report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`
+      + (unclear.length ? ` Not added, it could be a quantity and a price or one amount: ${unclear.slice(0, 5).join("; ")}. For an amount, put a space after the stock: "INFY, 10,150".` : "");
   } }, "Import"), report);
   const upload = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker holdings file (CSV)", onchange: async (e) => {
     const file = e.target.files[0];

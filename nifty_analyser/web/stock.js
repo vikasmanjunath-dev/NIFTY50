@@ -68,6 +68,7 @@ export async function stock(id) {
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
     h("h2", {}, "Price"), priceCard(d.prices, d.price_notes),
+    d.actions_missing && h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: dividends, splits and bonuses are not marked here."),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
     resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),
@@ -79,7 +80,8 @@ export async function stock(id) {
         ? h("span", { class: "badge" }, x.days_left == null ? "cannot be graded: that day's price is missing" : `pending, ${x.days_left} trading days left`)
         : h("span", { class: `badge ${x.above_usual === x.prob > 0.5 ? "OK" : "STALE"}` }, x.above_usual ? "was above usual" : "stayed usual or calmer"),
       x.inside_range != null && ` · price ${x.inside_range ? "stayed inside" : "went outside"} its range`))
-      : h("div", { class: "empty" }, "None saved yet.")),
+      : h("div", { class: "empty" }, d.forward_hidden ? "" : "None saved yet.")),
+    d.forward_hidden ? h("p", { class: "dim" }, `${d.forward_hidden} still waiting for their outcome are withheld while the kill switch is on.`) : "",
     d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, as high as or higher than ${pct(d.unusual.rank, 0)} of the last ${d.unusual.windows} twenty-day windows.`),
       chart([{ values: d.unusual.history.map((x) => x[1]) }], d.unusual.history.map((x) => x[0]), (v) => pct(v, 0)))],
     d.results_moves && [h("h2", {}, "Around past results"), h("div", { class: "grid" },

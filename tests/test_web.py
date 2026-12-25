@@ -746,3 +746,20 @@ def test_the_calendar_reports_the_days_it_listed(site, tmp_path):
                   "is_results": [True]}).to_parquet(tmp_path / "board_meetings.parquet")
     assert client.get("/api/calendar", params={"days": 100000}).json()["days"] == 90
     assert client.get("/api/calendar", params={"days": -5}).json()["days"] == 1
+
+
+def test_stock_page_withholds_pending_saved_forecasts_while_halted(site, tmp_path, monkeypatch):
+    from nifty_analyser.ops import web
+
+    ctx, client = site
+    AuditLog(tmp_path / "vol_ledger.jsonl").append("vol_forecast", {"date": "2026-01-01", "horizon_days": 5,
+                                                                   "forecasts": [{"instrument_id": "NSE:INFY", "prob": 0.9, "med_rv": 0.01}]})
+    days = pd.date_range("2026-01-01", periods=3, freq="B", tz="Asia/Kolkata")
+    monkeypatch.setattr(web, "load_cached", lambda i: pd.DataFrame({"event_time": days, "open": [100.0] * 3, "close": [100.0, 101.0, 102.0], "quality_flag": "PASS"}))
+    price = tmp_path / "prices.parquet"
+    price.write_bytes(b"x")
+    monkeypatch.setattr(web, "cache_path", lambda i: price)
+    assert len(client.get("/api/stock/NSE:INFY").json()["forward"]) == 1
+    ctx.killswitch.trip("test", "t")
+    halted = client.get("/api/stock/NSE:INFY").json()
+    assert halted["forward"] == [] and halted["forward_hidden"] == 1 and halted["actions_missing"]

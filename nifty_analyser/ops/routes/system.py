@@ -36,6 +36,9 @@ class SystemPages:
             newest = pd.to_datetime(frame[column], utc=True).max().tz_convert("Asia/Kolkata").date()
             out.append({"source": label, "newest": str(newest), "age_days": (today - newest).days, "limit_days": limit,
                         "late": (today - newest).days > limit, "refresh_with": how})
+        if _json(self.raw / "corporate_actions.json") is None:
+            out.append({"source": "Corporate actions (splits, bonuses, dividends)", "newest": None, "age_days": None, "limit_days": 7, "late": True,
+                        "refresh_with": "python3 scripts/fetch_corporate_actions.py"})
         return out + self.lagging_stocks(today) + self.lagging_results()
 
     def lagging_stocks(self, today: date) -> list[dict]:

@@ -121,9 +121,9 @@ def test_round3_a_quantity_and_price_line_is_not_read_as_one_amount():
     source = page("portfolio.js").replace("\nexport ", "\n")
     script = source[source.index("function parseHoldings"): source.index("// Watched stocks not yet held")] + """
 const r = parseHoldings("INFY,10,1500\\nINFY 10,5\\nTCS, 1,00,000\\nTCS 100,000", new Map([["INFY","a"],["TCS","b"]]));
-console.log(JSON.stringify([[...r.found], r.skipped]));"""
+console.log(JSON.stringify([[...r.found], r.unclear, r.skipped]));"""
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
-    assert json.loads(out) == [[["b", 200000]], ["INFY,10,1500", "INFY 10,5"]]
+    assert json.loads(out) == [[["b", 200000]], ["INFY,10,1500"], ["INFY 10,5"]]
 
 
 def test_round3_public_system_page_does_not_say_nothing_was_logged():
