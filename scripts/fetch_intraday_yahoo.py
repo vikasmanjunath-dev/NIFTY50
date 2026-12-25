@@ -54,7 +54,8 @@ def download(symbols: list[str], interval: str, period: str, pause: float = 1.0,
             if len(x.dropna(how="all")):
                 frames.append(normalise(x, s))
         time.sleep(pause)
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLS)
+    # An empty reply (holiday, no network) must still be date-typed, or the completeness filter fails with a TypeError (B-97).
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLS).astype({"event_time": "datetime64[ns, Asia/Kolkata]"})
 
 
 def save(df: pd.DataFrame, interval: str, root: Path = OUT) -> dict[str, int]:
@@ -95,4 +96,5 @@ def main(argv=None, fetch=download, now=None) -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    if not main()["symbols_got"]:
+        sys.exit("no bars returned: no network, a rate limit, or no session in the period")        # the daily refresh must see a failed step

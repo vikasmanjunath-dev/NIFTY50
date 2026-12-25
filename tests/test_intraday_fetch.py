@@ -42,3 +42,19 @@ def test_main_end_to_end_with_a_fake_downloader(tmp_path, monkeypatch):
     monkeypatch.setattr(f, "symbols_500", lambda: ["AAA", "BBB", "CCC"])
     out = f.main(["--interval", "5m", "--out", str(tmp_path)], fetch=lambda s, i, p: RAW, now=pd.Timestamp("2026-12-03 10:00", tz=IST))
     assert out["symbols_asked"] == 3 and out["symbols_got"] == 2 and out["rows_dropped"] == 1
+
+
+def test_an_empty_reply_is_handled_and_the_command_line_run_reports_it(tmp_path, monkeypatch):
+    """B-97: a holiday or no network returned a table without a date type, which crashed the completeness filter."""
+    import sys
+    import types
+
+    import pandas as pd
+
+    import fetch_intraday_yahoo as f
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=lambda *a, **k: {}))
+    raw = f.download(["SBIN"], "5m", "1d", pause=0)
+    assert raw.empty and str(raw.event_time.dtype) == "datetime64[ns, Asia/Kolkata]"
+    out = f.main(["--interval", "5m", "--period", "1d", "--out", str(tmp_path)], fetch=lambda s, i, p: raw)
+    assert out["symbols_got"] == 0 and out["months"] == {} and not list(tmp_path.rglob("*.parquet"))
