@@ -20,7 +20,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
-from nifty_analyser.ops import company
+from nifty_analyser.ops import anomalies, company
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
@@ -538,6 +538,12 @@ class WebData:
         recorded = {e["payload"]["date"] for e in self._ledger() if e["kind"] == "vol_forecast"}
         return missed_days(days, recorded)[-10:]
 
+    def price_oddities(self):
+        try:
+            return anomalies.find(load_universe_bars(drop_fail=False))
+        except Exception:  # noqa: BLE001  the health page must load even when the store cannot be read
+            return None
+
     def system(self):
         health = self.ctx.killswitch.effective(self.ctx.health_fn()).to_dict()
         ok, _ = self.ctx.audit.verify()
@@ -548,7 +554,7 @@ class WebData:
         return {"health": health, "model_version": self.ctx.version, "audit_ok": ok, "audit_entries": len(self.ctx.audit.read()),
                 "ledger_entries": ledgers, "forecast_status": self.forecasts()[0], "scorecard": self.scorecard(), "runs": recent_runs(self.processed / "refresh_runs.jsonl"), "missed": self.missed(),
                 "recent": [{"time": e["ts"][:19], "kind": e["kind"]} for e in self.ctx.audit.read()[-10:]][::-1],
-                "sources": self.freshness()}
+                "sources": self.freshness(), "anomalies": self.price_oddities()}
 
 
 def warm_up(data: WebData) -> threading.Thread:

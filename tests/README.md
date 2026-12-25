@@ -6,6 +6,7 @@
 | File | Tests |
 |---|---|
 | [test_adjust.py](test_adjust.py) | 8 |
+| [test_anomalies.py](test_anomalies.py) | 2 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
@@ -120,6 +121,7 @@
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
+| [test_rename.py](test_rename.py) | 2 |
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
