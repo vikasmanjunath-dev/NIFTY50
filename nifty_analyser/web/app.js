@@ -6,6 +6,7 @@ import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
 import { quantSection, promiseSection, screenSection, chargesSection } from "./quant.js";
 import { portfolio as workbench, holdings, saveHoldings } from "./portfolio.js";
+import { guidePage } from "./guide.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -288,29 +289,12 @@ const filingList = (items) => h("div", { class: "list" }, items.length ? items.m
   h("strong", {}, x.symbol), " ", h("span", { class: "badge" }, x.category), " ", x.guess ? h("span", { class: "dim" }, `guessed type: ${x.guess} · `) : "", h("span", { class: "dim" }, x.date),
   h("p", {}, x.text), x.url && h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, "Open document"))) : h("div", { class: "empty" }, "No filings found."));
 
-const GUIDE = [
-  ["Volatility", "How much a price swings, whichever way. A high figure means bigger moves are likely, not that the price will fall."],
-  ["Chance of above-usual volatility", "The chance that the next 5 or 20 trading days swing more than this stock normally does, judged against its own past year."],
-  ["Volatility (yearly)", "The expected size of swings, scaled to one year so that different periods can be compared."],
-  ["9-in-10 price move", "A range meant to contain the price change about 9 times in 10. In testing it held a little less often, and shocks can go far beyond it."],
-  ["Up or down", "Not predicted. Every method tried did no better than a coin flip."],
-  ["Accuracy score (AUC)", "If you pick one busy period and one calm period at random, how often the model ranked the busy one higher. 0.5 is guessing."],
-  ["Past tests and the forward record", "Past tests reuse history that has been examined many times. The forward record only grades forecasts saved before the outcome, so trust it more."],
-  ["Missing or withheld numbers", "Forecasts are hidden when the data is out of date or the kill switch is on."],
-];
-
 async function review() {
   return reviewNodes(await get("/api/review"));
 }
 
 async function calendar() {
   return calendarNodes(await get("/api/calendar"), holdings);
-}
-
-async function guide() {
-  return [h("a", { href: "#/today" }, "‹ Today"), ...header("Guide", "What the numbers mean, and what they do not"),
-    h("div", { class: "list" }, GUIDE.map(([term, text]) => h("div", { class: "filing" }, h("strong", {}, term), h("p", {}, text)))),
-    h("footer", {}, "Research output, not investment advice.")];
 }
 
 async function compare(pair) {
@@ -650,6 +634,7 @@ async function shared(arg) {
 
 const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)
 const portfolio = () => workbench({ get, state, notice, watch, oldName });
+const guide = () => guidePage(get);
 const routes = { markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
