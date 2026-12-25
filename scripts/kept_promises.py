@@ -20,13 +20,15 @@ def main() -> None:
     claims = volatility_claims(graded_rows(AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl"), bars))
     loss = quant_ledger.graded(AuditLog(DATA_PROCESSED_DIR / "quant_ledger.jsonl"), bars)
     claims += [judge(f"{h}-day 95% loss figure", loss[loss.horizon == h].groupby("date").breach.mean(), 0.05, h) for h in (1, 5)]
-    mixes = mix_ledger.graded(AuditLog(DATA_PROCESSED_DIR / "mix_ledger.jsonl"), bars)
-    claims += [judge("mix swing size (mean squared, 1 is right)", mixes.set_index("date").z2, 1.0, 5),
-               judge("mix 5-day 95% loss figure", mixes.set_index("date").breach, 0.05, 5)]
+    ledger = AuditLog(DATA_PROCESSED_DIR / "mix_ledger.jsonl")
+    for kind, label in ((mix_ledger.KIND, "mix"), (mix_ledger.SHADOW_KIND, "10-name mix")):
+        mixes = mix_ledger.graded(ledger, bars, kind)
+        claims += [judge(f"{label} swing size (mean squared, 1 is right)", mixes.set_index("date").z2, 1.0, 5),
+                   judge(f"{label} 5-day 95% loss figure", mixes.set_index("date").breach, 0.05, 5)]
     report = {"as_of": str(date.today()), "claims": claims, "kept_rate": rate(claims)}
     (DATA_PROCESSED_DIR / "kept_promises.json").write_text(json.dumps(report, indent=1) + "\n")
     for c in claims:
-        print(f"{c['state']:8s} {c['claim']:28s} dates {c['n_dates']}/{c['dates_needed']}" + ("" if c["observed"] is None else f"  observed {c['observed']} [{c['low']}, {c['high']}]"))
+        print(f"{c['state']:8s} {c['claim']:44s} dates {c['n_dates']}/{c['dates_needed']}" + ("" if c["observed"] is None else f"  observed {c['observed']} [{c['low']}, {c['high']}]"))
     print("kept rate:", report["kept_rate"] if report["kept_rate"] is not None else "nothing can be judged yet")
 
 

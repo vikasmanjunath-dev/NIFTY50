@@ -146,6 +146,7 @@
 | [test_rule_power.py](test_rule_power.py) | 3 |
 | [test_runlog_backup.py](test_runlog_backup.py) | 11 |
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
+| [test_shadow_mixes.py](test_shadow_mixes.py) | 2 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_shocks.py](test_shocks.py) | 2 |
 | [test_size.py](test_size.py) | 2 |

@@ -182,3 +182,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
   URGENT: free disk fell to 3.9 GB (swap 19 GB, other programs' temp files 11 GB); the daily refresh refuses to start under 5 GB. Owner: restart the Mac or free space.
   open ready: T-224 (30 names), T-287, T-293, T-295, T-300, T-328. blocked: T-317, T-350 (owner). branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 18:31 T-295: decision journal: command line, hash chained, backed up
+- 2026-12-25 19:40 T-347: 100 seeded 10-name shadow mixes recorded beside the reference mixes; graded in the scoreboard

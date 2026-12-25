@@ -150,8 +150,10 @@ def main() -> None:
         print("loss figures recorded for", out["as_of"])
     latest = DATA_PROCESSED_DIR / "volatility_latest.json"
     if latest.exists() and complete(stocks, instrument_ids_as_of(as_of), out["as_of"]):
-        if mix_ledger.record(AuditLog(MIX_LEDGER), out, json.loads(latest.read_text()).get("5", {})):
-            print("reference mixes recorded for", out["as_of"])
+        five_day = json.loads(latest.read_text()).get("5", {})
+        for kind, label in ((mix_ledger.KIND, "reference"), (mix_ledger.SHADOW_KIND, "shadow")):
+            if mix_ledger.record(AuditLog(MIX_LEDGER), out, five_day, kind):
+                print(label, "mixes recorded for", out["as_of"])
     print(f"quant values for {len(stocks)} stocks as of {out['as_of']}, mix multiplier {out['mix']['level_multiplier']}")
 
 
