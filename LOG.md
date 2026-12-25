@@ -140,3 +140,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 15:18 T-228: co-movement study: EWMA correlation with level correction adopted; holdout rule and runner written
 - 2026-12-25 15:18 T-229: holdout opened once: all four candidates pass; live mix volatility understated by about 23%
 - 2026-12-25 15:23 T-221, T-223: measure registry and price/activity facts; no-look-ahead and short-history tests
+- 2026-12-25 15:27 T-255, T-256: kept-promise scoreboard for the forward ledger; nothing judgeable yet on thin records

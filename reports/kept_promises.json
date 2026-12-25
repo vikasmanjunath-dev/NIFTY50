@@ -1,0 +1,46 @@
+{
+ "as_of": "2026-12-25",
+ "claims": [
+  {
+   "claim": "5-day 90% range",
+   "promised": 0.9,
+   "n_dates": 15,
+   "dates_needed": 30,
+   "observed": null,
+   "low": null,
+   "high": null,
+   "state": "not_yet"
+  },
+  {
+   "claim": "5-day probability level",
+   "promised": 0.0,
+   "n_dates": 15,
+   "dates_needed": 30,
+   "observed": null,
+   "low": null,
+   "high": null,
+   "state": "not_yet"
+  },
+  {
+   "claim": "20-day 90% range",
+   "promised": 0.9,
+   "n_dates": 0,
+   "dates_needed": 120,
+   "observed": null,
+   "low": null,
+   "high": null,
+   "state": "not_yet"
+  },
+  {
+   "claim": "20-day probability level",
+   "promised": 0.0,
+   "n_dates": 0,
+   "dates_needed": 120,
+   "observed": null,
+   "low": null,
+   "high": null,
+   "state": "not_yet"
+  }
+ ],
+ "kept_rate": null
+}
