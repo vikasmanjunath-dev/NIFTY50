@@ -164,4 +164,9 @@ Run from the project root with `python3 scripts/<name>`.
 | [rule_power.py](rule_power.py) | How often each verdict rule passes by chance (T-346). |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data, without starting a network server. |
 | [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |
+| [spike_balance_sheet.py](spike_balance_sheet.py) | Spike T-308: a balance sheet from half-yearly XBRL. |
+| [spike_insider.py](spike_insider.py) | Spike T-311: insider trade disclosures. |
+| [spike_share_count.py](spike_share_count.py) | Spike T-309: share count and market cap. |
+| [spike_shareholding.py](spike_shareholding.py) | Spike T-310: shareholding pattern and pledge. |
+| [spike_surveillance.py](spike_surveillance.py) | Spike T-348: ASM and GSM surveillance flags. |
 | [verify_fundamentals.py](verify_fundamentals.py) | Re-read stored quarters from the filings themselves and report (or correct) any figure that disagrees. |

@@ -138,7 +138,7 @@ Upkeep (M39, 57 h) is spread over the year.
 ### Q1 week by week (from task hours and dependencies; cap 22 agent h a week, A-15; ✅ tasks count 0 h)
 | Week of | Tasks | Agent h |
 |---|---|---|
-| 12-28 | T-239 ✅, T-240, T-241 ✅, T-242, T-247 ✅ | 2 |
+| 12-28 | T-239 ✅, T-240, T-241 ✅, T-242, T-247 ✅ | 0 |
 | 01-04 | T-243 ✅, T-244 ✅, T-245 ✅, T-346 ✅ | 0 |
 | 01-11 | T-220 ✅, T-221 ✅, T-222 ✅, T-225 ✅, T-261 | 1 |
 | 01-18 | T-223 ✅, T-226 ✅, T-227 ✅ | 0 |

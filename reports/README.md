@@ -93,6 +93,11 @@ Locked results. The script column is matched by file name and may be approximate
 | [robustness.md](robustness.md) | run_blend_seeds.py, run_robustness.py |
 | [rule_power.json](rule_power.json) | rule_power.py |
 | [scale_free_comparison.json](scale_free_comparison.json) | run_scale_free_validation.py |
+| [spike_balance_sheet.md](spike_balance_sheet.md) | spike_balance_sheet.py |
+| [spike_insider.md](spike_insider.md) | spike_insider.py |
+| [spike_share_count.md](spike_share_count.md) | spike_share_count.py |
+| [spike_shareholding.md](spike_shareholding.md) | spike_shareholding.py |
+| [spike_surveillance.md](spike_surveillance.md) | spike_surveillance.py |
 | [spread_estimates.json](spread_estimates.json) | - |
 | [stat_rigor.json](stat_rigor.json) | run_stat_rigor.py |
 | [survivorship_comparison.json](survivorship_comparison.json) | run_survivorship_comparison.py |
