@@ -22,6 +22,8 @@ from nifty_analyser.features.event_moves import event_moves
 from nifty_analyser.features.quant.attribution import stock_parts
 from nifty_analyser.features.quant.company import Actions, company_facts
 from nifty_analyser.features.quant.facts import stock_facts
+from nifty_analyser.features.quant.shocks import sector_slopes
+from nifty_analyser.features.quant.stress_corr import split_matrices
 from nifty_analyser.ops import mix_ledger
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.quant_ledger import record
@@ -137,7 +139,8 @@ def main() -> None:
     market = beta.load_market(r.index)
     for iid, parts in day_parts(bars, stocks, float(np.expm1(market.iloc[-1])), str(as_of.date())).items():
         stocks[iid]["today"] = parts
-    out = {"as_of": str(as_of.date()), "stocks": stocks, "episodes": episode_moves(r, list(stocks)), "mix": mix_inputs(r, level_multiplier(cov, r))}
+    sector_of = {i: x.sector for i, x in NIFTY50.items()}
+    out = {"stress": split_matrices(r, market), "sector_slopes": sector_slopes(r, sector_of), "as_of": str(as_of.date()), "stocks": stocks, "episodes": episode_moves(r, list(stocks)), "mix": mix_inputs(r, level_multiplier(cov, r))}
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     os.replace(tmp, OUT)

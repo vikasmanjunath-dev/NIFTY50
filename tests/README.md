@@ -146,11 +146,13 @@
 | [test_runlog_backup.py](test_runlog_backup.py) | 11 |
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
+| [test_shocks.py](test_shocks.py) | 2 |
 | [test_size.py](test_size.py) | 2 |
 | [test_snapshot_states.py](test_snapshot_states.py) | 6 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 5 |
+| [test_stress_corr.py](test_stress_corr.py) | 2 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_universe500.py](test_universe500.py) | 3 |

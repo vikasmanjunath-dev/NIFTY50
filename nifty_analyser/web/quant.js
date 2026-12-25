@@ -63,6 +63,14 @@ export function mixSection(m, name) {
       "How many equal, independent holdings would spread risk as these do.", "A higher number is not a safer mix in a market-wide fall."),
     m.shocks.map((s) => value("shock", `If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,
       "What this mix would tend to lose alongside such a fall.", "A real fall can differ widely, holding by holding."))),
+  m.overlap ? [h("h3", {}, "Hidden overlap"), h("div", { class: "grid" },
+    value("overlap", "How alike your holdings move on ordinary days", "ESTIMATE", m.overlap.calm.toFixed(2), `average correlation over ${m.overlap.calm_days} days`,
+      "0 is unrelated, 1 is in step.", "Measured on chosen days; compare it with the figure beside it."),
+    value("overlap", "On the market's worst tenth of days", "ESTIMATE", m.overlap.stress.toFixed(2), `average correlation over ${m.overlap.stress_days} days`,
+      "Whether spreading money still helped when the market fell hard.", "A later fall can behave differently."))] : "",
+  Object.keys(m.sector_shocks || {}).length ? [h("h3", {}, "If one sector fell 5% in a day"), h("div", { class: "grid" }, Object.entries(m.sector_shocks).map(([s, x]) =>
+    value("sector_shock", s, "ESTIMATE", `${x.rupees < 0 ? "−" : "+"}${inr(x.rupees)}`, `${signedPct(x.move)}; 9 in 10 between ${signedPct(x.low)} and ${signedPct(x.high)}, past year`,
+      "What your mix has tended to do when that sector moved.", "It describes co-movement, not cause.")))] : "",
   m.day ? [h("h3", {}, `Why the mix moved on ${m.as_of}`), h("div", { class: "grid" },
     [["total", "The whole move"], ["market", "Came with the market"], ["sector", "Came with the sectors"], ["own", "The stocks' own"]].map(([k, label]) =>
       value("day_parts", label, "ESTIMATE", `${m.day.rupees[k] < 0 ? "−" : "+"}${inr(m.day.rupees[k])}`, `${signedPct(m.day[k])}, at today's amounts, ${pct(m.day.covers, 0)} of the mix`,
