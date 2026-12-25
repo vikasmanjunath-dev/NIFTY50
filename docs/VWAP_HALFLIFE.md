@@ -1,6 +1,6 @@
 # How long does a gap to VWAP last? (T-176, KR8.4, descriptive)
 
-Data: Yahoo 5-minute bars, 499 names, 61 sessions to 2026-12-18 (`reports/vwap_halflife.json`, `scripts/run_vwap_halflife.py`). Under `docs/INTRADAY_RULE.md`
+Data: Yahoo 5-minute bars, 499 names, 61 sessions to 2026-12-18 (`reports/vwap_halflife.json`, `scripts/study/run_vwap_halflife.py`). Under `docs/INTRADAY_RULE.md`
 this store is too short for any adoption claim: these are descriptions with n and intervals, not trading rules, and nothing here is a signal.
 
 **Measure.** x = (close − session VWAP) / VWAP at each 5-minute bar. Fit x[t] = a + φ·x[t−1] within sessions, pooled over names in a segment and

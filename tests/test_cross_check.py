@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-SPEC = importlib.util.spec_from_file_location("cross_check", Path(__file__).resolve().parents[1] / "scripts" / "cross_check_results.py")
+SPEC = importlib.util.spec_from_file_location("cross_check", Path(__file__).resolve().parents[1] / "scripts" / "oneoff" / "cross_check_results.py")
 cross_check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cross_check)
 

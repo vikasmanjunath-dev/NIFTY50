@@ -90,7 +90,7 @@ The working plan. Item-level history is in [TRACKER.md](../TRACKER.md); model ex
 | 5 | Scheduled daily refresh (launchd) | keeps the record growing unattended | done: installed 2026-11-28 |
 | 6 | Back up the forward ledgers off this machine | they cannot be recreated | done: iCloud Drive, each refresh |
 | 7 | Retest option-implied features | little option history today | about a year more data |
-| 8 | Human relevance labels | LLM judges are a proxy | owner runs `scripts/label_cli.py` |
+| 8 | Human relevance labels | LLM judges are a proxy | owner runs `scripts/oneoff/label_cli.py` |
 
 ## Not planned
 - Buy/sell signals: nothing tested predicts direction.

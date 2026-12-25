@@ -14,7 +14,7 @@ def test_requirements_cover_imports():
     listed = {re.split(r"[=<>\[]", line)[0].strip().lower() for f in ("requirements.txt", "requirements-optional.txt")
               for line in (ROOT / f).read_text().splitlines() if line.strip() and not line.startswith(("#", "-"))}
     files = [p for d in ("nifty_analyser", "scripts", "tests") for p in (ROOT / d).rglob("*.py")]
-    local = {"nifty_analyser", "scripts", "tests"} | {p.stem for d in ("scripts", "tests") for p in (ROOT / d).glob("*.py")}
+    local = {"nifty_analyser", "scripts", "tests"} | {p.stem for d in ("scripts", "tests") for p in (ROOT / d).rglob("*.py")}
     missing = {}
     for path in files:
         for node in ast.walk(ast.parse(path.read_text())):

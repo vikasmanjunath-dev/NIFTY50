@@ -152,7 +152,7 @@
 | [test_reload.py](test_reload.py) | 2 |
 | [test_rename.py](test_rename.py) | 2 |
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
-| [test_repo_layout.py](test_repo_layout.py) | 2 |
+| [test_repo_layout.py](test_repo_layout.py) | 3 |
 | [test_report_forward500.py](test_report_forward500.py) | 4 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |

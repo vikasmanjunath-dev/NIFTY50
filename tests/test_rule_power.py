@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-spec = importlib.util.spec_from_file_location("rule_power", Path(__file__).resolve().parents[1] / "scripts" / "rule_power.py")
+spec = importlib.util.spec_from_file_location("rule_power", Path(__file__).resolve().parents[1] / "scripts" / "study" / "rule_power.py")
 rp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rp)
 
