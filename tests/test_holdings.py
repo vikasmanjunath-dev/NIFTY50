@@ -1,4 +1,6 @@
 """Both broker layouts are read, bad lines are reported with their number, and nothing is written (T-269)."""
+import pytest
+
 from nifty_analyser.ops.holdings import lookup_tables, parse
 
 SYMBOLS = {"INFY": "NSE:INFY", "TMPV": "NSE:TATAMOTORS", "TATAMOTORS": "NSE:TATAMOTORS"}
@@ -51,3 +53,13 @@ def test_awkward_files_are_read_or_refused_never_crash():
     assert "readable CSV" in parsed('symbol,qty,ltp\n"' + "x" * 150_000, by, {})["unread"][0]["why"]
     huge = parsed("symbol,qty,ltp\nINFY,1e12,1e12", by, {})
     assert huge["holdings"] == {} and huge["unread"][0]["why"] == "no amount"
+
+
+@pytest.mark.parametrize("text", [
+    "Symbol,Quantity Available,Previous Closing Price\nINFY,10,1500",                        # console statement
+    'Symbol,Quantity,Current Value (₹)\nINFY,10,"15,000.00"',                                 # units in the header
+    "SYMBOL,QTY.,LTP (Rs.)\nINFY,10,1500",
+    "\ufeffTrading Symbol,Qty,Last Price\r\nINFY-EQ,10,1500\r\nTotal,,\r\n",                  # BOM, series suffix, footer
+])
+def test_more_broker_layouts(text):
+    assert parse(text, {"INFY": "NSE:INFY"}, {})["holdings"] == {"NSE:INFY": 15000.0}

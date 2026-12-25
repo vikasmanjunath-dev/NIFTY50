@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import re
 
 SYMBOL = ("instrument", "symbol", "tradingsymbol", "trading symbol", "scrip")
 ISIN = ("isin",)
@@ -39,7 +40,7 @@ def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str]) -> dict
     except csv.Error:
         return {"holdings": {}, "unread": [{"line": 1, "text": "", "why": "this is not a readable CSV file"}]}
     for start, row in enumerate(rows):
-        header = [c.strip().lower() for c in row]
+        header = [re.sub(r"\s*\((₹|rs\.?|inr)\)$", "", c.strip().lower()) for c in row]     # "Current Value (₹)"
         name, isin = _find(header, SYMBOL), _find(header, ISIN)
         value, qty, price = _find(header, VALUE), _find(header, QUANTITY), _find(header, PRICE)
         if (name is not None or isin is not None) and (value is not None or (qty is not None and price is not None)):
