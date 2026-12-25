@@ -280,3 +280,12 @@ def test_step_p95_uses_the_latest_timed_runs_only(tmp_path):
     p = step_p95(path)
     assert list(p) == ["slow", "quick"] and p["slow"] == 100.0 and p["quick"] == pytest.approx(10.55, abs=0.06)        # runs 2 to 11; the two slow early ones are out
     assert step_p95(tmp_path / "none.jsonl") == {}
+
+
+def test_a_torn_line_costs_only_itself(tmp_path):
+    from nifty_analyser.ops import runlog
+    log = tmp_path / "r.jsonl"
+    log.write_text('null\n[1]\n{"started": "2026-01-05T1')     # cut off mid-write, no newline
+    runlog.append_run(log, "2026-01-06T19:00:00", "2026-01-06T19:10:00", True, [], {"a.py": 5})
+    assert [r["started"] for r in runlog.recent_runs(log)] == ["2026-01-06T19:00:00"]
+    assert runlog.step_p95(log) == {"a.py": 5.0} and runlog.budget_report(log)["runs"] == 1

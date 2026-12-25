@@ -76,3 +76,11 @@ def test_hand_made_encrypted_copy_does_not_break_backup_and_is_wiped(tmp_path):
     assert copy.exists()
     wipe.wipe(source)
     assert not copy.exists()
+
+
+def test_the_disk_warning_names_the_largest_folders(tmp_path):
+    for name, size in (("processed/vector_index/a", 3_000_000), ("raw/bars/b", 1_000_000)):
+        (tmp_path / "data" / name).parent.mkdir(parents=True)
+        (tmp_path / "data" / name).write_bytes(b"0" * size)
+    text = disk.warning(tmp_path, free=lambda p: 6.0)
+    assert text.index("data/processed/vector_index") < text.index("data/raw/bars")
