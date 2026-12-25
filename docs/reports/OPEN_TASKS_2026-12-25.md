@@ -1,6 +1,6 @@
 # Open tasks, 2026-12-25
 
-Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the source. 130 open: 123 not started, 5 in progress, 2 parked. 218 of 348 done.
+Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the source. 123 open: 115 not started, 5 in progress, 1 blocked, 2 parked. 227 of 350 done.
 
 ## M5 Forward record (2)
 | Task | Pri | h | State | What |
@@ -18,7 +18,6 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
 | T-215 | P1 | 2 | 🟦 | `ops/runlog.py`, `scripts/daily_refresh.py`: seconds per step |
-| T-216 | P2 | 1 | ⬜ | `scripts/daily_refresh.py`: macOS notification when a run fails or a weekday has no timely forecast |
 
 ## M19 K-2 check (1)
 | Task | Pri | h | State | What |
@@ -31,21 +30,17 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-218 | P2 | 1 | ⬜ | Owner: restore the newest iCloud ledger backup on a second machine |
 | T-219 | P3 | 1 | ⬜ | Move `TRACKER.md` Work Log to `docs/reports/`; keep the headers `scripts/build_tracker_xlsx.py` reads |
 
-## M21 Quant: rules and facts (5)
+## M21 Quant: rules and facts (4)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-220 | P0 | 4 | ⬜ | Write `docs/QUANT_RULE.md` (measures, windows, candidates, adoption, K-9); confirm A-20; commit before any … |
 | T-221 | P0 | 4 | ⬜ | `features/quant/registry.py`: one spec per §17.3 measure; `pytest -q tests/test_quant_registry.py` |
 | T-222 | P0 | 6 | ⬜ | `scripts/audit_quant_inputs.py` → `reports/quant_inputs.json`: EPS vs splits, dividend and index coverage, … |
 | T-223 | P0 | 8 | ⬜ | `features/quant/facts.py`, `company.py` price and activity facts + truncation tests |
 | T-224 | P1 | 8 | ⬜ | Company facts: trailing sums, split-adjusted EPS, P/E, yield |
 
-## M22 Quant: risk engine (5)
+## M22 Quant: risk engine (2)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-225 | P0 | 6 | ⬜ | `eval/var_backtest.py`: pinball, Kupiec, Christoffersen, ES ratio, date-block interval |
-| T-226 | P0 | 8 | ⬜ | `scripts/run_var_study.py` → `reports/var_study.json` (development and confirm only) |
-| T-227 | P1 | 4 | ⬜ | `scripts/run_beta_study.py` → `reports/beta_study.json` |
 | T-228 | P0 | 8 | ⬜ | `scripts/run_cov_study.py` → `reports/cov_study.json` |
 | T-229 | P0 | 2 | ⬜ | Open holdout once for the winners; verdicts in `docs/AUC_PLAN.md` |
 
@@ -76,24 +71,22 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-240 | P0 | 1 | ⬜ | Owner: review and commit the 2026-12-25 planning files, or set them aside, so the publish guard passes |
 | T-242 | P1 | 1 | ⬜ | Owner: approve removal of unused indexes (`vector_index_bge-m3`, `vector_index_qwen3-embedding`) and … |
 
-## M27 Reliability and data (7)
+## M27 Reliability and data (6)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-244 | P0 | 3 | 🟦 | Survive sleep (D-029): `caffeinate -is` in `ops/preopen.py`; `docs/OPERATIONS.md` says leave the lid open on … |
 | T-248 | P1 | 6 | ⬜ | `ops/runlog.py`: read step seconds over 10 runs; fix the two slowest (cap, cache or parallel) |
-| T-249 | P0 | 8 | ⬜ | `data/contracts.py`: columns, ranges, row floor, max age per source; checked after each ingest |
+| T-249 | P0 | 8 | 🟦 | `data/contracts.py`: columns, ranges, row floor, max age per source; checked after each ingest |
 | T-250 | P0 | 6 | ⬜ | `scripts/check_nse_daily.py`: compare the 50 closes with the NSE daily file each evening → … |
 | T-251 | P1 | 5 | ⬜ | `ops/anomalies.py`: moves, zero volume, duplicate or missing sessions; count on System |
 | T-252 | P1 | 6 | ⬜ | TATAMOTORS to TMPV current symbol, history kept (B-79): `data/instrument_master.py` |
-| T-254 | P2 | 1 | ⬜ | Python version check; dependencies are already pinned (19 of 19 in `requirements.txt`) |
+| T-350 | P1 | 1 | 🟥 | Owner: replace the 2025-03-18 placeholder bars with the NSE file (B-104)? |
 
-## M28 Evidence engine (8)
+## M28 Evidence engine (7)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
 | T-255 | P0 | 6 | ⬜ | `eval/promises.py`: one record per claim type (probability, 90% range, next-day band, mix swing) with … |
 | T-256 | P0 | 5 | ⬜ | `scripts/kept_promises.py` → `reports/kept_promises.json` with intervals by date blocks |
 | T-257 | P1 | 6 | ⬜ | `web/app.js` Model page: scoreboard of claims and state |
-| T-258 | P0 | 4 | ⬜ | `docs/EXPERIMENTS.md` register: date, rule hash, data window, trials, verdict; test that each report names … |
 | T-259 | P1 | 6 | ⬜ | Snapshot model inputs per forecast date (hash and compact copy) for exact replay |
 | T-260 | P2 | 6 | ⬜ | Weekly review page: last week's claims against outcomes |
 | T-261 | P0 | 1 | ⬜ | Question diary: owner notes each real question for two weeks in `data/processed/diary.md` |
