@@ -151,3 +151,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 15:51 T-259: input snapshots per forecast date; 2026-12-24 replayed exactly at 5 and 20 days
 - 2026-12-25 15:53 T-257: scoreboard on the Model page, refreshed daily; output moved out of reports/ so the tree stays clean
 - 2026-12-25 15:55 T-282: events calendar with known-at times; ex-dates known only from the fetch date
+- 2026-12-25 15:57 T-323: live drift levels on the forward record, shown in health.py

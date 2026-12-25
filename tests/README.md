@@ -91,6 +91,7 @@
 | [test_late_records.py](test_late_records.py) | 2 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
+| [test_live_drift.py](test_live_drift.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |

@@ -81,14 +81,19 @@ def main() -> int:
     from nifty_analyser.data.store import load_universe_bars
 
     from nifty_analyser.data.contracts import check_all
+    from nifty_analyser.monitoring.live_drift import health_line, levels
+    from nifty_analyser.ops.audit import AuditLog
+    from nifty_analyser.ops.vol_forecast import graded_rows
 
     problem = disk_problem(ROOT)
-    checks = [data_check(load_universe_bars().event_time.max().date(), date.today()),
+    bars = load_universe_bars()
+    checks = [data_check(bars.event_time.max().date(), date.today()),
               run_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
               *ledger_checks(DATA_PROCESSED_DIR), ("disk", problem is None, problem or "enough free space"),
               jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched")),
               power_check(command("pmset", "-g", "batt")), duration_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
-              contract_check(check_all(date.today()))]
+              contract_check(check_all(date.today())),
+              health_line(levels(graded_rows(AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl"), bars)))]
     for name, ok, detail in checks:
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {detail}")
     return 0 if all(ok for _, ok, _ in checks) else 1

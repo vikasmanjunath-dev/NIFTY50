@@ -6,3 +6,4 @@ Drift and freshness checks.
 | Module | What it does |
 |---|---|
 | [drift.py](drift.py) | Feature drift & data freshness monitoring (Blueprint §5.5): Population Stability Index with the industry thresholds (<0.10 stable, 0.10-0.25 watch, >=0.25 significant). |
+| [live_drift.py](live_drift.py) | Is the live model still doing on recent records what it claims (T-323)? Levels: not_yet, ok, watch, alert. watch: the promised figure is outside the 90% interval of the recent dates. alert: it is also off by more than the margin. |
