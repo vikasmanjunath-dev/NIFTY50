@@ -15,6 +15,7 @@
 | [test_calendar.py](test_calendar.py) | 3 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_catch_up.py](test_catch_up.py) | 2 |
+| [test_charges.py](test_charges.py) | 3 |
 | [test_chunking.py](test_chunking.py) | 6 |
 | [test_company.py](test_company.py) | 5 |
 | [test_contracts.py](test_contracts.py) | 4 |

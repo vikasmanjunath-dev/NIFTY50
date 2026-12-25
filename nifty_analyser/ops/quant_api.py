@@ -10,6 +10,7 @@ from fastapi import Body, FastAPI, HTTPException
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import get_instrument
+from nifty_analyser.features.quant.charges import yearly
 from nifty_analyser.features.quant.mix_view import mix_risk
 from nifty_analyser.features.quant.registry import MEASURES
 
@@ -67,6 +68,13 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
     def screen() -> dict:
         return screen_table(_read(processed / "quant.json"))
 
+    def charges(amount: float, round_trips: float = 1) -> dict:
+        try:
+            return yearly(amount, round_trips)
+        except (ValueError, ArithmeticError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    app.get("/api/quant/charges")(charges)
     app.get("/api/quant/screen")(screen)
     app.get("/api/quant/measures")(measures)
     app.get("/api/quant/stock/{iid}")(stock)

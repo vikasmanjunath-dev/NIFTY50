@@ -108,3 +108,24 @@ export function screenSection(t) {
     h("p", {}, h("button", { type: "button", onclick: () => download(`stocks-${t.as_of}.csv`, screenRows(t, sortRows(t.rows, column, down))) }, "Table as CSV")),
     h("div", { class: "card" }, h("table", {}, h("thead", {}, head), body))];
 }
+
+// What buying and selling costs (T-275). The arithmetic is the server's; the table date is shown with it.
+export function chargesSection() {
+  const field = (label, value) => h("input", { type: "number", min: "0", step: "any", value, "aria-label": label, placeholder: label });
+  const amount = field("Rupees per trade", "100000"), trips = field("Times a year", "4");
+  const out = h("div", { role: "status" });
+  let latest = 0;
+  const update = async () => {
+    const mine = ++latest;
+    const c = await fetch(`/api/quant/charges?amount=${Number(amount.value)}&round_trips=${Number(trips.value)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (mine !== latest) return;
+    out.replaceChildren(...(c ? [h("p", {}, `Buying and later selling costs about ₹${c.total.toLocaleString("en-IN")} each time, ₹${c.per_year.toLocaleString("en-IN")} a year (${pct(c.share_of_amount, 2)} of the amount).`),
+      h("details", {}, h("summary", {}, "Each charge"), Object.entries(c.lines).map(([k, v]) => h("div", { class: "dim" }, `${k}: ₹${v}`))),
+      h("p", { class: "dim" }, `Rates as read on ${c.as_of}: ${c.source}. Spread, price impact and tax on gains are not included.`)]
+      : [h("p", {}, "Enter a positive amount and a number of times a year.")]));
+  };
+  for (const el of [amount, trips]) el.addEventListener("input", update);
+  update();
+  return [h("h2", {}, "What trading this costs"), h("div", { class: "card" },
+    h("div", { class: "controls" }, h("label", {}, "Amount ₹ ", amount), h("label", {}, "Times a year ", trips)), out)];
+}
