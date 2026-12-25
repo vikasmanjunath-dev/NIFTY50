@@ -12,7 +12,10 @@ BUDGET_MIN = 45            # KR10.3
 def append_run(path, started: str, finished: str, ok: bool, failed: list[str], seconds: dict | None = None) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    torn = path.exists() and path.stat().st_size and not path.read_bytes().endswith(b"\n")
     with path.open("a") as f:
+        if torn:
+            f.write("\n")          # a run cut off mid-write must not take this one with it
         run = {"started": started, "finished": finished, "ok": ok, "failed": failed}
         f.write(json.dumps(run if seconds is None else {**run, "seconds": seconds}) + "\n")
 
@@ -24,9 +27,11 @@ def recent_runs(path, n: int = 7) -> list[dict]:
     runs = []
     for line in path.read_text(errors="replace").splitlines():
         try:
-            runs.append(json.loads(line))
+            run = json.loads(line)
         except json.JSONDecodeError:
-            pass
+            continue
+        if isinstance(run, dict):
+            runs.append(run)
     return runs[-n:][::-1]
 
 

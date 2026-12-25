@@ -236,7 +236,13 @@ def explain(req: EvidenceRequest, ctx: DocsContext) -> ExplainResponse:
     if ctx.digest and ev.pack and status in ("ABSTAIN", "DEGRADED"):        # LLM refused / unavailable: fall back to the evidence digest, gated by relevance
         pk = EvidencePack(**{**ev.pack, "evidence_items": [EvidenceItem(**i) for i in ev.pack["evidence_items"]]})
         br = best_rerank(pk)
-        if not pk.is_empty and br is not None and br >= DIGEST_MIN_RERANK:
+        why = None
+        if not pk.is_empty and br is not None and br >= DIGEST_MIN_RERANK and req.instrument_id and LAST_QUARTER_RE.search(req.query) \
+                and parse_time_anchor(req.query, ev.as_of) is None:
+            why = unconfirmed_last_quarter(build_digest(pk), pk, ctx, req.instrument_id, ev.as_of)
+            if why:
+                warnings.append(f"no digest: {why}")
+        if not why and not pk.is_empty and br is not None and br >= DIGEST_MIN_RERANK:
             answer, source, status = build_digest(pk), "digest", "OK"
             ver = {**(ver or {}), "passed": True, "reason": f"digest fallback: top filing reranked {br:.0f}/10", "answer_source": "digest"}
             warnings.append("answer is a deterministic digest of the retrieved filings (the model did not answer)")

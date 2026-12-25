@@ -68,8 +68,9 @@ export function own(held, { overview, mix, changes, calendar }) {
     if (used.day) out.cause.push(`On ${used.as_of} your mix moved ${signed(used.day.rupees.total)}: market ${signed(used.day.rupees.market)}, sectors ${signed(used.day.rupees.sector)}, the stocks' own ${signed(used.day.rupees.own)}.`);
     out.together.push(`${used.used.length} holding(s) spread risk like ${used.effective_bets.toFixed(1)} independent one(s).`);
     if (used.overlap) out.together.push(`When the market had its worst tenth of days, two of your holdings both fell ${pct(used.overlap.stress, 0)} of the time, against ${pct(used.overlap.calm, 0)} on ordinary days.`);
-    if (used.left_out?.length) out.together.push(`Left out for lack of data: ${used.left_out.map(name).join(", ")}.`);
   }
+  const omitted = [...new Set([...held.map(([id]) => id).filter((id) => symbols.size && !ids.has(id)), ...(used?.left_out || [])])];
+  if (omitted.length) for (const key of ["move", "loss", "together"]) out[key].push(`Left out for lack of data: ${omitted.map(name).join(", ")}.`);
   if (changes?.covers) {
     const found = (changes.items || []).filter((x) => x.kind === "move" || x.kind === "mix");
     out.unusual = found.length ? found.map((x) => `${x.kind === "mix" ? "Your mix" : name(x.id)} moved ${pct(x.move)} on ${changes.as_of} (${signed(x.rupees)}).`)

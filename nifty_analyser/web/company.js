@@ -18,7 +18,7 @@ function yearTable(items) {
   if (!rows.length) return "";
   const mark = (restated) => (restated ? " (restated later)" : "");
   const line = (now, before, growth) => `${crore(before)} → ${crore(now)}${growth == null ? "" : ` (${signed(growth)})`}`;
-  return [h("h3", {}, "Change on a year earlier"), h("div", { class: "card" }, h("table", {},
+  return [h("h3", {}, "Change on a year earlier"), h("div", { class: "card", tabindex: "0", role: "region", "aria-label": "Change on a year earlier" }, h("table", {},
     h("thead", {}, h("tr", {}, ["Quarter to", "Revenue", "Profit after tax"].map((c) => h("th", { scope: "col" }, c)))),
     h("tbody", {}, rows.map((r) => h("tr", {}, h("th", { scope: "row" }, `${r.quarter}${mark(r.restated)}${r.restated_year_ago ? " (year-earlier figures restated later)" : ""}`),
       h("td", {}, line(r.revenue, r.revenue_year_ago, r.revenue_yoy)), h("td", {}, line(r.profit, r.profit_year_ago, r.profit_yoy)))))))];

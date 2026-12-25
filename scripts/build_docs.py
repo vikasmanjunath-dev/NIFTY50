@@ -35,6 +35,16 @@ ROUTES = {
     "GET /api/sector/{name}": "one sector's stocks and how they move together", "GET /api/preopen": "today's pre-open risk list, if it was generated today", "GET /api/record": "saved forecasts by date, graded as they mature; `late` marks a date saved after the next session opened (not counted, D-015)", "GET /api/backup": "zip of the forward ledgers", "GET /api/model": "progress, reliability, rejected ideas", "GET /api/system": "health, audit, ledgers, forward scorecard",
     "POST /api/holdings/parse": "read a broker holdings file into amounts; nothing is stored", "GET /api/calendar": "company events ahead that are known today", "GET /api/review": "forecasts that came due in the past week", "POST /api/opened": "count one app open for today (app only)", "POST /api/wipe": "remove the decision journal and trade files, here and in backups (app only)", "POST /api/refresh": "start the daily refresh (app only)", "GET /api/refresh": "refresh state",
     "POST /api/tradebook": "turnover, charges and holding time from a broker trade book; local, nothing is stored",
+    "GET /api/quant/measures": "how each Quant Lens measure is defined (needs `--quant`, as do all `/api/quant` routes)",
+    "GET /api/quant/stock/{iid}": "one stock's measured figures and company facts",
+    "GET /api/quant/screen": "the Nifty 50 side by side",
+    "GET /api/quant/charges": "yearly cost of trading an amount (`amount`, `round_trips`)",
+    "POST /api/quant/mix": "figures on your holdings, naming any left out; nothing is stored",
+    "POST /api/quant/whatif": "the mix before and after adding or removing rupees; nothing is stored",
+    "POST /api/quant/changes": "what changed for your holdings on the latest day",
+    "GET /api/quant/500": "figures for all Nifty 500 names (`segment`, `sort`, `down`, `page`)",
+    "GET /api/quant/500.csv": "the same figures as CSV",
+    "GET /api/quant/500/{symbol}": "one Nifty 500 name's figures",
     "GET /api/limits": "your own limits on risk and trading measures; local",
     "POST /api/limits": "replace your limits (only from the app itself)",
     "POST /v3/analyse": "direction signal or abstention", "POST /v3/evidence": "point-in-time filing evidence (opt-in)",
@@ -59,7 +69,7 @@ def table(head, rows):
 
 def routes_in_code() -> set[str]:
     found = set()
-    for f in ("api.py", "web.py"):
+    for f in ("api.py", "web.py", "quant_api.py"):
         source = (ROOT / "nifty_analyser" / "ops" / f).read_text()
         found |= {f"{m.upper()} {p}" for m, p in re.findall(r'app\.(get|post)\("([^"]+)"', source)}
     return found
@@ -98,7 +108,7 @@ def render() -> dict[str, str]:
     if missing or extra:
         raise SystemExit(f"API table out of step: undocumented {sorted(missing)}, gone {sorted(extra)}")
     out["docs/API.md"] = ("# API\n\nLocal server only; there is no login.\n\n" +
-                          table(["Route", "Purpose"], [[f"`{r}`", d] for r, d in ROUTES.items()]))
+                          table(["Route", "Purpose"], [[f"`{r}`", d.replace("|", "\\|")] for r, d in ROUTES.items()]))
     first = lambda f: next((l[2:].strip() for l in f.read_text().splitlines() if l.startswith("# ")), f.stem).replace("|", "\\|")
     docs = [[f"[{f.name}]({f.name})", first(f)] for f in sorted((ROOT / "docs").glob("*.md")) if f.name != "README.md"]
     out["docs/README.md"] = "# docs\n\n" + table(["Document", "Contents"], docs + [["[../blueprint.md](../blueprint.md)", "design, decisions D-nnn, risks R-nn, assumptions, glossary"], ["[../TRACKER.md](../TRACKER.md)", "build log"], ["[reports/](reports)", "audit and run reports"], ["*.pdf", "blueprint and reference documents"]])

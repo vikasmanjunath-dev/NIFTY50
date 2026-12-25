@@ -15,7 +15,7 @@ Local server only; there is no login.
 | `GET /api/m500/day` | Nifty 500: breadth by segment, biggest moves and unusually large moves, described without causes |
 | `GET /api/i500/health` | Intraday: names, as-of time, stale names, stored replay days |
 | `GET /api/i500/states` | Intraday: state table of the latest completed bar, filtered by segment or group, paged |
-| `GET /api/i500/scan` | Intraday scanner: conditions column|operator|value on any state column, sort, paging |
+| `GET /api/i500/scan` | Intraday scanner: conditions column\|operator\|value on any state column, sort, paging |
 | `GET /api/i500/scan.csv` | Intraday scanner result as CSV, formula-safe |
 | `GET /api/i500/scans` | Intraday: names of saved scans |
 | `GET /api/i500/scans/{name}` | Intraday: run one saved scan |
@@ -42,6 +42,16 @@ Local server only; there is no login.
 | `POST /api/refresh` | start the daily refresh (app only) |
 | `GET /api/refresh` | refresh state |
 | `POST /api/tradebook` | turnover, charges and holding time from a broker trade book; local, nothing is stored |
+| `GET /api/quant/measures` | how each Quant Lens measure is defined (needs `--quant`, as do all `/api/quant` routes) |
+| `GET /api/quant/stock/{iid}` | one stock's measured figures and company facts |
+| `GET /api/quant/screen` | the Nifty 50 side by side |
+| `GET /api/quant/charges` | yearly cost of trading an amount (`amount`, `round_trips`) |
+| `POST /api/quant/mix` | figures on your holdings, naming any left out; nothing is stored |
+| `POST /api/quant/whatif` | the mix before and after adding or removing rupees; nothing is stored |
+| `POST /api/quant/changes` | what changed for your holdings on the latest day |
+| `GET /api/quant/500` | figures for all Nifty 500 names (`segment`, `sort`, `down`, `page`) |
+| `GET /api/quant/500.csv` | the same figures as CSV |
+| `GET /api/quant/500/{symbol}` | one Nifty 500 name's figures |
 | `GET /api/limits` | your own limits on risk and trading measures; local |
 | `POST /api/limits` | replace your limits (only from the app itself) |
 | `POST /v3/analyse` | direction signal or abstention |

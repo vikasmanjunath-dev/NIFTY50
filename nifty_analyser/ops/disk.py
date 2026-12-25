@@ -18,7 +18,9 @@ def warning(path, free=free_gb) -> str | None:
     left = free(path)
     if left >= WARN_FREE_GB:
         return None
-    return f"Only {left:.1f} GB free; the evening refresh will not start under {MIN_FREE_GB:g} GB."
+    text = f"Only {left:.1f} GB free; the evening refresh will not start under {MIN_FREE_GB:g} GB."
+    named = ", ".join(f"data/{name} {size / 1e9:.1f} GB" for name, size in largest(Path(path) / "data", 3))
+    return f"{text} Largest: {named}." if named else text
 
 
 def sizes(root) -> dict[str, int]:

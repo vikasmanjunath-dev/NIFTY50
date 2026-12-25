@@ -15,6 +15,21 @@ Installed as `com.stm.daily-refresh` (weekdays 19:00, log `~/Library/Logs/stm-da
 ## Daily (after 15:30 IST, ideally evening)
 `python3 scripts/daily_refresh.py`, or the button on the System page.
 
+The daily job runs, in order (a step that fails or times out does not stop the later ones, except where the forecast needs it):
+
+| Steps | What |
+|---|---|
+| `backfill_bars.py`, `backfill_board_meetings.py`, `refresh_announcements.py` | prices, meeting dates, filings |
+| `forecast_volatility.py`, `backup_ledgers.py` | the Nifty 50 forecast, then its backup |
+| `backfill_delivery.py`, `backfill_fii_dii.py`, `refresh_fundamentals.py` | delivery, FII/DII, quarterly results |
+| `build_serving_artifacts.py`, `paper_trade.py`, `backup_ledgers.py` | serving features, paper book, backup |
+| `backfill_bhav500.py`, `fetch_index_lists.py`, `fetch_corporate_actions.py`, `build_bars500.py` | all-NSE files, index lists, splits and dividends, Nifty 500 bars |
+| `build_quant.py --500`, `check_thresholds.py` | figures for the 500 names, notices for your own limits |
+| `backfill_meetings500.py`, `refresh_filings500.py`, `build_m500.py`, `forecast_500.py` | Nifty 500 meetings, filings, pages, forecasts |
+| `fetch_intraday_yahoo.py` (1m, 5m, 15m), `snapshot_states.py` | minute bars and the Intraday table |
+
+Other scheduled jobs: `com.stm.catch-up` (at login, runs the refresh if a forecast was missed) and `com.stm.intraday-shakedown` (`intraday_shakedown.py`); see the launchd README linked below.
+
 ## First-time data setup
 | Order | Command | Gets |
 |---|---|---|
@@ -23,10 +38,10 @@ Installed as `com.stm.daily-refresh` (weekdays 19:00, log `~/Library/Logs/stm-da
 | 3 | `python3 scripts/backfill_announcements.py` | company filings |
 | 4 | `python3 scripts/backfill_board_meetings.py` | meeting dates |
 | 5 | `python3 scripts/build_serving_artifacts.py` | direction model and serving features |
-| 6 | `python3 scripts/run_vol_forecast_v2.py`, `run_vol_history.py`, `run_vol_ranges.py` | backtests, ranges |
+| 6 | `python3 scripts/run_vol_forecast_v2.py`, `scripts/study/run_vol_history.py`, `run_vol_ranges.py` | backtests, ranges |
 | 7 | `python3 scripts/forecast_volatility.py` | live forecasts |
 
-Macro series are refreshed by the daily job. Optional research data: `backfill_global.py`, `backfill_intraday.py`, `backfill_options.py`.
+Macro series are refreshed by the daily job. Optional research data: `backfill_global.py`, `oneoff/backfill_intraday.py`, `oneoff/backfill_options.py`.
 
 The System page lists each data source with its newest date. The daily job also adds new company filings (`refresh_announcements.py`) and embeds them if Ollama is running; restart the server for the Ask page to see them. A running server picks up new forecasts, features and models by itself within about five minutes. `backfill_announcements.py` rebuilds the whole set.
 
@@ -38,7 +53,7 @@ The System page lists the last refreshes and any trading day with no saved forec
 
 `forecast_volatility.py` also saves next-day range bands (`data/processed/range_latest.json`, ledger `range_ledger.jsonl`), shown on stock pages only on this computer.
 
-Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-open page (results due, last US session, past gap frequency). It is scheduled as `com.stm.preopen` (weekdays 08:30, log `~/Library/Logs/stm-preopen.log`; remove like the refresh job). `backfill_time_of_day.py` rebuilds the time-of-day pattern from the public minute data (about 1.3 GB transfer).
+Before 09:00 on a trading day, `python3 scripts/preopen_risk.py` builds the Pre-open page (results due, last US session, past gap frequency). It is scheduled as `com.stm.preopen` (weekdays 08:30, log `~/Library/Logs/stm-preopen.log`; remove like the refresh job). `scripts/oneoff/backfill_time_of_day.py` rebuilds the time-of-day pattern from the public minute data (about 1.3 GB transfer).
 
 Stock pages on this computer also have a position-size calculator (arithmetic only; not published).
 

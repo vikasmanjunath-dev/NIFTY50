@@ -16,6 +16,7 @@ const line = (e) => h("div", { class: "filing" }, h("a", { href: `#/stock/${enco
 
 export function calendarNodes(d, held) {
   const head = header("Calendar", d.as_of ? `The next ${d.days} days, as known on ${d.as_of}` : "Upcoming company events");
+  if (d.actions_missing) head.push(h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: ex-dates are not listed here."));
   if (!d.events?.length) return [...head, card("No upcoming events are on file. Run the daily refresh.")];
   const mine = d.events.filter((e) => held.has(e.id));
   const soon = mine.filter((e) => (Date.parse(e.date) - Date.parse(d.as_of)) / 864e5 <= 7);

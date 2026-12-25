@@ -25,6 +25,12 @@ function parseHoldings(text, bySymbol) {
 // Watched stocks not yet held, each at the same amount; existing holdings are never changed.
 const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id) => known.has(id) && !held.has(id)).map((id) => [id, amount]);
 
+// Saved holdings this app has no figures for (a stock that left the index): said on the page, never dropped quietly.
+function uncovered(held, symbols) {
+  const gone = [...held.keys()].filter((id) => !symbols.has(id)).map((id) => id.split(":").pop());
+  return gone.length ? `Not covered, so left out of every figure here: ${gone.join(", ")}.` : "";
+}
+
 export async function portfolio({ get, state, notice, watch, oldName }) {
   const data = await get("/api/overview");
   const symbols = new Map(data.rows.map((r) => [r.id, r.symbol]));
@@ -67,6 +73,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const left = rows.querySelectorAll("button");
     (left[Math.min(at, left.length - 1)] || pick).focus(); // the removed button is gone: keep the keyboard in the list
   };
+  const omitted = h("p", { class: "dim" });
   const draw = () => {
     const held = [...holdings].filter(([id]) => symbols.has(id));
     jumps.hidden = !held.length;
@@ -74,6 +81,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
       h("strong", {}, symbols.get(id)),
       h("input", { type: "number", min: "1", max: "999999999999", step: "any", value: amount, "aria-label": `Rupees in ${symbols.get(id)}`, onchange: (e) => change(id, e.target) }),
       h("button", { type: "button", class: "plain", "aria-label": `Remove ${symbols.get(id)}`, onclick: () => remove(id, at) }, "Remove"))));
+    omitted.textContent = uncovered(holdings, symbols);
     refresh();
   };
   // The page is long once the figures load: one button per part, found when pressed because they arrive later.
@@ -118,12 +126,12 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const found = Object.entries(out.holdings).filter(([id]) => symbols.has(id));
     for (const [id, amount] of found) holdings.set(id, amount);
     if (found.length) { saveHoldings(); draw(); }
-    report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}`;
+    report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}${out.actions_missing ? ". The corporate actions file is missing, so rows that give only an ISIN may not be recognised." : ""}`;
   } });
   importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
   draw();
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), jumps, form, h("p", {}, fill), filled, importer, seg,
-    h("p", {}, h("a", { href: "#/report" }, "Printable monthly report")), h("h2", {}, "Holdings"), rows, news, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+    h("p", {}, h("a", { href: "#/report" }, "Printable monthly report")), h("h2", {}, "Holdings"), rows, omitted, news, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
 }
 
 // A one to two page record of the mix, for printing (T-294). Figures are those of the Portfolio page; filings are the last 31 days.
@@ -131,6 +139,7 @@ export async function report({ get, state, notice }) {
   const data = await get("/api/overview");
   const back = h("a", { href: "#/portfolio", class: "noprint" }, "‹ Portfolio");
   const known = new Set(data.rows.map((r) => r.id));
+  const omitted = uncovered(holdings, known);
   const held = [...holdings].filter(([id]) => known.has(id));
   if (!held.length) return [back, ...header("Monthly mix report", ""), card("Add holdings on the Portfolio page to print a report.")];
   const ids = encodeURIComponent(held.map(([i]) => i).join(","));
@@ -139,12 +148,14 @@ export async function report({ get, state, notice }) {
   if (d.status !== "OK") return [back, ...header("Monthly mix report", ""), notice(d.status) || card("No forecast available.")];
   const from = new Date(Date.parse(d.data_date) - 31 * 864e5).toISOString().slice(0, 10);
   const month = (filed || []).filter((x) => x.date.slice(0, 10) >= from);
-  const table = (head, rows) => h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", {}, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))));
+  // The box scrolls sideways on a narrow screen; it takes focus so that the keyboard can scroll it.
+  const table = (head, rows) => h("div", { class: "card", tabindex: "0", role: "region", "aria-label": `Table: ${head[0]}` }, h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", {}, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))))));
   return [back, h("div", { class: "report" }, ...header("Monthly mix report", `Market data to ${d.data_date} · ${rupees(d.total)} in ${d.parts.length} stocks`),
     h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"),
     h("h2", {}, "The mix"), table(["Figure", "Value"], [["Expected volatility (yearly)", `${pct(d.volatility)} (usual for this mix ${pct(d.usual_volatility)})`],
       [`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}`], ["Rough 1-in-10 swing", `±${rupees(d.large_move)}`],
       ["Volatility saved by diversification", pct(d.undiversified - d.volatility)]]),
+    omitted ? h("p", { class: "dim" }, omitted) : "",
     h("h2", {}, "Each holding"), table(["Stock", "Share of money", "Share of risk", "Volatility"], d.parts.map((p) => [p.symbol, pct(p.weight, 0), pct(p.risk_share, 0), pct(p.volatility)])),
     h("h2", {}, `Filings since ${from}`), !filed ? h("p", {}, "Filings could not be loaded.") : month.length ? [table(["Date", "Stock", "Type"], month.slice(0, 25).map((x) => [x.date.slice(0, 10), x.symbol, x.category])),
       month.length > 25 || filed.length === 100 ? h("p", { class: "dim" }, `Showing the newest ${Math.min(25, month.length)}; there are more on the Filings page.`) : ""] : h("p", {}, "None on file."),

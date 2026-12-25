@@ -77,7 +77,7 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-264 | P1 | 1 | ⬜ | K-7 verdict: `reports/intraday_quality.json` |
 | T-265 | P1 | 3 | ⬜ | Ten-session shakedown verdict and KR8.x final (T-203, T-204) |
 | T-266 | P0 | 4 | ⬜ | S-1 and K-1 verdict with intervals (T-011), and coverage miss R-28 |
-| T-267 | P1 | 6 | ⬜ | Range fix study for R-28 under a rule written first: `scripts/run_vol_calibration.py` |
+| T-267 | P1 | 6 | ⬜ | Range fix study for R-28 under a rule written first: `scripts/study/run_vol_calibration.py` |
 | T-268 | P0 | 3 | ⬜ | Quarterly review: re-baseline PLAN.md, prune BRAINSTORM verdicts |
 
 ## M30 Mix workbench (3)
@@ -93,7 +93,7 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-287 | P2 | 4 | ⬜ | "New since last visit" filings for holdings |
 | T-288 | P2 | 8 | ⬜ | Flag study: auditor, resignation, pledge, rating filings; precision on a hand-labelled 200 |
 | T-289 | P2 | 6 | ⬜ | Owner-set measure thresholds and local notification (no price-move alerts) |
-| T-290 | P2 | 1 | ⬜ | Human relevance labels: `scripts/label_cli.py`, `human_agreement.py` |
+| T-290 | P2 | 1 | ⬜ | Human relevance labels: `scripts/oneoff/label_cli.py`, `scripts/oneoff/human_agreement.py` |
 | T-291 | P2 | 4 | ⬜ | Year-on-year change table per company from stored filings |
 
 ## M32 Explain and learn (8)
@@ -127,7 +127,7 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-310 | P2 | 6 | ⬜ | Spike: shareholding pattern and pledge source; terms read |
 | T-311 | P3 | 4 | ⏸ | Spike: insider trade disclosure source |
 | T-312 | P1 | 2 | ⬜ | Gate decision per source: build in 2028 or drop |
-| T-313 | P2 | 2 | ⬜ | Restatement check run quarterly: `verify_fundamentals.py --restated` |
+| T-313 | P2 | 2 | ⬜ | Restatement check run quarterly: `scripts/oneoff/verify_fundamentals.py --restated` |
 | T-348 | P2 | 4 | ⬜ | Spike: exchange surveillance lists (ASM, GSM) as a dated flag on 500-name loss figures; read terms first |
 
 ## M35 Intraday year-end (7)

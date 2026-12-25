@@ -37,3 +37,11 @@ def test_newest_is_by_period_not_by_filing_order(tmp_path):
     ctx = _ctx(tmp_path, ["March 31, 2026", "December 31, 2025"], lambda p: "")
     ctx.documents.loc[1, "available_time"] = NOW
     assert newest_results_filing(ctx.documents, "NSE:RELIANCE", NOW)[1] == pd.Timestamp("2026-03-31")
+
+
+def test_digest_fallback_is_held_to_the_same_rule(tmp_path, monkeypatch):
+    monkeypatch.setattr("nifty_analyser.ops.evidence_service.best_rerank", lambda pack: 9.0)
+    r = _ask(_ctx(tmp_path, ["June 30, 2025"], lambda p: "Insufficient evidence to answer."))
+    assert r.answer_source is None and r.status == "ABSTAIN" and "older than the last quarter" in r.warnings[-1]
+    fresh = _ask(_ctx(tmp_path / "b", ["March 31, 2026"], lambda p: "Insufficient evidence to answer."))
+    assert fresh.status == "OK" and fresh.answer_source == "digest", fresh.warnings

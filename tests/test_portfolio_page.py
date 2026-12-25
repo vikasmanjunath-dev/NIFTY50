@@ -14,3 +14,8 @@ def test_amounts_are_edited_in_place_with_named_controls():
 
 def test_the_module_is_cached_with_the_app():
     assert '"/static/portfolio.js"' in (WEB_DIR / "sw.js").read_text()
+
+
+def test_report_tables_scroll_inside_their_own_focusable_box():
+    """A table wider than a 375 px screen must not widen the page, and the keyboard must be able to scroll it."""
+    assert 'h("div", { class: "card", tabindex: "0", role: "region"' in PAGE

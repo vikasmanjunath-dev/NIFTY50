@@ -49,6 +49,7 @@ Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship
 
 ## Table of contents
 
+0. [Screens and commands](#screens-and-commands)
 1. [What this project is trying to do](#what-this-project-is-trying-to-do)
 2. [Status at a glance](#status-at-a-glance)
 3. [Architecture — how the whole system fits together](#architecture--how-the-whole-system-fits-together)
@@ -71,6 +72,21 @@ Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship
 20. [Keeping these docs current](#keeping-these-docs-current)
 
 ---
+
+## Screens and commands
+
+Screens (local app, `python3 scripts/serve.py --quant`, then `http://127.0.0.1:8310/#/<name>`): Today `today`, Nifty 500 `markets`, Intraday `intraday`, Before the open `preopen`, Meetings `meetings`, Calendar `calendar`, Past week `review`, Portfolio `portfolio`, Monthly mix report `report`, My summary `summary`, Trade book `trades`, Your limits `limits`, Filings `filings`, Ask `ask`, System `system`.
+What each number and term means: the in-app guide and glossary, `#/guide` ([source](nifty_analyser/web/guide.js)).
+
+| Command | Does |
+|---|---|
+| `python3 scripts/daily_refresh.py` | the daily update and forecasts |
+| `python3 scripts/health.py` | data age, last run, record chains, disk, jobs |
+| `python3 scripts/forward_report.py` | the forward record and its scores |
+| `python3 scripts/disk_report.py` | free space and largest paths |
+| `python3 -m nifty_analyser.ops.tradebook <file.csv>` | costs and holding time from a broker trade book |
+
+More: [Operations](docs/OPERATIONS.md), [API](docs/API.md), [scripts](scripts/README.md).
 
 ## What this project is trying to do
 
@@ -107,8 +123,8 @@ Part 6's phase plan). Four phases, each with a distinct goal:
 | 4 | Operations: `/v3/analyse` API, monitoring dashboard, hash-chained audit log + replay, kill switch | ✅ 4/4 built and verified (`nifty_analyser/ops/`) |
 
 **Test count and result: [docs/STATE.md](docs/STATE.md)**; per-file counts in [tests/README.md](tests/README.md). See [TRACKER.md](TRACKER.md) for the full
-itemised checklist, every known simplification, every real bug found and fixed (27 documented
-so far), and the complete, dated work log.
+itemised checklist, every known simplification, every real bug found and fixed (see [BUGS.md](BUGS.md);
+the count is there), and the complete, dated work log.
 
 ---
 
@@ -981,7 +997,7 @@ results filed in the last week; sector pages compare results. All are descriptiv
 - Figures are read by each filing's period dates, not by its context names (B-65); revisions replace a filing that lacks the
   quarter; insurers are standalone, others consolidated where filed; no year-on-year figure is shown across the two.
 - `python3 scripts/oneoff/verify_fundamentals.py [--fix]` re-checks every stored quarter against the filings (about 5 minutes).
-- `python3 scripts/oneoff/cross_check_results.py` compares profit with Yahoo; `verify_fundamentals.py --restated` lists restatements.
+- `python3 scripts/oneoff/cross_check_results.py` compares profit with Yahoo; `scripts/oneoff/verify_fundamentals.py --restated` lists restatements.
 - On the public copy, flows and delivery drop out after 10 days and the filed-this-week list after 7, even without a publish.
 - The daily job now also refreshes delivery, FII/DII flows and quarterly results, and the System page shows each one's newest date.
 
