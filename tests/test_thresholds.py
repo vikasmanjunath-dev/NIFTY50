@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -25,3 +26,8 @@ def test_fires_once_per_crossing_and_rearms(tmp_path):
 def test_price_alerts_and_bad_rules_are_refused(rule):
     with pytest.raises(ValueError):
         th.evaluate([rule], {}, {})
+
+
+def test_the_daily_refresh_checks_the_limits_after_the_values_are_rebuilt():
+    source = (Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py").read_text()
+    assert source.index('("build_quant.py", ["--500"], 120)') < source.index('"check_thresholds.py"')
