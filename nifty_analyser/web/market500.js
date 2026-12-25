@@ -1,5 +1,6 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
 import { pct, h, card, stat, header, chart, breadthCard } from "./ui.js";
+import { quant500Screen, quant500Stock } from "./quant.js";
 
 const api = async (path) => {
   const r = await fetch(path, { cache: "no-store" });
@@ -81,7 +82,7 @@ export async function markets() {
     h("h2", {}, "Biggest falls"), listOf(d.losers),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>
       h("a", { class: "filing", href: link(u.symbol) }, u.text, u.board_meeting ? " A board meeting was held that day." : "", u.filings?.length ? ` Filed that day: ${u.filings.join("; ")}.` : ""))) : card("None today."),
-    ...screener(d), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
+    ...screener(d), quant500Screen(), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
     h("footer", {}, "Large = Nifty 100, mid = Midcap 150, small = Smallcap 250, by today's official lists.")];
 }
 
@@ -129,6 +130,7 @@ export async function m500(symbol) {
     f ? [h("h2", {}, "Forecast: size of moves, not direction"), h("div", { class: "grid" }, stat("Busy week", pct(f.prob_above_usual, 0), "chance the next 5 days move more than usual"),
       stat("90% range, 5 days", `${pct(f.move_low_90)} to +${pct(f.move_high_90)}`, "expected price move"))] : null,
     ...(intradayPanel(live, l.close) || []),
+    quant500Stock(d.symbol),
     h("h2", {}, "Last 10 days"), h("div", { class: "list" }, d.series.slice(-10).reverse().map((s) =>
       h("div", { class: "filing" }, h("strong", {}, s.date), ` · ${signed(s.ret, 2)} · ${times(s.rel_volume)} volume`))),
     h("footer", {}, "Describes what happened. Research output, not investment advice.")];

@@ -193,3 +193,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 21:11 T-302: all six segment-horizon cells pass confirm and the once-opened holdout (breaches 5.5-6.2%); loss figures added to quant500.json only for passed cells; no screen yet (T-304)
 - 2026-12-25 21:34 T-303: flags for price limits (14 names) and thin trading (18 names) with the share of days, stored in quant500.json; no screen yet (T-304)
 - 2026-12-25 21:43 status: done T-302, T-303; B-113, B-114 fixed; 1047 tests pass. blocked: T-317, T-350 (owner). next: T-304 (500 screen), T-300, T-287, T-297, T-319. Owner to decide: single main branch (main is behind build-loop-2026-12-25).
+- 2026-12-25 21:49 T-304: 500-name figures table (size filter, sorting, paging, CSV) on the Nifty 500 page and panels with flags on each stock page, behind --quant; walked at 375 and 1024 px

@@ -11,8 +11,8 @@ const PANELS = [["move", "How much it moves"], ["loss", "Past losses"], ["trend"
 const COMPANY = [["pe", "Price to earnings", (v) => v.toFixed(1)], ["dividend_yield", "Dividend yield, past year", pct], ["margin", "Profit margin, latest quarter", pct],
   ["revenue_yoy", "Revenue on a year earlier", signedPct], ["profit_yoy", "Profit on a year earlier", signedPct]];
 
-const value = (key, label, kind, shown, basis, says, not) => h("div", { class: "card stat" }, h("small", {}, label), h("b", {}, shown),
-  h("small", {}, `${kind} · ${basis}`), h("details", {}, h("summary", {}, "What this means"), h("small", {}, `${says} ${not}`), h("small", { class: "dim" }, ` Record: ${trackRecord(key)}`)));
+const value = (key, label, kind, shown, basis, says, not, record = trackRecord(key)) => h("div", { class: "card stat" }, h("small", {}, label), h("b", {}, shown),
+  h("small", {}, `${kind} · ${basis}`), h("details", {}, h("summary", {}, "What this means"), h("small", {}, `${says} ${not}`), h("small", { class: "dim" }, ` Record: ${record}`)));
 
 export function quantSection(q, measures) {
   if (!q) return "";
@@ -20,8 +20,9 @@ export function quantSection(q, measures) {
   const loss = [["var95_1d", 1], ["var95_5d", 5]].filter(([k]) => q[k]);
   if (loss.length || q.beta) {
     out.push(h("div", { class: "grid" },
-      loss.map(([k, days]) => value(k, `Loss passed 1 time in 20, ${days} day${days > 1 ? "s" : ""}`, "FORECAST", pct(q[k].loss), `${days > 1 ? "last 250 sessions" : "recent sessions weighted most"}, to ${q.as_of}`,
-        "A fall larger than this has been expected about once in twenty such periods.", "It is not the most that can be lost.")),
+      loss.map(([k, days]) => value(k, `Loss passed 1 time in 20, ${days} day${days > 1 ? "s" : ""}`, "FORECAST", pct(q[k].loss), `${(q[k].method ? q[k].method === "historical_250" : days > 1) ? "last 250 sessions" : "recent sessions weighted most"}, to ${q.as_of}`,
+        "A fall larger than this has been expected about once in twenty such periods.", "It is not the most that can be lost.",
+        q[k].past_breach_rate == null ? undefined : `Held-back test on Nifty 500 stocks of this size: passed ${pct(q[k].past_breach_rate)} of the time against 5% aimed.`)),
       q.beta ? value("beta", "Beta against the Nifty", "ESTIMATE", q.beta.value.toFixed(2), `1 year to ${q.as_of}, pulled toward 1`,
         "How far this stock has tended to move when the index moved 1%.", "It does not say what the index will do.") : ""));
   }
@@ -181,4 +182,64 @@ export function whatIfSection(held, symbols) {
   };
   return [h("h3", {}, "Try a change"), h("form", { class: "card", onsubmit: run }, rows.map((r) => h("div", { class: "controls" }, r)),
     h("button", { class: "primary" }, "Compare"), out, h("p", { class: "dim" }, "Arithmetic on your amounts. Nothing is changed or saved."))];
+}
+
+// The Nifty 500 names (T-304): the same panels from price returns. Without --quant these routes are absent and nothing is shown.
+const getJson = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const TAP = "min-height:44px;min-width:44px";
+const SIZE = { large: "Large", mid: "Mid", small: "Small" };
+const flagWords = (flags) => (flags?.length ? flags.join(", ") : "");
+
+export function quant500Screen() {
+  const q = { segment: "", sort: "symbol", down: false, page: 0 };
+  const box = h("div", {}), body = h("tbody", {}), head = h("tr", {}), count = h("p", { class: "dim", role: "status" }), note = h("p", { class: "dim" });
+  let latest = 0, pages = 1;
+  const params = () => new URLSearchParams({ segment: q.segment, sort: q.sort, down: q.down, page: q.page });
+  const previous = h("button", { type: "button", style: TAP, onclick: () => { q.page--; draw(); } }, "Previous");
+  const next = h("button", { type: "button", style: TAP, onclick: () => { q.page++; draw(); } }, "Next");
+  async function draw() {
+    const mine = ++latest;
+    const d = await getJson(`/api/quant/500?${params()}`);
+    if (mine !== latest) return;
+    if (!d) { if (box.childElementCount) count.textContent = "The figures are not available right now."; return; }
+    if (!box.childElementCount) box.append(...parts);
+    pages = Math.max(1, Math.ceil(d.total / d.page_size));
+    note.textContent = `As of ${d.as_of}. ${d.basis}. Loss figures are the size passed about 1 time in 20; a flag means they may understate what can happen. Not a ranking of what to buy or sell.`;
+    count.textContent = `${d.total} stocks · page ${d.page + 1} of ${pages}`;
+    previous.disabled = d.page === 0; next.disabled = d.page + 1 >= pages;
+    const at = head.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    head.replaceChildren(...[{ key: "symbol", label: "Stock" }, ...d.columns].map((c) => h("th", { scope: "col", "aria-sort": c.key === q.sort ? (q.down ? "descending" : "ascending") : "none" },
+      h("button", { type: "button", class: "plain", "data-key": c.key, onclick: () => { q.down = q.sort === c.key ? !q.down : false; q.sort = c.key; q.page = 0; draw(); } }, c.label),
+      c.kind ? h("small", { class: "dim" }, ` ${c.kind}`) : "")), h("th", { scope: "col" }, "Flags"));
+    if (at) head.querySelector(`[data-key="${at}"]`)?.focus();
+    body.replaceChildren(...d.rows.map((r) => h("tr", {}, h("th", { scope: "row" }, h("a", { href: `#/m500/${encodeURIComponent(r.symbol)}` }, r.symbol)),
+      r.values.map((v, i) => h("td", {}, cell(d.columns[i].key, v))), h("td", {}, flagWords(r.flags)))));
+  }
+  const size = h("select", { style: TAP, "aria-label": "Size for the figures table", onchange: (e) => { q.segment = e.target.value; q.page = 0; draw(); } },
+    [["", "All sizes"], ...Object.entries(SIZE)].map(([v, t]) => h("option", { value: v }, t)));
+  const csv = h("button", { type: "button", style: TAP, onclick: async () => {
+    const res = await fetch(`/api/quant/500.csv?${params()}`).catch(() => null);
+    if (!res?.ok) { count.textContent = "The export is not available right now."; return; }
+    const a = document.createElement("a"); // the server already quotes every cell
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + await res.text()], { type: "text/csv" }));
+    a.download = "nifty500-figures.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } }, "Figures as CSV");
+  const parts = [h("h2", {}, "Numbers on all 500 stocks"), note, h("p", { class: "controls" }, size, csv), count,
+    h("div", { class: "card" }, h("table", {}, h("thead", {}, head), body)), h("p", { class: "links" }, previous, next)];
+  draw();
+  return box;
+}
+
+export function quant500Stock(symbol) {
+  const box = h("div", {});
+  Promise.all([getJson(`/api/quant/500/${encodeURIComponent(symbol)}`), getJson("/api/quant/measures")]).then(([d, m]) => {
+    if (!d || !m) return;
+    const flags = d.limits?.flags || [];
+    box.append(...[
+      flags.length ? h("div", { class: "card notice", role: "note" }, `This stock ${flags.join(" and is ")}: ${pct(d.limits.limit_day_share)} of the last ${d.limits.sessions} sessions closed at a limit, and a usual day trades ₹${d.limits.traded_value_crore} crore. Loss figures may understate what can happen.`) : "",
+      quantSection(d, m.measures),
+      d.var95_1d || d.var95_5d ? "" : h("p", { class: "dim" }, "No loss figure is shown for this stock."),
+      h("p", { class: "dim" }, `${d.basis}.${d.history_from ? ` History is read from ${d.history_from}, after a day with an unreliable price.` : ""}`)].flat(Infinity).filter(Boolean));
+  });
+  return box;
 }

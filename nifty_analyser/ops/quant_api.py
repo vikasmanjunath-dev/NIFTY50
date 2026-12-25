@@ -6,9 +6,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
 
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.changes import changes
+from nifty_analyser.ops.web import _csv
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import get_instrument
@@ -18,6 +20,8 @@ from nifty_analyser.features.quant.registry import MEASURES
 from nifty_analyser.features.quant.whatif import compare
 
 MAX_HOLDINGS = 100
+PAGE_500 = 50
+COLUMNS_500 = ("var95_1d", "var95_5d", "vol_66d", "return_12m", "from_high")       # the price-only columns of COLUMNS
 
 COLUMNS = (("var95_1d", "1-day loss, 1 in 20", "FORECAST", lambda s: s.get("var95_1d", {}).get("loss")),
            ("var95_5d", "5-day loss, 1 in 20", "FORECAST", lambda s: s.get("var95_5d", {}).get("loss")),
@@ -35,6 +39,21 @@ def screen_table(values: dict) -> dict:
             for iid, s in values["stocks"].items() if iid in instrument_ids_as_of(values["as_of"])]
     return {"as_of": values["as_of"], "columns": [{"key": k, "label": label, "kind": kind} for k, label, kind, _ in COLUMNS],
             "rows": sorted(rows, key=lambda r: r["symbol"])}
+
+
+def table500(values: dict, segment: str = "", sort: str = "symbol", down: bool = False) -> dict:
+    """Every Nifty 500 name with its figures. Name order unless asked; a missing value stays at the bottom either way."""
+    columns = [c for c in COLUMNS if c[0] in COLUMNS_500]
+    keys = [c[0] for c in columns]
+    if sort != "symbol" and sort not in keys or segment not in ("", "large", "mid", "small"):
+        raise HTTPException(400, "unknown sort column or size")
+    rows = [{"symbol": symbol, "segment": s["segment"], "values": [get(s) for *_, get in columns], "flags": s.get("limits", {}).get("flags", [])}
+            for symbol, s in sorted(values["stocks"].items(), reverse=down and sort == "symbol") if segment in ("", s["segment"])]
+    if sort != "symbol":
+        at = keys.index(sort)
+        have = [r for r in rows if r["values"][at] is not None]
+        rows = sorted(have, key=lambda r: r["values"][at], reverse=down) + [r for r in rows if r["values"][at] is None]
+    return {"as_of": values["as_of"], "basis": values["basis"], "columns": [{"key": k, "label": label, "kind": kind} for k, label, kind, _ in columns], "rows": rows}
 
 
 def _symbol(iid: str) -> str:
@@ -94,6 +113,27 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
         return changes(holdings, _read(processed / "quant.json"), AuditLog(processed / "vol_ledger.jsonl").read())
 
     app.post("/api/quant/changes")(changed)
+    def screen500(segment: str = "", sort: str = "symbol", down: bool = False, page: int = 0) -> dict:
+        out = table500(_read(processed / "quant500.json"), segment, sort, down)
+        page = max(0, page)
+        return out | {"total": len(out["rows"]), "page": page, "page_size": PAGE_500, "rows": out["rows"][page * PAGE_500:(page + 1) * PAGE_500]}
+
+    def csv500(segment: str = "", sort: str = "symbol", down: bool = False) -> PlainTextResponse:
+        out = table500(_read(processed / "quant500.json"), segment, sort, down)
+        keys = [c["key"] for c in out["columns"]]
+        return PlainTextResponse(_csv([{"stock": r["symbol"], "size": r["segment"], **dict(zip(keys, r["values"])),
+                                        "flags": "; ".join(r["flags"]), "as_of": out["as_of"]} for r in out["rows"]]), media_type="text/csv")
+
+    def stock500(symbol: str) -> dict:
+        values = _read(processed / "quant500.json")
+        entry = values["stocks"].get(symbol.upper())
+        if entry is None:
+            raise HTTPException(404, "no figures for that stock")
+        return {"symbol": symbol.upper(), "as_of": values["as_of"], "basis": values["basis"], **entry}
+
+    app.get("/api/quant/500")(screen500)
+    app.get("/api/quant/500.csv")(csv500)
+    app.get("/api/quant/500/{symbol}")(stock500)
     app.post("/api/quant/whatif")(whatif)
     app.get("/api/quant/measures")(measures)
     app.get("/api/quant/stock/{iid}")(stock)
