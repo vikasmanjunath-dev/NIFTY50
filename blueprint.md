@@ -183,7 +183,7 @@ Reversibility: all cheap except published data (D-005: cannot be recalled).
 |---|---|---|---|---|---|
 | R-01 | back-test flatters the model | 3×4=12 | forward grading, K-1 | owner | forward AUC < 0.60 at 30 dates |
 | R-02 | ledgers lost with the Mac | 3×5=15 | weekly off-machine copy | owner | no backup 7 days |
-| R-03 | Yahoo/NSE terms breached by public site | 3×4=12 | D-005 | owner | notice, or terms read |
+| R-03 | Yahoo/NSE terms breached by public site. **Triggered 2026-12-25:** the terms, read by an agent (not the owner), forbid redistribution and automated collection ([docs/SECURITY.md](docs/SECURITY.md)) | 4×4=16 | D-005 reversal and K-3: take the snapshot down by 2027-01-01 unless written permission; D-032 | owner | notice, or terms read |
 | R-04 | half-done work auto-deployed | 1×3=3 | publish refuses a dirty tree or failing tests (T-004, done) | dev | dirty tree at 19:00 |
 | R-05 | vendor changes or blocks access | 3×3=9 | caches, freshness panel | dev | 2 failed refreshes |
 | R-06 | refresh or snapshot missed because the Mac sleeps. **Triggered:** 12-21 forecast never recorded; 12-23 10:30 and 11:30 snapshots missed | 4×4=16 | D-017, T-211, T-216 | owner | missed trading day |
