@@ -53,6 +53,7 @@ def test_daily_refresh_rebuilds_the_store_every_day(tmp_path, monkeypatch, due, 
     monkeypatch.setattr(store, "load_universe_bars", lambda: pd.DataFrame({"event_time": pd.to_datetime(["2026-01-02"])}))
     monkeypatch.setattr(paper, "books", lambda log: [{"seq": 1}])
     monkeypatch.setattr(paper, "is_due", lambda *a: due)
+    monkeypatch.setattr("nifty_analyser.data.contracts.hold_aside", lambda *a, **k: [])      # never touch real data files
     runpy.run_path(str(ROOT / "scripts" / "daily_refresh.py"), run_name="__main__")
     names = [name for name, _ in ran]
     assert ("build_serving_artifacts.py", args) in ran

@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from nifty_analyser.data import contracts
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backup_ledgers import backup
 
@@ -21,6 +23,7 @@ def _no_real_waits(monkeypatch):
     monkeypatch.setattr(time, "sleep", lambda seconds: None)
     monkeypatch.setattr(preopen, "keep_awake", lambda pid: None)
     monkeypatch.setattr(alerts, "notify", lambda text: None)       # no real notification from a test
+    monkeypatch.setattr(contracts, "hold_aside", lambda *a, **k: [])    # nor a check that could move real data files
 
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):

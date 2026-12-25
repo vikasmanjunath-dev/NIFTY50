@@ -9,6 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
 from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.data.contracts import hold_aside
 from nifty_analyser.data.macro import MACRO_SERIES, ingest_macro
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import paper
@@ -78,6 +79,16 @@ def optional_step(what: str, script: str, *args, timeout: int) -> None:
         run(script, *args, timeout=timeout, optional=True)
     except subprocess.CalledProcessError as exc:
         print(f"{what} failed, keeping cache: {exc}")
+
+
+def check_sources() -> None:
+    """Before the forecast reads them: a damaged file is set aside and its last good copy restored."""
+    try:
+        for line in hold_aside(datetime.now(IST).date(), DATA_PROCESSED_DIR / "source_copies"):
+            print(line)
+            failed.append(f"data contract: {line}")
+    except Exception as exc:  # noqa: BLE001  a broken check must not stop the forecast
+        print(f"source check failed: {exc}")
 
 
 def backup() -> None:
@@ -157,6 +168,7 @@ def main():
     except subprocess.CalledProcessError as exc:
         print(f"filings refresh failed, keeping cache: {exc}")
     try:
+        check_sources()
         run("forecast_volatility.py", timeout=900)
     except subprocess.CalledProcessError as exc:   # records already written must still be backed up
         print(f"forecast step failed: {exc}")

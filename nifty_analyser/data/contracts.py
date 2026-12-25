@@ -1,6 +1,9 @@
-"""What each stored source must look like: columns, row floor, freshness, ranges (T-249). Reports problems; changes nothing."""
+"""What each stored source must look like: columns, row floor, freshness, ranges (T-249).
+`check_all` only reports. `hold_aside` also sets a damaged file aside and puts the last good copy back; nothing is deleted."""
 from __future__ import annotations
 
+import os
+import shutil
 from dataclasses import dataclass
 from datetime import date
 
@@ -63,3 +66,29 @@ def check_all(today: date, folder=DATA_RAW_DIR, contracts=CONTRACTS) -> dict[str
         if problems:
             out[c.file] = problems
     return out
+
+
+def hold_aside(today: date, keep, folder=DATA_RAW_DIR, contracts=CONTRACTS) -> list[str]:
+    """Keep a copy of each file that is sound; where one is damaged, move it to `keep`/quarantine and restore the copy.
+    Old age is not damage (the older copy would be older still). Returns what was done."""
+    done = []
+    good = keep / "good"
+    for c in contracts:
+        live = folder / c.file
+        try:
+            damage = [p for p in check(pd.read_parquet(live), c, today) if not p.startswith("newest ")]
+        except (OSError, ValueError) as exc:
+            damage = [f"unreadable: {type(exc).__name__}"]
+        if not damage:
+            good.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(live, good / (c.file + ".tmp"))
+            os.replace(good / (c.file + ".tmp"), good / c.file)
+        elif (good / c.file).exists():
+            (keep / "quarantine").mkdir(parents=True, exist_ok=True)
+            if live.exists():
+                os.replace(live, keep / "quarantine" / f"{today}-{c.file}")
+            shutil.copy2(good / c.file, live)
+            done.append(f"{c.file}: {damage[0]}; set aside, last good copy restored")
+        else:
+            done.append(f"{c.file}: {damage[0]}; no good copy to restore")
+    return done
