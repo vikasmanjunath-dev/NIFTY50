@@ -59,6 +59,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [llm_direction_qwen3-14b.json](llm_direction_qwen3-14b.json) | run_llm_direction.py, run_pretrained_direction.py |
 | [longshort.json](longshort.json) | run_longshort.py |
 | [longshort_models.json](longshort_models.json) | run_longshort_models.py |
+| [mixvar_study.json](mixvar_study.json) | build_quant.py, run_mixvar_study.py |
 | [nested_hpo.json](nested_hpo.json) | run_nested_hpo.py |
 | [nli_probe.json](nli_probe.json) | run_nli_probe.py |
 | [nli_replay.json](nli_replay.json) | run_nli_replay.py |
@@ -96,7 +97,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [stat_rigor.json](stat_rigor.json) | run_stat_rigor.py |
 | [survivorship_comparison.json](survivorship_comparison.json) | run_survivorship_comparison.py |
 | [survivorship_comparison.md](survivorship_comparison.md) | run_survivorship_comparison.py |
-| [var_study.json](var_study.json) | run_var_study.py |
+| [var_study.json](var_study.json) | build_quant.py, run_mixvar_study.py, run_var_study.py |
 | [vol_500.json](vol_500.json) | run_vol_500.py |
 | [vol_ablation.json](vol_ablation.json) | run_vol_ablation.py |
 | [vol_auc_search.json](vol_auc_search.json) | run_vol_auc.py |

@@ -84,7 +84,8 @@ def mix_inputs(r: pd.DataFrame, multiplier: float) -> dict:
     window = r.tail(250)
     names = list(window.columns[window.notna().sum() >= 200])
     corr = correlation(window[names].fillna(0).to_numpy(), "ewma", np.array(names))
-    return {"names": names, "correlation": np.round(corr, 4).tolist(), "level_multiplier": round(float(multiplier), 4), "horizon_days": HORIZON}
+    return {"names": names, "correlation": np.round(corr, 4).tolist(), "level_multiplier": round(float(multiplier), 4), "horizon_days": HORIZON,
+            "loss_k": 1.561}      # reports/mixvar_study.json
 
 
 def level_multiplier(cov, r: pd.DataFrame) -> float:

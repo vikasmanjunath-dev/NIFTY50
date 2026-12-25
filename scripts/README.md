@@ -77,6 +77,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [run_llm_direction.py](run_llm_direction.py) | Can a local LLM call next-day direction from a company announcement? Strictly point-in-time: the model sees only the announcement text, company and date; entry = first close at/after publication (after 15:30 -> next day's close), exit = the following close (1 trading day). |
 | [run_longshort.py](run_longshort.py) | Market-neutral cross-sectional long/short on walk-forward OOS scores, net of impact costs, vs a within-date permutation null. |
 | [run_longshort_models.py](run_longshort_models.py) | Market-neutral long/short on walk-forward OOS scores for EVERY model family (LightGBM, elastic-net logistic, CatBoost, stacked calibrated ensemble, rank-average) - closes the 'LightGBM-only portfolio test' caveat. |
+| [run_mixvar_study.py](run_mixvar_study.py) | Which multiple of mix volatility gives the 5-day loss passed 1 time in 20 (T-270). |
 | [run_nested_hpo.py](run_nested_hpo.py) | Nested random search for LightGBM on the real PIT dataset -> reports/nested_hpo.json. |
 | [run_nli_probe.py](run_nli_probe.py) | Probe: lexical guardrail vs pretrained-NLI guardrail vs both, on 150 real evidence packs x 8 planted answers (3 faithful, 5 fabricated). |
 | [run_nli_replay.py](run_nli_replay.py) | Replay the cached REAL model answers (all judged faithful) through lexical + NLI-veto guardrails; shows what the NLI veto would withhold. |

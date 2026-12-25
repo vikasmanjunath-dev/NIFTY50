@@ -100,6 +100,7 @@
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 11 |
+| [test_mix.py](test_mix.py) | 3 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
 | [test_notify.py](test_notify.py) | 2 |
 | [test_ops.py](test_ops.py) | 26 |
@@ -120,7 +121,7 @@
 | [test_quant_company.py](test_quant_company.py) | 3 |
 | [test_quant_facts.py](test_quant_facts.py) | 4 |
 | [test_quant_ledger.py](test_quant_ledger.py) | 4 |
-| [test_quant_mix.py](test_quant_mix.py) | 3 |
+| [test_quant_mix.py](test_quant_mix.py) | 4 |
 | [test_quant_registry.py](test_quant_registry.py) | 2 |
 | [test_quant_rule.py](test_quant_rule.py) | 1 |
 | [test_quant_screen.py](test_quant_screen.py) | 2 |

@@ -31,3 +31,9 @@ def test_past_falls_move_todays_money_and_name_who_was_not_there():
     assert moves["the 2020 fall (February to March)"] == {"A": -0.5} and moves["4 June 2024, election count"] == {}
     [one] = replays({"A": 100.0, "B": 300.0}, moves)
     assert one["rupees"] == -50.0 and one["move"] == -0.5 and one["covers"] == 0.25 and one["without"] == ["B"]
+
+
+def test_the_loss_figure_appears_only_with_a_fitted_multiple():
+    assert mix_risk({"A": 100.0}, VALUES, VOLS)["loss_95"] is None
+    values = VALUES | {"mix": VALUES["mix"] | {"loss_k": 1.561}}
+    assert np.isclose(mix_risk({"A": 100.0}, values, VOLS)["loss_95"]["rupees"], 100 * (1 - np.exp(-1.561 * 0.2)))

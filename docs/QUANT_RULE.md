@@ -36,3 +36,9 @@ One candidate per model, chosen on development. Each is opened once, together, b
 | Beta, 63 days | shrunk | squared error below OLS |
 | Mix volatility | `ewma` with past-only level correction | standardised moves in 0.9-1.1 and QLIKE not above the baseline's |
 A candidate that fails is not shown; the baseline stays, with the holdout number beside it. No second run.
+
+## Mix 5-day loss figure (written 2026-12-25 before this study was run)
+The figure is k times the level-corrected EWMA mix volatility. Candidates for k: 1.645 (normal), 1.561 (Student-t, 5), and the 5% quantile of
+past standardised mix moves (dates whose outcome had ended). Baseline: 1.645 on the uncorrected sample-correlation volatility. Judged on confirm
+2025 only: the holdout has been opened and is not reused. Adopt the candidate whose breach rate has a 90% date-block interval containing 5% and,
+among those, the lowest pinball loss. An adopted figure is labelled as not yet tested on held-back data.

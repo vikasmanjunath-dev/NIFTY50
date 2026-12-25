@@ -57,6 +57,8 @@ export function mixSection(m, name) {
   return [h("h2", {}, "Numbers on this mix"), h("div", { class: "grid" },
     value("mix_swing", `Typical ${m.horizon_days}-day swing, level-corrected`, "FORECAST", `±${inr(m.typical_move_rupees)}`, `${pct(m.typical_move)} of ${inr(m.amount)}, ${basis}`,
       "One standard deviation of the mix over five sessions, raised to match past outcomes. The uncorrected figure ran about a fifth low in testing.", "Moves can be far larger."),
+    m.loss_95 ? value("mix_loss", `Loss passed 1 time in 20, ${m.horizon_days} days`, "FORECAST", `−${inr(m.loss_95.rupees)}`, `${pct(m.loss_95.loss)} of ${inr(m.amount)}, ${basis}`,
+      "A fall larger than this has been expected about once in twenty such weeks.", "It is not the most that can be lost.") : "",
     value("effective_bets", "Effective number of bets", "ESTIMATE", m.effective_bets.toFixed(1), `${m.used.length} holdings, ${basis}`,
       "How many equal, independent holdings would spread risk as these do.", "A higher number is not a safer mix in a market-wide fall."),
     m.shocks.map((s) => value("shock", `If the Nifty fell ${pct(-s.index_move, 0)}`, "ESTIMATE", `−${inr(s.rupees)}`, `from each holding's beta, ${basis}`,

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from nifty_analyser.features.quant.mix import loss_figure
+
 SHOCKS = (-0.03, -0.05)
 # Past falls to replay: label -> (last close before, last close of the fall), so the move is buy-and-hold between them.
 EPISODES = {"the 2008 fall (January to October)": ("2008-01-08", "2008-10-27"), "the 2020 fall (February to March)": ("2020-02-19", "2020-03-23"),
@@ -59,12 +61,13 @@ def mix_risk(holdings: dict[str, float], values: dict, forecasts: dict) -> dict:
         sectors[sector] = sectors.get(sector, 0.0) + float(weight)
     betas = [values["stocks"].get(i, {}).get("beta", {}).get("value") for i in used]
     covered = float(sum(weight for weight, b in zip(w, betas) if b is not None))
+    loss = loss_figure(float(np.sqrt(variance)), mix["loss_k"], float(money.sum())) if "loss_k" in mix else None
     out |= {"amount": float(money.sum()), "horizon_days": horizon, "typical_move": float(np.sqrt(variance)),
             "typical_move_rupees": float(np.sqrt(variance) * money.sum()),
             "risk_share": {i: float(x) for i, x in zip(used, share)}, "effective_bets": float(1 / (share ** 2).sum()),
             "sector_weights": dict(sorted(sectors.items(), key=lambda kv: -kv[1])),
             "closest_pairs": [{"a": a, "b": b, "correlation": round(c, 2)} for c, a, b in pairs[:3]],
-            "shocks": [], "beta_covers": covered,
+            "shocks": [], "beta_covers": covered, "loss_95": loss,
             "replays": replays({i: holdings[i] for i in used}, values.get("episodes", {}))}
     if covered > 0.99:
         beta = float(sum(weight * b for weight, b in zip(w, betas)))

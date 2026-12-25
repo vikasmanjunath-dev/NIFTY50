@@ -1,0 +1,47 @@
+{
+ "rule_sha256": "d3628189ada9b7768a23ec68bb496b9aa8bec9460076d8d93372937b89f40ca2",
+ "data_end": "2025-12-15",
+ "methods": {
+  "normal_uncorrected": {
+   "breach_rate": 0.0691,
+   "interval_90": [
+    0.0425,
+    0.0986
+   ],
+   "dates": 232,
+   "pinball_bp": 22.531,
+   "k_latest": 1.645
+  },
+  "normal": {
+   "breach_rate": 0.0373,
+   "interval_90": [
+    0.0203,
+    0.0569
+   ],
+   "dates": 232,
+   "pinball_bp": 22.941,
+   "k_latest": 1.645
+  },
+  "student5": {
+   "breach_rate": 0.0443,
+   "interval_90": [
+    0.0251,
+    0.0661
+   ],
+   "dates": 232,
+   "pinball_bp": 22.718,
+   "k_latest": 1.561
+  },
+  "past_quantile": {
+   "breach_rate": 0.0388,
+   "interval_90": [
+    0.0214,
+    0.0589
+   ],
+   "dates": 232,
+   "pinball_bp": 22.963,
+   "k_latest": 1.596
+  }
+ },
+ "adopted": "student5"
+}
