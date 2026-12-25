@@ -230,6 +230,15 @@ export function quant500Screen() {
   return box;
 }
 
+// How rare the latest move and volume are against the name's own earlier sessions (T-305).
+function unusualCard(u, asOf) {
+  if (!u) return "";
+  return [h("h2", {}, "How unusual was the latest day"), h("div", { class: "card" },
+    h("p", {}, `The move of ${signedPct(u.move)} was larger in size than ${pct(u.move_pct, 0)} of this stock's previous ${u.n} sessions, and than ${pct(u.move_rank, 0)} of the other index stocks' moves that day.`),
+    u.volume_pct == null ? "" : h("p", {}, `Volume was higher than on ${pct(u.volume_pct, 0)} of those sessions.`),
+    h("p", { class: "dim" }, `As of ${asOf}. It says how rare the day was, not what happens next.`))];
+}
+
 export function quant500Stock(symbol) {
   const box = h("div", {});
   Promise.all([getJson(`/api/quant/500/${encodeURIComponent(symbol)}`), getJson("/api/quant/measures")]).then(([d, m]) => {
@@ -237,6 +246,7 @@ export function quant500Stock(symbol) {
     const flags = d.limits?.flags || [];
     box.append(...[
       flags.length ? h("div", { class: "card notice", role: "note" }, `This stock ${flags.join(" and is ")}: ${pct(d.limits.limit_day_share)} of the last ${d.limits.sessions} sessions closed at a limit, and a usual day trades ₹${d.limits.traded_value_crore} crore. Loss figures may understate what can happen.`) : "",
+      unusualCard(d.unusual, d.as_of),
       quantSection(d, m.measures),
       d.var95_1d || d.var95_5d ? "" : h("p", { class: "dim" }, "No loss figure is shown for this stock."),
       h("p", { class: "dim" }, `${d.basis}.${d.history_from ? ` History is read from ${d.history_from}, after a day with an unreliable price.` : ""}`)].flat(Infinity).filter(Boolean));
