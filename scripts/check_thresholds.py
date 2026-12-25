@@ -6,4 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.ops.thresholds import run
 
 if __name__ == "__main__":
-    print("\n".join(run()) or "no limit newly crossed")
+    try:
+        print("\n".join(run()) or "no limit newly crossed")
+    except (ValueError, OSError) as exc:
+        sys.exit(f"limits not checked: {exc}")

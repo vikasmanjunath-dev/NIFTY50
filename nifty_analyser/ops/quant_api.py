@@ -80,6 +80,8 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -
 
     def quant_values(name: str) -> dict:
         values = _read(processed / name)
+        if not isinstance(values, dict) or not isinstance(values.get("stocks"), dict):
+            raise HTTPException(503, f"{name} is damaged: build it again with scripts/build_quant.py")
         if held(values.get("as_of")):
             values["stocks"] = {k: {x: v for x, v in s.items() if x not in LOSS} for k, s in values["stocks"].items()}
         return values

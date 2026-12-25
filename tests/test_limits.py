@@ -21,3 +21,26 @@ def test_both_flags_at_their_thresholds():
 def test_only_recent_sessions_count():
     out = limit_flags(bars(limit_days=50, n=300))
     assert out["sessions"] == 250 and out["flags"] == [] and out["limit_day_share"] == 0.0
+
+
+def test_damaged_quant_and_state_files(tmp_path):
+    import json
+    import pytest
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from nifty_analyser.ops import thresholds
+    from nifty_analyser.ops.quant_api import attach_quant
+    rules = [{"id": "X", "measure": "vol_20d", "above": 1}]
+    (tmp_path / "quant500.json").write_text("{bad")
+    with pytest.raises(ValueError, match="quant500.json"):
+        thresholds.save(rules, tmp_path)
+    (tmp_path / "quant500.json").write_text(json.dumps({"stocks": {"X": {"facts": {"vol_20d": {"value": 2}}}}}))
+    thresholds.save(rules, tmp_path)
+    (tmp_path / "thresholds_state.json").write_text("{torn")
+    sent = []
+    thresholds.run(tmp_path, send=sent.append)
+    assert len(sent) == 1
+    (tmp_path / "quant500.json").write_text("{}")
+    client = TestClient(attach_quant(FastAPI(), tmp_path))
+    response = client.get("/api/quant/500")
+    assert response.status_code == 503 and "quant500.json" in response.json()["detail"]

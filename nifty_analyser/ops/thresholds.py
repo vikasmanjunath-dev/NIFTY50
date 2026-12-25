@@ -50,7 +50,26 @@ def evaluate(rules: list[dict], stocks: dict, state: dict) -> tuple[list[str], d
 
 
 def _read(path: Path, default):
-    return json.loads(path.read_text()) if path.exists() else default
+    """The file's object or list, `default` if absent; ValueError naming the file if it is damaged."""
+    if not path.exists():
+        return default
+    try:
+        value = json.loads(path.read_text())
+    except ValueError as exc:
+        raise ValueError(f"{path.name} cannot be read: it is damaged") from exc
+    if not isinstance(value, type(default)):
+        raise ValueError(f"{path.name} cannot be read: it is damaged")
+    return value
+
+
+def _stocks(folder: Path) -> dict:
+    out = {}
+    for name in ("quant500.json", "quant.json"):
+        stocks = _read(folder / name, {}).get("stocks", {})
+        if not isinstance(stocks, dict):
+            raise ValueError(f"{name} cannot be read: it is damaged")
+        out |= stocks
+    return out
 
 
 def load(folder: Path = DATA_PROCESSED_DIR) -> dict:
@@ -65,7 +84,7 @@ def save(rules, folder: Path = DATA_PROCESSED_DIR) -> list[dict]:
     """Replace the limits. Every id must be one the quant files know, so that a typing error cannot sit there silently never firing."""
     folder = Path(folder)
     rules = [{"id": r["id"].strip().upper(), "measure": r["measure"], **{k: r[k] for k in ("above", "below") if k in r}} for r in check_rules(rules)]
-    known = set(_read(folder / "quant500.json", {}).get("stocks", {})) | set(_read(folder / "quant.json", {}).get("stocks", {}))
+    known = set(_stocks(folder))
     if unknown := sorted({r["id"] for r in rules} - known) if known else []:
         raise ValueError(f"no measures are held for: {', '.join(unknown)}")
     part = folder / "thresholds.json.part"
@@ -79,8 +98,11 @@ def run(folder: Path = DATA_PROCESSED_DIR, send=notify) -> list[str]:
     rules = _read(folder / "thresholds.json", [])
     if not rules:
         return []
-    stocks = _read(folder / "quant500.json", {}).get("stocks", {}) | _read(folder / "quant.json", {}).get("stocks", {})
-    messages, state = evaluate(rules, stocks, _read(folder / "thresholds_state.json", {}))
+    try:
+        state = _read(folder / "thresholds_state.json", {})
+    except ValueError:
+        state = {}          # only remembers what was already notified: start again rather than never notify
+    messages, state = evaluate(rules, _stocks(folder), state)
     for text in messages:
         send(text)
     part = folder / "thresholds_state.json.part"

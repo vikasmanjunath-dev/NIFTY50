@@ -41,3 +41,33 @@ def test_only_the_app_itself_can_ask(tmp_path):
     assert client.post("/api/wipe", headers={"X-Requested-With": "nifty-web", "Origin": "http://evil.example"}).status_code == 403
     assert (processed / "journal_ledger.jsonl").exists()
     assert client.post("/api/wipe", headers={"X-Requested-With": "nifty-web"}).json()["removed"] == 3
+
+
+def _review_setup(tmp_path):
+    source, target = tmp_path / "p", tmp_path / "t"
+    source.mkdir()
+    (source / "journal_ledger.jsonl").write_text("")
+    (source / "backup_dir.txt").write_text(str(target))
+    return source, target
+
+
+def test_wipe_retry_still_removes_an_encrypted_copy_that_failed(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import backup_ledgers
+    from nifty_analyser.ops import wipe
+    source, target = _review_setup(tmp_path)
+    out = backup_ledgers.encrypt_into(source, target, "x" * 12, "20260101-000000")
+    real = Path.unlink
+
+    def unlink(path, *a, **k):
+        if path == out.resolve() or path.name == out.name:
+            raise OSError("busy")
+        real(path, *a, **k)
+
+    monkeypatch.setattr(Path, "unlink", unlink)
+    assert wipe.wipe(source)["failed"]
+    monkeypatch.setattr(Path, "unlink", real)
+    assert wipe.wipe(source)["removed"] == 1 and not out.exists()
+    assert not (source / wipe.UNFINISHED).exists()

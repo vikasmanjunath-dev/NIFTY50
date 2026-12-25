@@ -28,7 +28,7 @@
 | [test_corrections.py](test_corrections.py) | 9 |
 | [test_cov_study.py](test_cov_study.py) | 4 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
-| [test_daily_backup_and_disk.py](test_daily_backup_and_disk.py) | 4 |
+| [test_daily_backup_and_disk.py](test_daily_backup_and_disk.py) | 5 |
 | [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_deadline.py](test_deadline.py) | 3 |
@@ -113,7 +113,7 @@
 | [test_last_quarter.py](test_last_quarter.py) | 3 |
 | [test_late_records.py](test_late_records.py) | 2 |
 | [test_launcher.py](test_launcher.py) | 1 |
-| [test_limits.py](test_limits.py) | 3 |
+| [test_limits.py](test_limits.py) | 4 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_live_drift.py](test_live_drift.py) | 2 |
@@ -202,5 +202,5 @@
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
 | [test_web.py](test_web.py) | 63 |
 | [test_whatif.py](test_whatif.py) | 2 |
-| [test_wipe.py](test_wipe.py) | 3 |
+| [test_wipe.py](test_wipe.py) | 4 |
 | [test_yoy_table.py](test_yoy_table.py) | 2 |
