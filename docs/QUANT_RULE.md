@@ -42,3 +42,22 @@ The figure is k times the level-corrected EWMA mix volatility. Candidates for k:
 past standardised mix moves (dates whose outcome had ended). Baseline: 1.645 on the uncorrected sample-correlation volatility. Judged on confirm
 2025 only: the holdout has been opened and is not reused. Adopt the candidate whose breach rate has a 90% date-block interval containing 5% and,
 among those, the lowest pinball loss. An adopted figure is labelled as not yet tested on held-back data.
+
+## Loss figures for the 500 names, by segment (T-302; written 2026-12-25 before this study was run)
+**Data.** `bars500.parquet` price returns for today's large, mid and small-cap members. A quarantined day's return is blank. Membership is
+today's, so names that fell out of the index are missing; this is likely to flatter the breach rates and is stated with any result.
+
+| Window | Dates | Use |
+|---|---|---|
+| Development | 2021-01-01 to 2024-12-31 | pick one method per segment and horizon |
+| Confirm | 2025-01-01 to 2025-12-15 | accept or reject that method |
+| Holdout | 2025-12-16 to the last stored session | opened once, only for what passed confirm |
+
+- Six cells: segment (large, mid, small) by horizon (1 and 5 days). The methods are the five tried on the Nifty 50.
+- Picked: the lowest mean pinball loss on development. Nothing is picked again after confirm.
+- Passes confirm: the 90% date-block interval of the pooled breach rate contains 5%, and at least 90% of the segment's stocks with 250 or more
+  days from 2022-01-01 to the confirm end breach between 2% and 8%.
+- Passes the holdout: the same interval condition on the holdout.
+- A cell that fails either shows no loss figure (K-9). No second run, no other method tried.
+- The interval condition fails a correct method about 1 time in 10, so with six cells one false failure would not be surprising. It is kept:
+  withholding a figure is the safer error.
