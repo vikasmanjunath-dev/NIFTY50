@@ -13,6 +13,11 @@ def _annual_vol(returns: pd.Series, days: int) -> float:
     return float(returns.tail(days).std() * np.sqrt(YEAR))
 
 
+def _rank_of_latest(series: pd.Series) -> float:
+    """Share of the values below the last one, both computed the same way, so the last is never below itself."""
+    return float((series < series.iloc[-1]).mean()) if len(series) else float("nan")
+
+
 def stock_facts(bars: pd.DataFrame) -> dict:
     """`bars`: one instrument's rows with event_time, close, volume; rows without a close are ignored.
     Each entry is {value, n, as_of} plus `date` where the value is a past event."""
@@ -26,7 +31,7 @@ def stock_facts(bars: pd.DataFrame) -> dict:
     values: dict[str, tuple] = {
         "vol_20d": (lambda: _annual_vol(ret, 20), None),
         "vol_66d": (lambda: _annual_vol(ret, 66), None),
-        "vol_percentile": (lambda: float((ret.rolling(20).std().tail(5 * YEAR).dropna() < ret.tail(20).std()).mean()), None),
+        "vol_percentile": (lambda: _rank_of_latest(ret.rolling(20).std().tail(5 * YEAR).dropna()), None),
         "drawdown": (lambda: last / float(year.max()) - 1, None),
         "max_drawdown": (lambda: float((year / year.cummax() - 1).min()), None),
         "worst_day": (lambda: float(np.expm1(ret.min())), lambda: day[int(ret.idxmin())]),

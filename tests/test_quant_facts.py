@@ -43,3 +43,11 @@ def test_blank_rows_are_ignored():
     data.loc[299, "close"] = np.nan
     assert stock_facts(data)["vol_20d"]["as_of"] == str(data.event_time[298].date())
     assert stock_facts(data.iloc[:0]) == {}
+
+
+def test_the_calmest_and_busiest_percentiles_never_count_today_against_itself():
+    """A rolling and a direct standard deviation differ in the last digits, which used to count today as calmer than itself (B-106)."""
+    rng = np.random.default_rng(3)
+    moves = rng.normal(0, 0.02, 600)
+    moves[-20:] = rng.normal(0, 0.0001, 20)                # the calmest 20 days of all
+    assert stock_facts(bars(100 * np.exp(np.cumsum(moves))))["vol_percentile"]["value"] == 0.0

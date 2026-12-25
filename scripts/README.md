@@ -154,6 +154,7 @@ Run from the project root with `python3 scripts/<name>`.
 | [kept_promises.py](kept_promises.py) | Scoreboard of the app's claims on forward records (T-256). |
 | [measure_intraday_budget.py](measure_intraday_budget.py) | Time and memory budget for the intraday jobs on the last stored session of 499 names (T-200, KR8.6). |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
+| [recompute_quant.py](recompute_quant.py) | Recompute the Quant Lens numbers a second way and compare with data/processed/quant.json (T-236). |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
