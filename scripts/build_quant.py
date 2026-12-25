@@ -110,6 +110,42 @@ def level_multiplier(cov, r: pd.DataFrame) -> float:
     return float(past_multiplier(pd.concat([z2, pd.Series(np.nan, index=[z2.index[-1] + pd.offsets.BDay(i) for i in range(1, HORIZON + 1)])]), HORIZON).iloc[-1])
 
 
+OUT500 = DATA_PROCESSED_DIR / "quant500.json"
+BASIS500 = "price return: splits and bonuses adjusted, dividends not added back"
+NEEDED500 = 475                                  # KR13.1
+
+
+def facts500(bars: pd.DataFrame) -> dict:
+    """Facts for today's index members from the price-return store (T-301). No loss figures: the method is not yet
+    tested on these names (T-302). History before a quarantined day is dropped, so no figure spans a bad price."""
+    as_of = bars.event_time.max()
+    stocks = {}
+    for symbol, g in bars[bars.segment.notna() & bars.close.notna()].groupby("symbol"):
+        g = g.sort_values("event_time")
+        if g.event_time.iloc[-1] != as_of:
+            continue
+        bad = g.event_time[g.suspect.fillna(False).astype(bool)]
+        if len(bad):
+            g = g[g.event_time > bad.max()]
+        if g.empty:
+            continue
+        stocks[symbol] = {"segment": g.segment.iloc[-1], "sector": g.sector.iloc[-1], "facts": stock_facts(g)}
+        if len(bad):
+            stocks[symbol]["history_from"] = str(g.event_time.iloc[0].date())
+    return {"as_of": str(as_of.date()), "basis": BASIS500, "stocks": stocks}
+
+
+def main500() -> None:
+    columns = ["symbol", "segment", "sector", "event_time", "close", "volume", "suspect"]
+    out = facts500(pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=columns))
+    if len(out["stocks"]) < NEEDED500:           # keep the last good file
+        sys.exit(f"facts for only {len(out['stocks'])} names, {NEEDED500} needed")
+    tmp = OUT500.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
+    os.replace(tmp, OUT500)
+    print(f"500 facts for {len(out['stocks'])} stocks as of {out['as_of']}")
+
+
 def main() -> None:
     loss, beta, cov = _script("run_var_study"), _script("run_beta_study"), _script("run_cov_study")
     bars = load_universe_bars()
@@ -158,4 +194,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main500() if "--500" in sys.argv[1:] else main()

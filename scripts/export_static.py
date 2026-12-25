@@ -83,7 +83,7 @@ PORTFOLIO_EDITS = [("importer.append(", "[].push(")]
 def private_files(out: Path) -> list[str]:
     """Files that must never be in the public copy: ledgers, holdings-related values and the usage count."""
     return sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
-                  and (p.name in ("quant.json", "usage.json", "price_check50.json", "kept_promises.json") or p.suffix == ".jsonl"))
+                  and (p.name in ("quant.json", "quant500.json", "usage.json", "price_check50.json", "kept_promises.json") or p.suffix == ".jsonl"))
 
 
 def public_system(system: dict) -> dict:

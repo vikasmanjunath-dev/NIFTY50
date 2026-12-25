@@ -124,6 +124,7 @@
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 5 |
 | [test_python_version.py](test_python_version.py) | 1 |
+| [test_quant_500.py](test_quant_500.py) | 3 |
 | [test_quant_api.py](test_quant_api.py) | 2 |
 | [test_quant_company.py](test_quant_company.py) | 3 |
 | [test_quant_facts.py](test_quant_facts.py) | 5 |

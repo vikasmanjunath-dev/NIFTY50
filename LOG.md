@@ -184,3 +184,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 18:31 T-295: decision journal: command line, hash chained, backed up
 - 2026-12-25 19:40 T-347: 100 seeded 10-name shadow mixes recorded beside the reference mixes; graded in the scoreboard
 - 2026-12-25 19:47 T-277: portfolio moved to web/portfolio.js; amounts edited in place, focus kept after Remove, jump buttons, 44 px disclosure targets; walked at 375 and 1024 px
+- 2026-12-25 19:52 T-301: price-return facts for 500 index names in quant500.json (7 s), history cut at quarantined days; no loss figures until T-302; no screen yet (T-304)
