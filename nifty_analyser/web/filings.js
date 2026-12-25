@@ -1,8 +1,31 @@
 // Filings search and the question page.
 import { h, card, download, header } from "./ui.js";
 import { get, filingList } from "./common.js";
+import { holdings } from "./portfolio.js";
 
 const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ...items.map((x) => [x.symbol, x.date, x.category, x.text, x.url || ""])];
+
+// What is new for the holdings since this browser last showed this page. `seen` = {since: newest date shown, keys: filings of that date}.
+const filingKey = (x) => `${x.symbol}|${x.date}|${x.text.slice(0, 80)}`;
+export function newSince(items, seen) {
+  const fresh = seen ? items.filter((x) => x.date > seen.since || (x.date === seen.since && !seen.keys.includes(filingKey(x)))) : [];
+  const since = items.reduce((a, x) => (x.date > a ? x.date : a), seen?.since || "");
+  const keys = items.filter((x) => x.date === since).map(filingKey);
+  return { fresh, seen: { since, keys: [...new Set([...(seen?.since === since ? seen.keys : []), ...keys])] } };
+}
+
+async function sinceLastVisit() {
+  if (!holdings.size) return "";
+  const items = await get(`/api/filings?limit=100&instrument=${encodeURIComponent([...holdings.keys()].join(","))}`).catch(() => null);
+  if (!items?.length) return "";
+  let before = null;
+  try { const v = JSON.parse(localStorage.getItem("filingsSeen")); if (typeof v?.since === "string" && Array.isArray(v.keys)) before = v; } catch { /* first visit */ }
+  const { fresh, seen } = newSince(items, before);
+  try { localStorage.setItem("filingsSeen", JSON.stringify(seen)); } catch { return ""; }
+  if (!before) return h("p", { class: "dim" }, "From your next visit, new filings for your holdings are listed here.");
+  return fresh.length ? [h("h2", {}, `New for your holdings since your last visit (${fresh.length})`), filingList(fresh), h("h2", {}, "All filings")]
+    : h("p", { class: "dim" }, "No new filings for your holdings since your last visit.");
+}
 
 export async function filings() {
   const results = h("div", { "aria-live": "polite" });
@@ -18,8 +41,8 @@ export async function filings() {
       ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => run(query, true) }, "Show more"))
       : items.length === 100 ? h("p", { class: "dim" }, "Showing the newest 100. Narrow the search for older ones.") : "");
   };
-  await run("");
-  return [...header("Filings", "Company announcements to the exchange, newest first"), h("div", { class: "controls" },
+  const [, fresh] = await Promise.all([run(""), sinceLastVisit()]);
+  return [...header("Filings", "Company announcements to the exchange, newest first"), fresh, h("div", { class: "controls" },
     h("input", { type: "search", placeholder: "e.g. INFY dividend", "aria-label": "Search filings",
       oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => run(e.target.value), 250); } }),
     h("select", { "aria-label": "Category", onchange: (e) => { category = e.target.value; run(query); } },

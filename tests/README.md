@@ -120,6 +120,7 @@
 | [test_mix.py](test_mix.py) | 3 |
 | [test_mix_ledger.py](test_mix_ledger.py) | 2 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
+| [test_new_filings.py](test_new_filings.py) | 1 |
 | [test_notify.py](test_notify.py) | 2 |
 | [test_ops.py](test_ops.py) | 26 |
 | [test_overnight.py](test_overnight.py) | 2 |
@@ -178,13 +179,14 @@
 | [test_static_shim.py](test_static_shim.py) | 5 |
 | [test_step_budget.py](test_step_budget.py) | 5 |
 | [test_stress_corr.py](test_stress_corr.py) | 2 |
+| [test_summary_preset.py](test_summary_preset.py) | 2 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
-| [test_thresholds.py](test_thresholds.py) | 2 |
+| [test_thresholds.py](test_thresholds.py) | 3 |
 | [test_tradebook.py](test_tradebook.py) | 2 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_universe500.py](test_universe500.py) | 3 |
 | [test_unseen.py](test_unseen.py) | 2 |
-| [test_unusual.py](test_unusual.py) | 2 |
+| [test_unusual.py](test_unusual.py) | 3 |
 | [test_usage.py](test_usage.py) | 3 |
 | [test_var_backtest.py](test_var_backtest.py) | 5 |
 | [test_var_study.py](test_var_study.py) | 4 |
@@ -195,3 +197,4 @@
 | [test_web.py](test_web.py) | 62 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 3 |
+| [test_yoy_table.py](test_yoy_table.py) | 2 |

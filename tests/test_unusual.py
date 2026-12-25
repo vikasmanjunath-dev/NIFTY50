@@ -1,3 +1,6 @@
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -28,3 +31,11 @@ def test_percentiles_and_exclusions():
     assert out.symbol.tolist() == ["AAA", "BBB"]
     a = out.iloc[0]
     assert a.move_pct == 1.0 and a.volume_pct == 1.0 and a.n == 199 and a.move_rank == 1.0
+
+
+def test_the_500_build_stores_it_for_members():
+    spec = importlib.util.spec_from_file_location("bq", Path(__file__).resolve().parents[1] / "scripts" / "build_quant.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    stocks = build.facts500(rows("AAA", 1).assign(close=100.0, sector="x"))["stocks"]
+    assert stocks["AAA"]["unusual"]["n"] == 199 and 0 <= stocks["AAA"]["unusual"]["move_pct"] <= 1

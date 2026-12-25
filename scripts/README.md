@@ -143,6 +143,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [check_nse_daily.py](check_nse_daily.py) | Compare the stored closes of the newest day with NSE's own daily file (T-250). |
 | [check_prices500.py](check_prices500.py) | Compare 2,000 sampled stock-days of our adjusted returns with Yahoo's split-adjusted, dividend-unadjusted closes (T-131, KR6.3, K-6). |
 | [check_research_continuity.py](check_research_continuity.py) | Bar continuity of the research set against Yahoo on the sessions both hold (T-207, B-84). |
+| [check_thresholds.py](check_thresholds.py) | Owner-set limits on risk and trading measures: notify on a new crossing (T-289). |
 | [oneoff/cross_check_results.py](oneoff/cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
 | [disk_report.py](disk_report.py) | Print free disk space and the 15 largest paths under data/. |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |

@@ -25,6 +25,7 @@ from nifty_analyser.features.quant.facts import stock_facts
 from nifty_analyser.features.quant.limits import limit_flags
 from nifty_analyser.features.quant.shocks import sector_slopes
 from nifty_analyser.features.quant.stress_corr import split_matrices
+from nifty_analyser.features.quant.unusual import unusual
 from nifty_analyser.ops import mix_ledger
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.quant_ledger import record
@@ -153,11 +154,15 @@ def facts500(bars: pd.DataFrame) -> dict:
             stocks[symbol]["limits"] = limit_flags(g)
         if len(bad):
             stocks[symbol]["history_from"] = str(g.event_time.iloc[0].date())
+    if "ret" in bars.columns:
+        for row in unusual(bars).to_dict("records"):
+            if row["symbol"] in stocks:
+                stocks[row["symbol"]]["unusual"] = {k: None if pd.isna(row[k]) else row[k] for k in ("move", "move_pct", "volume_pct", "n", "move_rank")}
     return {"as_of": str(as_of.date()), "basis": BASIS500, "stocks": stocks}
 
 
 def main500() -> None:
-    columns = ["symbol", "segment", "sector", "event_time", "close", "volume", "suspect", "limit_day", "turnover_lacs"]
+    columns = ["symbol", "segment", "sector", "event_time", "close", "ret", "volume", "suspect", "limit_day", "turnover_lacs"]
     bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=columns)
     out = facts500(bars)
     study = _script("run_var_study")

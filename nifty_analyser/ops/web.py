@@ -129,7 +129,7 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare")
+PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report")
 PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
 
 

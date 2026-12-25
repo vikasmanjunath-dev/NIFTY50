@@ -1,6 +1,7 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
 import { pct, h, card, stat, header, chart, breadthCard } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
+import { longTerm } from "./common.js";
 
 const api = async (path) => {
   const r = await fetch(path, { cache: "no-store" });
@@ -78,7 +79,7 @@ export async function markets() {
   const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
     facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
-    tiles, h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
+    tiles, longTerm() ? null : h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked.`, thinNote(d.tracked - d.counted - d.unverified),
       d.unverified ? ` ${d.unverified} left out because the price data for the day is not trusted.` : "") : "",
     h("h2", {}, "Biggest rises"), listOf(d.gainers),
@@ -134,7 +135,7 @@ export async function m500(symbol) {
       : "Forecasts are withheld: the data is out of date.") : null,
     f ? [h("h2", {}, "Forecast: size of moves, not direction"), h("div", { class: "grid" }, stat("Busy week", pct(f.prob_above_usual, 0), "chance the next 5 days move more than usual"),
       stat("90% range, 5 days", `${pct(f.move_low_90)} to +${pct(f.move_high_90)}`, "expected price move"))] : null,
-    ...(intradayPanel(live, l.close) || []),
+    ...((!longTerm() && intradayPanel(live, l.close)) || []),
     quant500Stock(d.symbol),
     h("h2", {}, "Last 10 days"), h("div", { class: "list" }, d.series.slice(-10).reverse().map((s) =>
       h("div", { class: "filing" }, h("strong", {}, s.date), ` · ${signed(s.ret, 2)} · ${times(s.rel_volume)} volume`))),

@@ -3,6 +3,7 @@
 import { pct, h, header, range } from "./ui.js";
 import { quantMix, quantChanges } from "./quant.js";
 import { holdings } from "./portfolio.js";
+import { longTerm, setLongTerm } from "./common.js";
 
 export const QUESTIONS = [
   { key: "move", question: "How far can it move?",
@@ -30,6 +31,13 @@ export const TERMS = [
   ["Chance of above-usual volatility", "The chance that the next 5 or 20 trading days swing more than this stock normally does, judged against its own past year."],
   ["Volatility (yearly)", "The expected size of swings, scaled to one year so that different periods can be compared."],
   ["9-in-10 price move", "A range meant to contain the price change about 9 times in 10. In testing it held a little less often, and shocks can go far beyond it."],
+  ["P/E (price to earnings)", "The share price divided by the last four quarters' earnings per share. No figure is shown when earnings are a loss or quarters are missing."],
+  ["Dividend yield", "Dividends per share over the past year divided by the share price. Past dividends do not promise later ones."],
+  ["Drawdown", "How far a price fell from an earlier high. It describes the past, not the worst that can happen."],
+  ["Beta", "How much a stock has tended to move when the Nifty moved. It is about co-movement, not cause."],
+  ["Correlation", "How closely two prices have moved together, from -1 to +1. It can change, often in falls."],
+  ["Split and bonus adjustment", "Earlier prices are restated so that a change in the share count does not look like a fall."],
+  ["Consolidated and standalone", "Group figures including subsidiaries, against the company's own figures alone."],
   ["Up or down", "Not predicted. Every method tried did no better than a coin flip."],
   ["Accuracy score (AUC)", "If you pick one busy period and one calm period at random, how often the model ranked the busy one higher. 0.5 is guessing."],
   ["Past tests and the forward record", "Past tests reuse history that has been examined many times. The forward record only grades forecasts saved before the outcome, so trust it more."],
@@ -83,11 +91,14 @@ export async function guidePage(get) {
   const [overview, mix, changes, calendar] = await Promise.all([or(get("/api/overview")), held.length ? quantMix(held) : null,
     held.length ? quantChanges(held) : null, or(get("/api/calendar"))]);
   const yours = own(held, { overview, mix, changes, calendar });
+  const preset = h("label", { class: "card" }, h("input", { type: "checkbox", checked: longTerm() || null, onchange: (e) => setLongTerm(e.target.checked) }),
+    " Long-term investor view: leave out intraday links and panels. Kept in this browser.");
   return [h("a", { href: "#/today" }, "‹ Today"), ...header("Guide", "Six questions, what each number means, and what it does not"),
     QUESTIONS.map((q) => h("section", { class: "card" }, h("h2", {}, q.question), h("p", {}, q.means), h("p", { class: "dim" }, q.not),
       h("h3", {}, "Yours"), yours[q.key].map((line) => h("p", {}, line)),
       // the calendar needs this computer's server, so the hosted copy has no page to link to
       q.key === "coming" && !calendar ? null : h("p", { class: "links" }, h("a", { href: q.where[0] }, q.where[1])))),
+    preset, h("p", { class: "links" }, h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/report" }, "Monthly mix report")),
     h("h2", {}, "Words used"), h("div", { class: "list" }, TERMS.map(([term, text]) => h("div", { class: "filing" }, h("strong", {}, term), h("p", {}, text)))),
     h("footer", {}, "Research output, not investment advice. Your holdings are saved only in this browser.")];
 }

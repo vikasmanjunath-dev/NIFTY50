@@ -20,7 +20,7 @@ from nifty_analyser.ops.web import attach_web
 
 # The main pages, by the part of the address after "#/".
 PAGES = ["today", "markets", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system",
-         "portfolio", "compare", "summary"]
+         "portfolio", "compare", "summary", "report"]
 
 
 @contextlib.contextmanager

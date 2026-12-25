@@ -28,6 +28,9 @@ export async function get(path) {
   return res.json();
 }
 // Plain words for how far a chance is from even: most are close to it, and that should be visible.
+// The long-term investor view (T-300): a choice kept in this browser that leaves intraday links and panels out.
+export const longTerm = () => { try { return localStorage.getItem("longTerm") === "1"; } catch { return false; } };
+export const setLongTerm = (on) => { try { localStorage.setItem("longTerm", on ? "1" : "0"); } catch { /* this visit only */ } };
 export const strength = (p) => (p >= 0.7 ? "Strong call: busier than usual" : p <= 0.3 ? "Strong call: calmer than usual"
   : p >= 0.6 ? "Leaning busier" : p <= 0.4 ? "Leaning calmer" : "Close to even: weak call");
 
