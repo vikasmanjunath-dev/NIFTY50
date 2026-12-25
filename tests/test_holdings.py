@@ -43,3 +43,11 @@ def test_isins_come_from_the_exchange_records():
         symbol, aliases = "TMPV", ("TATAMOTORS",)
     by_symbol, by_isin = lookup_tables({"NSE:TATAMOTORS": Stock()}, [{"symbol": "TATAMOTORS", "isin": "INE155A01022"}, {"symbol": "X", "isin": "Y"}])
     assert by_isin == {"INE155A01022": "NSE:TATAMOTORS"} and by_symbol["TMPV"] == "NSE:TATAMOTORS"
+
+
+def test_awkward_files_are_read_or_refused_never_crash():
+    by, parsed = {"INFY": "NSE:INFY"}, parse
+    assert parsed("symbol,qty,ltp\rINFY,2,5", by, {})["holdings"] == {"NSE:INFY": 10.0}       # bare carriage returns
+    assert "readable CSV" in parsed('symbol,qty,ltp\n"' + "x" * 150_000, by, {})["unread"][0]["why"]
+    huge = parsed("symbol,qty,ltp\nINFY,1e12,1e12", by, {})
+    assert huge["holdings"] == {} and huge["unread"][0]["why"] == "no amount"

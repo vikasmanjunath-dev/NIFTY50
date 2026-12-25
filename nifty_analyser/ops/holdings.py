@@ -25,12 +25,19 @@ def _number(text: str) -> float | None:
         x = float(text.replace(",", "").replace("₹", "").strip())
     except ValueError:
         return None
-    return x if math.isfinite(x) and 0 < x < 1e13 else None
+    return x if _amount(x) else None
+
+
+def _amount(x: float) -> bool:
+    return math.isfinite(x) and 0 < x < 1e13
 
 
 def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str]) -> dict:
     """`by_symbol` and `by_isin` map to instrument ids. Returns {holdings: {id: rupees}, unread: [{line, text, why}]}."""
-    rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
+    try:        # old Mac exports end lines with a bare carriage return, which the reader rejects
+        rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n"))))
+    except csv.Error:
+        return {"holdings": {}, "unread": [{"line": 1, "text": "", "why": "this is not a readable CSV file"}]}
     for start, row in enumerate(rows):
         header = [c.strip().lower() for c in row]
         name, isin = _find(header, SYMBOL), _find(header, ISIN)
@@ -50,7 +57,7 @@ def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str]) -> dict
         rupees = _number(cell(value))
         if rupees is None and qty is not None and price is not None:
             q, p = _number(cell(qty)), _number(cell(price))
-            rupees = q * p if q and p else None
+            rupees = q * p if q and p and _amount(q * p) else None       # the product obeys the same limit as a stated value
         if iid is None or rupees is None:
             unread.append({"line": number, "text": ",".join(row)[:80], "why": "not a stock this app covers" if iid is None else "no amount"})
         else:

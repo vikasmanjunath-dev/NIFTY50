@@ -9,12 +9,14 @@ List: python3 -m nifty_analyser.ops.decision_journal list"""
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.ops.audit import AuditLog
 
 KIND = "decision"
+IST = timezone(timedelta(hours=5, minutes=30))
 PATH = DATA_PROCESSED_DIR / "journal_ledger.jsonl"
 
 
@@ -38,7 +40,7 @@ def entries(log: AuditLog) -> list[dict]:
     ok, bad = log.verify()
     if not ok:
         raise ValueError(f"the journal was changed or damaged at entry {bad}")
-    return [{"written": e["ts"][:10], **e["payload"]} for e in log.read() if e["kind"] == KIND]
+    return [{"written": str(datetime.fromisoformat(e["ts"]).astimezone(IST).date()), **e["payload"]} for e in log.read() if e["kind"] == KIND]
 
 
 def main(argv: list[str], path: Path = PATH) -> int:
