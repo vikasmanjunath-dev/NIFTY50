@@ -156,7 +156,7 @@
 | [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |
-| [test_rename.py](test_rename.py) | 2 |
+| [test_rename.py](test_rename.py) | 3 |
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
 | [test_repo_layout.py](test_repo_layout.py) | 3 |
 | [test_report_forward500.py](test_report_forward500.py) | 4 |

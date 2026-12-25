@@ -13,3 +13,11 @@ def test_the_old_id_shows_the_current_symbol_and_ticker():
 def test_every_current_member_has_an_instrument():
     today = instrument_ids_as_of(pd.Timestamp("2026-12-24"))
     assert len(today) == 50 and all(get_instrument(i).symbol for i in today)
+
+
+def test_renamed_names_are_still_found_under_their_earlier_symbols():
+    from nifty_analyser.data.instrument_master import NIFTY50
+    for iid, old in {"NSE:ETERNAL": "ZOMATO", "NSE:SHRIRAMFIN": "SRTRANSFIN", "NSE:TATACONSUM": "TATAGLOBAL", "NSE:LTIM": "LTI"}.items():
+        assert old in NIFTY50[iid].aliases
+    every = [s for i in NIFTY50.values() for s in (i.symbol, *i.aliases)]
+    assert len(every) == len(set(every))        # one symbol never names two companies

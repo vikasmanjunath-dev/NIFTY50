@@ -56,7 +56,7 @@ async function today() {
     remember();
     const key = `h${state.horizon}`;
     const q = state.query.trim().toLowerCase();
-    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || watch.has(r.id)));
+    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || watch.has(r.id)));
     rows.sort(sorters(key)[state.sort] || sorters(key).prob);
     list.replaceChildren(h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 price move")),
@@ -133,7 +133,7 @@ async function switcher() {
   const input = h("input", { type: "search", placeholder: "Stock symbol", "aria-label": "Stock symbol", autocomplete: "off" });
   const list = h("div", { class: "list" });
   const typed = () => input.value.trim().toLowerCase();
-  const matches = () => rows.filter((r) => [r.symbol, oldName(r.id)].some((name) => name.toLowerCase().startsWith(typed()))).slice(0, 8);
+  const matches = () => rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some((name) => name.toLowerCase().startsWith(typed()))).slice(0, 8);
   const draw = () => list.replaceChildren(...matches().map((r) => h("a", { class: "filing", href: `#/stock/${encodeURIComponent(r.id)}`, onclick: () => box.close() }, r.symbol)));
   const box = h("dialog", { "aria-label": "Go to stock" }, h("form", { onsubmit: (e) => { e.preventDefault(); const first = matches()[0];
     if (first) location.hash = `#/stock/${encodeURIComponent(first.id)}`; box.close(); } }, input), list);

@@ -13,9 +13,6 @@ from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.data.timestamps import write_parquet_atomic
 
 
-OLD_SYMBOLS = {"ZOMATO": "NSE:ETERNAL"}   # the symbol an exchange file of an earlier date uses (renamed April 2025)
-
-
 def rows(day: str) -> pd.DataFrame:
     text = fetch_bhavcopy_csv(pd.Timestamp(day))
     if text is None:
@@ -26,7 +23,6 @@ def rows(day: str) -> pd.DataFrame:
         sys.exit(f"the file served for {day} is for another date")
     f = f[f.SERIES.astype(str).str.strip() == "EQ"]
     names = {s: iid for iid, i in NIFTY50.items() for s in (i.symbol, *i.aliases)}
-    names |= OLD_SYMBOLS
     f = f.assign(instrument_id=f.SYMBOL.astype(str).str.strip().map(names)).dropna(subset=["instrument_id"])
     cols = {"OPEN_PRICE": "open", "HIGH_PRICE": "high", "LOW_PRICE": "low", "CLOSE_PRICE": "close", "TTL_TRD_QNTY": "volume"}
     return f[["instrument_id", *cols]].rename(columns=cols).astype({c: float for c in cols.values()})

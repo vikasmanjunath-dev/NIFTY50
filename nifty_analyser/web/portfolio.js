@@ -101,7 +101,8 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   const box = h("textarea", { rows: "4", "aria-label": "Holdings to import", placeholder: "One per line, e.g.\nINFY, 100000\nTCS, 50000" });
   const report = h("p", { class: "dim", role: "status" });
   const importer = h("details", {}, h("summary", {}, "Paste a list"), box, h("button", { type: "button", class: "primary", onclick: () => {
-    const { found, skipped, unclear } = parseHoldings(box.value, new Map([...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])));
+    const { found, skipped, unclear } = parseHoldings(box.value, new Map([...data.rows.flatMap((r) => (r.aliases || []).map((a) => [a, r.id])),
+      ...[...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])]));
     for (const [id, amount] of found) holdings.set(id, amount); // replaces that stock's amount
     if (found.size) { saveHoldings(); draw(); }
     report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`

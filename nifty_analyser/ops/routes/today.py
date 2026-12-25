@@ -19,7 +19,8 @@ class TodayPages:
         for horizon, block in blocks.items():
             for iid, f in block["forecasts"].items():
                 inst = get_instrument(iid)
-                rows.setdefault(iid, {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None)})[f"h{horizon}"] = f
+                rows.setdefault(iid, {"id": iid, "symbol": inst.symbol, "aliases": list(inst.aliases),
+                                      "sector": getattr(inst, "sector", None)})[f"h{horizon}"] = f
         return {"status": status, "data_date": max((b["data_date"] for b in blocks.values()), default=None),
                 "rows": list(rows.values()),
                 "age_days": (self.ctx.now_fn().date() - date.fromisoformat(max(b["data_date"] for b in blocks.values()))).days if blocks else None,

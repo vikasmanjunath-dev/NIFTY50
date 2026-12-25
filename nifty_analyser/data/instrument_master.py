@@ -73,6 +73,11 @@ _YAHOO_OVERRIDES: dict[str, str] = {
 _NSE_SYMBOL_OVERRIDES = {"LTIM": "LTM", "TATAMOTORS": "TMPV"}
 
 
+# Earlier NSE symbols of names whose instrument_id already is the newer symbol (or older than both). Checked against the dates in the
+# bhavcopy store: each old symbol stops where the next one starts.
+_FORMER_SYMBOLS: dict[str, tuple[str, ...]] = {"ETERNAL": ("ZOMATO",), "SHRIRAMFIN": ("SRTRANSFIN",), "TATACONSUM": ("TATAGLOBAL",), "LTIM": ("LTI",)}
+
+
 def _yahoo_ticker(symbol: str) -> str:
     return _YAHOO_OVERRIDES.get(symbol, f"{symbol}.NS")
 
@@ -81,7 +86,7 @@ NIFTY50: dict[str, Instrument] = {
     f"NSE:{symbol}": Instrument(
         instrument_id=f"NSE:{symbol}",
         symbol=_NSE_SYMBOL_OVERRIDES.get(symbol, symbol),
-        aliases=(symbol,) if symbol in _NSE_SYMBOL_OVERRIDES else (),
+        aliases=((symbol,) if symbol in _NSE_SYMBOL_OVERRIDES else ()) + _FORMER_SYMBOLS.get(symbol, ()),
         yahoo_ticker=_yahoo_ticker(symbol),
         sector=sector,
         ingestible=symbol not in _NOT_INGESTIBLE,
