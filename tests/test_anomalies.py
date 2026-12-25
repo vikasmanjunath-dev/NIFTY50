@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from nifty_analyser.ops.anomalies import find
+from appsource import app_source
 
 MEMBERS = lambda day: {"A", "B", "C"}
 DAYS = pd.bdate_range("2030-01-07", periods=4, tz="Asia/Kolkata")
@@ -27,4 +28,4 @@ def test_each_kind():
 
 def test_the_system_page_shows_the_count():
     root = Path(__file__).resolve().parents[1] / "nifty_analyser"
-    assert '"anomalies"' in (root / "ops/web.py").read_text() and "d.anomalies" in (root / "web/app.js").read_text()
+    assert '"anomalies"' in (root / "ops/web.py").read_text() and "d.anomalies" in app_source()

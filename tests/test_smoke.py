@@ -3,9 +3,9 @@ Needs Playwright and Google Chrome; skipped where they are absent."""
 import pytest
 
 from nifty_analyser.config import DATA_PROCESSED_DIR
-from nifty_analyser.ops.web import WEB_DIR
 from scripts.smoke_web import browser_pages, check_pages, serving
 from tests.test_web import site  # noqa: F401  (fixture: a small app on made-up data)
+from appsource import app_source
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -41,7 +41,7 @@ def test_main_pages_load_on_the_local_data(browser):
                                      '\nsetTimeout(() => { planted.missing(); }, 0);\n',     # after the page has drawn
                                      None])                                                   # inside a page function
 def test_planted_script_error_fails(browser, site, planted):  # noqa: F811
-    source = (WEB_DIR / "app.js").read_text()
+    source = app_source()
     if planted is None:
         script = source.replace("async function today() {", "async function today() {\n  planted.missing();", 1)
     else:

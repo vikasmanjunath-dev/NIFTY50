@@ -2,6 +2,7 @@
 import pandas as pd
 
 from nifty_analyser.data.corrections import correct_breaks
+from appsource import app_source
 
 
 def bars(*prices, start="2025-12-31"):
@@ -26,7 +27,7 @@ def test_repaired_vendor_data_and_other_stocks_are_left_alone():
 def test_model_page_shows_the_replay_and_its_honest_baseline():
     from pathlib import Path
 
-    app = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "app.js").read_text()
+    app = app_source()
     assert "recentTest(d.recent)" in app and "always_same_accuracy" in app and "no strong calls" in app
 
 

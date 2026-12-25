@@ -7,6 +7,7 @@ from pathlib import Path
 from nifty_analyser.features.quant.mix_view import mix_risk
 from nifty_analyser.ops.quant_api import screen_table
 from nifty_analyser.ops.wording import banned, js_strings
+from appsource import app_source
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "nifty_analyser/web"
@@ -33,7 +34,7 @@ def test_private_files_are_refused_in_the_public_copy(tmp_path):
 
 
 def test_the_public_copy_drops_what_only_works_locally():
-    app = (WEB / "app.js").read_text()
+    app = app_source()
     for old, new in export.APP_EDITS:
         assert old in app, old[:60]
         app = app.replace(old, new)

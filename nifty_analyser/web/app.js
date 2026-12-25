@@ -1,21 +1,21 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
-import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY, storedList } from "./ui.js";
+import { pct, h, card, chart, meter, range, download, BUSY, header } from "./ui.js";
 import { markets, m500 } from "./market500.js";
-import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
+import { flowsSection, reportedSection, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
-import { quantSection, promiseSection, screenSection, chargesSection } from "./quant.js";
 import { portfolio as workbench, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
+import { oldName, watch, star, notice, get, strength, filingList } from "./common.js";
+import { stock } from "./stock.js";
+import { compare, sector, preopen, meetings, shared } from "./lists.js";
+import { filings, ask } from "./filings.js";
+import { record, model } from "./model.js";
+import { system } from "./system.js";
 
 const view = document.getElementById("view");
-// Ids keep a renamed company's old ticker, so people can still search by it.
-const oldName = (id) => id.split(":").pop();
 const state = { horizon: "5", query: "", sort: "prob", only: "all" };
 
-// The watchlist is a per-browser convenience; storage can be unavailable (private windows).
-// Damaged browser storage must not leave the whole app blank.
-const watch = new Set(storedList("watch"));
 let alertAt = (() => { try { return Number(localStorage.getItem("alertAt")) || 0.7; } catch { return 0.7; } })();
 
 // A restored file is untrusted input: keep only well-formed ids and positive amounts.
@@ -27,30 +27,6 @@ function readSaved(text) {
   };
 }
 
-function toggleWatch(id) {
-  watch.has(id) ? watch.delete(id) : watch.add(id);
-  try { localStorage.setItem("watch", JSON.stringify([...watch])); } catch { /* keep it for this visit only */ }
-}
-function star(id, after) {
-  const b = h("button", { class: "star", type: "button" });
-  const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));
-    b.setAttribute("aria-label", watch.has(id) ? "Remove from watchlist" : "Add to watchlist"); };
-  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleWatch(id); paint(); after?.(); });
-  paint();
-  return b;
-}
-// Light, dark, or whatever the device says.
-const THEMES = [["auto", "Match this device"], ["light", "Light"], ["dark", "Dark"]];
-const savedTheme = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
-function applyTheme(choice) {
-  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
-  else delete document.documentElement.dataset.theme;
-}
-applyTheme(savedTheme());
-const appearance = () => h("select", { "aria-label": "Appearance", onchange: (e) => { applyTheme(e.target.value);
-  try { localStorage.setItem("theme", e.target.value); } catch { /* this visit only */ } } },
-  THEMES.map(([v, t]) => h("option", { value: v, selected: (savedTheme() || "auto") === v }, `Appearance: ${t}`)));
-
 // Board choices persist; anything unexpected in storage is ignored.
 try {
   const saved = JSON.parse(localStorage.getItem("view")) || {};
@@ -60,15 +36,6 @@ try {
 } catch { /* defaults */ }
 const remember = () => { try { localStorage.setItem("view", JSON.stringify({ horizon: state.horizon, sort: state.sort, only: state.only })); } catch { /* this visit only */ } };
 
-const notices = { HALTED: "Forecasts are withheld: the kill switch is on.", STALE: "Forecasts are withheld: the data is out of date. Run scripts/daily_refresh.py.",
-  NO_DATA: "No forecasts yet. Run scripts/forecast_volatility.py." };
-const notice = (status) => notices[status] && h("div", { class: "card notice" }, notices[status]);
-
-async function get(path) {
-  const res = await fetch(path);
-  if (!res.ok) throw new Error(res.status === 404 ? "Not found." : `The server returned ${res.status}.`);
-  return res.json();
-}
 
 const mood = (m) => m ? [h("h2", {}, "Market mood"), h("details", { class: "card" },
   h("summary", {}, `India VIX ${m.vix} on ${m.date}: as high as or higher than ${pct(m.rank, 0)} of days in the past year`),
@@ -159,22 +126,6 @@ async function today() {
   return parts;
 }
 
-function priceCard(prices, notes) {
-  const spans = [["1M", 22], ["6M", 126], ["1Y", 260]];
-  const holder = h("div");
-  const seg = h("div", { class: "segmented", role: "group", "aria-label": "Price range" });
-  const show = (n) => {
-    const part = prices.slice(-n);
-    holder.replaceChildren(chart([{ values: part.map((p) => p[1]) }], part.map((p) => p[0]), (v) => `₹${Math.round(v).toLocaleString("en-IN")}`));
-    for (const b of seg.children) b.setAttribute("aria-pressed", Number(b.dataset.n) === n);
-  };
-  seg.append(...spans.map(([label, n]) => h("button", { type: "button", "data-n": n, onclick: () => show(n) }, label)));
-  show(260);
-  return card(seg, holder, notes?.length ? h("details", {}, h("summary", {}, `Dividends, bonuses and splits in this period (${notes.length})`),
-    notes.map((x) => h("div", { class: "dim" }, `${x.date} · ${x.note}`)),
-    h("p", { class: "dim" }, "On these dates the price can step down because holders receive something, not because the company lost value.")) : "");
-}
-
 // Cmd-K / Ctrl-K: jump to a stock from anywhere.
 async function switcher() {
   if (document.querySelector("dialog[open]")) return;
@@ -194,135 +145,12 @@ async function switcher() {
   input.focus();
 }
 
-// One row per past test forecast; volatility figures are yearly.
-const recordRows = (record) => [["horizon_days", "date", "forecast_vol", "actual_vol"],
-  ...Object.entries(record).flatMap(([n, r]) => r.dates.map((d, i) => [Number(n), d, r.forecast[i], r.actual[i]]))];
-
-// Loaded only when a next-day range is present, which is never the case on the hosted copy.
-async function sizing(d) {
-  if (!d.next_range || !d.prices.length) return null;
-  const { sizeCard } = await import("./size.js");
-  const [asOf, price] = d.prices.at(-1);
-  return [h("h2", {}, "Position size for a chosen risk"), sizeCard(price, d.next_range.high, asOf, d.overnight_gaps)];
-}
-
-// Same-sector stocks, highest 5-day chance first.
-const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.sector && r.id !== d.id && r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual);
-
-// Plain words for how far a chance is from even: most are close to it, and that should be visible.
-const strength = (p) => (p >= 0.7 ? "Strong call: busier than usual" : p <= 0.3 ? "Strong call: calmer than usual"
-  : p >= 0.6 ? "Leaning busier" : p <= 0.4 ? "Leaning calmer" : "Close to even: weak call");
-
-// One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
-function forecastCard(d, n, v) {
-  const rows = [["Forecast volatility (yearly)", pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
-    ["9-in-10 price move", range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
-    d.range_held?.[n] && ["Range held last year, all stocks", pct(d.range_held[n], 0)]].filter(Boolean);
-  return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
-    h("small", {}, "chance of above-usual volatility"), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
-    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
-}
-
-async function stock(id) {
-  const d = await get(`/api/stock/${encodeURIComponent(id)}`);
-  const size = await sizing(d).catch(() => null);
-  const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
-  const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
-  const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
-  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
-    h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
-    d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
-      stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
-      stat("Live check so far", d.next_range.score.n ? pct(d.next_range.score.coverage_80, 0) : "–",
-        d.next_range.score.n ? `inside the band over ${d.next_range.score.sessions} saved day(s); target 80%` : "no saved band has matured yet")),
-      h("p", { class: "dim" }, `Fixed at the close of ${d.next_range.data_date}. It does not say which way the price will move, and an opening gap can jump past it. Not a stop-loss level.`)],
-    size,
-    quantSection(quant, measures?.measures || []),
-    quant ? chargesSection() : "",
-    d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
-      h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
-      h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
-    h("h2", {}, "Price"), priceCard(d.prices, d.price_notes),
-    h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
-      Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
-    resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),
-    Object.entries(d.record).map(([n, r]) => [h("h2", {}, `${n}-day volatility: forecast against what happened`),
-      card(legend("Forecast", "Actual"), chart([{ name: "forecast", values: r.forecast }, { name: "actual", values: r.actual }], r.dates, (v) => pct(v, 0)),
-        h("p", { class: "dim" }, "Past test forecasts, each made without seeing its outcome. Not the live record."))]),
-    h("h2", {}, "Saved forecasts (live record)"), h("div", { class: "list" }, d.forward.length ? d.forward.map((x) => h("div", { class: "filing" },
-      h("strong", {}, x.date), ` · ${x.horizon}-day · said ${pct(x.prob, 0)} · `, x.above_usual == null
-        ? h("span", { class: "badge" }, x.days_left == null ? "cannot be graded: that day's price is missing" : `pending, ${x.days_left} trading days left`)
-        : h("span", { class: `badge ${x.above_usual === x.prob > 0.5 ? "OK" : "STALE"}` }, x.above_usual ? "was above usual" : "stayed usual or calmer"),
-      x.inside_range != null && ` · price ${x.inside_range ? "stayed inside" : "went outside"} its range`))
-      : h("div", { class: "empty" }, "None saved yet.")),
-    d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, as high as or higher than ${pct(d.unusual.rank, 0)} of the last ${d.unusual.windows} twenty-day windows.`),
-      chart([{ values: d.unusual.history.map((x) => x[1]) }], d.unusual.history.map((x) => x[0]), (v) => pct(v, 0)))],
-    d.results_moves && [h("h2", {}, "Around past results"), h("div", { class: "grid" },
-      stat("Typical 2-day move at results", `±${pct(d.results_moves.typical_results)}`, `last ${d.results_moves.events.length} results meetings`),
-      stat("Typical 2-day move otherwise", `±${pct(d.results_moves.typical_any)}`, "past year")),
-      h("div", { class: "list" }, d.results_moves.events.map((x) => h("div", { class: "filing" }, h("strong", {}, x.date), ` · ${x.move > 0 ? "+" : ""}${pct(x.move)}`)))],
-    h("h2", {}, "Announced board meetings"), h("div", { class: "list" }, d.meetings.length ? d.meetings.map((m) =>
-      h("div", { class: "filing" }, h("strong", {}, m.date), " ", m.results && h("span", { class: "badge" }, "Results"))) : h("div", { class: "empty" }, "None on record.")),
-    others.length ? [h("h2", {}, `Other ${d.sector} stocks`), h("div", { class: "tiles" }, others.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` },
-      h("strong", {}, r.symbol), h("div", { class: "dim" }, `${pct(r.h5.prob_above_usual, 0)} chance of a busy week`))))] : "",
-    h("h2", {}, "Latest filings"), filingList(d.filings), h("footer", {}, d.disclaimer)];
-  return withJumps(parts.flat(Infinity).filter(Boolean));
-}
-
-const SHORT_NAMES = [[/^Next trading day/, "Next day"], [/^Position size/, "Position size"], [/^When in the day/, "Time of day"],
-  [/^Numbers on this stock/, "Numbers"], [/^What trading this costs/, "Costs"], [/^(\d+)-day volatility/, "$1-day history"], [/^Saved forecasts/, "Live record"], [/^How unusual/, "How unusual"], [/^Around past results/, "Results"],
-  [/^Latest quarterly results/, "Earnings"], [/^Delivery/, "Delivery"], [/^Announced board meetings/, "Meetings"], [/^Other /, "Sector"], [/^Latest filings/, "Filings"]];
-const shortName = (title) => { const hit = SHORT_NAMES.find(([pattern]) => pattern.test(title)); return hit ? title.match(hit[0])[0].replace(hit[0], hit[1]) : title; };
-
-// The stock page is long: one button per section, placed under the title block. (Plain anchors would change the route.)
-function withJumps(nodes) {
-  const headings = nodes.filter((n) => n.tagName === "H2");
-  const bar = h("div", { class: "jumps noprint", role: "group", "aria-label": "Jump to a section" }, headings.map((head) => {
-    head.tabIndex = -1;
-    return h("button", { type: "button", onclick: () => { head.scrollIntoView(); head.focus({ preventScroll: true }); } }, shortName(head.textContent));
-  }));
-  const at = nodes.findIndex((n) => n.classList?.contains("sub")) + 1;
-  return [...nodes.slice(0, at), bar, ...nodes.slice(at)];
-}
-
-const filingList = (items) => h("div", { class: "list" }, items.length ? items.map((x) => h("article", { class: "filing" },
-  h("strong", {}, x.symbol), " ", h("span", { class: "badge" }, x.category), " ", x.guess ? h("span", { class: "dim" }, `guessed type: ${x.guess} · `) : "", h("span", { class: "dim" }, x.date),
-  h("p", {}, x.text), x.url && h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, "Open document"))) : h("div", { class: "empty" }, "No filings found."));
-
 async function review() {
   return reviewNodes(await get("/api/review"));
 }
 
 async function calendar() {
   return calendarNodes(await get("/api/calendar"), holdings);
-}
-
-async function compare(pair) {
-  const data = await get("/api/overview");
-  const ids = data.rows.map((r) => r.id);
-  const [first, second] = (pair || "").split(",");
-  const chosen = [ids.includes(first) ? first : ids[0], ids.includes(second) && second !== first ? second : ids.find((i) => i !== (first || ids[0]))];
-  const back = h("a", { href: "#/today" }, "‹ Today");
-  if (ids.length < 2) return [back, ...header("Compare", "Two stocks side by side"), notice(data.status) || card("Not enough forecasts to compare.")];
-  const picker = (i) => h("select", { "aria-label": i ? "Second stock" : "First stock", onchange: (e) => {
-    const next = [...chosen]; next[i] = e.target.value; location.hash = `#/compare/${encodeURIComponent(next.join(","))}`; } },
-    [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id, selected: r.id === chosen[i] }, r.symbol)));
-  const stocks = await Promise.all(chosen.map((id) => get(`/api/stock/${encodeURIComponent(id)}`)));
-  const table = await get("/api/quant/screen").catch(() => null);
-  // line the two price histories up by date and start both at 100
-  const maps = stocks.map((s) => new Map(s.prices));
-  const dates = stocks[0].prices.map((p) => p[0]).filter((d) => maps[1].has(d));
-  const series = stocks.map((s, i) => ({ name: s.symbol, values: dates.map((d) => (100 * maps[i].get(d)) / maps[i].get(dates[0])) }));
-  const rows = ["5", "20"].flatMap((n) => [["chance of above-usual volatility", "prob_above_usual"], ["forecast volatility (yearly)", "forecast_vol_annualised"],
-    ["usual volatility (yearly)", "usual_vol_annualised"]].map(([label, key]) => [`${n}-day ${label}`, ...stocks.map((s) => pct(s.forecasts[n]?.[key]))])
-    .concat([[`${n}-day 9-in-10 price move`, ...stocks.map((s) => (s.forecasts[n] ? range(s.forecasts[n]) : "–"))],
-      [`${n}-day call`, ...stocks.map((s) => (s.forecasts[n] ? strength(s.forecasts[n].prob_above_usual) : "–"))]]));
-  return [back, ...header("Compare", "Two stocks side by side"), h("div", { class: "controls" }, picker(0), picker(1)),
-    h("div", { class: "list" }, h("div", { class: "row head three" }, h("span", {}, ""), stocks.map((s) => h("span", {}, s.symbol))),
-      rows.map(([label, a, b]) => h("div", { class: "row three" }, h("span", {}, label), h("strong", {}, a), h("strong", {}, b)))),
-    dates.length > 1 ? [h("h2", {}, "Price, past year (both start at 100)"), card(legend(stocks[0].symbol, stocks[1].symbol), chart(series, dates, (v) => v.toFixed(0)))] : [],
-    ...[screenSection(table)].flat(Infinity).filter(Boolean),
-    h("footer", {}, data.disclaimer)];
 }
 
 // One printable page: the stocks you watch or hold, with the numbers that matter.
@@ -366,270 +194,6 @@ async function summary() {
     : card("Star a stock on ", h("a", { href: "#/today" }, "Today"), ", or add holdings in ", h("a", { href: "#/portfolio" }, "Portfolio"), ", to see them here.");
   return [h("a", { href: "#/today", class: "noprint" }, "‹ Today"), ...header("My summary", data.data_date ? `Market data to ${data.data_date}` : ""), notice(data.status),
     mine.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "", card(body), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
-}
-
-const sectorRows = (rows) => [["symbol", "chance_above_usual_5d", "forecast_vol", "move_low_90", "move_high_90"],
-  ...rows.filter((r) => r.h5).map((r) => [r.symbol, r.h5.prob_above_usual, r.h5.forecast_vol_annualised, r.h5.move_low_90, r.h5.move_high_90])];
-
-async function sector(name) {
-  const d = await get(`/api/sector/${encodeURIComponent(name || "")}`);
-  return [h("a", { href: "#/today" }, "‹ Today"), ...header(d.sector, `${d.rows.length} index stocks`), notice(d.status),
-    d.correlation != null && h("div", { class: "grid" }, stat("Move together", d.correlation.toFixed(2), "average correlation over the past year; 1 means in lockstep")),
-    d.rows.some((r) => r.h5) ? h("p", {}, h("button", { type: "button", onclick: () => download(`${d.sector}-stocks.csv`, sectorRows(d.rows)) }, "Download as CSV")) : "",
-    h("h2", {}, "Stocks"), h("div", { class: "list" }, h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "5-day chance of above-usual volatility"),
-      h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 move")),
-      d.rows.filter((r) => r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual).map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` },
-        h("strong", {}, r.symbol), meter(r.h5.prob_above_usual), h("span", {}, pct(r.h5.forecast_vol_annualised)), h("span", { class: "dim" }, range(r.h5))))),
-    sectorResults(d.rows), h("footer", {}, d.disclaimer)];
-}
-
-const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ...items.map((x) => [x.symbol, x.date, x.category, x.text, x.url || ""])];
-
-async function record() {
-  const d = await get("/api/record");
-  const counted = d.rows.filter((r) => !r.late), late = new Set(d.rows.filter((r) => r.late).map((r) => r.date)).size;
-  const sum = (key) => counted.reduce((s, r) => s + (r[key] || 0), 0);
-  const graded = sum("graded"), right = sum("right"), above = sum("above"), ranged = sum("ranged");
-  const dates = new Set(counted.filter((r) => r.graded).map((r) => r.date)).size;
-  const saved = new Set(counted.map((r) => r.date)).size; // the 60-date target (KR1.1) counts dates saved in time, graded or not
-  return [h("a", { href: "#/model" }, "‹ Model"), ...header("Live record", "Forecasts saved before the outcome was known"),
-    h("div", { class: "grid" }, stat("Graded so far", graded, `from ${dates} forecast date${dates === 1 ? "" : "s"}; periods overlap`),
-      stat("Right call", graded ? pct(right / graded, 0) : "–", graded ? `one fixed answer would get ${pct(Math.max(above, graded - above) / graded, 0)}` : "above or not above usual"),
-      stat("Inside price range", ranged ? pct(sum("inside") / ranged, 0) : "–", "target 90%"), stat("Record integrity", d.chain_ok ? "Intact" : "BROKEN", "hash chain")),
-    d.rows.length ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download("live-record.csv",
-      [["data_date", "horizon_days", "stocks", "graded", "right", "ranged", "inside_range", "saved_late"], ...d.rows.map((r) => [r.date, r.horizon, r.stocks, r.graded, r.right, r.ranged, r.inside, r.late ? "yes" : "no"])]) }, "Export CSV")) : "",
-    saved && saved < 60 ? h("p", { class: "dim" }, `Too early to judge: ${saved} of the 60 forecast dates needed are saved, and ${dates} have results so far.`) : "",
-    late ? h("p", { class: "dim" }, `${late} date${late === 1 ? " was" : "s were"} saved after the next session had opened. ${late === 1 ? "It is" : "They are"} listed below but not counted above.`) : "",
-    h("h2", {}, "By date"), h("div", { class: "list" }, d.rows.length ? d.rows.map((r) => h("div", { class: "filing" }, h("strong", {}, r.date),
-      ` · ${r.horizon}-day · ${r.stocks} stocks · `, r.late ? [h("span", { class: "badge STALE" }, "saved late"), " "] : "", r.graded ? `${r.right} of ${r.graded} right${r.ranged ? `, ${r.inside} of ${r.ranged} inside their price range` : ""}` : [h("span", { class: "badge" }, "pending"), r.days_left ? ` due after ${r.days_left} more trading day${r.days_left === 1 ? "" : "s"}` : ""]))
-      : h("div", { class: "empty" }, "Nothing saved yet."))];
-}
-
-const preopenNotes = { HALTED: "Withheld: the kill switch is on.", NOT_RUN: "No list for today yet. Before 09:00, run: python3 scripts/preopen_risk.py",
-  LOCAL_ONLY: "The pre-open list is only available on the owner's computer." };
-
-async function preopen() {
-  const d = await get("/api/preopen");
-  const top = [h("a", { href: "#/today" }, "‹ Today"), ...header("Before the open", d.session ? `For ${d.session}, made ${d.generated.slice(11, 16)}` : "What could make the open eventful")];
-  if (d.status !== "OK") return [...top, h("div", { class: "card notice" }, preopenNotes[d.status] || d.status)];
-  return [...top, d.after_open ? h("div", { class: "card notice" }, "Made after the market opened: treat as a record, not a preview.") : "",
-    h("div", { class: "grid" }, stat("Last US session (S&P 500)", pct(d.us_move), d.us_big ? "a large move (1% or more)" : "an ordinary move"),
-      stat("Results due today", d.rows.filter((r) => r.results_today).length, "announced board meetings")),
-    h("div", { class: "list" }, h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Gap of 1%+ after similar US days"), h("span", {}, "Results"), h("span", {}, "Day's likely spread")),
-      d.rows.map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
-        r.big_gap_share == null ? h("span", { class: "dim" }, "too little history") : meter(r.big_gap_share),
-        h("span", {}, r.results_today ? "today" : ""), h("span", { class: "dim" }, r.range_low == null ? "–" : `${pct(r.range_low)} to ${pct(r.range_high)}`)))),
-    h("footer", {}, "Past frequencies and announced events. Nothing here says which way a price will open. Not investment advice.")];
-}
-
-async function filings() {
-  const results = h("div", { "aria-live": "polite" });
-  let timer, latest = 0, query = "", category = "", limit = 30;
-  const categories = await get("/api/filings/categories");
-  const run = async (q, more = false) => {
-    limit = more ? Math.min(100, limit + 35) : 30;
-    query = q;
-    const mine = ++latest;
-    const items = await get(`/api/filings?limit=${limit}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`);
-    if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items)) }, "Download these as CSV")) : "",
-      filingList(items), items.length === limit && limit < 100
-      ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => run(query, true) }, "Show more"))
-      : items.length === 100 ? h("p", { class: "dim" }, "Showing the newest 100. Narrow the search for older ones.") : "");
-  };
-  await run("");
-  return [...header("Filings", "Company announcements to the exchange, newest first"), h("div", { class: "controls" },
-    h("input", { type: "search", placeholder: "e.g. INFY dividend", "aria-label": "Search filings",
-      oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => run(e.target.value), 250); } }),
-    h("select", { "aria-label": "Category", onchange: (e) => { category = e.target.value; run(query); } },
-      h("option", { value: "" }, "All categories"), categories.map((c) => h("option", { value: c }, c)))), results];
-}
-
-const outcomes = { OK: "Answer checked against the filings below", ABSTAIN: "The filings found do not answer this",
-  BLOCKED: "The draft answer failed the checks, so it is withheld", DEGRADED: "The language model is unavailable; showing filings only",
-  EMPTY: "No matching filings", REFUSED: "This company is not covered" };
-
-const ASK_OFF = "Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).";
-const ASK_EXAMPLES = ["What is the latest dividend record date?", "Which period did the last results cover?", "How much was the last dividend declared?"];
-
-async function ask() {
-  const data = await get("/api/overview");
-  const out = h("div", { "aria-live": "polite" });
-  const who = h("select", { "aria-label": "Company" }, h("option", { value: "" }, "All companies"),
-    [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id }, r.symbol)));
-  const question = h("input", { type: "search", placeholder: "e.g. What is the latest dividend record date?", "aria-label": "Question",
-    minlength: "2", maxlength: "300", required: true });
-  const button = h("button", { class: "primary" }, "Ask");
-  const form = h("form", { class: "controls ask", onsubmit: async (e) => {
-    e.preventDefault();
-    if (button.disabled || question.value.trim().length < 2) return;
-    button.disabled = true;
-    out.replaceChildren(card("Reading the filings… a local model can take up to a minute."));
-    try {
-      const res = await fetch("/v3/explain", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: question.value.trim(), instrument_id: who.value || null }) });
-      if (res.status === 404 || res.status === 405) {
-        out.replaceChildren(card(ASK_OFF));
-      } else if (!res.ok) {
-        out.replaceChildren(card(`The server returned ${res.status}.`));
-      } else {
-        const d = await res.json();
-        // Same order as the model saw them (newest first, documents/llm.py), so "[1]" in the answer is source [1] here.
-        const items = [...(d.evidence?.pack?.evidence_items || [])].sort((a, b) => String(b.publication_time).localeCompare(String(a.publication_time)));
-        out.replaceChildren(h("div", { class: "card" }, h("span", { class: `badge ${d.status === "OK" ? "OK" : "STALE"}` }, outcomes[d.status] || d.status),
-          d.answer && h("p", { class: "answer" }, d.answer), d.answer_source === "digest" && h("p", { class: "dim" }, "Summary assembled from the filings, not written by the model.")),
-          items.length ? h("h2", {}, "Sources") : "",
-          items.length ? h("div", { class: "list" }, items.map((x, i) => h("article", { class: "filing" }, h("strong", {}, `[${i + 1}] ${x.instrument_id.split(":")[1]}`), " ",
-            h("span", { class: "badge" }, x.category), " ", h("span", { class: "dim" }, String(x.publication_time).slice(0, 10)), h("p", {}, x.claim_span.slice(0, 400))))) : "");
-      }
-    } catch { out.replaceChildren(card("The server cannot be reached.")); }
-    button.disabled = false;
-  } }, who, question, button);
-  // Say it is off before anyone types: the route answers 404 when the server was started without it.
-  const off = await fetch("/v3/explain").then((r) => r.status === 404, () => false);
-  if (off) { button.disabled = question.disabled = who.disabled = true; out.replaceChildren(card(ASK_OFF, " The ", h("a", { href: "#/filings" }, "Filings search"), " works without it.")); }
-  const examples = off ? "" : h("div", { class: "controls" }, ASK_EXAMPLES.map((text) => h("button", { type: "button", onclick: () => { question.value = text; (who.value ? question : who).focus(); } }, text)),
-    h("span", { class: "dim" }, "These examples are about one company: choose it first."));
-  return [...header("Ask", "Questions answered only from company filings, by a model running on this computer"), form, examples, out,
-    h("footer", {}, "Checks confirm the answer is supported by the filings shown; they cannot guarantee it is complete. Read the source before acting.")];
-}
-
-// Past year replayed with the live forecasting code: a back-test, not the forward record.
-function recentTest(recent) {
-  if (!recent) return "";
-  return Object.entries(recent).map(([n, r]) => [h("h2", {}, `Last year replayed: ${n}-day forecasts`),
-    h("p", { class: "dim" }, `${r.n.toLocaleString("en-IN")} forecasts dated ${r.first} to ${r.last}, each made from data available on its day and graded on real prices.`),
-    h("div", { class: "grid" }, stat("Right call", pct(r.accuracy), `always guessing the commoner outcome: ${pct(r.always_same_accuracy)}`),
-      stat("Ranking score (AUC)", r.auc.toFixed(3), `simple rule: ${r.auc_persistence.toFixed(3)}`),
-      stat("Strong calls right", pct(r.confident_accuracy), `${r.confident_n.toLocaleString("en-IN")} calls of 70% or more either way`),
-      stat("Price range held", pct(r.coverage_90), r.coverage_90 < 0.88 ? "below the 90% target" : "target 90%")),
-    h("details", {}, h("summary", {}, "Month by month"), h("div", { class: "list" },
-      h("div", { class: "row head" }, h("span", {}, "Month"), h("span", {}, "Right call"), h("span", {}, "Range held"), h("span", {}, "Cases")),
-      r.months.map((m) => h("div", { class: "row" }, h("strong", {}, m.month), meter(m.accuracy), h("span", {}, pct(m.coverage_90, 0)), h("span", { class: "dim" }, m.n)))))]);
-}
-
-async function model() {
-  const d = await get("/api/model");
-  const last = d.rounds.at(-1);
-  return [...header("Model", "How well it works, and what was tried"), h("p", {}, h("a", { href: "#/record" }, "See the live record")),
-    h("div", { class: "grid" }, stat("5-day accuracy score (AUC)", last.h5.toFixed(3), "0.5 is a coin flip, 1.0 is perfect"),
-      stat("20-day accuracy score (AUC)", last.h20.toFixed(3), "Past data, examined many times"), stat("Up or down", d.direction_auc.toFixed(2), "No better than chance")),
-    recentTest(d.recent),
-    promiseSection(d.promises),
-    h("h2", {}, "Progress"), card(legend("5-day", "20-day"),
-      chart([{ name: "5-day", values: d.rounds.map((r) => r.h5) }, { name: "20-day", values: d.rounds.map((r) => r.h20) }], d.rounds.map((r) => r.label), (v) => v.toFixed(3))),
-    Object.entries(d.reliability).map(([n, rows]) => [h("h2", {}, `${n}-day: when it said this, how often it happened`),
-      h("div", { class: "list" }, h("div", { class: "row head" }, h("span", {}, "Model said"), h("span", {}, "Actually happened"), h("span", {}, "Cases")),
-        rows.map((r) => h("div", { class: "row" }, h("strong", {}, pct(r.said, 0)), meter(r.happened), h("span", { class: "dim" }, r.n.toLocaleString("en-IN")))))]),
-    h("h2", {}, "Price-range reliability"), h("div", { class: "grid" }, Object.entries(d.ranges).filter(([, v]) => v).map(([n, v]) =>
-      stat(`${n}-day ranges held`, pct(v.coverage_90), "target 90%"))),
-    h("h2", {}, "Tried and rejected"), h("div", { class: "list" }, d.rejected.map((t) => h("div", { class: "filing" }, t))),
-    h("footer", {}, "The forward record, built from new data only, is the real test.")];
-}
-
-function refreshCard() {
-  const status = h("p", { class: "dim" }, "Fetches the latest prices and filings dates, then rebuilds the forecasts. Takes a few minutes.");
-  const button = h("button", { class: "primary", type: "button" }, "Refresh data now");
-  const follow = async () => {
-    const s = await get("/api/refresh").catch(() => null);
-    if (!button.isConnected) return;
-    if (!s) { status.textContent = "Lost contact with the server."; button.disabled = false; return; }
-    button.disabled = s.running;
-    if (s.running) { status.textContent = "Refreshing…"; setTimeout(follow, 3000); }
-    else if (s.ok != null) status.textContent = s.ok ? "Done. Open Today to see the new forecasts." : `Refresh failed: ${s.message}`;
-  };
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    const res = await fetch("/api/refresh", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
-    if (!res || (!res.ok && res.status !== 409)) { status.textContent = "Could not start the refresh."; button.disabled = false; return; }
-    setTimeout(follow, 500);
-  });
-  setTimeout(follow, 0);
-  return card(button, status);
-}
-
-// Two presses, so one stray tap removes nothing. Holdings are cleared here; the journal by this computer's server.
-function wipeCard() {
-  const said = h("p", { class: "dim", role: "status" });
-  let armed = false;
-  const button = h("button", { type: "button", onclick: async () => {
-    if (!armed) { armed = true; button.textContent = "Press again to remove it all"; said.textContent = "This cannot be undone."; return; }
-    armed = false; button.textContent = "Remove my holdings and journal"; button.disabled = true;
-    holdings.clear(); saveHoldings();
-    const res = await fetch("/api/wipe", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
-    const out = res?.ok ? await res.json() : null;
-    button.disabled = false;
-    said.textContent = !out ? "Holdings removed from this browser. The journal was not removed: the app's server did not answer."
-      : `Holdings removed from this browser. ${out.removed} journal or trade file${out.removed === 1 ? "" : "s"} removed.`
-        + (out.failed.length ? ` Could not remove: ${out.failed.join(", ")}.` : "") + (out.backup_unreachable ? " The backup folder is not reachable, so copies there remain." : "");
-  }, onblur: () => { armed = false; button.textContent = "Remove my holdings and journal"; } }, "Remove my holdings and journal");
-  return h("div", { class: "card" }, h("p", {}, "Removes your holdings from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
-}
-
-async function system() {
-  const d = await get("/api/system");
-  return [...header("System", "Health and records"),
-    h("div", { class: "grid" }, h("div", { class: "card stat" }, h("small", {}, "Serving state"), h("b", {}, h("span", { class: `badge ${d.health.state}` }, d.health.state)),
-      h("small", {}, (d.health.reasons || []).join("; ") || "No active alerts")),
-      stat("Forecasts", d.forecast_status, ""), d.public ? "" : stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
-    h("h2", {}, "Appearance"), h("div", { class: "controls" }, appearance()),
-    h("h2", {}, "Data sources"), h("div", { class: "list" }, d.sources.map((s) => h("div", { class: "filing" },
-      h("strong", {}, s.source), " ", h("span", { class: `badge ${s.late ? "STALE" : "OK"}` }, s.newest == null ? "missing" : s.late ? "behind" : "current"),
-      h("div", { class: "dim" }, s.newest == null ? `Get it with: ${s.refresh_with}` : `newest ${s.newest}, ${s.age_days} day${s.age_days === 1 ? "" : "s"} ago${s.behind?.length ? ` · ${s.behind.length} stocks older than that: ${s.behind.join(", ")}` : ""}${s.late ? ` · update with: ${s.refresh_with}` : ""}`)))),
-    h("h2", {}, "Oddities in recent prices"), d.anomalies == null ? h("p", { class: "dim" }, "Could not read the price store.")
-      : h("div", { class: "card" }, h("p", {}, d.anomalies.length ? `${d.anomalies.length} in the last 30 sessions` : "None in the last 30 sessions"),
-        d.anomalies.slice(0, 8).map((x) => h("div", { class: "dim" }, `${x.date} · ${x.stock.split(":").pop()} · ${x.kind}`))),
-    d.missed.length ? h("div", { class: "card notice" }, `No forecast was saved for ${d.missed.length} trading day${d.missed.length === 1 ? "" : "s"}: ${d.missed.join(", ")}. Gaps cannot be filled afterwards.`) : "",
-    h("h2", {}, "Update"), refreshCard(),
-    d.public ? "" : d.runs.length ? h("div", { class: "list" }, d.runs.map((r) => h("div", { class: "filing" }, h("span", { class: `badge ${r.ok ? "OK" : "RED"}` }, r.ok ? "ok" : "failed"),
-      ` ${r.started.replace("T", " ")}`, r.failed.length ? h("span", { class: "dim" }, ` · ${r.failed.join(", ")}`) : ""))) : h("p", { class: "dim" }, "No refresh has been logged yet."),
-    d.public ? "" : [h("h2", {}, "Recent activity"), h("div", { class: "list" }, d.recent.length ? d.recent.map((e) => h("div", { class: "filing" },
-      h("strong", {}, e.kind.replaceAll("_", " ")), h("span", { class: "dim" }, ` · ${new Date(`${e.time}Z`).toLocaleString("en-IN")}`))) : h("div", { class: "empty" }, "Nothing logged yet."))],
-    h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
-      h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
-    h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
-    h("h2", {}, "Your data"), wipeCard(),
-    h("h2", {}, "Forward scorecard"), Object.keys(d.scorecard).length ? h("div", { class: "grid" }, Object.entries(d.scorecard).map(([n, s]) =>
-      stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3),
-        `AUC (0.5 is chance) · ${pct(s.accuracy, 0)} right of ${s.n} from ${s.dates || 1} date${(s.dates || 1) === 1 ? "" : "s"}${s.coverage_90 == null ? "" : ` · ${pct(s.coverage_90, 0)} in range`}`)))
-      : card("No forecast has matured yet. Scores appear once each forecast's horizon has passed."),
-    h("p", {}, h("a", { href: "#/record" }, "Compare with the baseline on the live record"))];
-}
-
-// Meetings from today onward, grouped by date (a hosted snapshot can be a few days old).
-function byDate(items, from) {
-  const days = new Map();
-  for (const u of [...items].sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol)))
-    if (u.date >= from) days.set(u.date, [...(days.get(u.date) || []), u]);
-  return [...days];
-}
-
-async function meetings() {
-  const data = await get("/api/overview");
-  const days = byDate(data.upcoming, new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }));
-  return [h("a", { href: "#/today" }, "‹ Today"), ...header("Meetings", "Announced board meetings, next 30 days"), notice(data.status),
-    ...(days.length ? days.flatMap(([date, list]) => [h("h2", {}, new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })),
-      h("div", { class: "tiles" }, list.map((u) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
-        h("div", { class: "dim" }, u.results ? "Results" : "Board meeting"))))]) : [card(data.meetings_on_file === false ? "The meetings file is missing or cannot be read, so meetings are not known. Run the daily refresh." : "No announced meetings.")]),
-    h("footer", {}, "Only meetings the companies have already announced.")];
-}
-
-// A watchlist sent as a link: only stocks the app knows are shown, and nothing is saved until asked.
-const sharedIds = (arg, known) => [...new Set((arg || "").split(","))].map((x) => `NSE:${x}`).filter((id) => known.includes(id)).slice(0, 50);
-
-async function shared(arg) {
-  const data = await get("/api/overview");
-  const ids = sharedIds(arg, data.rows.map((r) => r.id));
-  const rows = data.rows.filter((r) => ids.includes(r.id));
-  const note = h("p", { class: "dim", role: "status" });
-  const add = h("button", { type: "button", class: "primary", onclick: () => {
-    ids.forEach((id) => watch.add(id));
-    try { localStorage.setItem("watch", JSON.stringify([...watch])); note.textContent = "Added to your watchlist."; }
-    catch { note.textContent = "This browser would not save the list."; }
-  } }, "Add all to my watchlist");
-  return [h("a", { href: "#/today" }, "‹ Today"), ...header("Shared list", "A watchlist someone sent you"), notice(data.status),
-    ...(rows.length ? [h("div", { class: "tiles" }, rows.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
-      h("div", { class: "dim" }, `${pct(r.h5?.prob_above_usual, 0)} chance of a busy week`)))), add, note] : [card("No known stocks in this link.")]),
-    h("footer", {}, data.disclaimer)];
 }
 
 const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)

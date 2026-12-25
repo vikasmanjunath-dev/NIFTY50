@@ -1,0 +1,85 @@
+// System page, and the appearance choice (applied as soon as the app loads).
+import { pct, h, card, stat, header } from "./ui.js";
+import { holdings, saveHoldings } from "./portfolio.js";
+import { get } from "./common.js";
+
+// Light, dark, or whatever the device says.
+const THEMES = [["auto", "Match this device"], ["light", "Light"], ["dark", "Dark"]];
+const savedTheme = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
+function applyTheme(choice) {
+  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
+}
+applyTheme(savedTheme());
+const appearance = () => h("select", { "aria-label": "Appearance", onchange: (e) => { applyTheme(e.target.value);
+  try { localStorage.setItem("theme", e.target.value); } catch { /* this visit only */ } } },
+  THEMES.map(([v, t]) => h("option", { value: v, selected: (savedTheme() || "auto") === v }, `Appearance: ${t}`)));
+
+function refreshCard() {
+  const status = h("p", { class: "dim" }, "Fetches the latest prices and filings dates, then rebuilds the forecasts. Takes a few minutes.");
+  const button = h("button", { class: "primary", type: "button" }, "Refresh data now");
+  const follow = async () => {
+    const s = await get("/api/refresh").catch(() => null);
+    if (!button.isConnected) return;
+    if (!s) { status.textContent = "Lost contact with the server."; button.disabled = false; return; }
+    button.disabled = s.running;
+    if (s.running) { status.textContent = "Refreshing…"; setTimeout(follow, 3000); }
+    else if (s.ok != null) status.textContent = s.ok ? "Done. Open Today to see the new forecasts." : `Refresh failed: ${s.message}`;
+  };
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const res = await fetch("/api/refresh", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
+    if (!res || (!res.ok && res.status !== 409)) { status.textContent = "Could not start the refresh."; button.disabled = false; return; }
+    setTimeout(follow, 500);
+  });
+  setTimeout(follow, 0);
+  return card(button, status);
+}
+
+// Two presses, so one stray tap removes nothing. Holdings are cleared here; the journal by this computer's server.
+function wipeCard() {
+  const said = h("p", { class: "dim", role: "status" });
+  let armed = false;
+  const button = h("button", { type: "button", onclick: async () => {
+    if (!armed) { armed = true; button.textContent = "Press again to remove it all"; said.textContent = "This cannot be undone."; return; }
+    armed = false; button.textContent = "Remove my holdings and journal"; button.disabled = true;
+    holdings.clear(); saveHoldings();
+    const res = await fetch("/api/wipe", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
+    const out = res?.ok ? await res.json() : null;
+    button.disabled = false;
+    said.textContent = !out ? "Holdings removed from this browser. The journal was not removed: the app's server did not answer."
+      : `Holdings removed from this browser. ${out.removed} journal or trade file${out.removed === 1 ? "" : "s"} removed.`
+        + (out.failed.length ? ` Could not remove: ${out.failed.join(", ")}.` : "") + (out.backup_unreachable ? " The backup folder is not reachable, so copies there remain." : "");
+  }, onblur: () => { armed = false; button.textContent = "Remove my holdings and journal"; } }, "Remove my holdings and journal");
+  return h("div", { class: "card" }, h("p", {}, "Removes your holdings from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
+}
+
+export async function system() {
+  const d = await get("/api/system");
+  return [...header("System", "Health and records"),
+    h("div", { class: "grid" }, h("div", { class: "card stat" }, h("small", {}, "Serving state"), h("b", {}, h("span", { class: `badge ${d.health.state}` }, d.health.state)),
+      h("small", {}, (d.health.reasons || []).join("; ") || "No active alerts")),
+      stat("Forecasts", d.forecast_status, ""), d.public ? "" : stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
+    h("h2", {}, "Appearance"), h("div", { class: "controls" }, appearance()),
+    h("h2", {}, "Data sources"), h("div", { class: "list" }, d.sources.map((s) => h("div", { class: "filing" },
+      h("strong", {}, s.source), " ", h("span", { class: `badge ${s.late ? "STALE" : "OK"}` }, s.newest == null ? "missing" : s.late ? "behind" : "current"),
+      h("div", { class: "dim" }, s.newest == null ? `Get it with: ${s.refresh_with}` : `newest ${s.newest}, ${s.age_days} day${s.age_days === 1 ? "" : "s"} ago${s.behind?.length ? ` · ${s.behind.length} stocks older than that: ${s.behind.join(", ")}` : ""}${s.late ? ` · update with: ${s.refresh_with}` : ""}`)))),
+    h("h2", {}, "Oddities in recent prices"), d.anomalies == null ? h("p", { class: "dim" }, "Could not read the price store.")
+      : h("div", { class: "card" }, h("p", {}, d.anomalies.length ? `${d.anomalies.length} in the last 30 sessions` : "None in the last 30 sessions"),
+        d.anomalies.slice(0, 8).map((x) => h("div", { class: "dim" }, `${x.date} · ${x.stock.split(":").pop()} · ${x.kind}`))),
+    d.missed.length ? h("div", { class: "card notice" }, `No forecast was saved for ${d.missed.length} trading day${d.missed.length === 1 ? "" : "s"}: ${d.missed.join(", ")}. Gaps cannot be filled afterwards.`) : "",
+    h("h2", {}, "Update"), refreshCard(),
+    d.public ? "" : d.runs.length ? h("div", { class: "list" }, d.runs.map((r) => h("div", { class: "filing" }, h("span", { class: `badge ${r.ok ? "OK" : "RED"}` }, r.ok ? "ok" : "failed"),
+      ` ${r.started.replace("T", " ")}`, r.failed.length ? h("span", { class: "dim" }, ` · ${r.failed.join(", ")}`) : ""))) : h("p", { class: "dim" }, "No refresh has been logged yet."),
+    d.public ? "" : [h("h2", {}, "Recent activity"), h("div", { class: "list" }, d.recent.length ? d.recent.map((e) => h("div", { class: "filing" },
+      h("strong", {}, e.kind.replaceAll("_", " ")), h("span", { class: "dim" }, ` · ${new Date(`${e.time}Z`).toLocaleString("en-IN")}`))) : h("div", { class: "empty" }, "Nothing logged yet."))],
+    h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
+      h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
+    h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
+    h("h2", {}, "Your data"), wipeCard(),
+    h("h2", {}, "Forward scorecard"), Object.keys(d.scorecard).length ? h("div", { class: "grid" }, Object.entries(d.scorecard).map(([n, s]) =>
+      stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3),
+        `AUC (0.5 is chance) · ${pct(s.accuracy, 0)} right of ${s.n} from ${s.dates || 1} date${(s.dates || 1) === 1 ? "" : "s"}${s.coverage_90 == null ? "" : ` · ${pct(s.coverage_90, 0)} in range`}`)))
+      : card("No forecast has matured yet. Scores appear once each forecast's horizon has passed."),
+    h("p", {}, h("a", { href: "#/record" }, "Compare with the baseline on the live record"))];
+}

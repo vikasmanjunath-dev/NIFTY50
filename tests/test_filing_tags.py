@@ -1,9 +1,9 @@
 """Only vaguely labelled filings get a guess, a doubtful one says so, and no model means no tags (T-286)."""
-from pathlib import Path
 
 import numpy as np
 
 from nifty_analyser.ops.filing_tags import load, tag
+from appsource import app_source
 
 
 class Fake:
@@ -26,4 +26,4 @@ def test_only_vague_ones_and_doubt_is_said():
 
 def test_a_missing_model_is_not_an_error(tmp_path):
     assert load(tmp_path) is None
-    assert "x.guess" in (Path(__file__).resolve().parents[1] / "nifty_analyser/web/app.js").read_text()
+    assert "x.guess" in app_source()
