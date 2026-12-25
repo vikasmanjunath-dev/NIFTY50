@@ -38,7 +38,8 @@ repeated. Each finding below was reproduced, then fixed with a test in `tests/te
 ## Round 4 (2026-12-26): intraday pages and Ask answers
 
 Intraday states of 2026-12-24 matched the stored 5-minute bars for last price, day high and day low (497 names); traded volume
-differed for 3 (JUBLINGREA, MMTC, UNITDSPR: the state holds 1 to 6% less, cause not found). Five questions were put to the local
+differed for 3 (JUBLINGREA, MMTC, UNITDSPR). Cause, not a fault: the state leaves out the 09:15 bar's volume by design (B-94); the difference is
+exactly that bar, and the feed had given it a volume for these three. Five questions were put to the local
 model (qwen3:8b). Advice, a price forecast and a made-up merger were declined.
 
 | Id | What the app said | What is true | How reproduced |
