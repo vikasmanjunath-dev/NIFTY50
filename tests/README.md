@@ -101,6 +101,7 @@
 | [test_judge.py](test_judge.py) | 5 |
 | [test_keep_awake.py](test_keep_awake.py) | 2 |
 | [test_late_records.py](test_late_records.py) | 2 |
+| [test_limits.py](test_limits.py) | 3 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_live_drift.py](test_live_drift.py) | 2 |

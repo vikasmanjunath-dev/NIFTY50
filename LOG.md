@@ -191,3 +191,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 19:59 status: done T-277, T-280, T-296, T-298, T-301, T-347; 1033 tests pass; smoke 116 routes, 0 failed.
   blocked: T-317, T-350 (owner). next: T-302 (loss method on 500 by segment), T-300, T-287, T-297, T-319. Branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 21:11 T-302: all six segment-horizon cells pass confirm and the once-opened holdout (breaches 5.5-6.2%); loss figures added to quant500.json only for passed cells; no screen yet (T-304)
+- 2026-12-25 21:34 T-303: flags for price limits (14 names) and thin trading (18 names) with the share of days, stored in quant500.json; no screen yet (T-304)
