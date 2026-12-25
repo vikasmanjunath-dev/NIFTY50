@@ -1,0 +1,33 @@
+"""Each health check fails on the fault it names (T-253, T-244)."""
+import importlib.util
+from datetime import date
+from pathlib import Path
+
+from nifty_analyser.ops.audit import AuditLog
+
+spec = importlib.util.spec_from_file_location("health", Path(__file__).resolve().parents[1] / "scripts" / "health.py")
+health = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(health)
+
+
+def test_data_run_and_jobs():
+    assert health.data_check(date(2026, 12, 24), date(2026, 12, 28))[1]
+    assert not health.data_check(date(2026, 12, 20), date(2026, 12, 28))[1]
+    assert not health.run_check([])[1]
+    assert not health.run_check([{"started": "x", "ok": False, "failed": ["a.py"]}])[1]
+    assert health.jobs_check("1 0 com.stm.daily-refresh\n- 0 com.stm.preopen")[1]
+    assert not health.jobs_check("")[1]
+
+
+def test_wake_schedule():
+    assert health.wake_check("Repeating power events:\n  wakepoweron at 6:55PM weekdays only") is not None
+    assert health.wake_check("  wake at 6:55PM weekdays")[1]
+    assert not health.wake_check("")[1]
+
+
+def test_broken_and_missing_ledgers_fail(tmp_path):
+    AuditLog(tmp_path / "vol_ledger.jsonl").append("k", {"a": 1})
+    text = (tmp_path / "vol_ledger.jsonl").read_text()
+    (tmp_path / "range_ledger.jsonl").write_text(text.replace('"a"', '"b"'))
+    results = {name: ok for name, ok, _ in health.ledger_checks(tmp_path)}
+    assert results == {"chain vol_ledger.jsonl": True, "chain range_ledger.jsonl": False, "chain paper_ledger.jsonl": False}

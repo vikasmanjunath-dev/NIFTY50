@@ -1,0 +1,76 @@
+"""One command for the state of the daily system: data age, last run, ledger chains, free disk, scheduled jobs, wake time.
+Exit code 1 if any check fails. Reads only (T-253, T-244).  Run: python3 scripts/health.py"""
+import re
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.refresh import disk_problem
+from nifty_analyser.ops.runlog import recent_runs
+
+JOBS = ("com.stm.daily-refresh", "com.stm.preopen")
+LEDGERS = ("vol_ledger.jsonl", "range_ledger.jsonl", "paper_ledger.jsonl")
+MAX_DATA_AGE_DAYS = 4      # a long weekend with a holiday
+
+
+def data_check(newest: date, today: date):
+    age = (today - newest).days
+    return "data age", age <= MAX_DATA_AGE_DAYS, f"newest bar {newest}, {age} days old"
+
+
+def run_check(runs: list[dict]):
+    if not runs:
+        return "last run", False, "no run recorded"
+    last = runs[0]
+    return "last run", bool(last["ok"]), f"started {last['started']}" + ("" if last["ok"] else f", failed: {', '.join(last['failed'])}")
+
+
+def ledger_checks(folder: Path):
+    out = []
+    for name in LEDGERS:
+        if (folder / name).exists():
+            ok, at = AuditLog(folder / name).verify()
+            out.append((f"chain {name}", ok, "intact" if ok else f"broken at entry {at}"))
+        else:
+            out.append((f"chain {name}", False, "file is missing"))
+    return out
+
+
+def jobs_check(listing: str):
+    missing = [j for j in JOBS if j not in listing]
+    return "scheduled jobs", not missing, "loaded" if not missing else f"not loaded: {', '.join(missing)}"
+
+
+def wake_check(schedule: str):
+    """`pmset -g sched` must show a repeating wake before the 19:00 run (see scripts/launchd/README.md)."""
+    found = re.search(r"(wakeorpoweron|wake) at (\d{1,2}):(\d{2})(AM|PM)? (weekdays|every day)", schedule)
+    return "wake schedule", bool(found), found.group(0) if found else "no repeating wake set"
+
+
+def command(*args) -> str:
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def main() -> int:
+    from nifty_analyser.data.store import load_universe_bars
+
+    problem = disk_problem(ROOT)
+    checks = [data_check(load_universe_bars().event_time.max().date(), date.today()),
+              run_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
+              *ledger_checks(DATA_PROCESSED_DIR), ("disk", problem is None, problem or "enough free space"),
+              jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched"))]
+    for name, ok, detail in checks:
+        print(f"{'ok  ' if ok else 'FAIL'} {name}: {detail}")
+    return 0 if all(ok for _, ok, _ in checks) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
