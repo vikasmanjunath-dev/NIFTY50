@@ -34,6 +34,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [service.py](service.py) | ``/v3/analyse`` contract and serving core (Blueprint §5.4). |
 | [snapshot_inputs.py](snapshot_inputs.py) | Keep the exact inputs of each forecast date so it can be replayed (T-259). |
 | [temporal.py](temporal.py) | Temporal intent of a question. |
+| [usage.py](usage.py) | How many times the app was opened each day, for the usage target (T-281). |
 | [vol_forecast.py](vol_forecast.py) | Live volatility forecasts and their forward (untainted) scorecard. |
 | [web.py](web.py) | Read-only JSON for the web app, plus the static files. |
 | [wording.py](wording.py) | Wording and number guard for intraday screens (T-198, R-18, D-013, KR8.6). |

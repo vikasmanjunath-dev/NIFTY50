@@ -20,7 +20,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
-from nifty_analyser.ops import anomalies, company
+from nifty_analyser.ops import anomalies, company, usage
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
@@ -608,6 +608,13 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         ctx.audit.append("refresh", {"source": "web"})
         return refresher.state
 
+    def opened(x_requested_with: str | None = Header(None)):
+        if x_requested_with != "nifty-web":
+            raise HTTPException(403, "only the app itself is counted")
+        usage.count(data.processed / "usage.json", str(ctx.now_fn().date()))
+        return {}
+
+    app.post("/api/opened")(opened)
     app.post("/api/refresh")(refresh)
     app.get("/api/refresh")(lambda: refresher.state)
     app.get("/api/overview")(data.overview)

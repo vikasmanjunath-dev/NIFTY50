@@ -751,4 +751,5 @@ addEventListener("keydown", (e) => { // "/" focuses search, as on Apple's web ap
   const box = view.querySelector("input[type=search]");
   if (e.key === "/" && box && document.activeElement !== box) { e.preventDefault(); box.focus(); }
 });
+fetch("/api/opened", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => { /* counting is optional */ });
 route();

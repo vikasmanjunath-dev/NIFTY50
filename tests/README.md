@@ -145,6 +145,7 @@
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |
 | [test_universe500.py](test_universe500.py) | 3 |
 | [test_unseen.py](test_unseen.py) | 2 |
+| [test_usage.py](test_usage.py) | 3 |
 | [test_var_backtest.py](test_var_backtest.py) | 5 |
 | [test_var_study.py](test_var_study.py) | 4 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
