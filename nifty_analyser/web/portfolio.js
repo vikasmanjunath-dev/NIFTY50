@@ -148,7 +148,8 @@ export async function report({ get, state, notice }) {
   if (d.status !== "OK") return [back, ...header("Monthly mix report", ""), notice(d.status) || card("No forecast available.")];
   const from = new Date(Date.parse(d.data_date) - 31 * 864e5).toISOString().slice(0, 10);
   const month = (filed || []).filter((x) => x.date.slice(0, 10) >= from);
-  const table = (head, rows) => h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", {}, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))));
+  // The box scrolls sideways on a narrow screen; it takes focus so that the keyboard can scroll it.
+  const table = (head, rows) => h("div", { class: "card", tabindex: "0", role: "region", "aria-label": `Table: ${head[0]}` }, h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", {}, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))))));
   return [back, h("div", { class: "report" }, ...header("Monthly mix report", `Market data to ${d.data_date} · ${rupees(d.total)} in ${d.parts.length} stocks`),
     h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"),
     h("h2", {}, "The mix"), table(["Figure", "Value"], [["Expected volatility (yearly)", `${pct(d.volatility)} (usual for this mix ${pct(d.usual_volatility)})`],
