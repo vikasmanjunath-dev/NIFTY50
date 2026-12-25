@@ -254,7 +254,7 @@ async function stock(id) {
         : h("span", { class: `badge ${x.above_usual === x.prob > 0.5 ? "OK" : "STALE"}` }, x.above_usual ? "was above usual" : "stayed usual or calmer"),
       x.inside_range != null && ` · price ${x.inside_range ? "stayed inside" : "went outside"} its range`))
       : h("div", { class: "empty" }, "None saved yet.")),
-    d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, higher than ${pct(d.unusual.rank, 0)} of the ${d.unusual.windows} twenty-day windows on record.`),
+    d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, as high as or higher than ${pct(d.unusual.rank, 0)} of the last ${d.unusual.windows} twenty-day windows.`),
       chart([{ values: d.unusual.history.map((x) => x[1]) }], d.unusual.history.map((x) => x[0]), (v) => pct(v, 0)))],
     d.results_moves && [h("h2", {}, "Around past results"), h("div", { class: "grid" },
       stat("Typical 2-day move at results", `±${pct(d.results_moves.typical_results)}`, `last ${d.results_moves.events.length} results meetings`),
