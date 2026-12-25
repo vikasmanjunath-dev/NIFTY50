@@ -1,6 +1,6 @@
 # Open tasks, 2026-12-25
 
-Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the source. 123 open: 115 not started, 5 in progress, 1 blocked, 2 parked. 227 of 350 done.
+Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the source. 104 open: 95 not started, 6 in progress, 1 blocked, 2 parked. 246 of 350 done.
 
 ## M5 Forward record (2)
 | Task | Pri | h | State | What |
@@ -30,32 +30,23 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-218 | P2 | 1 | ⬜ | Owner: restore the newest iCloud ledger backup on a second machine |
 | T-219 | P3 | 1 | ⬜ | Move `TRACKER.md` Work Log to `docs/reports/`; keep the headers `scripts/build_tracker_xlsx.py` reads |
 
-## M21 Quant: rules and facts (4)
+## M21 Quant: rules and facts (1)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-221 | P0 | 4 | ⬜ | `features/quant/registry.py`: one spec per §17.3 measure; `pytest -q tests/test_quant_registry.py` |
-| T-222 | P0 | 6 | ⬜ | `scripts/audit_quant_inputs.py` → `reports/quant_inputs.json`: EPS vs splits, dividend and index coverage, … |
-| T-223 | P0 | 8 | ⬜ | `features/quant/facts.py`, `company.py` price and activity facts + truncation tests |
-| T-224 | P1 | 8 | ⬜ | Company facts: trailing sums, split-adjusted EPS, P/E, yield |
+| T-224 | P1 | 8 | 🟦 | Company facts: trailing sums, split-adjusted EPS, P/E, yield |
 
-## M22 Quant: risk engine (2)
+## M22 Quant: risk engine (0)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-228 | P0 | 8 | ⬜ | `scripts/run_cov_study.py` → `reports/cov_study.json` |
-| T-229 | P0 | 2 | ⬜ | Open holdout once for the winners; verdicts in `docs/AUC_PLAN.md` |
 
-## M23 Quant: daily build (3)
+## M23 Quant: daily build (0)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-230 | P0 | 6 | ⬜ | `scripts/build_quant.py` + `daily_refresh.py` step after the forecast |
-| T-231 | P0 | 5 | ⬜ | `quant_ledger.jsonl`: record, grade, back up |
-| T-232 | P0 | 6 | ⬜ | `ops/quant_api.py` routes, `serve.py --quant`, docs |
 
-## M24 Quant: screens (3)
+## M24 Quant: screens (2)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-233 | P0 | 8 | ⬜ | `web/quant.js`: stock panels |
-| T-234 | P0 | 8 | ⬜ | Mix panel: risk share, effective bets, shocks, replays |
+| T-234 | P0 | 8 | 🟦 | Mix panel: risk share, effective bets, shocks, replays |
 | T-235 | P2 | 6 | ⬜ | Compare and screener columns + CSV |
 
 ## M25 Quant: proof (3)
@@ -71,23 +62,15 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-240 | P0 | 1 | ⬜ | Owner: review and commit the 2026-12-25 planning files, or set them aside, so the publish guard passes |
 | T-242 | P1 | 1 | ⬜ | Owner: approve removal of unused indexes (`vector_index_bge-m3`, `vector_index_qwen3-embedding`) and … |
 
-## M27 Reliability and data (6)
+## M27 Reliability and data (2)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
 | T-248 | P1 | 6 | ⬜ | `ops/runlog.py`: read step seconds over 10 runs; fix the two slowest (cap, cache or parallel) |
-| T-249 | P0 | 8 | 🟦 | `data/contracts.py`: columns, ranges, row floor, max age per source; checked after each ingest |
-| T-250 | P0 | 6 | ⬜ | `scripts/check_nse_daily.py`: compare the 50 closes with the NSE daily file each evening → … |
-| T-251 | P1 | 5 | ⬜ | `ops/anomalies.py`: moves, zero volume, duplicate or missing sessions; count on System |
-| T-252 | P1 | 6 | ⬜ | TATAMOTORS to TMPV current symbol, history kept (B-79): `data/instrument_master.py` |
 | T-350 | P1 | 1 | 🟥 | Owner: replace the 2025-03-18 placeholder bars with the NSE file (B-104)? |
 
-## M28 Evidence engine (7)
+## M28 Evidence engine (3)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-255 | P0 | 6 | ⬜ | `eval/promises.py`: one record per claim type (probability, 90% range, next-day band, mix swing) with … |
-| T-256 | P0 | 5 | ⬜ | `scripts/kept_promises.py` → `reports/kept_promises.json` with intervals by date blocks |
-| T-257 | P1 | 6 | ⬜ | `web/app.js` Model page: scoreboard of claims and state |
-| T-259 | P1 | 6 | ⬜ | Snapshot model inputs per forecast date (hash and compact copy) for exact replay |
 | T-260 | P2 | 6 | ⬜ | Weekly review page: last week's claims against outcomes |
 | T-261 | P0 | 1 | ⬜ | Question diary: owner notes each real question for two weeks in `data/processed/diary.md` |
 | T-262 | P0 | 3 | ⬜ | One mix report produced by a throwaway script and read by the owner |
@@ -120,10 +103,9 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-281 | P1 | 3 | ⬜ | Local usage count (page opens per day, no content) for K-12 |
 | T-347 | P0 | 4 | ⬜ | Shadow mixes: record 100 fixed seeded 10-name mixes beside the owner's in the mix ledger |
 
-## M31 Events and filings (10)
+## M31 Events and filings (9)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
-| T-282 | P0 | 8 | ⬜ | `features/calendar.py`: meetings, results, ex-dates, index changes, known-at time kept |
 | T-283 | P1 | 6 | ⬜ | Past move around each event type with n and interval |
 | T-284 | P0 | 8 | ⬜ | Calendar page and holdings morning brief |
 | T-285 | P2 | 3 | ⬜ | Ex-dividend and split notes on price charts |
@@ -180,12 +162,11 @@ Snapshot of [TRACKER.md](../../TRACKER.md#execution-tracker), which stays the so
 | T-319 | P2 | 4 | ⬜ | Intraday storage rotation: 1-minute 90 days, 5-minute 3 years |
 | T-320 | P1 | 2 | ⬜ | Keep-or-cut review of intraday pages from usage count |
 
-## M36 Model lifecycle (5)
+## M36 Model lifecycle (4)
 | Task | Pri | h | State | What |
 |---|---|---|---|---|
 | T-321 | P1 | 8 | ⬜ | Shadow challenger recorder beside the frozen model, never shown |
 | T-322 | P2 | 8 | ⬜ | Challenger candidates under one rule: refit cadence, implied volatility with a year more data |
-| T-323 | P1 | 6 | ⬜ | Drift and calibration monitor for the live model with alert levels. Extend `monitoring/drift.py` |
 | T-324 | P3 | 6 | ⏸ | Index-level range forecast study |
 | T-325 | P0 | 4 | ⬜ | Annual model review: keep, replace or retire, including the direction pipeline |
 

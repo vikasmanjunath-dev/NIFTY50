@@ -155,3 +155,5 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 16:00 T-249: damaged source files are set aside and the last good copy restored before the forecast
 - 2026-12-25 16:02 T-250: nightly close comparison with the NSE file, run on 2026-12-24
 - 2026-12-25 16:04 T-251, T-252: price oddities counted on the System page (none in the last 30 sessions); rename already handled, now covered by a test
+- 2026-12-25 status: done since the last note T-249, T-250, T-251, T-252, T-257, T-259, T-282, T-323; quant record now written only for a complete day.
+  blocked: T-350 (B-104, owner). bugs open: B-104. next: T-292, T-275, T-224 (30 names), T-234 replays. Branch build-loop-2026-12-25, not pushed.
