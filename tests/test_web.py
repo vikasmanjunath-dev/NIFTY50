@@ -63,7 +63,7 @@ def test_filings_filter_and_drop_unsafe_links(site):
 def test_pages_static_files_and_system(site):
     _, client = site
     assert "Nifty Analyser" in client.get("/").text
-    for name in ("app.js", "ui.js", "company.js", "quant.js", "explain.js", "review.js", "calendar.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
+    for name in ("app.js", "ui.js", "company.js", "quant.js", "portfolio.js", "explain.js", "review.js", "calendar.js", "app.css", "manifest.webmanifest", "icon.svg", "icon-180.png"):
         assert client.get(f"/static/{name}").status_code == 200
     for path in ("/", "/static/app.js", "/api/overview"):
         assert client.get(path).headers["cache-control"] == "no-cache"
@@ -71,7 +71,7 @@ def test_pages_static_files_and_system(site):
     assert worker.headers["content-type"].startswith("text/javascript") and "/api/" not in worker.text.split("const SHELL")[1].split(";")[0]
     assert client.get("/api/system").json()["audit_ok"] and client.get("/api/model").json()["rounds"]
     assert client.get("/api/stock/NSE:NOPE").status_code == 404
-    script = "".join((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "company.js", "quant.js", "explain.js", "review.js", "calendar.js"))
+    script = "".join((WEB_DIR / n).read_text() for n in ("app.js", "ui.js", "company.js", "quant.js", "portfolio.js", "explain.js", "review.js", "calendar.js"))
     assert "innerHTML =" not in script and ".flat()" not in script  # shallow flattening silently drops nested sections
 
 
@@ -208,10 +208,15 @@ def test_filings_for_several_instruments(site):
     assert [h["symbol"] for h in client.get("/api/filings", params={"instrument": "NSE:INFY"}).json()] == ["INFY"]
 
 
+def _scripts(*names):
+    """Page scripts as plain text for node: without `export`, which a `-e` script cannot hold."""
+    return "\n".join((WEB_DIR / n).read_text() for n in names).replace("\nexport ", "\n")
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_holdings_paste_parser():
-    source = (WEB_DIR / "app.js").read_text()
-    function = source[source.index("function parseHoldings"): source.index("async function portfolio")]
+    source = _scripts("portfolio.js")
+    function = source[source.index("function parseHoldings"): source.index("// Watched stocks not yet held")]
     script = function + """
 const r = parseHoldings("infy, 1,00,000\\nTCS 500\\nTCS:250\\nNOPE 5\\nINFY -3\\n\\nM&M, ₹ 10.5", new Map([["INFY","a"],["TCS","b"],["M&M","c"]]));
 console.log(JSON.stringify([[...r.found], r.skipped]));"""
@@ -346,7 +351,7 @@ def test_today_sort_orders():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_filing_rows_and_watchlist_fill():
-    source = (WEB_DIR / "app.js").read_text()
+    source = _scripts("app.js", "portfolio.js")
     lines = "\n".join(x for x in source.splitlines() if x.startswith(("const filingRows", "const fromWatchlist")))
     script = (f"{lines}\nconsole.log(JSON.stringify([filingRows([{{symbol:'A',date:'d',category:'c',text:'t',url:null}}])[1], "
               "fromWatchlist(new Set(['a','b','z']), new Map([['a',5]]), new Map([['a'],['b']]), 100)]))")
@@ -551,7 +556,7 @@ def test_csv_download_marks_utf8_and_defuses_formulas():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_damaged_saved_data_and_absurd_amounts_are_ignored():
-    source = (WEB_DIR / "app.js").read_text()
+    source = _scripts("ui.js", "portfolio.js", "app.js")
     lines = source.splitlines()
     reads = "\n".join(x for x in lines if x.startswith(("const storedList", "const watch =", "const holdings =")))
     parse = source[source.index("function parseHoldings"):source.index("// Watched stocks not yet held")]
@@ -578,7 +583,7 @@ def test_stocks_the_vendor_is_late_for_are_named(site, tmp_path):
 
 def test_screen_readers_hear_updates_not_the_whole_page():
     """The page container is not a live region (focus already moves there); the parts that change in place are."""
-    page, app = (WEB_DIR / "index.html").read_text(), (WEB_DIR / "app.js").read_text()
+    page, app = (WEB_DIR / "index.html").read_text(), _scripts("app.js", "portfolio.js")
     assert '<main id="view" tabindex="-1"></main>' in page and app.count('"aria-live": "polite"') == 4
 
 
@@ -624,7 +629,7 @@ def test_a_renamed_company_shows_its_current_ticker_and_is_found_by_either_name(
     from nifty_analyser.ops.web import current_symbol
 
     assert current_symbol("NSE:TATAMOTORS") == "TMPV" and current_symbol("NSE:INFY") == "INFY" and current_symbol("NSE:NOPE") == "NOPE"
-    app = (WEB_DIR / "app.js").read_text()
+    app = _scripts("app.js", "portfolio.js")
     assert app.count("oldName(") >= 3
 
 
@@ -727,5 +732,5 @@ def test_accessibility_media_rules_stay_in_the_stylesheet():
 
 def test_the_linked_pairs_are_added_as_elements_not_as_one_array():
     """replaceChildren turns a nested array into "[object HTMLHeadingElement]" on screen (B-105)."""
-    source = (WEB_DIR / "app.js").read_text()
+    source = _scripts("portfolio.js")
     assert '...(d.linked.length ? [h("h2", {}, "Moves together")' in source

@@ -1,0 +1,120 @@
+// The portfolio workbench (T-277): holdings, their risk, and trying a change. Holdings stay in this browser.
+import { pct, h, card, stat, header, meter, download, storedList } from "./ui.js";
+import { quantMix, mixSection, whatIfSection } from "./quant.js";
+
+// They are sent only to this local server to compute risk.
+export const holdings = new Map(storedList("holdings").filter((x) => Array.isArray(x) && x[1] > 0 && x[1] < 1e12));
+export const saveHoldings = () => { try { localStorage.setItem("holdings", JSON.stringify([...holdings])); } catch { /* this visit only */ } };
+export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
+
+// Lines like "INFY, 1,00,000" or "TCS 50000"; `bySymbol` maps SYMBOL -> id. Lines it cannot read are returned, not guessed.
+function parseHoldings(text, bySymbol) {
+  const found = new Map(), skipped = [];
+  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    const m = line.match(/^([A-Za-z0-9&-]+)[\s,:;]+₹?\s*([\d,]+(?:\.\d+)?)$/);
+    const id = m && bySymbol.get(m[1].toUpperCase()), amount = m && Number(m[2].replaceAll(",", ""));
+    if (id && amount > 0 && amount < 1e12) found.set(id, (found.get(id) || 0) + amount);
+    else skipped.push(line);
+  }
+  return { found, skipped };
+}
+
+// Watched stocks not yet held, each at the same amount; existing holdings are never changed.
+const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id) => known.has(id) && !held.has(id)).map((id) => [id, amount]);
+
+export async function portfolio({ get, state, notice, watch, oldName }) {
+  const data = await get("/api/overview");
+  const symbols = new Map(data.rows.map((r) => [r.id, r.symbol]));
+  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" }), lens = h("div", {});
+  let latest = 0;
+  const analyse = async () => {
+    const mine = ++latest;
+    const held = [...holdings].filter(([id]) => symbols.has(id));
+    lens.replaceChildren();
+    if (!held.length) return result.replaceChildren(card("Add a stock and the amount you hold to see its risk."));
+    quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id), m ? whatIfSection(held, symbols) : ""].flat(Infinity).filter(Boolean)); });
+    const d = await get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`);
+    if (mine !== latest) return;
+    if (d.status !== "OK") return result.replaceChildren(notice(d.status) || card("No forecast available."));
+    result.replaceChildren(h("div", { class: "grid" },
+      stat("Expected volatility (yearly)", pct(d.volatility), `usual for this mix: ${pct(d.usual_volatility)}`),
+      stat(`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}`, `on ${rupees(d.total)}`),
+      stat("Rough 1-in-10 swing", `±${rupees(d.large_move)}`, d.large_move_held ? `held ${pct(d.large_move_held, 0)} of the time in a later-period check; extremes can be far larger` : "assumes a bell curve; real extremes can be larger"),
+      stat("Diversification saves", pct(d.undiversified - d.volatility), "volatility, versus moving in lockstep")),
+      h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download(`portfolio-risk-${d.data_date}.csv`,
+        [["symbol", "money_share", "risk_share", "volatility", "mix_without_it"], ...d.parts.map((p) => [p.symbol, p.weight, p.risk_share, p.volatility, p.without]),
+          [], ["total_rupees", d.total], ["mix_volatility", d.volatility], ["typical_swing_rupees", d.typical_move], ["horizon_days", d.horizon]]) }, "Export CSV")),
+      h("h2", {}, "Where the risk comes from"), h("div", { class: "list" }, d.parts.map((p) => h("div", { class: "row" },
+        h("strong", {}, p.symbol), meter(Math.max(0, Math.min(1, p.risk_share))), h("span", {}, `${pct(p.weight, 0)} of money`),
+        h("span", { class: "dim" }, `${pct(p.volatility)} volatility`,
+          p.without != null ? ` · mix without it: ${pct(p.without)}` : "")))),
+      ...(d.linked.length ? [h("h2", {}, "Moves together"), h("div", { class: "list" }, d.linked.map((x) => h("div", { class: "filing" },
+        h("strong", {}, `${x.a} and ${x.b}`), ` · correlation ${x.correlation.toFixed(2)} over the past year`)))] : []));
+  };
+  const refresh = () => analyse().catch((err) => result.replaceChildren(card(err.message)));
+  const change = (id, input) => {
+    const v = Number(input.value);
+    if (!(v > 0 && v < 1e12)) { input.value = holdings.get(id); return; }
+    holdings.set(id, v); saveHoldings(); refresh();
+  };
+  const remove = (id, at) => {
+    holdings.delete(id); saveHoldings(); draw();
+    const left = rows.querySelectorAll("button");
+    (left[Math.min(at, left.length - 1)] || pick).focus(); // the removed button is gone: keep the keyboard in the list
+  };
+  const draw = () => {
+    const held = [...holdings].filter(([id]) => symbols.has(id));
+    jumps.hidden = !held.length;
+    rows.replaceChildren(...held.map(([id, amount], at) => h("div", { class: "filing holding" },
+      h("strong", {}, symbols.get(id)),
+      h("input", { type: "number", min: "1", max: "999999999999", step: "any", value: amount, "aria-label": `Rupees in ${symbols.get(id)}`, onchange: (e) => change(id, e.target) }),
+      h("button", { type: "button", class: "plain", "aria-label": `Remove ${symbols.get(id)}`, onclick: () => remove(id, at) }, "Remove"))));
+    refresh();
+  };
+  // The page is long once the figures load: one button per part, found when pressed because they arrive later.
+  const jumps = h("div", { class: "jumps noprint", role: "group", "aria-label": "Jump to a section" },
+    [["Holdings", "Holdings"], ["Risk", "Where the risk"], ["This mix", "Numbers on this mix"], ["Past falls", "The same mix"], ["Try a change", "Try a change"]].map(([label, title]) =>
+      h("button", { type: "button", onclick: (e) => {
+        const head = [...e.target.closest("main").querySelectorAll("h2, h3")].find((x) => x.textContent.startsWith(title));
+        if (!head) return;
+        head.tabIndex = -1; head.scrollIntoView(); head.focus({ preventScroll: true });
+      } }, label)));
+  const pick = h("select", { "aria-label": "Stock" }, [...symbols].sort((a, b) => a[1].localeCompare(b[1])).map(([id, s]) => h("option", { value: id }, s)));
+  const amount = h("input", { type: "number", min: "1", max: "999999999999", step: "any", placeholder: "Amount in ₹", "aria-label": "Amount in rupees", required: true });
+  const form = h("form", { class: "controls", onsubmit: (e) => { e.preventDefault(); const v = Number(amount.value);
+    if (v > 0 && v < 1e12) { holdings.set(pick.value, v); saveHoldings(); amount.value = ""; draw(); } } }, pick, amount, h("button", { class: "primary" }, "Add"));
+  const seg = h("div", { class: "segmented", role: "group", "aria-label": "Horizon" }, ["5", "20"].map((n) =>
+    h("button", { type: "button", "aria-pressed": state.horizon === n, onclick: (e) => { state.horizon = n;
+      for (const b of seg.children) b.setAttribute("aria-pressed", b === e.target); refresh(); } }, `${n} days`)));
+  const fill = h("button", { type: "button", onclick: () => {
+    const added = fromWatchlist(watch, holdings, symbols, Number(amount.value) > 0 ? Number(amount.value) : 10000);
+    for (const [id, value] of added) holdings.set(id, value);
+    if (added.length) { saveHoldings(); draw(); }
+    filled.textContent = added.length ? `${added.length} added at ${rupees(added[0][1])} each. Change any amount in the list below.` : "No watched stocks left to add.";
+  } }, "Add my watchlist");
+  const filled = h("p", { class: "dim", role: "status" });
+  const box = h("textarea", { rows: "4", "aria-label": "Holdings to import", placeholder: "One per line, e.g.\nINFY, 100000\nTCS, 50000" });
+  const report = h("p", { class: "dim", role: "status" });
+  const importer = h("details", {}, h("summary", {}, "Paste a list"), box, h("button", { type: "button", class: "primary", onclick: () => {
+    const { found, skipped } = parseHoldings(box.value, new Map([...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])));
+    for (const [id, amount] of found) holdings.set(id, amount); // replaces that stock's amount
+    if (found.size) { saveHoldings(); draw(); }
+    report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`;
+  } }, "Import"), report);
+  const upload = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker holdings file (CSV)", onchange: async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const res = await fetch("/api/holdings/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: await file.text() }) }).catch(() => null);
+    const out = res?.ok ? await res.json() : null;
+    e.target.value = "";
+    if (!out) { report.textContent = "That file could not be read."; return; }
+    const found = Object.entries(out.holdings).filter(([id]) => symbols.has(id));
+    for (const [id, amount] of found) holdings.set(id, amount);
+    if (found.length) { saveHoldings(); draw(); }
+    report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}`;
+  } });
+  importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
+  draw();
+  return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), jumps, form, h("p", {}, fill), filled, importer, seg,
+    h("h2", {}, "Holdings"), rows, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+}

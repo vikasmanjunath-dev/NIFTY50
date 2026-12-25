@@ -3,6 +3,9 @@
 
 export const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
 
+// Browser storage may be unavailable or damaged; either way the answer is an empty list.
+export const storedList = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch { return []; } };
+
 export function h(tag, attrs = {}, ...children) {
   const svg = ["svg", "path", "line", "text", "polyline"].includes(tag);
   const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);

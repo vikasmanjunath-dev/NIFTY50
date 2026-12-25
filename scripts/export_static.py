@@ -70,11 +70,14 @@ APP_EDITS = [
     ('h("a", { href: "#/markets" }, "Nifty 500"), ', ""),
     # the weekly review and the holdings file need this computer's server
     ('h("a", { href: "#/review" }, "Past week"), ', ""),
-    ("importer.append(", "[].push("),
     ('h("a", { href: "#/calendar" }, "Calendar"), ', ""),
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
 ]
+
+
+# the holdings file is read by this computer's server
+PORTFOLIO_EDITS = [("importer.append(", "[].push(")]
 
 
 def private_files(out: Path) -> list[str]:
@@ -175,6 +178,8 @@ def main():
     app = OUT / "static" / "app.js"
     for old, new in APP_EDITS:
         edit(app, old, new)
+    for old, new in PORTFOLIO_EDITS:
+        edit(OUT / "static" / "portfolio.js", old, new)
     # without the shim an offline visit would call the live API, which is not there
     edit(OUT / "sw.js", '"/static/app.js", ', '"/static/app.js", "/static/shim.js", ')
     for worker in (OUT / "sw.js", OUT / "static" / "sw.js"):

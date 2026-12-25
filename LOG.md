@@ -183,3 +183,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
   open ready: T-224 (30 names), T-287, T-293, T-295, T-300, T-328. blocked: T-317, T-350 (owner). branch build-loop-2026-12-25, not pushed.
 - 2026-12-25 18:31 T-295: decision journal: command line, hash chained, backed up
 - 2026-12-25 19:40 T-347: 100 seeded 10-name shadow mixes recorded beside the reference mixes; graded in the scoreboard
+- 2026-12-25 19:47 T-277: portfolio moved to web/portfolio.js; amounts edited in place, focus kept after Remove, jump buttons, 44 px disclosure targets; walked at 375 and 1024 px

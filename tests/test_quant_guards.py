@@ -37,7 +37,12 @@ def test_the_public_copy_drops_what_only_works_locally():
     for old, new in export.APP_EDITS:
         assert old in app, old[:60]
         app = app.replace(old, new)
-    assert '"#/review"' not in app.split("const routes")[0] and "importer.append(" not in app
+    assert '"#/review"' not in app.split("const routes")[0]
+    page = (WEB / "portfolio.js").read_text()
+    for old, new in export.PORTFOLIO_EDITS:
+        assert old in page, old
+        page = page.replace(old, new)
+    assert "importer.append(" not in page
     assert export.public_stock({"overnight_gaps": [0.1], "symbol": "X"}) == {"overnight_gaps": None, "symbol": "X", "next_range": None, "time_of_day": None}
 
 
