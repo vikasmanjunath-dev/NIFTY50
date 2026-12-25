@@ -8,6 +8,7 @@
 | [test_adjust.py](test_adjust.py) | 8 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
+| [test_blank_day.py](test_blank_day.py) | 4 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
 | [test_catch_up.py](test_catch_up.py) | 2 |
 | [test_chunking.py](test_chunking.py) | 6 |
@@ -41,6 +42,7 @@
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_health.py](test_health.py) | 3 |
+| [test_health_power.py](test_health_power.py) | 2 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
@@ -86,6 +88,7 @@
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 11 |
+| [test_notify.py](test_notify.py) | 2 |
 | [test_ops.py](test_ops.py) | 26 |
 | [test_overnight.py](test_overnight.py) | 2 |
 | [test_paper.py](test_paper.py) | 6 |
@@ -95,6 +98,7 @@
 | [test_preopen.py](test_preopen.py) | 4 |
 | [test_public_copy_ages.py](test_public_copy_ages.py) | 2 |
 | [test_publish_guard.py](test_publish_guard.py) | 5 |
+| [test_python_version.py](test_python_version.py) | 1 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_reload.py](test_reload.py) | 2 |

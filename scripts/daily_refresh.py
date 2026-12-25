@@ -13,6 +13,8 @@ from nifty_analyser.data.macro import MACRO_SERIES, ingest_macro
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import paper
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops import pyversion
+from nifty_analyser.ops.notify import message, notify
 from nifty_analyser.ops.preopen import keep_awake
 from nifty_analyser.ops.refresh import disk_problem, refresh_macro, single_instance
 from nifty_analyser.ops.runlog import append_run, step_p95
@@ -194,6 +196,7 @@ def main():
 
 # --wait (used by the daily publish): queue behind a refresh that is already running instead of failing
 def cli() -> None:
+    pyversion.require()
     if "--catch-up" in sys.argv[1:] and not forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date()):
         print("catch-up: nothing is due")
         return
@@ -213,6 +216,8 @@ def cli() -> None:
             ok = not failed
         finally:
             append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
+            if text := message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date())):
+                notify(text)
             slow = list(step_p95(log).items())[:5]
             print("slowest steps, p95 seconds over the last 10 timed runs:", ", ".join(f"{k} {v:.0f}" for k, v in slow))
 

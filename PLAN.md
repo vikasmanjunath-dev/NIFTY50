@@ -110,7 +110,7 @@ Dates are 2027 unless shown. Task ids per milestone are contiguous in [TRACKER.m
 | M | Goal | Tasks (count) | Exit criteria (testable) | Window | P50 / P90 h (+20%) | Risks | Demo |
 |---|---|---|---|---|---|---|---|
 | M26 | Week 0 rescue | T-239… (4) | the 12-24 record saved; tree clean; ≥10 GB free | 12-26 to 12-31 | 5 / 7 (8) | R-06 R-34 | a timely row in the forward report |
-| M27 | Reliability and data trust | T-243… (12) | 20 sessions in a row recorded before the open; refresh p95 ≤45 min; nightly price check live | 01-04 to 02-26 | 56 / 81 (97) | R-06 R-34 R-39 | health command and run log |
+| M27 | Reliability and data trust | T-243… (13) | 20 sessions in a row recorded before the open; refresh p95 ≤45 min; nightly price check live | 01-04 to 02-26 | 59 / 86 (103) | R-06 R-34 R-39 | health command and run log |
 | M28 | Evidence engine | T-255… (9) | kept-promise scoreboard live; every report has a register row | 01-04 to 03-26 | 43 / 62 (74) | R-37 R-41 | scoreboard page |
 | M29 | First verdicts | T-263… (6) | K-2, K-7, S-1, K-1 and KR8.x written with numbers | 01-31 to 04-09 | 18 / 26 (31) | R-01 R-28 | verdict table |
 | M30 | Mix workbench | T-269… (14) | holdings to risk view ≤2 min; mix ledger running | 04-05 to 06-25 | 82 / 119 (143) | R-30 R-36 | own-holdings walk-through |
@@ -138,12 +138,12 @@ Upkeep (M39, 57 h) is spread over the year.
 | Week of | Tasks | Agent h |
 |---|---|---|
 | 12-28 | T-239 ✅, T-240, T-241 ✅, T-242, T-247 ✅ | 2 |
-| 01-04 | T-243 ✅, T-244, T-245 ✅, T-346 ✅ | 3 |
+| 01-04 | T-243 ✅, T-244 ✅, T-245 ✅, T-346 ✅ | 0 |
 | 01-11 | T-220, T-221, T-222, T-225, T-261 | 21 |
 | 01-18 | T-223, T-226, T-227 | 20 |
 | 01-25 | T-228, T-229, T-246 ✅, T-249 | 18 |
 | 02-01 | T-248, T-250, T-251, T-253 ✅, T-263 | 18 |
-| 02-08 | T-252, T-254, T-255, T-256, T-264 | 19 |
+| 02-08 | T-252, T-254 ✅, T-255, T-256, T-264 | 18 |
 | 02-15 | T-257, T-258, T-259, T-262 | 19 |
 | 02-22 | T-224, T-230, T-260 | 20 |
 | 03-01 | T-231, T-232, T-233, T-265 | 22 |
@@ -165,7 +165,7 @@ Fixed gates: **K-2 01-31** · **K-7 02-15** · **S-1, K-1 03-31**. Owner actions
 ### Capacity and buffer
 | Item | Hours |
 |---|---|
-| New tasks (110) P50 | 532 |
+| New tasks (111) P50 | 535 |
 | Already planned (M21–M25, open M18–M20) P50 | 120 |
 | Total P50 / P90 | 652 / 946 |
 | With 20% buffer on P90 | 1135 |

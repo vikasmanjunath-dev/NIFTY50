@@ -3,7 +3,7 @@ Exit code 1 if any check fails. Reads only (T-253, T-244).  Run: python3 scripts
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +16,7 @@ from nifty_analyser.ops.runlog import recent_runs
 JOBS = ("com.stm.daily-refresh", "com.stm.preopen")
 LEDGERS = ("vol_ledger.jsonl", "range_ledger.jsonl", "paper_ledger.jsonl")
 MAX_DATA_AGE_DAYS = 4      # a long weekend with a holiday
+MAX_RUN_MINUTES = 45       # KR10.3
 
 
 def data_check(newest: date, today: date):
@@ -52,6 +53,19 @@ def wake_check(schedule: str):
     return "wake schedule", bool(found), found.group(0) if found else "no repeating wake set"
 
 
+def power_check(batt: str):
+    on_battery = "Battery Power" in batt
+    return "power", not on_battery, "on battery: the run may stall if the Mac sleeps" if on_battery else "mains or unknown"
+
+
+def duration_check(runs: list[dict]):
+    if not runs:
+        return "run time", True, "no run recorded"
+    took = (datetime.fromisoformat(runs[0]["finished"]) - datetime.fromisoformat(runs[0]["started"])).total_seconds() / 60
+    slow = took > MAX_RUN_MINUTES
+    return "run time", not slow, f"last run {took:.0f} min" + (" (limit 45; the Mac was probably asleep)" if slow else "")
+
+
 def command(*args) -> str:
     try:
         return subprocess.run(args, capture_output=True, text=True, timeout=30).stdout
@@ -66,7 +80,8 @@ def main() -> int:
     checks = [data_check(load_universe_bars().event_time.max().date(), date.today()),
               run_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
               *ledger_checks(DATA_PROCESSED_DIR), ("disk", problem is None, problem or "enough free space"),
-              jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched"))]
+              jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched")),
+              power_check(command("pmset", "-g", "batt")), duration_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1))]
     for name, ok, detail in checks:
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {detail}")
     return 0 if all(ok for _, ok, _ in checks) else 1

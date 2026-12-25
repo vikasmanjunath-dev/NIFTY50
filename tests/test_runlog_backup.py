@@ -7,6 +7,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backup_ledgers import backup
 
+import nifty_analyser.ops.notify as alerts
 import nifty_analyser.ops.preopen as preopen
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs, step_p95
@@ -19,6 +20,7 @@ def _no_real_waits(monkeypatch):
     """Tests here run scripts/daily_refresh.py, whose retry waits 15 minutes and which holds the Mac awake (T-246)."""
     monkeypatch.setattr(time, "sleep", lambda seconds: None)
     monkeypatch.setattr(preopen, "keep_awake", lambda pid: None)
+    monkeypatch.setattr(alerts, "notify", lambda text: None)       # no real notification from a test
 
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):

@@ -102,3 +102,4 @@
 | B-98 | Uncommitted step reorder refreshed filings after the forecast, so the frozen model would use stale filings | filings treated as a side input | refreshed before the forecast | `tests/test_deadline.py` | not committed |
 | B-99 | A forecast that succeeded or half-wrote on retry was not backed up | retry backed up only after a price retry | back up after any retry that may write the ledger | `tests/test_runlog_backup.py` | not committed |
 | B-100 | The test suite waited 15 minutes per retry and held the real Mac awake | tests ran the real retry wait and `caffeinate` | both stubbed in the test module | suite runs in 96 s | not committed |
+| B-101 | 2026-12-24: Yahoo served volume but no prices for 6 of 50 names, so no forecast could be recorded | vendor gap, no fallback for a blank newest bar | NSE daily file when previous closes agree | `tests/test_blank_day.py` | see git log T-349 |

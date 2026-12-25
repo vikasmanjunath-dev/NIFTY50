@@ -19,9 +19,11 @@ Serving, audit, kill switch, ledgers and web data.
 | [intraday_scanner.py](intraday_scanner.py) | Scanner over the latest intraday states (T-190, KR8.3): filters on any column, sort, paging, saved scans, CSV. |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
+| [notify.py](notify.py) | A macOS notification when the evening run needs a person (T-216). |
 | [overnight.py](overnight.py) | Pre-open direction signal for the Nifty from the US close (point-in-time: the US session closes ~02:00 IST, before the Indian open). |
 | [paper.py](paper.py) | Forward paper-trading ledger: the only evidence that cannot have been tuned on is data that did not exist yet. |
 | [preopen.py](preopen.py) | What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session, each stock's own record of large opening gaps after similar US sessions, and its next-day range band. |
+| [pyversion.py](pyversion.py) | Stop early with a clear message on a Python the pinned libraries were not tested with (T-254). |
 | [refresh.py](refresh.py) | Runs scripts/daily_refresh.py for the web app's refresh button: one run at a time, in a separate process. |
 | [registry.py](registry.py) | Model registry (Blueprint §5.4): versioned artifacts with SHA-256 integrity checks. |
 | [reload.py](reload.py) | Re-reading what the daily job replaces under a long-running server. |
