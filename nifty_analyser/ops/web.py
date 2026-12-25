@@ -21,7 +21,7 @@ from nifty_analyser.data.adjust import factor
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import NIFTY50, get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.store import load_universe_bars
-from nifty_analyser.ops import anomalies, company, holdings, usage
+from nifty_analyser.ops import anomalies, company, filing_tags, holdings, usage
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
@@ -368,7 +368,7 @@ class WebData:
                "overnight_gaps": overnight_gaps(bars), "price_notes": self.price_notes_for(iid, bars), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
-               "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": self.filings(instrument=iid, limit=8), "disclaimer": DISCLAIMER}
+               "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": filing_tags.tag(self.filings(instrument=iid, limit=8), self._classifier()), "disclaimer": DISCLAIMER}
         table = self.results()
         out["results"] = company.quarter_history(table, iid)
         out["results_old"] = iid in company.behind_on_results(table, self.ctx.now_fn())
@@ -553,6 +553,11 @@ class WebData:
             return []
         stock = get_instrument(iid)
         return price_notes(actions, (stock.symbol, *stock.aliases), str(bars.event_time.min().date()), str(bars.event_time.max().date()))
+
+    def _classifier(self):
+        if "classifier" not in self._cache:
+            self._cache["classifier"] = filing_tags.load(self.processed)
+        return self._cache["classifier"]
 
     def review(self):
         """Forecasts saved in time whose window ended in the seven days up to the newest stored session."""

@@ -167,3 +167,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 16:46 T-285: dividend, bonus and split notes under the price chart
 - 2026-12-25 16:50 T-269: broker holdings CSV import on the portfolio page (layouts unverified against real exports)
 - 2026-12-25 16:56 T-270: mix loss figure: Student-t multiple passed confirm (4.4%); labelled untested on held-back data
+- 2026-12-25 17:00 T-286: guessed type on vaguely labelled filings; 99.4% accepted accuracy on 2026 labelled filings

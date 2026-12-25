@@ -283,7 +283,7 @@ function withJumps(nodes) {
 }
 
 const filingList = (items) => h("div", { class: "list" }, items.length ? items.map((x) => h("article", { class: "filing" },
-  h("strong", {}, x.symbol), " ", h("span", { class: "badge" }, x.category), " ", h("span", { class: "dim" }, x.date),
+  h("strong", {}, x.symbol), " ", h("span", { class: "badge" }, x.category), " ", x.guess ? h("span", { class: "dim" }, `guessed type: ${x.guess} · `) : "", h("span", { class: "dim" }, x.date),
   h("p", {}, x.text), x.url && h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, "Open document"))) : h("div", { class: "empty" }, "No filings found."));
 
 // Holdings stay in this browser; they are sent only to this local server to compute risk.
