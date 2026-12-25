@@ -67,6 +67,7 @@ if __name__ == "__main__":
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8310)
     ap.add_argument("--evidence", action="store_true", help="also serve /v3/evidence (loads announcements + vector index)")
+    ap.add_argument("--quant", action="store_true", help="also serve /api/quant (per-stock values and mix risk; needs scripts/build_quant.py)")
     ap.add_argument("--rerank", action="store_true", help="enable the LLM reranker for /v3/evidence (needs Ollama)")
     ap.add_argument("--explain", action="store_true", help="also serve /v3/explain (guarded LLM answers; needs --evidence and Ollama)")
     ap.add_argument("--classify", action="store_true", help="also serve /v3/classify (needs data/processed/models/event_classifier*.joblib from scripts/train_event_classifier.py)")
@@ -92,6 +93,10 @@ if __name__ == "__main__":
         mp = DATA_PROCESSED_DIR / 'models'; clf = EventClassifier.load(mp / ('event_classifier_final.joblib' if (mp / 'event_classifier_final.joblib').exists() else 'event_classifier.joblib'))
     vp = DATA_PROCESSED_DIR / "volatility_latest.json"      # written by scripts/forecast_volatility.py
     vol = ReloadingJson(vp) if vp.exists() else None
-    app = attach_web(create_app(ctx, psi, metrics, docs, clf, vol), ctx, data=(web_data := WebData(ctx)), hosts=[*LOCAL_HOSTS, args.host])    # web app at http://host:port/
+    api = create_app(ctx, psi, metrics, docs, clf, vol)
+    if args.quant:
+        from nifty_analyser.ops.quant_api import attach_quant
+        attach_quant(api)
+    app = attach_web(api, ctx, data=(web_data := WebData(ctx)), hosts=[*LOCAL_HOSTS, args.host])    # web app at http://host:port/
     warm_up(web_data)
     uvicorn.run(app, host=args.host, port=args.port)

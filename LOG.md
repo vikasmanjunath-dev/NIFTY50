@@ -144,3 +144,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 15:33 T-222: input audit: 10 unusable pairs; company facts built, P/E matches outside source 18/18; data/raw/global Nifty file a month old
 - 2026-12-25 15:37 T-230: quant build step: 59 stocks, 86 s, runs after the forecast and backup; index refresh added
 - 2026-12-25 15:39 T-231: quant ledger records the loss figures once per date; graded into the promise scoreboard; backed up by the ledger backup
+- 2026-12-25 15:42 T-232: quant routes behind serve.py --quant; mix risk computed and tested, its screen panel not built

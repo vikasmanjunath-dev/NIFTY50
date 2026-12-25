@@ -24,6 +24,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [paper.py](paper.py) | Forward paper-trading ledger: the only evidence that cannot have been tuned on is data that did not exist yet. |
 | [preopen.py](preopen.py) | What could make the next open eventful, using only what is known before 09:00 IST: scheduled results, the last US session, each stock's own record of large opening gaps after similar US sessions, and its next-day range band. |
 | [pyversion.py](pyversion.py) | Stop early with a clear message on a Python the pinned libraries were not tested with (T-254). |
+| [quant_api.py](quant_api.py) | Quant Lens routes (T-232): one stock's values, and the risk of holdings sent in the request body (never in a URL). |
 | [quant_ledger.py](quant_ledger.py) | Forward record of the loss figures, one entry per data date, graded once the sessions have passed (T-231). |
 | [refresh.py](refresh.py) | Runs scripts/daily_refresh.py for the web app's refresh button: one run at a time, in a separate process. |
 | [registry.py](registry.py) | Model registry (Blueprint §5.4): versioned artifacts with SHA-256 integrity checks. |
