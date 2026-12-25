@@ -175,3 +175,4 @@ Assumptions: keep the single main branch the owner asked for earlier (the loop p
 - 2026-12-25 17:17 T-237, T-271: guard tests; public copy no longer gets the weekly-review link or the file upload; mix calibration was covered by T-228
 - 2026-12-25 17:20 T-279: forward record of 20 reference mixes; no personal holdings stored; graded in the scoreboard
 - 2026-12-25 17:23 T-278: mix panel splits the latest move into market, sector and own
+- 2026-12-25 17:26 T-272: what-if on the portfolio page: add, trim or swap

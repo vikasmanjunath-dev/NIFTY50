@@ -3,7 +3,7 @@ import { pct, h, card, stat, header, chart, legend, meter, range, download, BUSY
 import { markets, m500 } from "./market500.js";
 import { resultsSection, deliverySection, flowsSection, reportedSection, sectorResults, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
-import { quantSection, quantMix, mixSection, promiseSection, screenSection, chargesSection } from "./quant.js";
+import { quantSection, quantMix, mixSection, promiseSection, screenSection, chargesSection, whatIfSection } from "./quant.js";
 
 const view = document.getElementById("view");
 // Ids keep a renamed company's old ticker, so people can still search by it.
@@ -317,7 +317,7 @@ async function portfolio() {
     const held = [...holdings].filter(([id]) => symbols.has(id));
     lens.replaceChildren();
     if (!held.length) return result.replaceChildren(card("Add a stock and the amount you hold to see its risk."));
-    quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id)].flat(Infinity).filter(Boolean)); });
+    quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id), m ? whatIfSection(held, symbols) : ""].flat(Infinity).filter(Boolean)); });
     const d = await get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`);
     if (mine !== latest) return;
     if (d.status !== "OK") return result.replaceChildren(notice(d.status) || card("No forecast available."));

@@ -13,6 +13,7 @@ from nifty_analyser.data.instrument_master import get_instrument
 from nifty_analyser.features.quant.charges import yearly
 from nifty_analyser.features.quant.mix_view import mix_risk
 from nifty_analyser.features.quant.registry import MEASURES
+from nifty_analyser.features.quant.whatif import compare
 
 MAX_HOLDINGS = 100
 
@@ -59,9 +60,12 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
             raise HTTPException(404, "no quant values for that stock")
         return {"instrument_id": iid, "as_of": values["as_of"], **entry}
 
-    def mix(holdings: dict[str, float] = Body(..., embed=True)) -> dict:
+    def _check(holdings: dict) -> None:
         if not 0 < len(holdings) <= MAX_HOLDINGS or any(not 0 < v < 1e13 for v in holdings.values()):
             raise HTTPException(400, f"send 1 to {MAX_HOLDINGS} holdings with positive rupee amounts")
+
+    def mix(holdings: dict[str, float] = Body(..., embed=True)) -> dict:
+        _check(holdings)
         latest = _read(processed / "volatility_latest.json")
         return mix_risk(holdings, _read(processed / "quant.json"), latest.get("5", {}))
 
@@ -76,6 +80,14 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR) -> FastAPI:
 
     app.get("/api/quant/charges")(charges)
     app.get("/api/quant/screen")(screen)
+    def whatif(holdings: dict[str, float] = Body(...), changes: dict[str, float] = Body(...)) -> dict:
+        _check(holdings)
+        if not 0 < len(changes) <= MAX_HOLDINGS or any(not -1e13 < v < 1e13 for v in changes.values()):
+            raise HTTPException(400, "send the rupees to add or take out for at least one stock")
+        latest = _read(processed / "volatility_latest.json")
+        return compare(holdings, changes, _read(processed / "quant.json"), latest.get("5", {}))
+
+    app.post("/api/quant/whatif")(whatif)
     app.get("/api/quant/measures")(measures)
     app.get("/api/quant/stock/{iid}")(stock)
     app.post("/api/quant/mix")(mix)

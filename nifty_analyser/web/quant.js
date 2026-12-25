@@ -133,3 +133,26 @@ export function chargesSection() {
   return [h("h2", {}, "What trading this costs"), h("div", { class: "card" },
     h("div", { class: "controls" }, h("label", {}, "Amount ₹ ", amount), h("label", {}, "Times a year ", trips)), out)];
 }
+
+// Try a change without making it (T-272): rupees to add, or negative to take out, of up to two stocks.
+export function whatIfSection(held, symbols) {
+  if (!held.length) return "";
+  const names = [...symbols].sort((a, b) => a[1].localeCompare(b[1]));
+  const row = (i) => [h("select", { "aria-label": `Stock ${i}` }, names.map(([id, s]) => h("option", { value: id }, s))),
+    h("input", { type: "number", step: "any", "aria-label": `Rupees to add or take out ${i}`, placeholder: i === 1 ? "Add ₹ (− to take out)" : "Second change (optional)" })];
+  const rows = [row(1), row(2)], out = h("div", { role: "status" });
+  const figures = [["amount", "Money", inr], ["typical_move_rupees", "Typical 5-day swing", inr], ["loss_95_rupees", "Loss passed 1 time in 20", (v) => (v == null ? "–" : inr(v))], ["effective_bets", "Effective bets", (v) => v.toFixed(1)]];
+  const run = async (e) => {
+    e.preventDefault();
+    const changes = {};
+    for (const [pick, amount] of rows) if (Number(amount.value)) changes[pick.value] = (changes[pick.value] || 0) + Number(amount.value);
+    const res = Object.keys(changes).length ? await fetch("/api/quant/whatif", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ holdings: Object.fromEntries(held), changes }) }).catch(() => null) : null;
+    const d = res?.ok ? await res.json() : null;
+    out.replaceChildren(...(d?.before && d.after ? [h("div", { class: "list" }, figures.map(([k, label, show]) =>
+      h("div", { class: "filing" }, h("strong", {}, label), ` · ${show(d.before[k])} → ${show(d.after[k])}`)))]
+      : [h("p", {}, "Enter an amount that leaves something in the mix.")]));
+  };
+  return [h("h3", {}, "Try a change"), h("form", { class: "card", onsubmit: run }, rows.map((r) => h("div", { class: "controls" }, r)),
+    h("button", { class: "primary" }, "Compare"), out, h("p", { class: "dim" }, "Arithmetic on your amounts. Nothing is changed or saved."))];
+}
