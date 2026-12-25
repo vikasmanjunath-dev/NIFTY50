@@ -56,6 +56,6 @@ def test_a_failed_us_download_is_retried():
 def test_the_mac_is_kept_awake_while_the_pre_open_list_is_built():
     calls = []
     keep_awake(1234, which=lambda name: "/usr/bin/caffeinate", run=calls.append)
-    assert calls == [["/usr/bin/caffeinate", "-i", "-w", "1234"]]
+    assert calls == [["/usr/bin/caffeinate", "-is", "-w", "1234"]]
     keep_awake(1234, which=lambda name: None, run=calls.append)   # not a Mac: nothing to do
     assert len(calls) == 1

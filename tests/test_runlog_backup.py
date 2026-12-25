@@ -7,10 +7,18 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backup_ledgers import backup
 
+import nifty_analyser.ops.preopen as preopen
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import append_run, missed_days, recent_runs, step_p95
 
 NIFTY_500_STEPS = {"snapshot_states.py", "backfill_bhav500.py", "fetch_index_lists.py", "fetch_corporate_actions.py", "build_bars500.py", "backfill_meetings500.py", "build_m500.py", "forecast_500.py", "refresh_filings500.py", "fetch_intraday_yahoo.py"}
+
+
+@pytest.fixture(autouse=True)
+def _no_real_waits(monkeypatch):
+    """Tests here run scripts/daily_refresh.py, whose retry waits 15 minutes and which holds the Mac awake (T-246)."""
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(preopen, "keep_awake", lambda pid: None)
 
 
 def test_run_log_keeps_newest_first_and_survives_a_torn_line(tmp_path):
@@ -50,6 +58,7 @@ def test_backup_copies_verifies_prunes_and_refuses_unsafe_targets(tmp_path):
 def test_daily_refresh_logs_the_run_and_failed_steps_without_touching_real_data(tmp_path, monkeypatch):
     import runpy
     import subprocess
+    import time
 
     import pandas as pd
 
@@ -57,6 +66,7 @@ def test_daily_refresh_logs_the_run_and_failed_steps_without_touching_real_data(
     import nifty_analyser.data.macro as macro
     import nifty_analyser.data.store as store
     import nifty_analyser.ops.paper as paper
+    import nifty_analyser.ops.preopen as preopen
 
     ran = []
 
@@ -72,9 +82,15 @@ def test_daily_refresh_logs_the_run_and_failed_steps_without_touching_real_data(
     monkeypatch.setattr(paper, "books", lambda log: ["book"])
     monkeypatch.setattr(paper, "is_due", lambda *a: False)
     (tmp_path / "backup_dir.txt").write_text("/somewhere\n")
+    waits = []
+    monkeypatch.setattr(time, "sleep", waits.append)          # the retry waits 15 minutes; a test must not
+    monkeypatch.setattr(preopen, "keep_awake", lambda pid: None)   # nor hold the real Mac awake
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
     ran = [r for r in ran if r not in NIFTY_500_STEPS]   # the 500-stock track follows the Nifty 50 steps and their backup
-    assert ran[0] == "backfill_bars.py" and ran[-2:] == ["forecast_volatility.py", "backup_ledgers.py"]
+    forecast = ran.index("forecast_volatility.py")
+    assert ran[0] == "backfill_bars.py" and ran.index("refresh_announcements.py") < forecast
+    assert ran[forecast + 1] == "backup_ledgers.py" and ran.index("paper_trade.py") < len(ran) - 1 - ran[::-1].index("backup_ledgers.py")
+    assert waits == [15 * 60] and ran.count("refresh_announcements.py") == 2   # one retry, after the wait
     (run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
     assert run["ok"] is False and run["failed"] == ["refresh_announcements.py"]
 
@@ -223,7 +239,7 @@ def test_late_prices_are_retried_and_a_hung_step_is_cut_off(tmp_path, monkeypatc
     monkeypatch.setattr(paper, "books", lambda log: ["b"])
     monkeypatch.setattr(paper, "is_due", lambda *a: False)
     runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py"), run_name="__main__")
-    assert ran.count("backfill_bars.py") == 3 and naps == [300, 300]
+    assert ran.count("backfill_bars.py") == 3 and naps == [300, 300, 15 * 60]
     assert "forecast_volatility.py" in ran and recent_runs(tmp_path / "refresh_runs.jsonl")[0]["failed"] == ["refresh_announcements.py"]
 
 

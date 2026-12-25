@@ -1,5 +1,6 @@
 """Runs scripts/daily_refresh.py for the web app's refresh button: one run at a time, in a separate process."""
 import fcntl
+import shutil
 import subprocess
 import sys
 import threading
@@ -21,6 +22,15 @@ def single_instance(path, wait: bool = False):
             yield False
             return
         yield True
+
+
+MIN_FREE_GB = 5.0
+
+
+def disk_problem(path, minimum_gb: float = MIN_FREE_GB, usage=shutil.disk_usage) -> str | None:
+    """Why a refresh must not start: too little free space to write its stores (T-243). None if there is enough."""
+    free = usage(path).free / 1e9
+    return None if free >= minimum_gb else f"disk: {free:.1f} GB free, need {minimum_gb:g} GB"
 
 
 class Refresher:

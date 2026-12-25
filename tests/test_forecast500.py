@@ -30,7 +30,7 @@ def test_segments_the_unseen_test_removed_get_no_forecast(monkeypatch, tmp_path)
 
 def test_the_daily_refresh_runs_the_500_steps_after_the_nifty_50_forecast():
     text = (ROOT / "scripts" / "daily_refresh.py").read_text()
-    assert text.index('run("forecast_volatility.py")') < text.index("forecast_500.py") and "timeout=limit" in text
+    assert text.index('run("forecast_volatility.py"') < text.index("forecast_500.py") and "timeout=limit" in text
 
 
 def test_the_daily_refresh_collects_all_three_minute_intervals_last():

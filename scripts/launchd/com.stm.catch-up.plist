@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Label</key><string>com.stm.catch-up</string>
+<key>ProgramArguments</key><array><string>/Library/Frameworks/Python.framework/Versions/3.12/bin/python3</string><string>/Users/vkm/Desktop/STM/scripts/daily_refresh.py</string><string>--catch-up</string></array>
+<key>WorkingDirectory</key><string>/Users/vkm/Desktop/STM</string>
+<key>RunAtLoad</key><true/>
+<key>StandardOutPath</key><string>/Users/vkm/Library/Logs/stm-catch-up.log</string>
+<key>StandardErrorPath</key><string>/Users/vkm/Library/Logs/stm-catch-up.log</string>
+</dict></plist>

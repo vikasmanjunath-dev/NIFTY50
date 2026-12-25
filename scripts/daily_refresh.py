@@ -6,6 +6,7 @@ import os, subprocess, sys, time
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.macro import MACRO_SERIES, ingest_macro
@@ -13,9 +14,16 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import paper
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.preopen import keep_awake
-from nifty_analyser.ops.refresh import refresh_macro, single_instance
+from nifty_analyser.ops.refresh import disk_problem, refresh_macro, single_instance
 from nifty_analyser.ops.runlog import append_run, step_p95
+from nifty_analyser.ops.vol_forecast import LEDGER_KIND
+IST = ZoneInfo("Asia/Kolkata")
+DEADLINE_S = 150 * 60     # wall clock, sleep included: optional steps are skipped after this (T-247)
+BARS_RETRY_S = 10 * 60    # no further price retries after this, so the forecast is not held back
+started_at = time.time()
 failed: list[str] = []
+failed_calls: dict[str, tuple] = {}     # script step -> how to call it again (T-246)
+RETRY_WAIT_S = 15 * 60
 seconds: dict[str, float] = {}
 
 
@@ -29,16 +37,23 @@ def timed(step: str):
         seconds[step] = round(seconds.get(step, 0) + time.time() - t0, 1)
 
 
-def run(script, *args, timeout=None):
-    """One step. A step that hangs (a slow exchange site) is cut off and counted as failed, so it cannot hold up the forecast."""
+def run(script, *args, timeout=None, optional=False):
+    """One step. A step that hangs (a slow exchange site) is cut off and counted as failed, so it cannot hold up the forecast.
+    An optional step is not started once the run is past its deadline; it is listed as skipped."""
+    if optional and time.time() - started_at > DEADLINE_S:
+        failed.append(f"skipped after deadline: {script}")
+        print(f"{script} skipped: the run is past its deadline")
+        return
     try:
         with timed(script.removesuffix(".py") + (f" {args[1]}" if args[:1] == ("--interval",) else "")):
             subprocess.run([sys.executable, str(root / "scripts" / script), *args], cwd=root, check=True, timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         failed.append(script)
+        failed_calls[script] = (args, timeout, optional)
         raise subprocess.CalledProcessError(124, exc.cmd) from exc
     except subprocess.CalledProcessError:
         failed.append(script)
+        failed_calls[script] = (args, timeout, optional)
         raise
 
 
@@ -56,54 +71,110 @@ def newest_day_coverage() -> float:
         return 1.0
 
 
-def main():
-    for attempt in range(3):   # the vendor is sometimes late for a few stocks; the forecast waits for 95% of members
-        try:
-            run("backfill_bars.py", timeout=1800)
-        except subprocess.CalledProcessError as exc:   # keep going on cached prices; the run is logged as failed
-            print(f"some prices were not refreshed: {exc}")
-        if newest_day_coverage() >= 0.95 or attempt == 2:
-            break
-        print("prices for the newest day are incomplete; trying again in 5 minutes")
-        time.sleep(300)
-    with timed("macro"):
-        failed.extend(f"macro {name}" for name in refresh_macro(MACRO_SERIES, ingest_macro))     # keeps India VIX etc. in step with the bars
-    for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery"), ("backfill_fii_dii.py", [], "FII/DII"),
-                                ("refresh_fundamentals.py", [], "quarterly results")):
-        try:                                                    # inputs of the direction study, not of the forecast
-            run(script, *args, timeout=1800)
-        except subprocess.CalledProcessError as exc:
-            print(f"{what} refresh failed, keeping cache: {exc}")
-    try:   # paper trading is a side study: its failure must never cost the day's forecast
-        dates = sorted(str(d.date()) for d in load_universe_bars().event_time.unique())
-        bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
-        if not bk or paper.is_due(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"), dates[-1], dates):
-            print("rebalance due -> rebuilding serving artifacts"); run("build_serving_artifacts.py")
-        else:                                                  # health is judged on the store's age, so refresh it daily
-            run("build_serving_artifacts.py", "--features-only")
-        run("paper_trade.py")
-    except Exception as exc:  # noqa: BLE001
-        if not isinstance(exc, subprocess.CalledProcessError):   # script failures are already listed
-            failed.append("paper trading")
-        print(f"paper trading failed: {exc}")
+def optional_step(what: str, script: str, *args, timeout: int) -> None:
     try:
-        run("backfill_board_meetings.py", timeout=900)                      # newly announced meeting dates
+        run(script, *args, timeout=timeout, optional=True)
     except subprocess.CalledProcessError as exc:
-        print(f"board-meeting refresh failed, keeping cache: {exc}")
-    try:
-        run("refresh_announcements.py", timeout=900)                        # new company filings
-    except subprocess.CalledProcessError as exc:
-        print(f"filings refresh failed, keeping cache: {exc}")
-    try:
-        run("forecast_volatility.py")
-    except subprocess.CalledProcessError as exc:   # records already written must still be backed up
-        print(f"forecast step failed: {exc}")
+        print(f"{what} failed, keeping cache: {exc}")
+
+
+def backup() -> None:
     destination = DATA_PROCESSED_DIR / "backup_dir.txt"   # one line: a folder outside the project
     if destination.exists():
         try:
             run("backup_ledgers.py", destination.read_text().strip())
         except subprocess.CalledProcessError as exc:
             print(f"ledger backup failed: {exc}")
+
+
+def retry_failed() -> None:
+    """Failed script steps get one more try, later; the ledgers refuse duplicates, so a second forecast run adds nothing (T-246).
+    A script run with several argument sets (the three minute-bar fetches) repeats only the last one that failed."""
+    if not failed_calls or time.time() - started_at + RETRY_WAIT_S > DEADLINE_S:
+        return
+    print("retrying once, later:", ", ".join(failed_calls))
+    time.sleep(RETRY_WAIT_S)
+    wrote = False       # did a retry write to the forecast ledger? then it must reach the backup
+    for script, (args, timeout, optional) in list(failed_calls.items()):
+        del failed_calls[script]
+        before = failed.count(script)
+        wrote = wrote or script == "forecast_volatility.py"    # it may write the ledger and fail afterwards
+        try:
+            run(script, *args, timeout=timeout, optional=optional)
+        except subprocess.CalledProcessError as exc:
+            print(f"{script} failed again: {exc}")
+            del failed[-1]              # already listed once
+            continue
+        if failed.count(script) == before:
+            failed.remove(script)
+            wrote = wrote or script == "backfill_bars.py"
+            if script == "backfill_bars.py":   # fresher prices: forecast again, then back up
+                try:
+                    run("forecast_volatility.py", timeout=900)
+                except subprocess.CalledProcessError as exc:
+                    print(f"forecast step failed: {exc}")
+    if wrote:
+        backup()
+
+
+def forecast_due(now: datetime, latest_forecast: str) -> bool:
+    """True when the last closed weekday has no forecast and the next weekday has not opened yet (T-245). `now` is IST wall time.
+    Exchange holidays are not known here; on one, the extra run adds nothing to the ledger."""
+    day = now.date()
+    while day.weekday() > 4 or (day == now.date() and now.hour < 16):
+        day -= timedelta(days=1)
+    following = day + timedelta(days=1)
+    while following.weekday() > 4:
+        following += timedelta(days=1)
+    return latest_forecast < str(day) and now < datetime(following.year, following.month, following.day, 9, 15)
+
+
+def latest_forecast_date() -> str:
+    return max((e["payload"]["date"] for e in AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl").read() if e["kind"] == LEDGER_KIND), default="")
+
+
+def main():
+    # first only what the forecast reads (prices, macro, meeting dates, filings), then the forecast and its backup; everything else waits (T-247)
+    for attempt in range(3):   # the vendor is sometimes late for a few stocks; the forecast waits for 95% of members
+        try:
+            run("backfill_bars.py", timeout=900)
+        except subprocess.CalledProcessError as exc:   # keep going on cached prices; the run is logged as failed
+            print(f"some prices were not refreshed: {exc}")
+        if newest_day_coverage() >= 0.95 or attempt == 2 or time.time() - started_at > BARS_RETRY_S:
+            break
+        print("prices for the newest day are incomplete; trying again in 5 minutes")
+        time.sleep(300)
+    with timed("macro"):
+        failed.extend(f"macro {name}" for name in refresh_macro(MACRO_SERIES, ingest_macro))     # keeps India VIX etc. in step with the bars
+    try:
+        run("backfill_board_meetings.py", timeout=300)                      # newly announced meeting dates
+    except subprocess.CalledProcessError as exc:
+        print(f"board-meeting refresh failed, keeping cache: {exc}")
+    try:
+        run("refresh_announcements.py", timeout=900)                        # filings are a forecast input (vol_forecast.load_inputs)
+    except subprocess.CalledProcessError as exc:
+        print(f"filings refresh failed, keeping cache: {exc}")
+    try:
+        run("forecast_volatility.py", timeout=900)
+    except subprocess.CalledProcessError as exc:   # records already written must still be backed up
+        print(f"forecast step failed: {exc}")
+    backup()
+    for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery refresh"), ("backfill_fii_dii.py", [], "FII/DII refresh"),
+                                ("refresh_fundamentals.py", [], "quarterly results refresh")):
+        optional_step(what, script, *args, timeout=1800)         # inputs of the direction study, not of the forecast
+    try:   # paper trading is a side study
+        dates = sorted(str(d.date()) for d in load_universe_bars().event_time.unique())
+        bk = paper.books(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"))
+        if not bk or paper.is_due(AuditLog(DATA_PROCESSED_DIR / "paper_ledger.jsonl"), dates[-1], dates):
+            print("rebalance due -> rebuilding serving artifacts"); run("build_serving_artifacts.py", optional=True)
+        else:                                                  # health is judged on the store's age, so refresh it daily
+            run("build_serving_artifacts.py", "--features-only", optional=True)
+        run("paper_trade.py", optional=True)
+    except Exception as exc:  # noqa: BLE001
+        if not isinstance(exc, subprocess.CalledProcessError):   # script failures are already listed
+            failed.append("paper trading")
+        print(f"paper trading failed: {exc}")
+    backup()   # the paper ledger may have grown since the first backup
     # the 500-stock track runs after the Nifty 50 forecast and its ledger backup are safe; each step has its own time limit, and one failing never stops the next
     for script, args, limit in (("backfill_bhav500.py", ["--start", str((datetime.now() - timedelta(days=14)).date())], 1200), ("fetch_index_lists.py", [], 300),
                                 ("fetch_corporate_actions.py", [], 600),   # a split or bonus missing here shows as a false 50% crash on the page (B-81)
@@ -114,21 +185,37 @@ def main():
                                 ("fetch_intraday_yahoo.py", ["--interval", "15m", "--period", "60d"], 600),
                                 ("snapshot_states.py", [], 600)):          # the table behind #/intraday; after the 5m bars, or the page stays on an old day
         try:
-            run(script, *args, timeout=limit)
+            run(script, *args, timeout=limit, optional=True)
         except subprocess.CalledProcessError as exc:
             print(f"Nifty 500 step {script} failed: {exc}")
 
 
+
+
 # --wait (used by the daily publish): queue behind a refresh that is already running instead of failing
-with single_instance(DATA_PROCESSED_DIR / "refresh.lock", wait="--wait" in sys.argv[1:]) as mine:
-    if not mine:
-        sys.exit("another refresh is already running")
-    keep_awake(os.getpid())       # asleep, this run took hours and its requests failed (T-211); this cannot wake a Mac that is already asleep
-    started, ok = datetime.now().isoformat(timespec="seconds"), False
-    try:
-        main()
-        ok = not failed
-    finally:
-        append_run(DATA_PROCESSED_DIR / "refresh_runs.jsonl", started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
-        slow = list(step_p95(DATA_PROCESSED_DIR / "refresh_runs.jsonl").items())[:5]
-        print("slowest steps, p95 seconds over the last 10 timed runs:", ", ".join(f"{k} {v:.0f}" for k, v in slow))
+def cli() -> None:
+    if "--catch-up" in sys.argv[1:] and not forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date()):
+        print("catch-up: nothing is due")
+        return
+    log = DATA_PROCESSED_DIR / "refresh_runs.jsonl"
+    with single_instance(DATA_PROCESSED_DIR / "refresh.lock", wait="--wait" in sys.argv[1:]) as mine:
+        if not mine:
+            sys.exit("another refresh is already running")
+        started, ok = datetime.now().isoformat(timespec="seconds"), False
+        problem = disk_problem(root)
+        if problem:
+            append_run(log, started, datetime.now().isoformat(timespec="seconds"), False, [problem])
+            sys.exit(f"refresh not started, {problem}")
+        keep_awake(os.getpid())       # asleep, this run took hours and its requests failed (T-211); this cannot wake a Mac that is already asleep
+        try:
+            main()
+            retry_failed()
+            ok = not failed
+        finally:
+            append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
+            slow = list(step_p95(log).items())[:5]
+            print("slowest steps, p95 seconds over the last 10 timed runs:", ", ".join(f"{k} {v:.0f}" for k, v in slow))
+
+
+if __name__ == "__main__":
+    cli()

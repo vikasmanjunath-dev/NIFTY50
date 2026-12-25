@@ -24,10 +24,11 @@ def retry(fetch, tries: int = 4, wait: int = 240, sleep=time.sleep):
 
 
 def keep_awake(pid: int, which=shutil.which, run=subprocess.Popen):
-    """A sleeping Mac pauses the retry waits, so a list could arrive after the open (B-69). Holds off idle sleep until `pid` exits."""
+    """A sleeping Mac pauses the retry waits, so a list could arrive after the open (B-69). Holds off idle sleep, and on mains power system sleep, until `pid` exits (D-029).
+    Neither flag keeps a Mac awake with the lid closed."""
     tool = which("caffeinate")
     if tool:
-        run([tool, "-i", "-w", str(pid)])
+        run([tool, "-is", "-w", str(pid)])
 
 
 def us_state(spx: pd.DataFrame, as_of: pd.Timestamp) -> dict | None:
