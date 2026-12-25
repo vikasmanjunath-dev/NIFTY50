@@ -11,7 +11,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from nifty_analyser.eval.var_backtest import block_interval, daily_returns
+from nifty_analyser.eval.var_backtest import block_interval
 
 spec = importlib.util.spec_from_file_location("var_study", ROOT / "scripts" / "run_var_study.py")
 loss = importlib.util.module_from_spec(spec)
