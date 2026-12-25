@@ -6,6 +6,10 @@ Reader: anyone quoting a count, date or status. Question: what is true today? Ot
 |---|---|---|---|
 | Tests collected | 890 | `python3 -m pytest -q` | 2026-12-25 |
 | Tests passing | 890 of 890, with uncommitted changes in the tree | `python3 -m pytest -q` | 2026-12-25 |
+| Line coverage, `nifty_analyser/ops/` | 95.9% (2820 of 2942 lines) | `python3 -m pytest --cov=nifty_analyser -q` (needs `pytest-cov`, not in `requirements.txt`) | 2026-12-25 |
+| Line coverage, `nifty_analyser/features/quant/` | 99.0% (312 of 315 lines) | same run | 2026-12-25 |
+| Line coverage, `nifty_analyser/data/` | 87.0% (1145 of 1316 lines) | same run | 2026-12-25 |
+| Line coverage, whole package | 94.2% | same run; code run in a child process is not counted | 2026-12-25 |
 | Highest task ID in TRACKER | T-348 | [TRACKER.md](../TRACKER.md) | 2026-12-25 |
 | Intraday track | T-159 to T-210, plan in [INTRADAY_PLAN.md](INTRADAY_PLAN.md) | TRACKER | 2026-12-23 |
 | Research bars | public 1-minute NSE set, 59 names, 2022 to 2026-11, 5- and 15-minute bars | `scripts/backfill_research_bars.py` | 2026-12-20 |

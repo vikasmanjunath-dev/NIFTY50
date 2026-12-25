@@ -53,6 +53,15 @@ def _json(path: Path):
         return None
 
 
+def withheld(ctx, data_date: str | None) -> str | None:
+    """"HALTED" or "STALE" when a forecast made from data of `data_date` must not be shown, else None."""
+    if ctx.killswitch.manual().get("tripped"):
+        return "HALTED"
+    if data_date and (ctx.now_fn().date() - date.fromisoformat(data_date)).days > ctx.stale_days:
+        return "STALE"
+    return None
+
+
 class WebData:
     def __init__(self, ctx, processed=DATA_PROCESSED_DIR, raw=DATA_RAW_DIR, reports=REPORTS_DIR):
         self.ctx, self.processed, self.raw, self.reports = ctx, Path(processed), Path(raw), Path(reports)
@@ -113,7 +122,7 @@ class WebData:
         return {"status": status, "data_date": max((b["data_date"] for b in blocks.values()), default=None),
                 "rows": list(rows.values()),
                 "age_days": (self.ctx.now_fn().date() - date.fromisoformat(max(b["data_date"] for b in blocks.values()))).days if blocks else None,
-                "upcoming": self.upcoming(set(rows)), "market": self.market(), "flows": self.flows(),
+                "upcoming": self.upcoming(set(rows)), "meetings_on_file": self._parquet("board_meetings.parquet") is not None, "market": self.market(), "flows": self.flows(),
                 "reported": [{**r, "symbol": get_instrument(r["id"]).symbol}
                              for r in company.reported_recently(self.results(), set(rows), self.ctx.now_fn())], "changes": self.changes(blocks), "disclaimer": DISCLAIMER}
 
@@ -724,7 +733,13 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     m500 = market500 or Market500()
     app.get("/api/m500/day")(m500.day)
     app.get("/api/m500/brief")(m500.brief)
-    app.get("/api/m500/stock/{symbol}")(m500.stock)
+    def m500_stock(symbol: str):
+        out = m500.stock(symbol)
+        if out["forecast"] and (why := withheld(ctx, out["forecast_date"])):
+            out |= {"forecast": None, "forecast_status": why}
+        return out
+
+    app.get("/api/m500/stock/{symbol}")(m500_stock)
     app.get("/api/m500/screen")(m500.screen)
     app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))
     i500 = intraday or Intraday500()

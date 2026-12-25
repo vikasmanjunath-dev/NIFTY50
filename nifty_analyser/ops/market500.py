@@ -65,7 +65,9 @@ class Market500:
             row["filings"] = filings.get(r.symbol, [])[:4]
             rows.append(row)
         age = (pd.Timestamp.now(tz="Asia/Kolkata").normalize() - last.normalize()).days
-        return {"date": str(last.date()), "age_days": age, "counted": len(today), "tracked": int((d.event_time == last).sum()), "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
+        latest = d[d.event_time == last]
+        unverified = int((latest.in_universe.fillna(False).astype(bool) & latest.suspect.fillna(False).astype(bool)).sum())
+        return {"date": str(last.date()), "age_days": age, "counted": len(today), "tracked": len(latest), "unverified": unverified, "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
                 "history": json.loads(breadth[breadth.segment.notna()].assign(date=lambda f: f.event_time.dt.strftime("%Y-%m-%d"))
                                       [["date", "segment", "up", "down", "stocks", "median_ret", "dispersion"]].to_json(orient="records")),
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,
@@ -101,9 +103,10 @@ class Market500:
         if s.empty:
             raise HTTPException(404, "not an index stock")
         latest = s.iloc[-1]
-        forecast = self._forecast().get("stocks", {}).get(symbol.upper())
+        saved = self._forecast()
+        forecast = saved.get("stocks", {}).get(symbol.upper())
         return {"symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
-                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast,
+                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
 

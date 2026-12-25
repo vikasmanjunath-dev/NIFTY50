@@ -96,7 +96,7 @@ if __name__ == "__main__":
     api = create_app(ctx, psi, metrics, docs, clf, vol)
     if args.quant:
         from nifty_analyser.ops.quant_api import attach_quant
-        attach_quant(api)
+        attach_quant(api, ctx=ctx)
     app = attach_web(api, ctx, data=(web_data := WebData(ctx)), hosts=[*LOCAL_HOSTS, args.host])    # web app at http://host:port/
     warm_up(web_data)
     uvicorn.run(app, host=args.host, port=args.port)

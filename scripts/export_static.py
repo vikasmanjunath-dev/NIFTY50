@@ -20,6 +20,7 @@ from serve import build_context  # noqa: E402
 from nifty_analyser.config import DATA_PROCESSED_DIR  # noqa: E402
 from nifty_analyser.data.ingest import load_cached  # noqa: E402
 from nifty_analyser.data.instrument_master import get_instrument  # noqa: E402
+from nifty_analyser.eval.promises import rate  # noqa: E402
 from nifty_analyser.ops.wipe import PERSONAL
 from nifty_analyser.ops.audit import AuditLog  # noqa: E402
 from nifty_analyser.ops.web import PAGES, PAGES_WITH_ARGUMENT, WEB_DIR, WebData, attach_web  # noqa: E402
@@ -64,6 +65,7 @@ APP_EDITS = [
     ("Question answering is off. Restart the server with: python3 scripts/serve.py --evidence --explain (needs Ollama).",
      "Question answering is not available on the hosted snapshot; it needs the local app."),
     ("Run scripts/daily_refresh.py.", "This hosted snapshot has not been updated."),
+    ("by a model running on this computer", "by a model in the local app"),
     ("No forecasts yet. Run scripts/forecast_volatility.py.", "This hosted snapshot has no forecasts yet."),
     ("The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up.", "The site cannot be reached. Check your connection and try again."),
     # the pre-open list is never published, so do not link to it
@@ -92,7 +94,7 @@ def private_files(out: Path) -> list[str]:
 
 def public_system(system: dict) -> dict:
     """The hosted copy is public: leave out what the owner did and when."""
-    return {**system, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
+    return {**system, "public": True, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
 
 
 # Pages that need this computer's data or server: the hosted copy has nothing to show at their addresses.
@@ -109,6 +111,17 @@ def page_redirects() -> list[dict]:
 SITE = "https://nifty-tremor.vercel.app"
 HEAD_TAGS = (f'<link rel="canonical" href="{SITE}/">\n<meta property="og:url" content="{SITE}/">\n'
              '<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary">\n')
+
+
+PUBLIC_CLAIMS = ("90% range", "probability level")      # about figures the hosted copy shows; loss and mix figures it does not
+
+
+def public_model(model: dict) -> dict:
+    promises = model.get("promises")
+    if not promises:
+        return model
+    claims = [c for c in promises.get("claims", []) if c["claim"].endswith(PUBLIC_CLAIMS)]
+    return {**model, "promises": {**promises, "claims": claims, "kept_rate": rate(claims)}}
 
 
 RECENT_PER_COMPANY = 10
@@ -144,7 +157,7 @@ def main():
     if overview["status"] != "OK":
         sys.exit(f"forecast status is {overview['status']}; run scripts/daily_refresh.py first")
     save("overview", overview)
-    save("model", get("/api/model"))
+    save("model", public_model(get("/api/model")))
     save("record", get("/api/record"))
     save("preopen", {"status": "LOCAL_ONLY"})   # risk R-09: not published
     save("anchor", ledger_anchor(DATA_PROCESSED_DIR))

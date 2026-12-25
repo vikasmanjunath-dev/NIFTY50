@@ -71,7 +71,7 @@ async function get(path) {
 }
 
 const mood = (m) => m ? [h("h2", {}, "Market mood"), h("details", { class: "card" },
-  h("summary", {}, `India VIX ${m.vix} on ${m.date}: higher than ${pct(m.rank, 0)} of days in the past year`),
+  h("summary", {}, `India VIX ${m.vix} on ${m.date}: as high as or higher than ${pct(m.rank, 0)} of days in the past year`),
   chart([{ values: m.history.map((x) => x[1]) }], m.history.map((x) => x[0]), (v) => v.toFixed(1)),
   h("p", { class: "dim" }, "VIX reflects how much the options market expects the Nifty to swing. It says nothing about direction."))] : [];
 
@@ -255,7 +255,7 @@ async function stock(id) {
         : h("span", { class: `badge ${x.above_usual === x.prob > 0.5 ? "OK" : "STALE"}` }, x.above_usual ? "was above usual" : "stayed usual or calmer"),
       x.inside_range != null && ` · price ${x.inside_range ? "stayed inside" : "went outside"} its range`))
       : h("div", { class: "empty" }, "None saved yet.")),
-    d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, higher than ${pct(d.unusual.rank, 0)} of the ${d.unusual.windows} twenty-day windows on record.`),
+    d.unusual && [h("h2", {}, "How unusual is now?"), card(h("p", {}, `Volatility over the last 20 days was ${pct(d.unusual.now)} a year, as high as or higher than ${pct(d.unusual.rank, 0)} of the last ${d.unusual.windows} twenty-day windows.`),
       chart([{ values: d.unusual.history.map((x) => x[1]) }], d.unusual.history.map((x) => x[0]), (v) => pct(v, 0)))],
     d.results_moves && [h("h2", {}, "Around past results"), h("div", { class: "grid" },
       stat("Typical 2-day move at results", `±${pct(d.results_moves.typical_results)}`, `last ${d.results_moves.events.length} results meetings`),
@@ -570,7 +570,7 @@ async function system() {
   return [...header("System", "Health and records"),
     h("div", { class: "grid" }, h("div", { class: "card stat" }, h("small", {}, "Serving state"), h("b", {}, h("span", { class: `badge ${d.health.state}` }, d.health.state)),
       h("small", {}, (d.health.reasons || []).join("; ") || "No active alerts")),
-      stat("Forecasts", d.forecast_status, ""), stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
+      stat("Forecasts", d.forecast_status, ""), d.public ? "" : stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
     h("h2", {}, "Appearance"), h("div", { class: "controls" }, appearance()),
     h("h2", {}, "Data sources"), h("div", { class: "list" }, d.sources.map((s) => h("div", { class: "filing" },
       h("strong", {}, s.source), " ", h("span", { class: `badge ${s.late ? "STALE" : "OK"}` }, s.newest == null ? "missing" : s.late ? "behind" : "current"),
@@ -580,10 +580,10 @@ async function system() {
         d.anomalies.slice(0, 8).map((x) => h("div", { class: "dim" }, `${x.date} · ${x.stock.split(":").pop()} · ${x.kind}`))),
     d.missed.length ? h("div", { class: "card notice" }, `No forecast was saved for ${d.missed.length} trading day${d.missed.length === 1 ? "" : "s"}: ${d.missed.join(", ")}. Gaps cannot be filled afterwards.`) : "",
     h("h2", {}, "Update"), refreshCard(),
-    d.runs.length ? h("div", { class: "list" }, d.runs.map((r) => h("div", { class: "filing" }, h("span", { class: `badge ${r.ok ? "OK" : "RED"}` }, r.ok ? "ok" : "failed"),
+    d.public ? "" : d.runs.length ? h("div", { class: "list" }, d.runs.map((r) => h("div", { class: "filing" }, h("span", { class: `badge ${r.ok ? "OK" : "RED"}` }, r.ok ? "ok" : "failed"),
       ` ${r.started.replace("T", " ")}`, r.failed.length ? h("span", { class: "dim" }, ` · ${r.failed.join(", ")}`) : ""))) : h("p", { class: "dim" }, "No refresh has been logged yet."),
-    h("h2", {}, "Recent activity"), h("div", { class: "list" }, d.recent.length ? d.recent.map((e) => h("div", { class: "filing" },
-      h("strong", {}, e.kind.replaceAll("_", " ")), h("span", { class: "dim" }, ` · ${new Date(`${e.time}Z`).toLocaleString("en-IN")}`))) : h("div", { class: "empty" }, "Nothing logged yet.")),
+    d.public ? "" : [h("h2", {}, "Recent activity"), h("div", { class: "list" }, d.recent.length ? d.recent.map((e) => h("div", { class: "filing" },
+      h("strong", {}, e.kind.replaceAll("_", " ")), h("span", { class: "dim" }, ` · ${new Date(`${e.time}Z`).toLocaleString("en-IN")}`))) : h("div", { class: "empty" }, "Nothing logged yet."))],
     h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
       h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
     h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
@@ -609,7 +609,7 @@ async function meetings() {
   return [h("a", { href: "#/today" }, "‹ Today"), ...header("Meetings", "Announced board meetings, next 30 days"), notice(data.status),
     ...(days.length ? days.flatMap(([date, list]) => [h("h2", {}, new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })),
       h("div", { class: "tiles" }, list.map((u) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
-        h("div", { class: "dim" }, u.results ? "Results" : "Board meeting"))))]) : [card("No announced meetings.")]),
+        h("div", { class: "dim" }, u.results ? "Results" : "Board meeting"))))]) : [card(data.meetings_on_file === false ? "The meetings file is missing or cannot be read, so meetings are not known. Run the daily refresh." : "No announced meetings.")]),
     h("footer", {}, "Only meetings the companies have already announced.")];
 }
 

@@ -132,6 +132,7 @@ def create_app(ctx: ServingContext, psi_provider=lambda: None, metrics: dict | N
         h = ctx.killswitch.effective(ctx.health_fn())
         ok, _ = ctx.audit.verify()
         return render_dashboard(h.to_dict(), psi_provider(), ctx.meta, ctx.audit.read(), ok, metrics,
-                                None if ctx.killswitch.manual().get("tripped") else volatility)
+                                None if ctx.killswitch.manual().get("tripped") or volatility is None else
+                                {h: b for h, b in volatility.items() if (ctx.now_fn().date() - date.fromisoformat(b["data_date"])).days <= ctx.stale_days})
 
     return app

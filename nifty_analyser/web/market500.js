@@ -63,11 +63,13 @@ function briefCard(b) {
   const line = (r) => h("a", { class: "filing brief", style: "display:block;padding:10px 0", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
     r.volume_z != null && r.volume_z >= 2 ? ` · volume ${r.volume_z.toFixed(1)} spreads above the day's usual` : "", h("br"),
     h("span", { class: "dim" }, [r.usual_range ? `A usual day spans ${pct(r.usual_range.median)} (middle half ${pct(r.usual_range.low)} to ${pct(r.usual_range.high)}, last ${r.usual_range.n} days)` : "",
-      r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? " · a board meeting is announced for the next weekday" : "",
+      r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? ` · a board meeting is announced for ${b.next_weekday}` : "",
       r.limit_day ? " · closed at a price limit" : ""].join("")));
-  return [h("h2", {}, `Before ${b.next_weekday}`), h("p", { class: "dim" }, b.note), h("div", { class: "list" }, b.in_play.map(line)),
+  return [h("h2", {}, "Before the next session"), h("p", { class: "dim" }, b.note), h("div", { class: "list" }, b.in_play.map(line)),
     b.unverified.length ? h("p", { class: "dim" }, `Left out because the move is too large to trust yet (likely a split, bonus or demerger not in the data): ${b.unverified.map((u) => `${u.symbol} ${signed(u.ret)}`).join(", ")}.`) : null];
 }
+
+const thinNote = (n) => (n > 0 ? ` ${n} left out because they trade too thinly (outside the 750 most traded stocks over the past six months).` : "");
 
 export async function markets() {
   const d = await api("/api/m500/day").catch((e) => ({ error: e.message }));
@@ -77,7 +79,8 @@ export async function markets() {
     facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
     tiles, h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
-    d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked. The other ${d.tracked - d.counted} trade too thinly (outside the 750 most traded stocks over the past six months) and are left out of these figures.`) : "",
+    d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked.`, thinNote(d.tracked - d.counted - d.unverified),
+      d.unverified ? ` ${d.unverified} left out because the price data for the day is not trusted.` : "") : "",
     h("h2", {}, "Biggest rises"), listOf(d.gainers),
     h("h2", {}, "Biggest falls"), listOf(d.losers),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>
@@ -127,6 +130,8 @@ export async function m500(symbol) {
       stat("Close versus VWAP", signed(l.close_vs_vwap, 2), "average traded price"), stat("Delivery", l.delivery_pct == null ? "–" : `${l.delivery_pct.toFixed(0)}%`,
         l.delivery_vs_usual == null ? "" : `${l.delivery_vs_usual > 0 ? "+" : "−"}${Math.abs(l.delivery_vs_usual).toFixed(0)} points versus usual`),
       stat("52-week high", signed(l.dist_52w_high), "distance below it"), stat("52-week low", signed(l.dist_52w_low), "distance above it")),
+    d.forecast_status ? h("div", { class: "card notice", role: "note" }, d.forecast_status === "HALTED" ? "Forecasts are withheld: the kill switch is on."
+      : "Forecasts are withheld: the data is out of date.") : null,
     f ? [h("h2", {}, "Forecast: size of moves, not direction"), h("div", { class: "grid" }, stat("Busy week", pct(f.prob_above_usual, 0), "chance the next 5 days move more than usual"),
       stat("90% range, 5 days", `${pct(f.move_low_90)} to +${pct(f.move_high_90)}`, "expected price move"))] : null,
     ...(intradayPanel(live, l.close) || []),
