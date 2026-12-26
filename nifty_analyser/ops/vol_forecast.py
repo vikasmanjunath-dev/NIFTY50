@@ -132,6 +132,23 @@ def record(ledger, forecasts: pd.DataFrame, model: str = "v2") -> bool:
     return entry is not None
 
 
+def as_recorded(shown: dict, ledger, date: str, horizon: int) -> dict:
+    """What the screen may say for `date`: a rerun sees filings, VIX and prices that arrived later, but the ledger keeps the first forecast and
+    that is the one graded (D-022). Every name on the record shows its recorded figures; a name not on it keeps the fresh ones."""
+    for e in ledger.read():
+        if e["kind"] != LEDGER_KIND or (e["payload"]["date"], e["payload"]["horizon_days"]) != (date, horizon):
+            continue
+        for row in e["payload"]["forecasts"]:
+            if (now := shown.get(row["instrument_id"])) is None:
+                continue
+            fresh = {"prob_above_usual": row["prob"], "forecast_vol_annualised": row["forecast_vol"],
+                     "usual_vol_annualised": round(row["med_rv"] * float(np.sqrt(252 / horizon)), 4)}
+            if "low_90" in row:
+                fresh |= {"move_low_90": round(row["low_90"], 4), "move_high_90": round(row["high_90"], 4)}
+            now.update({k: v for k, v in fresh.items() if k in now})
+    return shown
+
+
 def grade(days, prices, date: str, horizon: int, forecast: dict):
     """The one grading rule, shared by the report and every web view. `days` are sorted YYYY-MM-DD strings.
     Returns (state, value): ("graded", (above_usual, inside_range or None)), ("pending", days_left) or

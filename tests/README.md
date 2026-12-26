@@ -178,6 +178,7 @@
 | [test_shadow_mixes.py](test_shadow_mixes.py) | 2 |
 | [test_shim_health.py](test_shim_health.py) | 1 |
 | [test_shocks.py](test_shocks.py) | 2 |
+| [test_shown_is_recorded.py](test_shown_is_recorded.py) | 2 |
 | [test_size.py](test_size.py) | 2 |
 | [test_smoke.py](test_smoke.py) | 2 |
 | [test_snapshot_states.py](test_snapshot_states.py) | 6 |

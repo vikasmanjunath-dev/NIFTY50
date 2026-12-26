@@ -6,12 +6,12 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nifty_analyser.models.day_range import dataset, grade_ranges, latest_ranges, record_ranges
+from nifty_analyser.models.day_range import dataset, grade_ranges, latest_ranges, ranges_as_recorded, record_ranges
 from nifty_analyser.ops.vol_forecast import HISTORY_DIR
 from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.snapshot_inputs import save
-from nifty_analyser.ops.vol_forecast import (EVENT_FEATURE_HORIZONS, EXTRA_FEATURE_HORIZONS, latest_forecasts, load_history_training, load_meetings, 
+from nifty_analyser.ops.vol_forecast import (EVENT_FEATURE_HORIZONS, EXTRA_FEATURE_HORIZONS, as_recorded, latest_forecasts, load_history_training, load_meetings, 
                                           load_inputs, record, score)
 
 if __name__ == "__main__":
@@ -34,6 +34,7 @@ if __name__ == "__main__":
             "prob_above_usual": round(float(r.prob_above_usual), 4), "forecast_vol_annualised": round(float(r.forecast_vol_annualised), 4),
             "usual_vol_annualised": round(float(r.usual_vol_annualised), 4),
             **({"move_low_90": round(float(r.move_low_90), 4), "move_high_90": round(float(r.move_high_90), 4)} if quantiles else {})} for r in f.itertuples()}}
+        as_recorded(latest[str(horizon)]["forecasts"], ledger, date, horizon)
         print(f"h={horizon} data={date} names={len(f)} recorded={new}")
         print(f.head(5).drop(columns=["event_time", "med_rv", "horizon_days"]).to_string(index=False))
     tmp = DATA_PROCESSED_DIR / "volatility_latest.tmp"
@@ -59,10 +60,11 @@ if __name__ == "__main__":
         ranges = latest_ranges(bars, vix, announcements, meetings, history, latest_date=day)
         range_ledger = AuditLog(DATA_PROCESSED_DIR / "range_ledger.jsonl")
         recorded = record_ranges(range_ledger, ranges)
+        bands = {r.instrument_id: {"low": round(float(r.low), 5), "high": round(float(r.high), 5), "atr": round(float(r.atr), 5)} for r in ranges.itertuples()}
+        ranges_as_recorded(bands, range_ledger, latest["5"]["data_date"])
         tmp = DATA_PROCESSED_DIR / "range_latest.tmp"
         tmp.write_text(json.dumps({"data_date": latest["5"]["data_date"], "score": grade_ranges(range_ledger, bars),
-                                   "forecasts": {r.instrument_id: {"low": round(float(r.low), 5), "high": round(float(r.high), 5), "atr": round(float(r.atr), 5)}
-                                                 for r in ranges.itertuples()}}))
+                                   "forecasts": bands}))
         tmp.replace(DATA_PROCESSED_DIR / "range_latest.json")
         print(f"next-day range: data={latest['5']['data_date']} names={len(ranges)} recorded={recorded}")
     except Exception as exc:  # noqa: BLE001

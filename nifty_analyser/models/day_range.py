@@ -59,6 +59,16 @@ def record_ranges(ledger, ranges: pd.DataFrame) -> bool:
                          unless=lambda es: any(e["kind"] == LEDGER_KIND and e["payload"]["date"] == date for e in es)) is not None
 
 
+def ranges_as_recorded(shown: dict, ledger, date: str) -> dict:
+    """The recorded band for every name on the record of `date`: a rerun must not show a band other than the one graded."""
+    for e in ledger.read():
+        if e["kind"] == LEDGER_KIND and e["payload"]["date"] == date:
+            for row in e["payload"]["forecasts"]:
+                if row["instrument_id"] in shown:
+                    shown[row["instrument_id"]] = {k: round(row[k], 5) for k in ("low", "high", "atr")}
+    return shown
+
+
 def grade_ranges(ledger, bars: pd.DataFrame) -> dict:
     """Coverage of recorded bands once the following session exists. A missing recorded-day bar is skipped, never shifted."""
     by_name = {i: g.sort_values("event_time") for i, g in bars.groupby("instrument_id")}
