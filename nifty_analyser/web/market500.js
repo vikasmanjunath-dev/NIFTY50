@@ -61,7 +61,7 @@ function screener(day) {
 const compact = (v) => (v == null ? "–" : v >= 1e7 ? `${(v / 1e7).toFixed(1)} cr` : v >= 1e5 ? `${(v / 1e5).toFixed(1)} lakh` : v.toFixed(0));
 function briefCard(b) {
   if (!b || !b.in_play.length) return null;
-  const line = (r) => h("a", { class: "filing brief", style: "display:block;padding:10px 0", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
+  const line = (r) => h("a", { class: "filing brief", style: "display:block;padding:10px 18px", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
     r.volume_z != null && r.volume_z >= 2 ? ` · volume ${r.volume_z.toFixed(1)} spreads above the day's usual` : "", h("br"),
     h("span", { class: "dim" }, [r.usual_range ? `A usual day spans ${pct(r.usual_range.median)} (middle half ${pct(r.usual_range.low)} to ${pct(r.usual_range.high)}, last ${r.usual_range.n} days)` : "",
       r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? ` · a board meeting is announced for ${b.next_weekday}` : "",

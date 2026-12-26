@@ -132,3 +132,22 @@ kbd { font: inherit; border: 1px solid var(--line, #8884); border-radius: 6px; p
 .links a{min-height:44px;display:inline-flex;align-items:center}.list>.filing{display:block;min-height:44px}.brief{color:var(--text)}.brief strong{color:var(--accent)}
 .grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 @media (max-width:760px){main button,main select,main textarea,main input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px}main button{min-width:44px}main summary{padding-block:11px}}
+/* polish pass 2026-12-26 (B-136): each rule fixes something seen on screen */
+.list>.filing.holding{display:flex;flex-wrap:wrap}
+.card .controls{position:static;background:none;margin:0 0 8px;padding:0}
+.verdict{margin-left:6px}
+@media (min-width:761px){
+ .jumps{flex-wrap:wrap;overflow:visible}
+ .grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1200px){.grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.jumps button{flex:0 0 auto}
+@media (min-width:761px){.grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1200px){.grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:760px){
+ .list>.filing.holding{flex-wrap:nowrap;gap:8px;padding-inline:12px}.holding strong{min-width:4.5rem}.holding input{width:6.5rem}
+ .grid:not(.forecasts){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .grid:not(.forecasts)>:last-child:nth-child(odd){grid-column:1/-1}
+ .grid:not(.forecasts)>.card{padding:12px}
+ .grid:not(.forecasts)>.stat b{font-size:22px;overflow-wrap:anywhere}
+}

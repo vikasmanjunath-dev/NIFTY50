@@ -763,3 +763,13 @@ def test_stock_page_withholds_pending_saved_forecasts_while_halted(site, tmp_pat
     ctx.killswitch.trip("test", "t")
     halted = client.get("/api/stock/NSE:INFY").json()
     assert halted["forward"] == [] and halted["forward_hidden"] == 1 and halted["actions_missing"]
+
+
+def test_squashed_controls_and_hidden_row_layouts_stay_fixed():
+    """B-136: found by looking at the screens; the overflow and label sweeps could not see them."""
+    from nifty_analyser.ops.web import WEB_DIR
+
+    css = (WEB_DIR / "app.css").read_text()
+    assert ".jumps button{flex:0 0 auto}" in css                 # else they shrink on a phone and print over each other
+    assert ".list>.filing.holding{display:flex" in css           # .list>.filing alone turns the holding row into a block
+    assert ".card .controls{position:static;background:none" in css
