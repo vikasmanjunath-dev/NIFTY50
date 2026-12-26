@@ -513,10 +513,10 @@ def test_next_day_range_is_withheld_when_stale_or_halted(site, tmp_path):
 def test_preopen_page_data_is_only_served_on_its_own_day(site, tmp_path):
     ctx, _ = site  # "now" is 10 Jan 2026
     web = WebData(ctx, tmp_path, tmp_path, tmp_path)
-    assert web.preopen() == {"status": "NOT_RUN"}
+    assert web.preopen() == {"status": "NO_SESSION"}
     row = {"id": "NSE:INFY", "results_today": False}
     (tmp_path / "preopen.json").write_text(json.dumps({"session": "2026-01-09", "rows": [row]}))
-    assert web.preopen() == {"status": "NOT_RUN"}
+    assert web.preopen() == {"status": "NO_SESSION"}
     (tmp_path / "preopen.json").write_text(json.dumps({"session": "2026-01-10", "rows": [row]}))
     assert web.preopen()["rows"][0]["symbol"] == "INFY"
     ctx.killswitch.trip("t", "t")
@@ -773,3 +773,13 @@ def test_squashed_controls_and_hidden_row_layouts_stay_fixed():
     assert ".jumps button{flex:0 0 auto}" in css                 # else they shrink on a phone and print over each other
     assert ".list>.filing.holding{display:flex" in css           # .list>.filing alone turns the holding row into a block
     assert ".card .controls{position:static;background:none" in css
+
+
+def test_preopen_says_there_is_no_session_on_a_weekend_without_a_list(site, tmp_path):
+    """B-137: on a Saturday the page told the owner to run a script for a session that does not exist."""
+    ctx, _ = site
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    ctx.now = pd.Timestamp("2027-01-02 10:00", tz="Asia/Kolkata")     # Saturday
+    assert web.preopen() == {"status": "NO_SESSION"}
+    ctx.now = pd.Timestamp("2027-01-04 10:00", tz="Asia/Kolkata")     # Monday
+    assert web.preopen() == {"status": "NOT_RUN"}

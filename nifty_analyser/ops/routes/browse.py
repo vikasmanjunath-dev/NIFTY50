@@ -73,7 +73,8 @@ class BrowsePages:
             return {"status": "HALTED"}
         data = _json(self.processed / "preopen.json")
         if not data or data["session"] != str(self.ctx.now_fn().date()):
-            return {"status": "NOT_RUN"}
+            # weekend sessions happen (Budget day), so a list made for today is always shown
+            return {"status": "NO_SESSION" if self.ctx.now_fn().weekday() >= 5 else "NOT_RUN"}
         return {"status": "OK", **data, "rows": [{**r, "symbol": get_instrument(r["id"]).symbol} for r in data["rows"]]}
 
     def portfolio(self, holdings: str, horizon: int = 5):

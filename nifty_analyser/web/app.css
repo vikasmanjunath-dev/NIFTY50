@@ -151,3 +151,5 @@ kbd { font: inherit; border: 1px solid var(--line, #8884); border-radius: 6px; p
  .grid:not(.forecasts)>.card{padding:12px}
  .grid:not(.forecasts)>.stat b{font-size:22px;overflow-wrap:anywhere}
 }
+.card>h2:first-child{margin-top:0}
+input:not([type]),input[type=text]{border:0;background:var(--fill);color:inherit;font:inherit;border-radius:10px;padding:7px 12px}

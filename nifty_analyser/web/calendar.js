@@ -4,6 +4,12 @@ import { card, h, header } from "./ui.js";
 const KIND = { results: "Results meeting", meeting: "Board meeting", ex_date: "Ex-date", joins_index: "Joins the index", leaves_index: "Leaves the index" };
 
 // A Saturday or Sunday date is shown with the Monday that follows: that is the first session it can move.
+export function holdingsNote(held, soon, all) {
+  if (!held) return "Add holdings on the Portfolio page to see theirs first.";
+  if (!all) return "Nothing has been announced for your holdings.";
+  return `${all} announced for your holdings, ${soon || "none"} of them in the next 7 days.`;
+}
+
 export function sessionDay(iso) {
   const d = new Date(`${iso}T00:00:00Z`);
   const add = d.getUTCDay() === 6 ? 2 : d.getUTCDay() === 0 ? 1 : 0;
@@ -21,7 +27,7 @@ export function calendarNodes(d, held) {
   const mine = d.events.filter((e) => held.has(e.id));
   const soon = mine.filter((e) => (Date.parse(e.date) - Date.parse(d.as_of)) / 864e5 <= 7);
   return [...head,
-    h("h2", {}, "Your holdings"), card(held.size ? `${soon.length} event(s) in the next 7 days, ${mine.length} in all.` : "Add holdings on the Portfolio page to see theirs first."),
+    h("h2", {}, "Your holdings"), card(holdingsNote(held.size, soon.length, mine.length)),
     mine.length ? h("div", { class: "list" }, mine.map(line)) : "",
     h("h2", {}, "All companies"), byDay(d.events).map(([day, list]) => [h("h3", {}, day), h("div", { class: "list" }, list.map(line))]),
     h("p", { class: "dim" }, "Meetings are as announced to NSE and can move. Ex-dates are as listed on the day the list was last fetched.")].flat(Infinity);

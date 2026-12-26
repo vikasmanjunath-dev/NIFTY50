@@ -25,7 +25,8 @@ export async function trades() {
       h("p", { class: "dim" }, `${d.delivery.shares_still_held} shares still held. ${d.delivery.shares_sold_without_purchase} sold with no purchase in the file (no hold time or gain for those). `
         + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`));
   } });
-  return [back(), ...header("Trade book", "What your trades turned over, what charges took and how long you held. Read on this computer and not saved."), h("div", { class: "controls" }, file), out];
+  return [back(), ...header("Trade book", "What your trades turned over, what charges took and how long you held. Read on this computer and not saved."), h("div", { class: "controls" }, file),
+    h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them."), out];
 }
 
 export async function limits() {

@@ -48,6 +48,7 @@ export async function sector(name) {
 }
 
 const preopenNotes = { HALTED: "Withheld: the kill switch is on.", NOT_RUN: "No list for today yet. Before 09:00, run: python3 scripts/preopen_risk.py",
+  NO_SESSION: "No trading session today. The list is made on the morning of each weekday.",
   LOCAL_ONLY: "The pre-open list is only available on the owner's computer." };
 
 export async function preopen() {
