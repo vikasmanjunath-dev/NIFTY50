@@ -47,7 +47,7 @@ def test_own_numbers_are_shown_where_the_app_has_them_and_said_to_be_missing_whe
     assert sorted(nothing) == sorted(KEYS) and all("Add your holdings" in v[0] for v in nothing.values())
 
     partial = _own([["NSE:INFY", 1000]], {"overview": overview, "mix": None, "changes": None, "calendar": None})
-    assert partial["move"] == ["INFY: -4.0% to +5.0% over 5 sessions, 9 times in 10 (to 2026-01-09)."]
+    assert partial["move"] == ["INFY: −4.0% to +5.0% over 5 sessions, 9 times in 10 (to 2026-01-09)."]
     assert all(partial[k] == ["Not available for your holdings in this copy of the app."] for k in KEYS[1:])
 
     mix = {"used": ["NSE:INFY"], "left_out": [], "as_of": "2026-01-09", "horizon_days": 5, "typical_move_rupees": 30, "amount": 1000,

@@ -791,3 +791,13 @@ def test_the_swing_known_to_run_low_says_so_where_it_is_shown():
 
     source = (WEB_DIR / "portfolio.js").read_text()
     assert source.count("rupees(d.typical_move)}") == source.count("swingNote(d.horizon)") == 2      # the card and the printed report
+
+
+def test_narrow_lists_keep_the_column_they_are_ordered_by():
+    """B-140: on a phone, lists headed "by own move" hid own move, the sector ran into the figure and sort headings looked like Remove buttons."""
+    from nifty_analyser.ops.web import WEB_DIR
+
+    css = (WEB_DIR / "app.css").read_text()
+    assert ".names .row>:nth-child(2){display:none}.names .row>:nth-child(4){display:block}" in css
+    assert "th .plain{color:var(--accent)" in css
+    assert '.replace("-", "−")' in (WEB_DIR / "ui.js").read_text()

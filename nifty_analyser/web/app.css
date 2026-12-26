@@ -153,3 +153,6 @@ kbd { font: inherit; border: 1px solid var(--line, #8884); border-radius: 6px; p
 }
 .card>h2:first-child{margin-top:0}
 input:not([type]),input[type=text]{border:0;background:var(--fill);color:inherit;font:inherit;border-radius:10px;padding:7px 12px}
+/* The lists are ordered by own move, so a narrow screen drops the sector (still in each row's spoken name), not that column (B-140). */
+@media(max-width:760px){.names .row,.duo .names .row{grid-template-columns:minmax(0,1fr) 4.5rem 4.5rem}.names .row>:nth-child(2){display:none}.names .row>:nth-child(4){display:block}}
+th .plain{color:var(--accent);font:inherit;padding:0}

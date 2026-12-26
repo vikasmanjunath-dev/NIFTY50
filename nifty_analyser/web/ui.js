@@ -1,7 +1,8 @@
 // Shared building blocks: DOM helper, cards, charts, formatting and CSV export.
 // All text is added as text nodes, never as markup: filing text from outside is untrusted.
 
-export const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
+// A true minus sign, as the signed figures use, and no "-0.0".
+export const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d).replace(/^-(?=0(\.0+)?$)/, "").replace("-", "−")}%`);
 
 // Browser storage may be unavailable or damaged; either way the answer is an empty list.
 export const storedList = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch { return []; } };
