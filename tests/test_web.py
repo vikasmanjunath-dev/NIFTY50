@@ -823,3 +823,12 @@ def test_figures_get_two_columns_beside_the_sidebar_on_a_small_tablet():
     from nifty_analyser.ops.web import WEB_DIR
 
     assert "@media (min-width:761px) and (max-width:999px){.grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(2," in (WEB_DIR / "app.css").read_text()
+
+
+def test_an_unreachable_server_reaches_the_router_from_every_page():
+    """B-144: the Nifty 500 pages caught a dead server themselves, so they offered no retry and never reloaded."""
+    from nifty_analyser.ops.web import WEB_DIR
+
+    for name in ("market500.js", "intraday.js"):
+        source = (WEB_DIR / name).read_text()
+        assert "pageError" in source and ".catch((e) => ({ error: e.message }))" not in source and "[{ error: e.message }]" not in source, name

@@ -1,5 +1,5 @@
 // Intraday page for the Nifty 500: where stocks stand on completed 5-minute bars. Descriptive only; server text goes in with textContent (ui.js h).
-import { h, card, header, download, breadthCard, reach, readJson } from "./ui.js";
+import { h, card, header, download, breadthCard, reach, readJson, pageError } from "./ui.js";
 
 const api = async (path) => {
   const r = await reach(path, { cache: "no-store" });
@@ -64,7 +64,7 @@ const breadth = (b) => breadthCard("Breadth", Object.entries(b).map(([k, v]) => 
   facts: `of ${v.names} names${v.missing ? `, ${v.missing} without a comparable move` : ""} · ${v.above_vwap_share == null ? "–" : Math.round(v.above_vwap_share * 100)}% above VWAP · ${v.new_day_highs} at a day high · ${v.new_day_lows} at a day low · spread ${v.dispersion_pct == null ? "–" : Number(v.dispersion_pct).toFixed(1)}%` })));
 
 export async function intraday() {
-  const [health, breadth_, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [{ error: e.message }]);
+  const [health, breadth_, play] = await Promise.all([api("/api/i500/health"), api("/api/i500/breadth"), api("/api/i500/play")]).catch((e) => [pageError(e)]);
   const back = h("a", { href: "#/markets" }, "‹ Nifty 500");
   if (!health || health.error) return [back, ...header("Intraday", "Where each stock stands"), card(health?.error || "Not available.")];
   const asof = new Date(health.as_of);

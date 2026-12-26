@@ -99,3 +99,5 @@ export function breadthCard(title, rows, words = ["up", "down"]) {
 // A server that does not answer stays a TypeError: the router treats that as offline and looks again by itself.
 export const reach = (path, init) => fetch(path, init).catch(() => { throw new TypeError("The app's server did not answer."); });
 export const readJson = (res) => res.json().catch(() => { throw new Error("The server's reply could not be read. Try again."); });
+// A page's own error card is for what the server said. A server that did not answer goes on to the router, which retries by itself.
+export const pageError = (e) => { if (e instanceof TypeError) throw e; return { error: e.message }; };

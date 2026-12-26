@@ -1,5 +1,5 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header, chart, breadthCard, reach, readJson } from "./ui.js";
+import { pct, h, card, stat, header, chart, breadthCard, reach, readJson, pageError } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
 import { longTerm } from "./common.js";
 
@@ -73,7 +73,7 @@ function briefCard(b) {
 const thinNote = (n) => (n > 0 ? ` ${n} left out because they trade too thinly (outside the 750 most traded stocks over the past six months).` : "");
 
 export async function markets() {
-  const d = await api("/api/m500/day").catch((e) => ({ error: e.message }));
+  const d = await api("/api/m500/day").catch(pageError);
   const brief = await api("/api/m500/brief").catch(() => null);
   if (d.error) return [back(), ...header("Nifty 500", "Every stock in the index"), card(d.error)];
   const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
@@ -114,7 +114,7 @@ function intradayPanel(d, dailyClose) {
 }
 
 export async function m500(symbol) {
-  const d = await api(`/api/m500/stock/${encodeURIComponent(symbol)}`).catch((e) => ({ error: e.message }));
+  const d = await api(`/api/m500/stock/${encodeURIComponent(symbol)}`).catch(pageError);
   const live = await api(`/api/i500/stock/${encodeURIComponent(symbol)}`).catch(() => null);   // the intraday panel is optional: no state file, no panel
   if (d.error) return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, "Not found"), card(d.error)];
   const l = d.latest;
