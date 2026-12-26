@@ -9,7 +9,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
-from nifty_analyser.data.timestamps import write_parquet_atomic
+from nifty_analyser.data.timestamps import write_parquet_atomic, write_text_atomic
 from nifty_analyser.documents.ingest import _http_get_json
 from nifty_analyser.features.volatility_events import normalise
 
@@ -41,12 +41,12 @@ def main() -> int:
         time.sleep(0.4)
         if i % 100 == 99:
             write_parquet_atomic(pd.concat(parts, ignore_index=True).drop_duplicates(), OUT)
-            DONE.write_text(json.dumps(done))
+            write_text_atomic(DONE, json.dumps(done))
             print(f"{len(done)}/{len(names)} failed {len(failed)}", flush=True)
     if parts:
         write_parquet_atomic(pd.concat(parts, ignore_index=True).drop_duplicates(), OUT)
     if "--members" not in sys.argv:
-        DONE.write_text(json.dumps(done))
+        write_text_atomic(DONE, json.dumps(done))
     have = sum(1 for v in done.values() if v)
     print(f"names {len(names)} with dates {have} ({have / len(names):.0%}) failed {len(failed)} {failed[:3]}")
     return 1 if failed else 0

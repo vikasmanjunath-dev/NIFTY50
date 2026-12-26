@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.store import load_universe_bars
+from nifty_analyser.data.timestamps import write_text_atomic
 
 TOLERANCE = 0.005        # the exchange's close and a vendor's differ by rounding, not by half a percent
 
@@ -37,7 +38,7 @@ def main() -> None:
     bars = load_universe_bars()
     day = sys.argv[1] if len(sys.argv) > 1 else str(bars.event_time.max().date())
     report = compare(bars[bars.event_time.dt.strftime("%Y-%m-%d") == day], nse_rows(day), instrument_ids_as_of(day), day)
-    (DATA_PROCESSED_DIR / "price_check50.json").write_text(json.dumps(report, indent=1) + "\n")
+    write_text_atomic(DATA_PROCESSED_DIR / "price_check50.json", json.dumps(report, indent=1) + "\n")
     print(f"{day}: {report['compared']} of {report['members']} compared, {len(report['differs'])} differ by more than {TOLERANCE:.1%}")
     for d in report["differs"][:10]:
         print(f"  {d['stock']} stored {d['stored']} NSE {d['nse']} ({d['gap']:+.1%})")

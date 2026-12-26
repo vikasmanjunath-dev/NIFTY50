@@ -12,6 +12,7 @@ from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.ingest import validate_and_tag
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 from nifty_analyser.data.macro import MACRO_SERIES, validate_and_tag_macro
+from nifty_analyser.data.timestamps import write_parquet_atomic
 
 OUT = DATA_RAW_DIR / "history"
 START, END = "2008-01-01", "2021-01-01"  # end is exclusive
@@ -40,8 +41,8 @@ if __name__ == "__main__":
             continue
         bars.append(validate_and_tag(raw[["open", "high", "low", "close", "volume"]], iid))
     all_bars = pd.concat(bars, ignore_index=True)
-    all_bars.to_parquet(OUT / "bars.parquet", index=False)
+    write_parquet_atomic(all_bars, OUT / "bars.parquet")
     vix = validate_and_tag_macro(fetch(MACRO_SERIES["india_vix"]), "india_vix")
-    vix.to_parquet(OUT / "india_vix.parquet", index=False)
+    write_parquet_atomic(vix, OUT / "india_vix.parquet")
     print(f"instruments {len(bars)} rows {len(all_bars)} fail {int((all_bars.quality_flag == 'FAIL').sum())} {all_bars.event_time.min().date()}..{all_bars.event_time.max().date()}")
     print(f"vix rows {len(vix)} from {vix.event_time.min().date()}; no pre-2021 data: {missing}")

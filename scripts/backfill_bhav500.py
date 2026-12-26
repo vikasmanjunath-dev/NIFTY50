@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.bhav500 import done_dates, merge_year, parse
 from nifty_analyser.data.bhavcopy import fetch_bhavcopy_csv
+from nifty_analyser.data.timestamps import write_text_atomic
 
 STORE = DATA_RAW_DIR / "bhav500"
 MIN_FREE_GB = 5
@@ -60,7 +61,7 @@ def main() -> int:
         none |= {d.strftime("%Y-%m-%d") for d, _, status in results if status == "none" and d < last - pd.Timedelta(days=7)}
         failed += [str(d.date()) for d, _, status in results if status == "failed"]
         STORE.mkdir(parents=True, exist_ok=True)
-        none_path.write_text(json.dumps(sorted(none)))
+        write_text_atomic(none_path, json.dumps(sorted(none)))
         print(f"{min(i + 60, len(todo))}/{len(todo)} rows+{added} failed={len(failed)}", flush=True)
     size = sum(p.stat().st_size for p in STORE.glob("*.parquet")) / 1e6
     print(f"done: {added} rows added, store {size:.0f} MB, failed {failed[:10]}")

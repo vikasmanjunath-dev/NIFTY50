@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.bhavcopy import _HEADERS
 from nifty_analyser.data.universe500 import LISTS, URL
+from nifty_analyser.data.timestamps import write_text_atomic
 
 
 def main() -> None:
@@ -21,7 +22,7 @@ def main() -> None:
             sys.exit(f"{name}: unexpected file, nothing saved")
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in texts.items():
-        (folder / f"{name}.csv").write_text(text)
+        write_text_atomic(folder / f"{name}.csv", text)
         print(name, len(text.splitlines()) - 1)
     for name, url in (("equity_list.csv", "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"),
                       ("etf_list.csv", "https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv")):
@@ -29,7 +30,7 @@ def main() -> None:
             text = r.read().decode("utf-8-sig")
         if "ISIN" not in text.splitlines()[0].upper():
             sys.exit(f"{name}: unexpected file")
-        (DATA_RAW_DIR / name).write_text(text)
+        write_text_atomic(DATA_RAW_DIR / name, text)
         print(name, len(text.splitlines()) - 1)
 
 

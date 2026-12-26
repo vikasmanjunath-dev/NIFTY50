@@ -9,6 +9,7 @@ import yfinance as yf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.features.volatility_global import GLOBAL_SERIES, stamp
+from nifty_analyser.data.timestamps import write_parquet_atomic
 
 OUT = DATA_RAW_DIR / "global"
 
@@ -30,5 +31,5 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (ticker, _, _) in GLOBAL_SERIES.items():
         frame = stamp(fetch(ticker), name)
-        frame.to_parquet(OUT / f"{name}.parquet", index=False)
+        write_parquet_atomic(frame, OUT / f"{name}.parquet")
         print(name, len(frame), frame.available_time.min().date(), frame.available_time.max().date())

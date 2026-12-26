@@ -8,6 +8,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.vol_forecast import late_dates, score
+from nifty_analyser.data.timestamps import write_text_atomic
 
 
 def score_lines(scores: dict) -> list[str]:
@@ -41,7 +42,7 @@ def main():
     ledger = AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl")
     bars = load_universe_bars()
     text = render(ledger, score(ledger, bars), score(ledger, bars, include_late=True), late_dates(ledger, bars))
-    (DATA_PROCESSED_DIR / "forward_report.md").write_text(text)
+    write_text_atomic(DATA_PROCESSED_DIR / "forward_report.md", text)
     print(text)
 
 

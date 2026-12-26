@@ -11,6 +11,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.bhavcopy import _HEADERS
+from nifty_analyser.data.timestamps import write_text_atomic
 
 URL = "https://www.nseindia.com/api/corporates-corporateActions?index=equities&from_date={}&to_date={}"
 RENAMES = "https://nsearchives.nseindia.com/content/equities/symbolchange.csv"
@@ -30,8 +31,8 @@ def main() -> None:
         records += part
         time.sleep(1)
     changes = get(RENAMES).decode("latin-1")
-    (DATA_RAW_DIR / "corporate_actions.json").write_text(json.dumps(records))
-    (DATA_RAW_DIR / "symbol_changes.csv").write_text(changes)
+    write_text_atomic(DATA_RAW_DIR / "corporate_actions.json", json.dumps(records))
+    write_text_atomic(DATA_RAW_DIR / "symbol_changes.csv", changes)
     print(f"actions {len(records)}, symbol changes {len(changes.splitlines())}")
 
 

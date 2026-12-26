@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from nifty_analyser.ops import decision_journal as journal, snapshot_inputs, usage
 from nifty_analyser.ops.audit import AuditLog
@@ -55,3 +56,22 @@ def test_the_hosted_copy_has_no_address_for_local_only_pages():
     sources = " ".join(r["source"] for r in page_redirects())
     assert "system" in sources and not any(p in sources for p in ("markets", "m500", "review", "calendar"))
 
+
+
+def test_a_failed_text_write_keeps_the_previous_file(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from nifty_analyser.data.timestamps import write_text_atomic
+
+    target = tmp_path / "corporate_actions.json"
+    write_text_atomic(target, "[1]")
+
+    def full_disk(self, text):
+        with open(self, "w") as handle:
+            handle.write(text[:2])
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_text", full_disk)
+    with pytest.raises(OSError):
+        write_text_atomic(target, "[1, 2, 3]")
+    assert target.read_text() == "[1]" and list(tmp_path.iterdir()) == [target]

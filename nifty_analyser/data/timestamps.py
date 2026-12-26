@@ -24,6 +24,16 @@ def write_parquet_atomic(frame: pd.DataFrame, path) -> None:
         tmp.unlink(missing_ok=True)
 
 
+def write_text_atomic(path, text: str) -> None:
+    """The same rule for text files: a full disk or a crash leaves the previous file, never half of the new one."""
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(text)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def write_series_if_not_shrunk(frame: pd.DataFrame, path, keep: float = 0.98) -> None:
     """Price vendors sometimes return a truncated history. Never let that overwrite a fuller file."""
     if path.exists():
