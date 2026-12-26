@@ -97,10 +97,6 @@ NIFTY50: dict[str, Instrument] = {
 CURRENT_SYMBOLS: frozenset[str] = frozenset(s for s, _ in _CURRENT_50)
 
 
-def all_instrument_ids() -> list[str]:
-    return list(NIFTY50)
-
-
 def ingestible_instrument_ids() -> list[str]:
     return [i.instrument_id for i in NIFTY50.values() if i.ingestible]
 

@@ -26,7 +26,6 @@ def test_ledger_anchor_matches_the_tail_and_exposes_only_hashes(tmp_path):
 def test_published_app_has_no_local_only_instructions():
     from export_static import APP_EDITS
 
-    from nifty_analyser.ops.web import WEB_DIR
 
     app = app_source()
     for old, new in APP_EDITS:

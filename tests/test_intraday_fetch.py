@@ -49,7 +49,6 @@ def test_an_empty_reply_is_handled_and_the_command_line_run_reports_it(tmp_path,
     import sys
     import types
 
-    import pandas as pd
 
     import fetch_intraday_yahoo as f
 

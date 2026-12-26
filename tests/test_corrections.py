@@ -25,7 +25,6 @@ def test_repaired_vendor_data_and_other_stocks_are_left_alone():
 
 
 def test_model_page_shows_the_replay_and_its_honest_baseline():
-    from pathlib import Path
 
     app = app_source()
     assert "recentTest(d.recent)" in app and "always_same_accuracy" in app and "no strong calls" in app

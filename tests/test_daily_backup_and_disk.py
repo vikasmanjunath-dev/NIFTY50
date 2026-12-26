@@ -1,6 +1,5 @@
 """The daily encrypted ledger copy, and the low-space warning."""
 import importlib.util
-import json
 import shutil
 from pathlib import Path
 from types import SimpleNamespace

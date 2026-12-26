@@ -5,7 +5,6 @@ session so far). Output per segment plus 'all': names, advancers, decliners, unc
 (standard deviation of returns, in percent) and the median return. Names missing a price or previous close are counted in `missing`, never as flat."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 NEED = ["symbol", "segment", "close", "prev_close", "vwap", "day_high", "day_low", "high", "low"]

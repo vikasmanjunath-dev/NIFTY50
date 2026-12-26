@@ -3,7 +3,6 @@
 Inputs are the adjusted bars from ``scripts/build_bars500.py``. Every baseline uses days BEFORE the day described."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 MEASURES = ["ret", "market_part", "sector_part", "own_part", "gap", "intraday", "surprise", "rel_volume", "rel_trades", "close_vs_vwap",

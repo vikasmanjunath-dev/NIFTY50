@@ -36,7 +36,7 @@ import urllib.request
 
 import pandas as pd
 
-from nifty_analyser.data.instrument_master import NIFTY50, get_instrument
+from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.data.schemas import QualityFlag
 from nifty_analyser.data.timestamps import to_ist
 
@@ -178,35 +178,6 @@ def fetch_announcements_window_universe(
             time.sleep(2.0 * attempt)
     logger.error("giving up on universe window %s..%s: %s", from_date.date(), to_date.date(), last_exc)
     return []
-
-
-def ingest_announcements_for_instrument(
-    instrument_id: str, start: pd.Timestamp, end: pd.Timestamp
-) -> pd.DataFrame:
-    """Fetch every announcement for one instrument across [start, end], point-in-time tagged.
-
-    Chunks the request into ``_WINDOW_DAYS``-wide windows internally (see
-    module docstring) and de-duplicates by ``doc_id`` across window
-    boundaries (a document can appear in two adjacent windows' results if its
-    timestamp sits exactly on a boundary).
-    """
-    instrument = get_instrument(instrument_id)
-    rows: list[dict] = []
-    seen_doc_ids: set[str] = set()
-
-    for window_start, window_end in _date_windows(start, end, _WINDOW_DAYS):
-        records = fetch_announcements_window(instrument.symbol, window_start, window_end)
-        for record in records:
-            row = _to_document_row(record, instrument_id)
-            if row["doc_id"] in seen_doc_ids:
-                continue
-            seen_doc_ids.add(row["doc_id"])
-            rows.append(row)
-        time.sleep(0.2)
-
-    if not rows:
-        return pd.DataFrame(columns=DOCUMENT_COLUMNS)
-    return pd.DataFrame(rows)[DOCUMENT_COLUMNS].sort_values("event_time").reset_index(drop=True)
 
 
 def ingest_announcements_universe(

@@ -10,7 +10,7 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.eval.dataset import load_pit_dataset
 from nifty_analyser.models.baseline import fit_lightgbm
 from nifty_analyser.validation.walk_forward import purged_embargoed_walk_forward
-H = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 5
+H = int(next((a for a in sys.argv[1:2] if a not in ("-h", "--help")), 5))
 if __name__ == "__main__":
     from nifty_analyser.cli import help_only
     help_only(__doc__)

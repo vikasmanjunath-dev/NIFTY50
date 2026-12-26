@@ -6,7 +6,6 @@ import pandas as pd
 from fastapi import HTTPException
 
 from nifty_analyser.data.adjust import factor
-from nifty_analyser.features.calendar import events
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 from nifty_analyser.ops import company, filing_tags
 from nifty_analyser.ops.vol_forecast import grade

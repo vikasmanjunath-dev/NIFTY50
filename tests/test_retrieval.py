@@ -8,7 +8,6 @@ import pandas as pd
 from nifty_analyser.documents.retrieval import (
     BM25Index,
     filter_as_of,
-    hybrid_retrieve,
     reciprocal_rank_fusion,
 )
 

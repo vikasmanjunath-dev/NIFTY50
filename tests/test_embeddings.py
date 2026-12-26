@@ -1,7 +1,6 @@
 """Tests for the Ollama embedding client (nifty_analyser/documents/embeddings.py)."""
 from __future__ import annotations
 
-import json
 
 import numpy as np
 import pytest

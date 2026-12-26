@@ -1,6 +1,5 @@
 """The study and one-off scripts still find their imports from their folders. Only the import and path lines are run: many of these files
 have no main guard, so importing one would run the whole study and overwrite its report."""
-import ast
 import subprocess
 import sys
 from pathlib import Path

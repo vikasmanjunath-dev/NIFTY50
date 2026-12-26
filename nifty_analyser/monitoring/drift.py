@@ -34,11 +34,6 @@ def feature_psi_table(reference: pd.DataFrame, current: pd.DataFrame, cols: list
     return pd.DataFrame(rows).sort_values("psi", ascending=False).reset_index(drop=True)
 
 
-def staleness_check(latest_event_time: pd.Timestamp, now: pd.Timestamp, max_age: pd.Timedelta) -> dict:
-    age = now - latest_event_time
-    return {"age": age, "stale": bool(age > max_age)}
-
-
 # ---- scale-free drift monitoring -------------------------------------------------------------
 # PSI only means something on a stationary, dimensionless quantity. Two real failure modes were found
 # on the live service: (1) unit-bearing LEVELS (price/volume-unit indicators, Rs-crore flows, USD-INR,

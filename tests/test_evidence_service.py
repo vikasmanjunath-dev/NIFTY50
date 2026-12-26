@@ -124,7 +124,6 @@ def test_recency_boost_prefers_newer_filing_and_auto_detects_latest_keyword(tmp_
 
 def test_explicit_time_reference_restricts_period_and_disables_boost(tmp_path):
     ctx, _ = mk(tmp_path)          # RELIANCE dividend filings: d0 = 2026-01-01, d3 = 2026-01-31; add an older Dec-2025 one
-    import pandas as pd
     r = evidence(EvidenceRequest(query="dividend declared in January 2026", instrument_id="NSE:RELIANCE", top_k=5), ctx)
     assert {e["doc_id"] for e in r.pack["evidence_items"]} <= {"d0", "d1", "d3"} and any("time anchor" in w for w in r.warnings) and ctx.audit.read()[-1]["payload"]["recency_weight"] == 0.0
     r2 = evidence(EvidenceRequest(query="dividend declared in March 2025", instrument_id="NSE:RELIANCE", top_k=5), ctx)

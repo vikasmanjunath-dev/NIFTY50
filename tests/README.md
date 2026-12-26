@@ -172,6 +172,7 @@
 | [test_robustness.py](test_robustness.py) | 14 |
 | [test_rule_power.py](test_rule_power.py) | 3 |
 | [test_runlog_backup.py](test_runlog_backup.py) | 12 |
+| [test_script_help.py](test_script_help.py) | 3 |
 | [test_serving_refresh.py](test_serving_refresh.py) | 3 |
 | [test_shadow_mixes.py](test_shadow_mixes.py) | 2 |
 | [test_shim_health.py](test_shim_health.py) | 1 |

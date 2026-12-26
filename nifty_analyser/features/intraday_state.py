@@ -16,7 +16,6 @@ import pandas as pd
 from nifty_analyser.data.intraday_bars import IST, day_slot, slots
 from nifty_analyser.features import intraday_patterns as pat
 from nifty_analyser.features import intraday_trend as trend
-from nifty_analyser.features import intraday_volume as vol
 from nifty_analyser.features import intraday_vwap as vwap
 from nifty_analyser.features.volume_clock import comparable_volume
 
