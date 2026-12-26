@@ -94,3 +94,8 @@ export function breadthCard(title, rows, words = ["up", "down"]) {
       h("span", { class: "nums" }, h("b", {}, `${r.up} ${words[0]}`), " · ", h("b", {}, `${r.down} ${words[1]}`)), h("span", { class: "dim facts" }, r.facts));
   }));
 }
+
+// Every data call goes through these two, so a reader never sees the browser's own words ("Failed to fetch", "Unexpected token").
+// A server that does not answer stays a TypeError: the router treats that as offline and looks again by itself.
+export const reach = (path, init) => fetch(path, init).catch(() => { throw new TypeError("The app's server did not answer."); });
+export const readJson = (res) => res.json().catch(() => { throw new Error("The server's reply could not be read. Try again."); });

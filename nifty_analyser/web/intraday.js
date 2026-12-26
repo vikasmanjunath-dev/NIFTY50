@@ -1,13 +1,13 @@
 // Intraday page for the Nifty 500: where stocks stand on completed 5-minute bars. Descriptive only; server text goes in with textContent (ui.js h).
-import { h, card, header, download, breadthCard } from "./ui.js";
+import { h, card, header, download, breadthCard, reach, readJson } from "./ui.js";
 
 const api = async (path) => {
-  const r = await fetch(path, { cache: "no-store" });
+  const r = await reach(path, { cache: "no-store" });
   if (!r.ok) {
     const why = r.status === 400 ? (await r.json().catch(() => ({}))).detail : null; // says which condition was wrong
     throw new Error(r.status === 503 ? "No intraday data yet. Run: python3 scripts/snapshot_states.py" : why || "Not available.");
   }
-  return r.json();
+  return readJson(r);
 };
 const TAP = "min-height:44px;min-width:44px"; // touch targets of at least 44 px
 // v is a fraction. Scale after the null test: null * 100 is 0 and would print a missing price as "0.0%".

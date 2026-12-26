@@ -1,5 +1,5 @@
 // What the page modules share: the data call, the watchlist, and small pieces used on more than one page.
-import { h, storedList } from "./ui.js";
+import { h, storedList, reach, readJson } from "./ui.js";
 
 // Ids keep a renamed company's old ticker, so people can still search by it.
 export const oldName = (id) => id.split(":").pop();
@@ -23,9 +23,9 @@ const notices = { HALTED: "Forecasts are withheld: the kill switch is on.", STAL
 export const notice = (status) => notices[status] && h("div", { class: "card notice" }, notices[status]);
 
 export async function get(path) {
-  const res = await fetch(path);
+  const res = await reach(path);
   if (!res.ok) throw new Error(res.status === 404 ? "Not found." : `The server returned ${res.status}.`);
-  return res.json();
+  return readJson(res);
 }
 // Plain words for how far a chance is from even: most are close to it, and that should be visible.
 // The long-term investor view (T-300): a choice kept in this browser that leaves intraday links and panels out.

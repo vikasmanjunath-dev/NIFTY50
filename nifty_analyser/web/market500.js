@@ -1,12 +1,12 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header, chart, breadthCard } from "./ui.js";
+import { pct, h, card, stat, header, chart, breadthCard, reach, readJson } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
 import { longTerm } from "./common.js";
 
 const api = async (path) => {
-  const r = await fetch(path, { cache: "no-store" });
+  const r = await reach(path, { cache: "no-store" });
   if (!r.ok) throw new Error(r.status === 503 ? "Nifty 500 data has not been built yet." : "Not available.");
-  return r.json();
+  return readJson(r);
 };
 const signed = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${(Math.abs(v) * 100).toFixed(d)}%`);
 const times = (v) => (v == null ? "–" : `${v.toFixed(1)}×`);

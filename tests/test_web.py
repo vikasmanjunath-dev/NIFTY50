@@ -801,3 +801,18 @@ def test_narrow_lists_keep_the_column_they_are_ordered_by():
     assert ".names .row>:nth-child(2){display:none}.names .row>:nth-child(4){display:block}" in css
     assert "th .plain{color:var(--accent)" in css
     assert '.replace("-", "−")' in (WEB_DIR / "ui.js").read_text()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_a_failed_data_call_speaks_plain_words():
+    """B-141: pages printed "Failed to fetch" and "Unexpected token '<'" to the reader."""
+    from nifty_analyser.ops.web import WEB_DIR
+
+    script = (WEB_DIR / "ui.js").read_text().replace("\nexport ", "\n") + """
+globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+reach("/x").catch((a) => readJson({ json: () => Promise.reject(new SyntaxError("Unexpected token")) })
+  .catch((b) => console.log(JSON.stringify([a instanceof TypeError, a.message, b.message]))));"""
+    offline, said, unread = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert offline and said == "The app's server did not answer." and unread.startswith("The server's reply could not be read")
+    for name in ("common.js", "intraday.js", "market500.js"):
+        assert "readJson(" in (WEB_DIR / name).read_text(), name
