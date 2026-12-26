@@ -14,6 +14,8 @@ from nifty_analyser.documents.llm import OLLAMA_GENERATE_URL
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3:14b"; N = int(sys.argv[2]) if len(sys.argv) > 2 else 400
 CATS = ["Financial Result Updates", "Dividend", "Acquisition", "Credit Rating", "Outcome of Board Meeting", "Press Release", "Allotment of Securities", "Appointment", "Change in Director(s)"]
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet"); d = d[(d.quality_flag == "PASS") & d.category.isin(CATS) & (d.text.str.len() > 60)].copy()
     d["t"] = pd.to_datetime(d.available_time, utc=True).dt.tz_convert("Asia/Kolkata"); d = d[(d.t >= "2023-06-01") & (d.t < "2026-10-25")]
     b = load_universe_bars().pivot_table(index="event_time", columns="instrument_id", values="close").sort_index(); b.index = pd.DatetimeIndex(b.index).tz_convert("Asia/Kolkata").normalize().tz_localize(None)

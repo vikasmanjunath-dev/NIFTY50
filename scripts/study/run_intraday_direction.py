@@ -12,6 +12,11 @@ from sklearn.metrics import roc_auc_score
 syms = ["^NSEI", "RELIANCE.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS", "TCS.NS", "ITC.NS", "LT.NS", "SBIN.NS", "BHARTIARTL.NS", "AXISBANK.NS", "KOTAKBANK.NS", "HINDUNILVR.NS", "MARUTI.NS",
         "SUNPHARMA.NS", "TATASTEEL.NS", "NTPC.NS", "ONGC.NS", "BAJFINANCE.NS", "ASIANPAINT.NS", "TITAN.NS", "WIPRO.NS", "POWERGRID.NS", "COALINDIA.NS"]
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     raw = yf.download(syms, period="730d", interval="1h", progress=False, auto_adjust=True, group_by="ticker")
     us = yf.download("^GSPC", start="2023-10-01", progress=False, auto_adjust=True)["Close"].dropna().squeeze(); usr = np.log(us / us.shift(1)).dropna(); usr.index = pd.DatetimeIndex(usr.index).tz_localize(None).normalize()
     rows = []

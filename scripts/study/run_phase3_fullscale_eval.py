@@ -12,6 +12,8 @@ from nifty_analyser.documents.rerank import ollama_scorer, rerank
 FILTER = "--instrument-filter" in sys.argv
 SEED, N_Q, VAGUE = 42, 40, {"Updates", "General Updates"}
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet"); d = d[d.quality_flag == "PASS"].copy()
     for c in ("event_time", "available_time"):
         d[c] = pd.to_datetime(d[c], utc=True).dt.tz_convert("Asia/Kolkata")

@@ -20,6 +20,8 @@ from nifty_analyser.features.intraday_patterns import detect
 T0 = time.time()
 CACHE = Path(os.environ.get("STUDY_CACHE", root / "data/processed/_pattern_research_cache"))
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     CACHE.mkdir(parents=True, exist_ok=True)
     REPORT, MARKER = root / "reports/pattern_research.json", root / "reports/pattern_research_holdout.opened"
     TF = (("5m", 5), ("15m", 15))

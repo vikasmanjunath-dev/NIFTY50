@@ -9,6 +9,8 @@ from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.documents.evidence import build_evidence_pack
 from nifty_analyser.documents.guardrails import verify_response
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet"); d = d[d.quality_flag == "PASS"].copy()
     d["available_time"] = pd.to_datetime(d["available_time"], utc=True).dt.tz_convert("Asia/Kolkata"); d = d[d.text.str.len() > 20]
     syms = {i.instrument_id: i.symbol for i in NIFTY50.values()}; rng = np.random.default_rng(5); ids = sorted(d.instrument_id.unique()); rows = []

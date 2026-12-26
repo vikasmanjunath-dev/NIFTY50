@@ -58,4 +58,6 @@ def run(prebuilt=None, features_only: bool = False) -> None:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     run(features_only="--features-only" in sys.argv[1:])

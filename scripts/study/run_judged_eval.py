@@ -14,6 +14,8 @@ from nifty_analyser.documents.rerank import ollama_scorer, rerank
 
 JUDGES = ["qwen3:14b", "gemma3:12b-it-qat"]
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     RERANKERS = {"rerank_llama3.2:3b": ollama_scorer("llama3.2:3b"), "rerank_qwen3:8b": ollama_scorer("qwen3:8b", think=False)}
     if "--cross-encoders" in sys.argv:          # trained cross-encoders (downloads from Hugging Face on first use)
         from nifty_analyser.documents.crossencoder import cross_encoder_scorer

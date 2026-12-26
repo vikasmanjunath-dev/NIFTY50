@@ -61,6 +61,8 @@ def replay(span: int = 250) -> dict:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     result = replay(*[int(a) for a in sys.argv[1:] if a.isdigit()])
     # the daily publish refuses a dirty tree, so an unattended run writes only the untracked copy
     for folder in [DATA_PROCESSED_DIR, *([REPORTS_DIR] if "--publish" in sys.argv else [])]:

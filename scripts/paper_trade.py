@@ -16,6 +16,8 @@ from nifty_analyser.eval.dataset import load_pit_dataset
 from nifty_analyser.models.ensemble import fit_blend
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     feats = pd.read_parquet(DATA_PROCESSED_DIR / "serving_features.parquet")
     for c in ("event_time", "available_time"):
         feats[c] = pd.to_datetime(feats[c], utc=True).dt.tz_convert("Asia/Kolkata")

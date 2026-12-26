@@ -29,4 +29,9 @@ def report(root: Path = ROOT, top: int = 15) -> str:
 
 
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     print(report())

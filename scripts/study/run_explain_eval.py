@@ -17,6 +17,8 @@ from nifty_analyser.ops.evidence_service import DocsContext, EvidenceRequest, ex
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "llama3.2:3b"; SUF = ("" if MODEL == "llama3.2:3b" else "_" + MODEL.replace(":", "-")) + ("_routed" if "--route" in sys.argv else "") + ("_rerank" if "--rerank" in sys.argv else "")
 CACHE = Path(f"reports/explain_eval_cache{SUF}.json")
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     TOPICS = ["dividend declaration or record date", "acquisition of a company or stake", "credit rating changes", "appointment or resignation of directors or executives",
               "quarterly financial results", "raising funds through debentures or bonds", "regulatory penalties or fines", "new plant or capacity expansion",

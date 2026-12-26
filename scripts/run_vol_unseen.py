@@ -154,4 +154,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     sys.exit(main())

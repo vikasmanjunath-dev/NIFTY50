@@ -14,6 +14,8 @@ from nifty_analyser.documents.retrieval import hybrid_retrieve
 SEED, N_Q, POOL, K = 42, 40, 700, 5
 VAGUE = {"Updates", "General Updates"}
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet")
     d = d[d.quality_flag == "PASS"].copy()
     for c in ("event_time", "available_time"):

@@ -17,6 +17,8 @@ from nifty_analyser.models.ensemble import _logit
 from nifty_analyser.validation.walk_forward import purged_embargoed_walk_forward
 OUT, EMB, CACHE = "fwd_ret_5d_outcome_available_time", pd.Timedelta(days=5), DATA_PROCESSED_DIR / "oos_blend_scores.parquet"
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     if CACHE.exists():
         base = pd.read_parquet(CACHE)
     else:

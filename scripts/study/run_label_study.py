@@ -15,6 +15,8 @@ from nifty_analyser.validation.walk_forward import purged_embargoed_walk_forward
 
 H, OUT, EMB = 5, "fwd_ret_5d_outcome_available_time", pd.Timedelta(days=5)
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     df, cols = load_pit_dataset(H)
     parts = []
     for _, g in load_universe_bars().groupby("instrument_id", sort=False):

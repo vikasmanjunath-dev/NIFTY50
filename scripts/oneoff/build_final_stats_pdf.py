@@ -8,6 +8,11 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 OUT = Path(__file__).resolve().parents[2] / "reports" / "FINAL_STATS.pdf"
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     ss = getSampleStyleSheet(); H = ParagraphStyle("h", parent=ss["Heading2"], textColor=colors.HexColor("#1f3a5f"), spaceBefore=10, spaceAfter=4)
     B = ParagraphStyle("b", parent=ss["BodyText"], fontSize=8.5, leading=11); C = ParagraphStyle("c", parent=B, fontSize=8, leading=10)
 

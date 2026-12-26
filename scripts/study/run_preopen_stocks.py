@@ -7,6 +7,11 @@ import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 __file__ = str(Path(__file__).resolve())
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     head = open(__file__.replace("run_preopen_stocks.py", "run_preopen_direction.py")).read().split("res = {}")[0]
     exec(head)
     from nifty_analyser.data.instrument_master import get_instrument

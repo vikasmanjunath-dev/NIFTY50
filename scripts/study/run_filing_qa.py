@@ -15,6 +15,8 @@ from nifty_analyser.ops.evidence_service import DocsContext, EvidenceRequest, ex
 import json
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3:8b"; NQ = int(sys.argv[2]) if len(sys.argv) > 2 else 40; WIN = int(sys.argv[3]) if len(sys.argv) > 3 else 45; SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 3; SUF = ("" if WIN == 45 else f"_w{WIN}") + ("" if SEED == 3 else f"_s{SEED}") + ("_recent" if "--recent" in sys.argv else "") + ("_hist" if "--historical" in sys.argv else "")
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
     DATE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)?[\s\-/,]+([A-Za-z]{3,9})[\s\-/,]+(\d{4})")
     DATE2 = re.compile(r"([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})")          # month-first: "December 31, 2022"

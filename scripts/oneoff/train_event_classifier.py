@@ -11,6 +11,8 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.documents.event_classifier import MIN_CONTENT_CHARS, VAGUE, EventClassifier, label_for, mask_text
 FINAL = "--final" in sys.argv
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet"); d = d[(d.quality_flag == "PASS") & ~d.category.isin(VAGUE)].copy()
     d["y"] = d.category.map(label_for); d = d.dropna(subset=["y"]); d["t"] = pd.to_datetime(d.available_time, utc=True).dt.tz_convert("Asia/Kolkata")
     d["m"] = [mask_text(t, c) for t, c in zip(d.text, d.category)]; d = d[d.m.str.len() >= MIN_CONTENT_CHARS]

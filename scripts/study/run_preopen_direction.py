@@ -17,6 +17,8 @@ from nifty_analyser.data.instrument_master import NIFTY_INDEX
 from nifty_analyser.data.store import load_universe_bars
 T = {"spx": "^GSPC", "ndx": "^IXIC", "vix": "^VIX", "dxy": "DX-Y.NYB", "brent": "BZ=F", "gold": "GC=F", "tnx": "^TNX", "usdinr": "INR=X"}
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     raw = yf.download(list(T.values()), start="2020-11-01", progress=False, auto_adjust=True)["Close"]
     G = pd.DataFrame(index=pd.DatetimeIndex(raw.index).tz_localize(None).normalize())
     for k, t in T.items():

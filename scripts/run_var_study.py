@@ -167,4 +167,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     main_500() if "--500" in sys.argv[1:] else main()

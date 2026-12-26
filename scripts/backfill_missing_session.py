@@ -29,6 +29,8 @@ def rows(day: str) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     day, anchor = sys.argv[1:3]
     new = rows(day).merge(rows(anchor)[["instrument_id", "close"]].rename(columns={"close": "anchor_close"}), on="instrument_id")
     new = new.assign(day=day, anchor_day=anchor)

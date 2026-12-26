@@ -18,6 +18,8 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.models.ranges import LEVELS, fit_quantiles, pinball, walk_forward_ranges
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     bars = load_universe_bars().sort_values(["instrument_id", "event_time"])
     for h in (5, 20):
         parts = []

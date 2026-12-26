@@ -13,6 +13,8 @@ from nifty_analyser.models.ensemble import _logit
 from nifty_analyser.validation.walk_forward import purged_embargoed_walk_forward
 OUT, EMB = "fwd_ret_5d_outcome_available_time", pd.Timedelta(days=5)
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     df, cols = load_pit_dataset(5); X, y = df[cols].to_numpy(float), df["y"].to_numpy(); folds = list(purged_embargoed_walk_forward(df, 6, OUT, EMB))
     base = pd.concat([df.iloc[f.val_idx][["instrument_id", "event_time", "fwd_ret_1d", "fwd_ret_5d"]] for f in folds], ignore_index=True)
     liq = liquidity_panel(load_universe_bars()); res = {}

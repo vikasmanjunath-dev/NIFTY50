@@ -30,4 +30,6 @@ def main(argv: list[str] | None = None, root: Path = DATA_RAW_DIR / "intraday_ba
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     sys.exit(main())

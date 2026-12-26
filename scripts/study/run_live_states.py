@@ -69,6 +69,8 @@ def live() -> int:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     if "--simulate" in sys.argv:
         print(simulate(sys.argv[sys.argv.index("--simulate") + 1]))
         sys.exit(0)

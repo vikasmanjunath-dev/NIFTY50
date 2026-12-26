@@ -13,6 +13,8 @@ from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.data.store import load_universe_bars
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     bars = load_universe_bars()
     close = bars.pivot_table(index="event_time", columns="instrument_id", values="close")
     daily = np.log(close).diff()

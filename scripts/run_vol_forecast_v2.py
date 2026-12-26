@@ -90,6 +90,8 @@ def evaluate(horizon):
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     for h in (int(a) for a in (sys.argv[1:] or ["5", "20"])):
         out = evaluate(h)
         Path(f"reports/vol_forecast_v2_h{h}.json").write_text(json.dumps(out, indent=1))

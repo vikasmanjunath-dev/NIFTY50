@@ -10,6 +10,8 @@ from nifty_analyser.validation.cpcv import cpcv_paths, path_metrics
 
 OUT, EMB, SEED = "fwd_ret_5d_outcome_available_time", pd.Timedelta(days=5), 42
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     df, cols = load_pit_dataset(5)
     X, y = df[cols].to_numpy(float), df["y"].to_numpy()
     models = {

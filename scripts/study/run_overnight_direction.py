@@ -15,6 +15,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from nifty_analyser.data.store import load_universe_bars
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     us = yf.download(["^GSPC", "^IXIC"], start="2020-12-01", progress=False, auto_adjust=True)["Close"].dropna()
     us_ret = np.log(us / us.shift(1)).dropna(); us_ret.index = pd.DatetimeIndex(us_ret.index).tz_localize(None).normalize()
     b = load_universe_bars(); _ix = pd.read_parquet(Path(__file__).resolve().parents[2] / 'data' / 'raw' / 'NSE_NIFTY50_INDEX.parquet'); _ix = _ix[_ix.quality_flag != 'FAIL']; b = pd.concat([b, _ix[[c for c in b.columns if c in _ix.columns]]], ignore_index=True); b["d"] = pd.DatetimeIndex(b.event_time).tz_convert("Asia/Kolkata").tz_localize(None).normalize()

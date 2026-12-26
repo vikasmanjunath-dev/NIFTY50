@@ -24,6 +24,8 @@ from nifty_analyser.data.fundamentals import (
 from nifty_analyser.data.instrument_master import get_instrument, ingestible_instrument_ids
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stdout)
 
 

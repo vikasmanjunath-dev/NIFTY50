@@ -13,6 +13,8 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.features.volatility import EPS, daily_variance
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     bars = pd.read_parquet(DATA_RAW_DIR / "history" / "bars.parquet")
     bars = bars[bars.quality_flag != "FAIL"]
     pipe = BaseChronosPipeline.from_pretrained("amazon/chronos-bolt-small", device_map="mps" if torch.backends.mps.is_available() else "cpu", torch_dtype=torch.float32)

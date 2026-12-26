@@ -11,6 +11,8 @@ from nifty_analyser.models.baseline import fit_lightgbm
 from nifty_analyser.validation.walk_forward import purged_embargoed_walk_forward
 OUT, EMB = "fwd_ret_5d_outcome_available_time", pd.Timedelta(days=5)
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     df, cols = load_pit_dataset(5); X, y = df[cols].to_numpy(float), df["y"].to_numpy(); parts = []
     for f in purged_embargoed_walk_forward(df, 6, OUT, EMB):
         parts.append(df.iloc[f.val_idx][["instrument_id", "event_time", "fwd_ret_1d"]].assign(score=fit_lightgbm(X[f.train_idx], y[f.train_idx], 42).predict_proba_up(X[f.val_idx])))

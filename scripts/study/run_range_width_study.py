@@ -16,6 +16,8 @@ from nifty_analyser.models.ranges import adaptive_ranges, pinball, walk_forward_
 
 H, SPLIT = 20, "2025-11-01"
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     bars = load_universe_bars().sort_values(["instrument_id", "event_time"])
     g = bars.groupby("instrument_id")
     bars["ret"] = np.log(g.close.shift(-H) / bars.close)

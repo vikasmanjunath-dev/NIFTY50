@@ -22,6 +22,8 @@ from nifty_analyser.features.intraday_trend import alignment
 T0 = time.time()
 CACHE = Path(os.environ.get("STUDY_CACHE", root / "data/processed/_pattern_study_cache"))
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     CACHE.mkdir(parents=True, exist_ok=True)
     TF = (("5m", 5), ("15m", 15))
 

@@ -116,6 +116,11 @@ def render() -> dict[str, str]:
 
 
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     for name, body in render().items():
         (ROOT / name).write_text(body)
     print(f"wrote {len(render())} files")

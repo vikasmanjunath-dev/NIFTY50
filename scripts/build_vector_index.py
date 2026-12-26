@@ -7,6 +7,8 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.documents.index import VectorIndex, hybrid_retrieve_indexed
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet")
     d = d[d.quality_flag == "PASS"].copy()
     for c in ("event_time", "available_time"):

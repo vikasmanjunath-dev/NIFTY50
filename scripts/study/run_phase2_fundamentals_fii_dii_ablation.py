@@ -19,6 +19,8 @@ from nifty_analyser.validation.walk_forward import purged_embargoed_walk_forward
 from scripts.run_phase2_pipeline import EMBARGO_DAYS, HORIZON, N_SPLITS, OUTCOME, SEED, build_features, build_universe_dataset
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     NEW = ["profit_margin", "eps_growth_yoy", "revenue_growth_yoy", "profit_growth_yoy", "earnings_yield", *flow_feature_columns("fii"), *flow_feature_columns("dii")]
 
 

@@ -21,6 +21,8 @@ def group(c):
     c = c.lower()
     hits = [k for k, p in CLASSES.items() if re.search(p, c)]; return hits[0] if hits else None
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     d = pd.read_parquet(DATA_RAW_DIR / "announcements_nifty50.parquet"); d = d[d.quality_flag == "PASS"].copy()
     d = d[~d.category.isin(["Updates", "General Updates", "General updates"])]; d["y"] = d.category.map(group); d = d.dropna(subset=["y"])
     d["t"] = pd.to_datetime(d.available_time, utc=True).dt.tz_convert("Asia/Kolkata")

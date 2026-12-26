@@ -15,6 +15,8 @@ from nifty_analyser.ops.vol_forecast import (EVENT_FEATURE_HORIZONS, EXTRA_FEATU
                                           load_inputs, record, score)
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     bars, vix, announcements = load_inputs()
     meetings = load_meetings()
     ledger = AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl")

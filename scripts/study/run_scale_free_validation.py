@@ -103,6 +103,8 @@ def compare(feats: pd.DataFrame, cols: list[str]) -> dict:
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     prebuilt = build_features()
     compare(prebuilt[0], prebuilt[1])
     if "--all" in sys.argv:

@@ -18,6 +18,8 @@ from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.features.volatility import EPS, daily_variance
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     pipe = BaseChronosPipeline.from_pretrained("amazon/chronos-bolt-small", device_map="mps" if torch.backends.mps.is_available() else "cpu", torch_dtype=torch.float32)
     series = {}
     for iid, g in load_universe_bars().groupby("instrument_id"):

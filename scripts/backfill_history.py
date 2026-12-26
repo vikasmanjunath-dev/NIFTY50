@@ -29,6 +29,8 @@ def fetch(ticker):
 
 
 if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     OUT.mkdir(parents=True, exist_ok=True)
     bars, missing = [], []
     for iid in ingestible_instrument_ids():

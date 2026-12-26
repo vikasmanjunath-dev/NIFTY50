@@ -5,6 +5,11 @@ from pathlib import Path
 import openpyxl
 root = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
     md = (root / "TRACKER.md").read_text().split("\n")
     wb = openpyxl.load_workbook(root / "TRACKER.xlsx"); ws1, ws2 = wb.worksheets
     i0 = md.index("## Checklist"); i1 = next(i for i, l in enumerate(md) if l.startswith("## Known Simplifications")); i2 = next(i for i, l in enumerate(md) if l.startswith("## Work Log"))
