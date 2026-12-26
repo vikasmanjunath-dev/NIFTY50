@@ -661,12 +661,14 @@ TRACKER.md / TRACKER.xlsx  the detailed, line-item build tracker (see below)
 ## Setup
 
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python3 scripts/first_run.py     # downloads the data and builds the model; safe to rerun
+python3 scripts/serve.py --quant # then open http://127.0.0.1:8310/
 ```
 
-Requires Python 3.9+ (for `zoneinfo`). Key dependencies: pandas, numpy, scikit-learn,
+`python3 scripts/first_run.py --check` only says what is missing. Requires Python 3.12, the version the pinned libraries are tested with. Key dependencies: pandas, numpy, scikit-learn,
 lightgbm, xgboost, catboost, yfinance, pydantic, pyarrow, pdfplumber, pytest.
 
 **Phase 3 (RAG/LLM) additionally requires a local [Ollama](https://ollama.com) server**

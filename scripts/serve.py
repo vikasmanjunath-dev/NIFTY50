@@ -17,7 +17,7 @@ from nifty_analyser.ops.api import create_app
 from nifty_analyser.ops.web import LOCAL_HOSTS, WebData, attach_web, warm_up
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.kill_switch import KillSwitch, Thresholds, compute_live_health
-from nifty_analyser.ops.registry import load_model
+from nifty_analyser.ops.registry import RegistryError, load_model
 from nifty_analyser.ops.reload import Changed, ReloadingJson
 from nifty_analyser.ops.service import ServingContext, TTLCached
 
@@ -73,7 +73,10 @@ if __name__ == "__main__":
     ap.add_argument("--classify", action="store_true", help="also serve /v3/classify (needs data/processed/models/event_classifier*.joblib from scripts/oneoff/train_event_classifier.py)")
     ap.add_argument("--nli", action="store_true", help="load the pretrained NLI faithfulness model (advisory scores; veto when a request sets strict_faithfulness)")
     args = ap.parse_args()
-    ctx, psi, metrics = build_context()
+    try:
+        ctx, psi, metrics = build_context()
+    except (RegistryError, FileNotFoundError) as exc:
+        sys.exit(f"The app has no data or model yet ({exc}).\nRun: python3 scripts/first_run.py")
     docs = None
     if args.evidence:
         from nifty_analyser.config import DATA_RAW_DIR

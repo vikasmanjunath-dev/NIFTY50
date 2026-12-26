@@ -18,6 +18,8 @@ def load_universe_bars(instrument_ids: list[str] | None = None, drop_fail: bool 
     rather than silently fabricated)."""
     ids = instrument_ids or ingestible_instrument_ids()
     frames = [load_cached(i) for i in ids if cache_path(i).exists()]
+    if not frames:
+        raise FileNotFoundError(f"no price files in {DATA_RAW_DIR}. On a new copy run: python3 scripts/first_run.py")
     df = pd.concat(frames, ignore_index=True)
     if drop_fail:
         df = df[df["quality_flag"] != "FAIL"]
