@@ -783,3 +783,11 @@ def test_preopen_says_there_is_no_session_on_a_weekend_without_a_list(site, tmp_
     assert web.preopen() == {"status": "NO_SESSION"}
     ctx.now = pd.Timestamp("2027-01-04 10:00", tz="Asia/Kolkata")     # Monday
     assert web.preopen() == {"status": "NOT_RUN"}
+
+
+def test_the_swing_known_to_run_low_says_so_where_it_is_shown():
+    """B-138: the headline 5-day swing is the method the holdout found about a fifth low (goals.md, KR9.3)."""
+    from nifty_analyser.ops.web import WEB_DIR
+
+    source = (WEB_DIR / "portfolio.js").read_text()
+    assert source.count("rupees(d.typical_move)}") == source.count("swingNote(d.horizon)") == 2      # the card and the printed report

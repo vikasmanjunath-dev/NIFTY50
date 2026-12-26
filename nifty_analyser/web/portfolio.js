@@ -3,6 +3,9 @@ import { pct, h, card, stat, header, meter, download, storedList } from "./ui.js
 import { quantMix, mixSection, whatIfSection, quantChanges, changesSection } from "./quant.js";
 
 // They are sent only to this local server to compute risk.
+// KR9.3, holdout: this method's standardised 5-day moves were 1.23 against 1.00, so say so wherever its figure is shown.
+export const swingNote = (horizon) => (horizon === 5 ? "; in testing this method ran about a fifth low" : "");
+
 export const holdings = new Map(storedList("holdings").filter((x) => Array.isArray(x) && x[1] > 0 && x[1] < 1e12));
 export const saveHoldings = () => { try { localStorage.setItem("holdings", JSON.stringify([...holdings])); } catch { /* this visit only */ } };
 export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
@@ -49,7 +52,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     if (d.status !== "OK") return result.replaceChildren(notice(d.status) || card("No forecast available."));
     result.replaceChildren(h("div", { class: "grid" },
       stat("Expected volatility (yearly)", pct(d.volatility), `usual for this mix: ${pct(d.usual_volatility)}`),
-      stat(`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}`, `on ${rupees(d.total)}`),
+      stat(`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}`, `on ${rupees(d.total)}${swingNote(d.horizon)}`),
       stat("Rough 1-in-10 swing", `±${rupees(d.large_move)}`, d.large_move_held ? `held ${pct(d.large_move_held, 0)} of the time in a later-period check; extremes can be far larger` : "assumes a bell curve; real extremes can be larger"),
       stat("Diversification saves", pct(d.undiversified - d.volatility), "volatility, versus moving in lockstep")),
       h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download(`portfolio-risk-${d.data_date}.csv`,
@@ -153,7 +156,7 @@ export async function report({ get, state, notice }) {
   return [back, h("div", { class: "report" }, ...header("Monthly mix report", `Market data to ${d.data_date} · ${rupees(d.total)} in ${d.parts.length} stocks`),
     h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"),
     h("h2", {}, "The mix"), table(["Figure", "Value"], [["Expected volatility (yearly)", `${pct(d.volatility)} (usual for this mix ${pct(d.usual_volatility)})`],
-      [`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}`], ["Rough 1-in-10 swing", `±${rupees(d.large_move)}`],
+      [`Typical ${d.horizon}-day swing`, `±${rupees(d.typical_move)}${swingNote(d.horizon)}`], ["Rough 1-in-10 swing", `±${rupees(d.large_move)}`],
       ["Volatility saved by diversification", pct(d.undiversified - d.volatility)]]),
     omitted ? h("p", { class: "dim" }, omitted) : "",
     h("h2", {}, "Each holding"), table(["Stock", "Share of money", "Share of risk", "Volatility"], d.parts.map((p) => [p.symbol, pct(p.weight, 0), pct(p.risk_share, 0), pct(p.volatility)])),
