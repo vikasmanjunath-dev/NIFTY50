@@ -816,3 +816,10 @@ reach("/x").catch((a) => readJson({ json: () => Promise.reject(new SyntaxError("
     assert offline and said == "The app's server did not answer." and unread.startswith("The server's reply could not be read")
     for name in ("common.js", "intraday.js", "market500.js"):
         assert "readJson(" in (WEB_DIR / name).read_text(), name
+
+
+def test_figures_get_two_columns_beside_the_sidebar_on_a_small_tablet():
+    """B-143: at 768 px, rupee figures ran over their cards in a three-column grid."""
+    from nifty_analyser.ops.web import WEB_DIR
+
+    assert "@media (min-width:761px) and (max-width:999px){.grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(2," in (WEB_DIR / "app.css").read_text()

@@ -156,3 +156,5 @@ input:not([type]),input[type=text]{border:0;background:var(--fill);color:inherit
 /* The lists are ordered by own move, so a narrow screen drops the sector (still in each row's spoken name), not that column (B-140). */
 @media(max-width:760px){.names .row,.duo .names .row{grid-template-columns:minmax(0,1fr) 4.5rem 4.5rem}.names .row>:nth-child(2){display:none}.names .row>:nth-child(4){display:block}}
 th .plain{color:var(--accent);font:inherit;padding:0}
+/* Beside the sidebar a small tablet has room for two columns of rupee figures, not three (B-143). */
+@media (min-width:761px) and (max-width:999px){.grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.grid:has(>:nth-child(5):last-child)>:last-child:nth-child(odd){grid-column:1/-1}}
