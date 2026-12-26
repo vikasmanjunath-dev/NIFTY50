@@ -115,6 +115,7 @@ def test_the_state_table_is_rebuilt_after_a_tick_and_a_failure_never_raises(tmp_
     order = []
     monkeypatch.setattr(sd, "tick", lambda s, led: order.append("tick") or "ok")
     monkeypatch.setattr(sd, "refresh_states", lambda: order.append("states"))
+    monkeypatch.setattr(sd, "keep_awake", lambda pid: None)
     monkeypatch.setattr(sd.resource, "setrlimit", lambda *a: None)
     assert sd.main(["tick", "10:30"]) == 0 and order == ["tick", "states"]
 

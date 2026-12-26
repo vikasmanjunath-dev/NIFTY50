@@ -55,6 +55,8 @@ def test_daily_refresh_rebuilds_the_store_every_day(tmp_path, monkeypatch, due, 
     monkeypatch.setattr(paper, "is_due", lambda *a: due)
     monkeypatch.setattr("nifty_analyser.ops.refresh.disk_problem", lambda path: None)        # free space is tested on its own
     monkeypatch.setattr("nifty_analyser.data.contracts.hold_aside", lambda *a, **k: [])      # never touch real data files
+    for real in ("nifty_analyser.ops.notify.notify", "nifty_analyser.ops.preopen.keep_awake"):   # B-135: a test must not alert the owner
+        monkeypatch.setattr(real, lambda *a, **k: None)
     runpy.run_path(str(ROOT / "scripts" / "daily_refresh.py"), run_name="__main__")
     names = [name for name, _ in ran]
     assert ("build_serving_artifacts.py", args) in ran
