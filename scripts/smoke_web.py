@@ -52,7 +52,7 @@ def serving(app, first_port: int = 8401):
         sock.close()
 
 
-def check_pages(browser, base: str, pages: list[str], script: str | None = None) -> list[str]:
+def check_pages(browser, base: str, pages: list[str], script: str | None = None, wait_ms: int = 45_000) -> list[str]:
     """Open each page and report script errors, failed requests for the app's own files and pages that did not draw.
     `script` replaces app.js, so that a test can plant an error. Nothing is written: every POST is answered here."""
     context = browser.new_context(service_workers="block")
@@ -74,7 +74,7 @@ def check_pages(browser, base: str, pages: list[str], script: str | None = None)
                    and problems.append(f"{name}: {r.status} {r.url}"))
             try:
                 tab.goto(f"{base}/#/{name}")
-                tab.wait_for_selector("#view h1", timeout=45_000)      # a busy computer can take long to start
+                tab.wait_for_selector("#view h1", timeout=wait_ms)      # the default is long: a busy computer can take long to start
                 tab.wait_for_load_state("networkidle")
                 heading = tab.inner_text("#view h1")
                 if heading == "Page not available":

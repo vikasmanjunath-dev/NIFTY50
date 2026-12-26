@@ -5,7 +5,7 @@ import pytest
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from scripts.smoke_web import browser_pages, check_pages, serving
 from tests.test_web import site  # noqa: F401  (fixture: a small app on made-up data)
-from appsource import app_source
+from nifty_analyser.ops.web import WEB_DIR
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -41,7 +41,7 @@ def test_main_pages_load_on_the_local_data(browser):
                                      '\nsetTimeout(() => { planted.missing(); }, 0);\n',     # after the page has drawn
                                      None])                                                   # inside a page function
 def test_planted_script_error_fails(browser, site, planted):  # noqa: F811
-    source = app_source()
+    source = (WEB_DIR / "app.js").read_text()
     if planted is None:
         script = source.replace("async function today() {", "async function today() {\n  planted.missing();", 1)
     else:
@@ -49,4 +49,6 @@ def test_planted_script_error_fails(browser, site, planted):  # noqa: F811
     assert script != source
     with serving(site[1].app) as base:
         assert check_pages(browser, base, ["today"]) == []
-        assert check_pages(browser, base, ["today"], script=script)
+        assert check_pages(browser, base, ["today"], script=source) == []      # replacing the file is not itself an error
+        problems = check_pages(browser, base, ["today"], script=script, wait_ms=10_000)
+        assert any("planted" in p for p in problems), problems

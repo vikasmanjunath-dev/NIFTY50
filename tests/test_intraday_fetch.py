@@ -49,11 +49,11 @@ def test_an_empty_reply_is_handled_and_the_command_line_run_reports_it(tmp_path,
     import sys
     import types
 
-
     import fetch_intraday_yahoo as f
 
     monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=lambda *a, **k: {}))
     raw = f.download(["SBIN"], "5m", "1d", pause=0)
     assert raw.empty and str(raw.event_time.dtype) == "datetime64[ns, Asia/Kolkata]"
+    monkeypatch.setattr(f, "symbols_500", lambda: ["SBIN"])      # the member list is local data, absent on a fresh clone
     out = f.main(["--interval", "5m", "--period", "1d", "--out", str(tmp_path)], fetch=lambda s, i, p: raw)
     assert out["symbols_got"] == 0 and out["months"] == {} and not list(tmp_path.rglob("*.parquet"))
