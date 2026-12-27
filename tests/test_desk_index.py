@@ -47,3 +47,10 @@ def test_unknown_stored_keys_are_ignored(tmp_path):
 @node
 def test_recent_is_newest_first_without_repeats(tmp_path):
     assert run(tmp_path, 'console.log(JSON.stringify(m.addRecent(["a", "b", "c", "d"], "c").concat(m.addRecent(["a", "b", "c", "d"], "e"))));') == list("cabdeabc")
+
+
+@node
+def test_routine_ticks_reset_on_the_next_indian_day(tmp_path):
+    out = run(tmp_path, """const day = m.istDay(new Date("2026-12-27T20:00:00Z")), kept = { date: day, done: ["digest"] };
+console.log(JSON.stringify([day, m.doneToday(kept, day), m.doneToday(kept, "2026-12-29"), m.ROUTINE.map((r) => r[0])]));""")
+    assert out[:3] == ["2026-12-28", ["digest"], []] and set(out[3]) <= set(desk.CARDS)

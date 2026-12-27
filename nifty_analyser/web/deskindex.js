@@ -43,7 +43,21 @@ export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) 
 
 // The five cards a new reader needs, until they hide the row.
 export const addRecent = (keys, key) => [key, ...(Array.isArray(keys) ? keys : []).filter((k) => k !== key)].slice(0, 4);
-export function opened(key) { write("recent", addRecent(read("recent", []), key)); }
+export function opened(key) {
+  write("recent", addRecent(read("recent", []), key));
+  const today = istDay(), done = doneToday(read("routine", null), today);
+  if (ROUTINE.some(([k]) => k === key) && !done.includes(key)) write("routine", { date: today, done: [...done, key] });
+}
+
+export const ROUTINE = [["digest", "Read the overnight digest"], ["results-calendar", "See who meets on results"], ["checklist", "Run the checklist for your names"]];
+export const istDay = (at = new Date()) => at.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+export const doneToday = (kept, today) => (kept?.date === today && Array.isArray(kept.done) ? kept.done : []);
+
+function routine() {
+  const done = doneToday(read("routine", null), istDay());
+  return [h("h2", {}, "Morning routine"), h("ul", { class: "card desk-start" }, ROUTINE.map(([key, what]) => h("li", {},
+    h("a", { href: `#/desk/${key}`, onclick: () => leave() }, what), h("span", { class: "dim" }, done.includes(key) ? " Done today" : " Not yet today"))))];
+}
 
 function grid(cards, redraw) {
   const pins = read("pins", []);
@@ -90,7 +104,7 @@ export function deskIndex(cards) {
     const groups = byMoment(found);
     // buttons, not anchors: the address after # names the page
     const jump = h("p", { class: "links" }, groups.map(([name]) => h("button", { type: "button", onclick: () => { const to = document.getElementById(slug(name)); to.focus(); to.scrollIntoView(); } }, name)));
-    const top = typed ? [] : startRow(cards, draw);
+    const top = typed ? [] : [...startRow(cards, draw), ...routine()];
     const section = (name, inside) => h("section", { "data-name": name }, h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside, draw));
     const pinned = typed ? [] : known(cards, read("pins", []));
     const recent = typed ? [] : known(cards, read("recent", []));
