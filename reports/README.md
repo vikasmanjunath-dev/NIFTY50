@@ -63,12 +63,13 @@ Locked results. The script column is matched by file name and may be approximate
 | [longshort_models.json](longshort_models.json) | run_longshort_models.py |
 | [mixvar_study.json](mixvar_study.json) | build_quant.py, run_mixvar_study.py |
 | [nested_hpo.json](nested_hpo.json) | run_nested_hpo.py |
+| [next_candle_exploration.json](next_candle_exploration.json) | explore_next_candle.py |
 | [nli_probe.json](nli_probe.json) | run_nli_probe.py |
 | [nli_replay.json](nli_replay.json) | run_nli_replay.py |
 | [overnight_direction.json](overnight_direction.json) | run_overnight_direction.py |
 | [overnight_direction_by_move.json](overnight_direction_by_move.json) | - |
 | [pattern_context.json](pattern_context.json) | run_context_study.py |
-| [pattern_evidence.json](pattern_evidence.json) | run_pattern_study.py |
+| [pattern_evidence.json](pattern_evidence.json) | explore_next_candle.py, run_pattern_study.py |
 | [pattern_research.json](pattern_research.json) | run_pattern_research.py |
 | [phase2_enriched_metrics.json](phase2_enriched_metrics.json) | build_serving_artifacts.py, run_phase2_pipeline.py, serve.py |
 | [phase2_enriched_metrics.md](phase2_enriched_metrics.md) | run_phase2_pipeline.py |

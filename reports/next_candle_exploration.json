@@ -1,0 +1,899 @@
+{
+ "note": "exploratory; holdout not read; no rule written first, so this is not evidence",
+ "names": 58,
+ "sessions": 956,
+ "first": "2022-01-03",
+ "last": "2025-11-13",
+ "frames": {
+  "5m": {
+   "n_fit": 2872059,
+   "n_confirm": 877341,
+   "green_share": {
+    "fit": 0.4979,
+    "confirm": 0.5015
+   },
+   "by_shape": {
+    "bear_engulfing": {
+     "fit": 0.5018,
+     "n_fit": 106803,
+     "confirm": 0.499,
+     "confirm_ci95": [
+      0.4934,
+      0.5046
+     ]
+    },
+    "bear_marubozu": {
+     "fit": 0.505,
+     "n_fit": 38196,
+     "confirm": 0.5062,
+     "confirm_ci95": [
+      0.4962,
+      0.5162
+     ]
+    },
+    "bull_engulfing": {
+     "fit": 0.5037,
+     "n_fit": 105510,
+     "confirm": 0.5068,
+     "confirm_ci95": [
+      0.5011,
+      0.5124
+     ]
+    },
+    "bull_marubozu": {
+     "fit": 0.4953,
+     "n_fit": 38225,
+     "confirm": 0.5048,
+     "confirm_ci95": [
+      0.4947,
+      0.5148
+     ]
+    },
+    "doji": {
+     "fit": 0.4959,
+     "n_fit": 553830,
+     "confirm": 0.5011,
+     "confirm_ci95": [
+      0.4988,
+      0.5035
+     ]
+    },
+    "flat": {
+     "fit": 0.4989,
+     "n_fit": 467,
+     "confirm": 0.5556,
+     "confirm_ci95": [
+      0.4104,
+      0.7007
+     ]
+    },
+    "green": {
+     "fit": 0.5001,
+     "n_fit": 927819,
+     "confirm": 0.5042,
+     "confirm_ci95": [
+      0.5024,
+      0.506
+     ]
+    },
+    "hammer": {
+     "fit": 0.496,
+     "n_fit": 91769,
+     "confirm": 0.5025,
+     "confirm_ci95": [
+      0.4965,
+      0.5085
+     ]
+    },
+    "red": {
+     "fit": 0.4959,
+     "n_fit": 938102,
+     "confirm": 0.4985,
+     "confirm_ci95": [
+      0.4967,
+      0.5003
+     ]
+    },
+    "shooting_star": {
+     "fit": 0.4962,
+     "n_fit": 71338,
+     "confirm": 0.4991,
+     "confirm_ci95": [
+      0.4923,
+      0.5059
+     ]
+    }
+   },
+   "by_two_colours": {
+    "--": {
+     "fit": 0.493,
+     "n_fit": 28900,
+     "confirm": 0.4961,
+     "confirm_ci95": [
+      0.483,
+      0.5093
+     ]
+    },
+    "-G": {
+     "fit": 0.4955,
+     "n_fit": 104983,
+     "confirm": 0.5026,
+     "confirm_ci95": [
+      0.497,
+      0.5082
+     ]
+    },
+    "-R": {
+     "fit": 0.4969,
+     "n_fit": 108877,
+     "confirm": 0.4998,
+     "confirm_ci95": [
+      0.4942,
+      0.5054
+     ]
+    },
+    "G-": {
+     "fit": 0.4933,
+     "n_fit": 88802,
+     "confirm": 0.5035,
+     "confirm_ci95": [
+      0.4973,
+      0.5096
+     ]
+    },
+    "GG": {
+     "fit": 0.5001,
+     "n_fit": 610434,
+     "confirm": 0.5047,
+     "confirm_ci95": [
+      0.5024,
+      0.5069
+     ]
+    },
+    "GR": {
+     "fit": 0.4983,
+     "n_fit": 609537,
+     "confirm": 0.5002,
+     "confirm_ci95": [
+      0.4979,
+      0.5024
+     ]
+    },
+    "R-": {
+     "fit": 0.4944,
+     "n_fit": 90499,
+     "confirm": 0.4997,
+     "confirm_ci95": [
+      0.4936,
+      0.5058
+     ]
+    },
+    "RG": {
+     "fit": 0.5007,
+     "n_fit": 610612,
+     "confirm": 0.5038,
+     "confirm_ci95": [
+      0.5015,
+      0.506
+     ]
+    },
+    "RR": {
+     "fit": 0.4945,
+     "n_fit": 619415,
+     "confirm": 0.4975,
+     "confirm_ci95": [
+      0.4952,
+      0.4998
+     ]
+    }
+   },
+   "stock_time_shape": {
+    "cells": 13364,
+    "picked_top_1pct": 133,
+    "fit_hit_rate": 0.6511,
+    "confirm_hit_rate": 0.5169
+   },
+   "next_range": {
+    "error_time_of_day_only": 0.4129,
+    "error_with_current_bar": 0.3668,
+    "gain": 0.1115,
+    "median_abs_move_bps": 5.6,
+    "round_trip_cost_bps": 20.6
+   }
+  },
+  "15m": {
+   "n_fit": 978126,
+   "n_confirm": 297137,
+   "green_share": {
+    "fit": 0.4928,
+    "confirm": 0.4974
+   },
+   "by_shape": {
+    "bear_engulfing": {
+     "fit": 0.5054,
+     "n_fit": 47894,
+     "confirm": 0.5092,
+     "confirm_ci95": [
+      0.5009,
+      0.5174
+     ]
+    },
+    "bear_marubozu": {
+     "fit": 0.5173,
+     "n_fit": 7176,
+     "confirm": 0.5242,
+     "confirm_ci95": [
+      0.5016,
+      0.5468
+     ]
+    },
+    "bull_engulfing": {
+     "fit": 0.4804,
+     "n_fit": 47704,
+     "confirm": 0.4839,
+     "confirm_ci95": [
+      0.4756,
+      0.4922
+     ]
+    },
+    "bull_marubozu": {
+     "fit": 0.4786,
+     "n_fit": 6883,
+     "confirm": 0.4889,
+     "confirm_ci95": [
+      0.4664,
+      0.5114
+     ]
+    },
+    "doji": {
+     "fit": 0.4922,
+     "n_fit": 133227,
+     "confirm": 0.4952,
+     "confirm_ci95": [
+      0.4903,
+      0.5001
+     ]
+    },
+    "flat": {
+     "fit": 0.2857,
+     "n_fit": 14,
+     "confirm": 0.5,
+     "confirm_ci95": [
+      -0.193,
+      1.193
+     ]
+    },
+    "green": {
+     "fit": 0.4853,
+     "n_fit": 341733,
+     "confirm": 0.4895,
+     "confirm_ci95": [
+      0.4865,
+      0.4925
+     ]
+    },
+    "hammer": {
+     "fit": 0.4826,
+     "n_fit": 20622,
+     "confirm": 0.4881,
+     "confirm_ci95": [
+      0.4752,
+      0.5011
+     ]
+    },
+    "red": {
+     "fit": 0.4999,
+     "n_fit": 355622,
+     "confirm": 0.5065,
+     "confirm_ci95": [
+      0.5035,
+      0.5095
+     ]
+    },
+    "shooting_star": {
+     "fit": 0.5083,
+     "n_fit": 17251,
+     "confirm": 0.4956,
+     "confirm_ci95": [
+      0.4818,
+      0.5093
+     ]
+    }
+   },
+   "by_two_colours": {
+    "--": {
+     "fit": 0.4633,
+     "n_fit": 3218,
+     "confirm": 0.4935,
+     "confirm_ci95": [
+      0.4478,
+      0.5392
+     ]
+    },
+    "-G": {
+     "fit": 0.4783,
+     "n_fit": 32308,
+     "confirm": 0.4866,
+     "confirm_ci95": [
+      0.4765,
+      0.4968
+     ]
+    },
+    "-R": {
+     "fit": 0.4861,
+     "n_fit": 34840,
+     "confirm": 0.5075,
+     "confirm_ci95": [
+      0.4976,
+      0.5175
+     ]
+    },
+    "G-": {
+     "fit": 0.4896,
+     "n_fit": 12805,
+     "confirm": 0.5096,
+     "confirm_ci95": [
+      0.4926,
+      0.5265
+     ]
+    },
+    "GG": {
+     "fit": 0.4855,
+     "n_fit": 210379,
+     "confirm": 0.4905,
+     "confirm_ci95": [
+      0.4867,
+      0.4944
+     ]
+    },
+    "GR": {
+     "fit": 0.4994,
+     "n_fit": 222110,
+     "confirm": 0.5037,
+     "confirm_ci95": [
+      0.5,
+      0.5075
+     ]
+    },
+    "R-": {
+     "fit": 0.5062,
+     "n_fit": 13581,
+     "confirm": 0.484,
+     "confirm_ci95": [
+      0.4673,
+      0.5008
+     ]
+    },
+    "RG": {
+     "fit": 0.486,
+     "n_fit": 223893,
+     "confirm": 0.4901,
+     "confirm_ci95": [
+      0.4864,
+      0.4939
+     ]
+    },
+    "RR": {
+     "fit": 0.5028,
+     "n_fit": 224992,
+     "confirm": 0.5052,
+     "confirm_ci95": [
+      0.5015,
+      0.509
+     ]
+    }
+   },
+   "stock_time_shape": {
+    "cells": 5563,
+    "picked_top_1pct": 55,
+    "fit_hit_rate": 0.7023,
+    "confirm_hit_rate": 0.4854
+   },
+   "next_range": {
+    "error_time_of_day_only": 0.3856,
+    "error_with_current_bar": 0.3454,
+    "gain": 0.1044,
+    "median_abs_move_bps": 10.9,
+    "round_trip_cost_bps": 20.6
+   }
+  },
+  "30m": {
+   "n_fit": 494388,
+   "n_confirm": 149833,
+   "green_share": {
+    "fit": 0.4944,
+    "confirm": 0.4971
+   },
+   "by_shape": {
+    "bear_engulfing": {
+     "fit": 0.5005,
+     "n_fit": 25057,
+     "confirm": 0.5143,
+     "confirm_ci95": [
+      0.5028,
+      0.5258
+     ]
+    },
+    "bear_marubozu": {
+     "fit": 0.5228,
+     "n_fit": 3726,
+     "confirm": 0.5304,
+     "confirm_ci95": [
+      0.4995,
+      0.5613
+     ]
+    },
+    "bull_engulfing": {
+     "fit": 0.4905,
+     "n_fit": 25450,
+     "confirm": 0.5026,
+     "confirm_ci95": [
+      0.4912,
+      0.5139
+     ]
+    },
+    "bull_marubozu": {
+     "fit": 0.4773,
+     "n_fit": 3390,
+     "confirm": 0.4691,
+     "confirm_ci95": [
+      0.4375,
+      0.5008
+     ]
+    },
+    "doji": {
+     "fit": 0.4891,
+     "n_fit": 60881,
+     "confirm": 0.4947,
+     "confirm_ci95": [
+      0.4875,
+      0.5019
+     ]
+    },
+    "flat": {
+     "fit": 0.4,
+     "n_fit": 5,
+     "confirm": 1.0,
+     "confirm_ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "green": {
+     "fit": 0.4894,
+     "n_fit": 175633,
+     "confirm": 0.4895,
+     "confirm_ci95": [
+      0.4853,
+      0.4937
+     ]
+    },
+    "hammer": {
+     "fit": 0.4781,
+     "n_fit": 9372,
+     "confirm": 0.4977,
+     "confirm_ci95": [
+      0.4785,
+      0.5169
+     ]
+    },
+    "red": {
+     "fit": 0.5006,
+     "n_fit": 183179,
+     "confirm": 0.5018,
+     "confirm_ci95": [
+      0.4976,
+      0.5059
+     ]
+    },
+    "shooting_star": {
+     "fit": 0.5103,
+     "n_fit": 7695,
+     "confirm": 0.5072,
+     "confirm_ci95": [
+      0.4867,
+      0.5277
+     ]
+    }
+   },
+   "by_two_colours": {
+    "--": {
+     "fit": 0.4599,
+     "n_fit": 972,
+     "confirm": 0.4545,
+     "confirm_ci95": [
+      0.3759,
+      0.5332
+     ]
+    },
+    "-G": {
+     "fit": 0.4796,
+     "n_fit": 23340,
+     "confirm": 0.4741,
+     "confirm_ci95": [
+      0.4624,
+      0.4857
+     ]
+    },
+    "-R": {
+     "fit": 0.4865,
+     "n_fit": 26713,
+     "confirm": 0.4861,
+     "confirm_ci95": [
+      0.4748,
+      0.4974
+     ]
+    },
+    "G-": {
+     "fit": 0.4899,
+     "n_fit": 4325,
+     "confirm": 0.4872,
+     "confirm_ci95": [
+      0.4577,
+      0.5168
+     ]
+    },
+    "GG": {
+     "fit": 0.4908,
+     "n_fit": 104636,
+     "confirm": 0.4905,
+     "confirm_ci95": [
+      0.485,
+      0.4959
+     ]
+    },
+    "GR": {
+     "fit": 0.5026,
+     "n_fit": 107781,
+     "confirm": 0.5004,
+     "confirm_ci95": [
+      0.4951,
+      0.5058
+     ]
+    },
+    "R-": {
+     "fit": 0.4826,
+     "n_fit": 4668,
+     "confirm": 0.4976,
+     "confirm_ci95": [
+      0.4675,
+      0.5278
+     ]
+    },
+    "RG": {
+     "fit": 0.4907,
+     "n_fit": 110190,
+     "confirm": 0.4954,
+     "confirm_ci95": [
+      0.49,
+      0.5007
+     ]
+    },
+    "RR": {
+     "fit": 0.4994,
+     "n_fit": 111763,
+     "confirm": 0.5098,
+     "confirm_ci95": [
+      0.5044,
+      0.5152
+     ]
+    }
+   },
+   "stock_time_shape": {
+    "cells": 2918,
+    "picked_top_1pct": 29,
+    "fit_hit_rate": 0.7067,
+    "confirm_hit_rate": 0.5071
+   },
+   "next_range": {
+    "error_time_of_day_only": 0.3737,
+    "error_with_current_bar": 0.3371,
+    "gain": 0.0978,
+    "median_abs_move_bps": 15.5,
+    "round_trip_cost_bps": 20.6
+   }
+  },
+  "1h": {
+   "n_fit": 248357,
+   "n_confirm": 75181,
+   "green_share": {
+    "fit": 0.4945,
+    "confirm": 0.4979
+   },
+   "by_shape": {
+    "bear_engulfing": {
+     "fit": 0.5084,
+     "n_fit": 11737,
+     "confirm": 0.5038,
+     "confirm_ci95": [
+      0.4867,
+      0.521
+     ]
+    },
+    "bear_marubozu": {
+     "fit": 0.5291,
+     "n_fit": 2249,
+     "confirm": 0.547,
+     "confirm_ci95": [
+      0.5067,
+      0.5873
+     ]
+    },
+    "bull_engulfing": {
+     "fit": 0.4894,
+     "n_fit": 11979,
+     "confirm": 0.4953,
+     "confirm_ci95": [
+      0.4786,
+      0.5121
+     ]
+    },
+    "bull_marubozu": {
+     "fit": 0.457,
+     "n_fit": 1917,
+     "confirm": 0.5038,
+     "confirm_ci95": [
+      0.4609,
+      0.5467
+     ]
+    },
+    "doji": {
+     "fit": 0.4931,
+     "n_fit": 28848,
+     "confirm": 0.4966,
+     "confirm_ci95": [
+      0.4861,
+      0.507
+     ]
+    },
+    "green": {
+     "fit": 0.4868,
+     "n_fit": 89306,
+     "confirm": 0.4908,
+     "confirm_ci95": [
+      0.4849,
+      0.4967
+     ]
+    },
+    "hammer": {
+     "fit": 0.4745,
+     "n_fit": 4497,
+     "confirm": 0.4828,
+     "confirm_ci95": [
+      0.4547,
+      0.5108
+     ]
+    },
+    "red": {
+     "fit": 0.5015,
+     "n_fit": 94054,
+     "confirm": 0.5043,
+     "confirm_ci95": [
+      0.4985,
+      0.5101
+     ]
+    },
+    "shooting_star": {
+     "fit": 0.5057,
+     "n_fit": 3769,
+     "confirm": 0.4962,
+     "confirm_ci95": [
+      0.4675,
+      0.5248
+     ]
+    }
+   },
+   "by_two_colours": {
+    "--": {
+     "fit": 0.4766,
+     "n_fit": 449,
+     "confirm": 0.5641,
+     "confirm_ci95": [
+      0.4541,
+      0.6742
+     ]
+    },
+    "-G": {
+     "fit": 0.4808,
+     "n_fit": 20625,
+     "confirm": 0.497,
+     "confirm_ci95": [
+      0.4846,
+      0.5094
+     ]
+    },
+    "-R": {
+     "fit": 0.4887,
+     "n_fit": 23544,
+     "confirm": 0.521,
+     "confirm_ci95": [
+      0.5093,
+      0.5328
+     ]
+    },
+    "G-": {
+     "fit": 0.4963,
+     "n_fit": 1473,
+     "confirm": 0.5159,
+     "confirm_ci95": [
+      0.4632,
+      0.5687
+     ]
+    },
+    "GG": {
+     "fit": 0.4888,
+     "n_fit": 47847,
+     "confirm": 0.491,
+     "confirm_ci95": [
+      0.4831,
+      0.499
+     ]
+    },
+    "GR": {
+     "fit": 0.5026,
+     "n_fit": 49169,
+     "confirm": 0.488,
+     "confirm_ci95": [
+      0.4801,
+      0.496
+     ]
+    },
+    "R-": {
+     "fit": 0.4869,
+     "n_fit": 1559,
+     "confirm": 0.4905,
+     "confirm_ci95": [
+      0.4393,
+      0.5416
+     ]
+    },
+    "RG": {
+     "fit": 0.4892,
+     "n_fit": 51255,
+     "confirm": 0.4922,
+     "confirm_ci95": [
+      0.4843,
+      0.5001
+     ]
+    },
+    "RR": {
+     "fit": 0.5054,
+     "n_fit": 52436,
+     "confirm": 0.5092,
+     "confirm_ci95": [
+      0.5013,
+      0.5171
+     ]
+    }
+   },
+   "stock_time_shape": {
+    "cells": 1407,
+    "picked_top_1pct": 20,
+    "fit_hit_rate": 0.7054,
+    "confirm_hit_rate": 0.5328
+   },
+   "next_range": {
+    "error_time_of_day_only": 0.3668,
+    "error_with_current_bar": 0.3326,
+    "gain": 0.0932,
+    "median_abs_move_bps": 20.2,
+    "round_trip_cost_bps": 20.6
+   }
+  },
+  "4h": {
+   "n_fit": 41743,
+   "n_confirm": 12597,
+   "green_share": {
+    "fit": 0.5077,
+    "confirm": 0.4668
+   },
+   "by_shape": {
+    "bear_marubozu": {
+     "fit": 0.4768,
+     "n_fit": 667,
+     "confirm": 0.38,
+     "confirm_ci95": [
+      0.3023,
+      0.4577
+     ]
+    },
+    "bull_marubozu": {
+     "fit": 0.5985,
+     "n_fit": 396,
+     "confirm": 0.4076,
+     "confirm_ci95": [
+      0.3308,
+      0.4845
+     ]
+    },
+    "doji": {
+     "fit": 0.5029,
+     "n_fit": 4671,
+     "confirm": 0.469,
+     "confirm_ci95": [
+      0.4426,
+      0.4954
+     ]
+    },
+    "green": {
+     "fit": 0.5148,
+     "n_fit": 15947,
+     "confirm": 0.4694,
+     "confirm_ci95": [
+      0.4559,
+      0.483
+     ]
+    },
+    "hammer": {
+     "fit": 0.5357,
+     "n_fit": 784,
+     "confirm": 0.4806,
+     "confirm_ci95": [
+      0.4124,
+      0.5488
+     ]
+    },
+    "red": {
+     "fit": 0.5019,
+     "n_fit": 18507,
+     "confirm": 0.4694,
+     "confirm_ci95": [
+      0.4559,
+      0.4829
+     ]
+    },
+    "shooting_star": {
+     "fit": 0.4773,
+     "n_fit": 771,
+     "confirm": 0.4181,
+     "confirm_ci95": [
+      0.3546,
+      0.4816
+     ]
+    }
+   },
+   "by_two_colours": {
+    "--": {
+     "fit": 0.5023,
+     "n_fit": 213,
+     "confirm": 0.4314,
+     "confirm_ci95": [
+      0.2954,
+      0.5673
+     ]
+    },
+    "-G": {
+     "fit": 0.5133,
+     "n_fit": 19309,
+     "confirm": 0.4677,
+     "confirm_ci95": [
+      0.4553,
+      0.4801
+     ]
+    },
+    "-R": {
+     "fit": 0.5028,
+     "n_fit": 22221,
+     "confirm": 0.4661,
+     "confirm_ci95": [
+      0.4538,
+      0.4785
+     ]
+    }
+   },
+   "stock_time_shape": {
+    "cells": 174,
+    "picked_top_1pct": 20,
+    "fit_hit_rate": 0.5957,
+    "confirm_hit_rate": 0.5006
+   },
+   "next_range": {
+    "error_time_of_day_only": 0.3632,
+    "error_with_current_bar": 0.3455,
+    "gain": 0.0486,
+    "median_abs_move_bps": 32.4,
+    "round_trip_cost_bps": 20.6
+   }
+  }
+ }
+}

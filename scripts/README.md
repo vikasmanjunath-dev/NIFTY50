@@ -146,6 +146,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [check_thresholds.py](check_thresholds.py) | Owner-set limits on risk and trading measures: notify on a new crossing (T-289). |
 | [oneoff/cross_check_results.py](oneoff/cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
 | [disk_report.py](disk_report.py) | Print free disk space and the 15 largest paths under data/. |
+| [study/explore_next_candle.py](study/explore_next_candle.py) | Exploratory: what does a candle say about the next one? Fit 2022-2024, check 2025 up to 2025-11-13. |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |
 | [fetch_corporate_actions.py](fetch_corporate_actions.py) | Save NSE's corporate actions since 2020 and its symbol-change list (T-129). |
 | [fetch_index_lists.py](fetch_index_lists.py) | Save today's official index member lists under data/raw/index_lists/<date>/ (T-130, T-132). |
