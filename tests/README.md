@@ -10,6 +10,7 @@
 | [test_attribution.py](test_attribution.py) | 2 |
 | [test_audit_findings.py](test_audit_findings.py) | 6 |
 | [test_backup_encrypt.py](test_backup_encrypt.py) | 2 |
+| [test_backup_partial.py](test_backup_partial.py) | 2 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |

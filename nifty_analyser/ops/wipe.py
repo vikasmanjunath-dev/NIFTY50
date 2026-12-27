@@ -20,7 +20,8 @@ def personal_files(processed: Path) -> list[Path]:
     folders = [Path(processed)]
     target = backup_folder(processed)
     if target and target.is_dir():
-        folders += sorted(p for p in target.glob("nifty-ledgers-*") if p.is_dir())
+        # suspect-ledgers-* are copies the backup set aside; they hold the journal too
+        folders += sorted(p for pattern in ("nifty-ledgers-*", "suspect-ledgers-*") for p in target.glob(pattern) if p.is_dir())
     found = [folder / name for folder in folders for name in PERSONAL if (folder / name).is_file()]
     # the daily encrypted copies hold these ledgers too and cannot be edited: they go, and the next backup makes a new one
     if not target or not (found or (Path(processed) / UNFINISHED).exists()):

@@ -25,20 +25,29 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
         raise ValueError(f"no ledgers in {source}")
     folder = target / f"nifty-ledgers-{stamp}"
     before = [p for p in _dated(target) if p != folder]
-    folder.mkdir(parents=True, exist_ok=True)
+    # A dated name is given only to a complete, checked copy: half a copy must never be the newest one, or count among the 12 (B-216).
+    part, suspect = target / f"{folder.name}.part", target / f"suspect-ledgers-{stamp}"
+    part.mkdir(parents=True, exist_ok=True)
     broken = []
-    for ledger in ledgers:
-        shutil.copy2(ledger, folder / ledger.name)
-        if not AuditLog(folder / ledger.name).verify()[0]:
-            broken.append(ledger.name)
+    try:
+        for ledger in ledgers:
+            shutil.copy2(ledger, part / ledger.name)
+            if not AuditLog(part / ledger.name).verify()[0]:
+                broken.append(ledger.name)
+    except OSError:
+        shutil.rmtree(part, ignore_errors=True)
+        raise
     if broken:  # keep older copies: they may be the last good ones
+        shutil.move(part, suspect)
         raise ValueError(f"copied, but the hash chain does not verify: {', '.join(broken)}")
     # A ledger cut short still has a valid chain. They only ever grow, so each must begin with the last copy's bytes (B-145).
     cut = [p.name for p in (before[-1].glob("*ledger*.jsonl") if before else ())
-           if not (folder / p.name).exists() or not (folder / p.name).read_bytes().startswith(p.read_bytes())]
+           if not (part / p.name).exists() or not (part / p.name).read_bytes().startswith(p.read_bytes())]
     if cut:
-        shutil.move(folder, target / f"suspect-ledgers-{stamp}")     # kept for inspection, never used as the next run's yardstick
+        shutil.move(part, suspect)     # kept for inspection, never used as the next run's yardstick
         raise ValueError(f"shorter or changed since the last backup, older copies kept: {', '.join(sorted(cut))}. Restore from {before[-1].name} (docs/OPERATIONS.md)")
+    shutil.rmtree(folder, ignore_errors=True)     # the same second run twice
+    part.rename(folder)
     for old in _dated(target)[:-keep]:
         shutil.rmtree(old)
     return [ledger.name for ledger in ledgers]
@@ -46,7 +55,7 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
 
 def _dated(target: Path) -> list[Path]:
     """The dated backup folders, oldest first. An encrypted copy kept in the same folder is a file and is not one."""
-    return sorted(p for p in target.glob("nifty-ledgers-*") if p.is_dir())
+    return sorted(p for p in target.glob("nifty-ledgers-*") if p.is_dir() and p.suffix != ".part")
 
 
 def add_to_latest(ledger: Path, target: Path, project: Path = ROOT) -> str | None:
@@ -57,9 +66,14 @@ def add_to_latest(ledger: Path, target: Path, project: Path = ROOT) -> str | Non
     folders = _dated(target)
     if not folders or not Path(ledger).exists():
         return None
-    shutil.copy2(ledger, folders[-1] / Path(ledger).name)
-    if not AuditLog(folders[-1] / Path(ledger).name).verify()[0]:
-        raise ValueError(f"copied, but the hash chain does not verify: {Path(ledger).name}")
+    part = folders[-1] / f"{Path(ledger).name}.part"      # the copy already there stays until the new one is checked
+    try:
+        shutil.copy2(ledger, part)
+        if not AuditLog(part).verify()[0]:
+            raise ValueError(f"copied, but the hash chain does not verify: {Path(ledger).name}")
+        part.replace(folders[-1] / Path(ledger).name)
+    finally:
+        part.unlink(missing_ok=True)
     return folders[-1].name
 
 
