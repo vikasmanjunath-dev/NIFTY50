@@ -1,0 +1,841 @@
+{
+ "window": {
+  "fit": [
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "check": [
+   "2025-01-01",
+   "2025-11-13"
+  ]
+ },
+ "names": 58,
+ "thresholds": {
+  "bar_top_tenth": 1.915,
+  "first15_top_tenth": 1.665,
+  "rest_top_fifth": 1.351
+ },
+ "impact": {
+  "table": [
+   {
+    "group": "results / board outcome",
+    "bucket": "09:15-10:00",
+    "score": 82,
+    "n": 293,
+    "basis": "type"
+   },
+   {
+    "group": "results / board outcome",
+    "bucket": "10:00-13:30",
+    "score": 75,
+    "n": 102,
+    "basis": "type and time"
+   },
+   {
+    "group": "results / board outcome",
+    "bucket": "13:30-15:30",
+    "score": 89,
+    "n": 184,
+    "basis": "type and time"
+   },
+   {
+    "group": "results / board outcome",
+    "bucket": "outside hours",
+    "score": 67,
+    "n": 557,
+    "basis": "type and time"
+   },
+   {
+    "group": "order / contract",
+    "bucket": "09:15-10:00",
+    "score": null,
+    "n": 19,
+    "basis": "type"
+   },
+   {
+    "group": "order / contract",
+    "bucket": "10:00-13:30",
+    "score": null,
+    "n": 19,
+    "basis": "type"
+   },
+   {
+    "group": "order / contract",
+    "bucket": "13:30-15:30",
+    "score": null,
+    "n": 19,
+    "basis": "type"
+   },
+   {
+    "group": "order / contract",
+    "bucket": "outside hours",
+    "score": null,
+    "n": 0,
+    "basis": "type"
+   },
+   {
+    "group": "regulatory / legal",
+    "bucket": "09:15-10:00",
+    "score": 24,
+    "n": 170,
+    "basis": "type"
+   },
+   {
+    "group": "regulatory / legal",
+    "bucket": "10:00-13:30",
+    "score": 20,
+    "n": 103,
+    "basis": "type and time"
+   },
+   {
+    "group": "regulatory / legal",
+    "bucket": "13:30-15:30",
+    "score": 24,
+    "n": 170,
+    "basis": "type"
+   },
+   {
+    "group": "regulatory / legal",
+    "bucket": "outside hours",
+    "score": 15,
+    "n": 301,
+    "basis": "type and time"
+   },
+   {
+    "group": "acquisition / deal",
+    "bucket": "09:15-10:00",
+    "score": 26,
+    "n": 86,
+    "basis": "type"
+   },
+   {
+    "group": "acquisition / deal",
+    "bucket": "10:00-13:30",
+    "score": 26,
+    "n": 86,
+    "basis": "type"
+   },
+   {
+    "group": "acquisition / deal",
+    "bucket": "13:30-15:30",
+    "score": 26,
+    "n": 86,
+    "basis": "type"
+   },
+   {
+    "group": "acquisition / deal",
+    "bucket": "outside hours",
+    "score": 13,
+    "n": 489,
+    "basis": "type and time"
+   },
+   {
+    "group": "management change",
+    "bucket": "09:15-10:00",
+    "score": 24,
+    "n": 168,
+    "basis": "type"
+   },
+   {
+    "group": "management change",
+    "bucket": "10:00-13:30",
+    "score": 25,
+    "n": 112,
+    "basis": "type and time"
+   },
+   {
+    "group": "management change",
+    "bucket": "13:30-15:30",
+    "score": 24,
+    "n": 168,
+    "basis": "type"
+   },
+   {
+    "group": "management change",
+    "bucket": "outside hours",
+    "score": 19,
+    "n": 503,
+    "basis": "type and time"
+   },
+   {
+    "group": "credit rating",
+    "bucket": "09:15-10:00",
+    "score": 19,
+    "n": 42,
+    "basis": "type"
+   },
+   {
+    "group": "credit rating",
+    "bucket": "10:00-13:30",
+    "score": 19,
+    "n": 42,
+    "basis": "type"
+   },
+   {
+    "group": "credit rating",
+    "bucket": "13:30-15:30",
+    "score": 19,
+    "n": 42,
+    "basis": "type"
+   },
+   {
+    "group": "credit rating",
+    "bucket": "outside hours",
+    "score": 16,
+    "n": 216,
+    "basis": "type and time"
+   },
+   {
+    "group": "press release",
+    "bucket": "09:15-10:00",
+    "score": 27,
+    "n": 1044,
+    "basis": "type"
+   },
+   {
+    "group": "press release",
+    "bucket": "10:00-13:30",
+    "score": 27,
+    "n": 708,
+    "basis": "type and time"
+   },
+   {
+    "group": "press release",
+    "bucket": "13:30-15:30",
+    "score": 31,
+    "n": 247,
+    "basis": "type and time"
+   },
+   {
+    "group": "press release",
+    "bucket": "outside hours",
+    "score": 14,
+    "n": 1109,
+    "basis": "type and time"
+   },
+   {
+    "group": "analyst meet / presentation",
+    "bucket": "09:15-10:00",
+    "score": 18,
+    "n": 1068,
+    "basis": "type"
+   },
+   {
+    "group": "analyst meet / presentation",
+    "bucket": "10:00-13:30",
+    "score": 18,
+    "n": 649,
+    "basis": "type and time"
+   },
+   {
+    "group": "analyst meet / presentation",
+    "bucket": "13:30-15:30",
+    "score": 19,
+    "n": 375,
+    "basis": "type and time"
+   },
+   {
+    "group": "analyst meet / presentation",
+    "bucket": "outside hours",
+    "score": 17,
+    "n": 3663,
+    "basis": "type and time"
+   },
+   {
+    "group": "routine paperwork",
+    "bucket": "09:15-10:00",
+    "score": 16,
+    "n": 2429,
+    "basis": "type"
+   },
+   {
+    "group": "routine paperwork",
+    "bucket": "10:00-13:30",
+    "score": 16,
+    "n": 1401,
+    "basis": "type and time"
+   },
+   {
+    "group": "routine paperwork",
+    "bucket": "13:30-15:30",
+    "score": 16,
+    "n": 972,
+    "basis": "type and time"
+   },
+   {
+    "group": "routine paperwork",
+    "bucket": "outside hours",
+    "score": 11,
+    "n": 6828,
+    "basis": "type and time"
+   },
+   {
+    "group": "other / general updates",
+    "bucket": "09:15-10:00",
+    "score": 22,
+    "n": 1395,
+    "basis": "type"
+   },
+   {
+    "group": "other / general updates",
+    "bucket": "10:00-13:30",
+    "score": 23,
+    "n": 772,
+    "basis": "type and time"
+   },
+   {
+    "group": "other / general updates",
+    "bucket": "13:30-15:30",
+    "score": 21,
+    "n": 568,
+    "basis": "type and time"
+   },
+   {
+    "group": "other / general updates",
+    "bucket": "outside hours",
+    "score": 16,
+    "n": 4909,
+    "basis": "type and time"
+   }
+  ],
+  "in hours": {
+   "n_check": 1608,
+   "busy_share": 0.239,
+   "auc": 0.655,
+   "auc_ci95": [
+    0.6255,
+    0.6847
+   ],
+   "pass": true
+  },
+  "outside hours": {
+   "n_check": 4298,
+   "busy_share": 0.179,
+   "auc": 0.65,
+   "auc_ci95": [
+    0.6188,
+    0.6769
+   ],
+   "pass": true
+  }
+ },
+ "size": {
+  "results / board outcome": {
+   "bar_plus_0": {
+    "n": 399,
+    "q25": 2.1,
+    "median": 5.32,
+    "q75": 8.88
+   },
+   "bar_plus_1": {
+    "n": 390,
+    "q25": 2.61,
+    "median": 5.65,
+    "q75": 9.22
+   },
+   "bar_plus_3": {
+    "n": 374,
+    "q25": 1.93,
+    "median": 3.68,
+    "q75": 6.04
+   },
+   "bar_plus_12": {
+    "n": 288,
+    "q25": 1.12,
+    "median": 1.83,
+    "q75": 2.87
+   },
+   "overnight_first15": {
+    "n": 750,
+    "q25": 1.53,
+    "median": 2.04,
+    "q75": 2.6
+   }
+  },
+  "order / contract": {
+   "bar_plus_0": {
+    "n": 40,
+    "q25": 1.2,
+    "median": 1.69,
+    "q75": 2.13
+   },
+   "bar_plus_1": {
+    "n": 40,
+    "q25": 0.96,
+    "median": 1.1,
+    "q75": 1.41
+   },
+   "bar_plus_3": {
+    "n": 39,
+    "q25": 0.8,
+    "median": 0.93,
+    "q75": 1.32
+   },
+   "bar_plus_12": {
+    "n": 38,
+    "q25": 0.66,
+    "median": 0.95,
+    "q75": 1.27
+   },
+   "overnight_first15": {
+    "n": 9
+   }
+  },
+  "regulatory / legal": {
+   "bar_plus_0": {
+    "n": 237,
+    "q25": 0.79,
+    "median": 1.13,
+    "q75": 1.71
+   },
+   "bar_plus_1": {
+    "n": 232,
+    "q25": 0.79,
+    "median": 1.06,
+    "q75": 1.6
+   },
+   "bar_plus_3": {
+    "n": 227,
+    "q25": 0.76,
+    "median": 1.14,
+    "q75": 1.71
+   },
+   "bar_plus_12": {
+    "n": 189,
+    "q25": 0.78,
+    "median": 1.11,
+    "q75": 1.52
+   },
+   "overnight_first15": {
+    "n": 467,
+    "q25": 0.86,
+    "median": 1.08,
+    "q75": 1.38
+   }
+  },
+  "acquisition / deal": {
+   "bar_plus_0": {
+    "n": 108,
+    "q25": 0.86,
+    "median": 1.14,
+    "q75": 1.72
+   },
+   "bar_plus_1": {
+    "n": 107,
+    "q25": 0.85,
+    "median": 1.18,
+    "q75": 1.4
+   },
+   "bar_plus_3": {
+    "n": 104,
+    "q25": 0.79,
+    "median": 1.14,
+    "q75": 1.6
+   },
+   "bar_plus_12": {
+    "n": 85,
+    "q25": 0.63,
+    "median": 0.96,
+    "q75": 1.37
+   },
+   "overnight_first15": {
+    "n": 636,
+    "q25": 0.86,
+    "median": 1.07,
+    "q75": 1.36
+   }
+  },
+  "management change": {
+   "bar_plus_0": {
+    "n": 238,
+    "q25": 0.78,
+    "median": 1.07,
+    "q75": 1.56
+   },
+   "bar_plus_1": {
+    "n": 232,
+    "q25": 0.76,
+    "median": 1.06,
+    "q75": 1.57
+   },
+   "bar_plus_3": {
+    "n": 228,
+    "q25": 0.71,
+    "median": 1.01,
+    "q75": 1.36
+   },
+   "bar_plus_12": {
+    "n": 196,
+    "q25": 0.73,
+    "median": 1.0,
+    "q75": 1.43
+   },
+   "overnight_first15": {
+    "n": 689,
+    "q25": 0.88,
+    "median": 1.13,
+    "q75": 1.47
+   }
+  },
+  "credit rating": {
+   "bar_plus_0": {
+    "n": 70,
+    "q25": 0.63,
+    "median": 0.97,
+    "q75": 1.28
+   },
+   "bar_plus_1": {
+    "n": 70,
+    "q25": 0.67,
+    "median": 1.0,
+    "q75": 1.32
+   },
+   "bar_plus_3": {
+    "n": 65,
+    "q25": 0.76,
+    "median": 1.01,
+    "q75": 1.44
+   },
+   "bar_plus_12": {
+    "n": 51,
+    "q25": 0.74,
+    "median": 1.14,
+    "q75": 1.58
+   },
+   "overnight_first15": {
+    "n": 305,
+    "q25": 0.82,
+    "median": 1.05,
+    "q75": 1.42
+   }
+  },
+  "press release": {
+   "bar_plus_0": {
+    "n": 1233,
+    "q25": 0.82,
+    "median": 1.16,
+    "q75": 1.66
+   },
+   "bar_plus_1": {
+    "n": 1213,
+    "q25": 0.8,
+    "median": 1.14,
+    "q75": 1.61
+   },
+   "bar_plus_3": {
+    "n": 1192,
+    "q25": 0.8,
+    "median": 1.09,
+    "q75": 1.54
+   },
+   "bar_plus_12": {
+    "n": 1051,
+    "q25": 0.71,
+    "median": 1.0,
+    "q75": 1.41
+   },
+   "overnight_first15": {
+    "n": 1299,
+    "q25": 0.87,
+    "median": 1.1,
+    "q75": 1.4
+   }
+  },
+  "analyst meet / presentation": {
+   "bar_plus_0": {
+    "n": 1366,
+    "q25": 0.7,
+    "median": 1.0,
+    "q75": 1.39
+   },
+   "bar_plus_1": {
+    "n": 1340,
+    "q25": 0.69,
+    "median": 0.99,
+    "q75": 1.41
+   },
+   "bar_plus_3": {
+    "n": 1280,
+    "q25": 0.71,
+    "median": 1.01,
+    "q75": 1.37
+   },
+   "bar_plus_12": {
+    "n": 1041,
+    "q25": 0.7,
+    "median": 0.98,
+    "q75": 1.35
+   },
+   "overnight_first15": {
+    "n": 4693,
+    "q25": 0.86,
+    "median": 1.1,
+    "q75": 1.46
+   }
+  },
+  "routine paperwork": {
+   "bar_plus_0": {
+    "n": 2885,
+    "q25": 0.73,
+    "median": 1.0,
+    "q75": 1.41
+   },
+   "bar_plus_1": {
+    "n": 2811,
+    "q25": 0.73,
+    "median": 1.02,
+    "q75": 1.39
+   },
+   "bar_plus_3": {
+    "n": 2674,
+    "q25": 0.71,
+    "median": 1.01,
+    "q75": 1.4
+   },
+   "bar_plus_12": {
+    "n": 2096,
+    "q25": 0.72,
+    "median": 0.99,
+    "q75": 1.4
+   },
+   "overnight_first15": {
+    "n": 7583,
+    "q25": 0.83,
+    "median": 1.04,
+    "q75": 1.32
+   }
+  },
+  "other / general updates": {
+   "bar_plus_0": {
+    "n": 1978,
+    "q25": 0.73,
+    "median": 1.03,
+    "q75": 1.5
+   },
+   "bar_plus_1": {
+    "n": 1908,
+    "q25": 0.75,
+    "median": 1.06,
+    "q75": 1.54
+   },
+   "bar_plus_3": {
+    "n": 1815,
+    "q25": 0.72,
+    "median": 1.01,
+    "q75": 1.42
+   },
+   "bar_plus_12": {
+    "n": 1460,
+    "q25": 0.71,
+    "median": 0.99,
+    "q75": 1.4
+   },
+   "overnight_first15": {
+    "n": 6451,
+    "q25": 0.84,
+    "median": 1.07,
+    "q75": 1.41
+   }
+  }
+ },
+ "gap_fill": [
+  {
+   "from": 0.0025,
+   "to": 0.005,
+   "side": "up",
+   "fit": {
+    "n": 3924,
+    "filled": 0.853
+   },
+   "check": {
+    "n": 1156,
+    "filled": 0.855
+   },
+   "unstable": false
+  },
+  {
+   "from": 0.0025,
+   "to": 0.005,
+   "side": "down",
+   "fit": {
+    "n": 2141,
+    "filled": 0.865
+   },
+   "check": {
+    "n": 879,
+    "filled": 0.865
+   },
+   "unstable": false
+  },
+  {
+   "from": 0.005,
+   "to": 0.01,
+   "side": "up",
+   "fit": {
+    "n": 3969,
+    "filled": 0.697
+   },
+   "check": {
+    "n": 952,
+    "filled": 0.728
+   },
+   "unstable": false
+  },
+  {
+   "from": 0.005,
+   "to": 0.01,
+   "side": "down",
+   "fit": {
+    "n": 1939,
+    "filled": 0.725
+   },
+   "check": {
+    "n": 713,
+    "filled": 0.76
+   },
+   "unstable": false
+  },
+  {
+   "from": 0.01,
+   "to": 0.02,
+   "side": "up",
+   "fit": {
+    "n": 1516,
+    "filled": 0.497
+   },
+   "check": {
+    "n": 368,
+    "filled": 0.397
+   },
+   "unstable": false
+  },
+  {
+   "from": 0.01,
+   "to": 0.02,
+   "side": "down",
+   "fit": {
+    "n": 1076,
+    "filled": 0.525
+   },
+   "check": {
+    "n": 301,
+    "filled": 0.558
+   },
+   "unstable": false
+  },
+  {
+   "from": 0.02,
+   "to": 0.05,
+   "side": "up",
+   "fit": {
+    "n": 311,
+    "filled": 0.27
+   },
+   "check": {
+    "n": 117,
+    "filled": 0.128
+   },
+   "unstable": true
+  },
+  {
+   "from": 0.02,
+   "to": 0.05,
+   "side": "down",
+   "fit": {
+    "n": 346,
+    "filled": 0.286
+   },
+   "check": {
+    "n": 106,
+    "filled": 0.179
+   },
+   "unstable": true
+  }
+ ],
+ "in_play": {
+  "volume 09:15-09:30": {
+   "fit": {
+    "days": 720,
+    "picked_stayed_busy": 0.461,
+    "all_names": 0.2,
+    "excess_ci95": [
+     0.2465,
+     0.2767
+    ]
+   },
+   "check": {
+    "days": 215,
+    "picked_stayed_busy": 0.367,
+    "all_names": 0.15,
+    "excess_ci95": [
+     0.1886,
+     0.2459
+    ]
+   },
+   "pass": true
+  },
+  "volume 09:20-09:30": {
+   "fit": {
+    "days": 720,
+    "picked_stayed_busy": 0.453,
+    "all_names": 0.2,
+    "excess_ci95": [
+     0.238,
+     0.2692
+    ]
+   },
+   "check": {
+    "days": 215,
+    "picked_stayed_busy": 0.366,
+    "all_names": 0.15,
+    "excess_ci95": [
+     0.1893,
+     0.2486
+    ]
+   },
+   "pass": true
+  }
+ },
+ "price_before": {
+  "events": 8413,
+  "share_big_before_filing": 0.0764,
+  "same_stock_and_time_no_filing": 0.0582
+ },
+ "results_days": {
+  "fit": {
+   "results": {
+    "n": 579,
+    "q25": 1.19,
+    "median": 1.49,
+    "q75": 1.82
+   },
+   "other_median": 1.07,
+   "share_in_busy_fifth": 0.622
+  },
+  "check": {
+   "results": {
+    "n": 209,
+    "q25": 1.26,
+    "median": 1.53,
+    "q75": 1.95
+   },
+   "other_median": 1.06,
+   "share_in_busy_fifth": 0.646
+  }
+ },
+ "post_results_drift": {
+  "fit": {
+   "n": 71,
+   "mean_net_bps": 3.3,
+   "median_net_bps": -9.1,
+   "ci95": [
+    -36.8442,
+    45.0345
+   ]
+  },
+  "check": {
+   "n": 22
+  },
+  "pass": false
+ }
+}
