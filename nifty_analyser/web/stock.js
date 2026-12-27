@@ -78,7 +78,7 @@ function forecastCard(d, n, v) {
   return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
     h("small", {}, term("chance of above-usual volatility", "Chance of above-usual volatility")), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
     h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])),
-    h("small", { class: "dim" }, `Range: ${promiseLine(d.promises, `${n}-day 90% range`)}`), h("small", { class: "dim" }, `Chance: ${promiseLine(d.promises, `${n}-day probability level`)}`));
+    h("small", { class: "dim", style: "display:block" }, `Range: ${promiseLine(d.promises, `${n}-day 90% range`)}`), h("small", { class: "dim", style: "display:block" }, `Chance: ${promiseLine(d.promises, `${n}-day probability level`)}`));
 }
 
 // One printable page: range, forecasts with their record, what is coming. `calendar` is null where the app has none.
