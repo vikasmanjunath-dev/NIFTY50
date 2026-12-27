@@ -131,6 +131,7 @@ class StockPages:
             out["forward_hidden"] = sum(x["above_usual"] is None for x in out["forward"])
             out["forward"] = [x for x in out["forward"] if x["above_usual"] is not None]
         out["actions_missing"] = self.actions() is None
+        out["promises"] = _json(self.processed / "kept_promises.json")
         out["quality"] = self.quality(iid, bars)
         table = self.results()
         out["results"] = company.quarter_history(table, iid)

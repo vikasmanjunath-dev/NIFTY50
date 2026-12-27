@@ -57,6 +57,8 @@ def public_stock(stock: dict) -> dict:
     out = {**stock, "next_range": None, "time_of_day": None}
     if "overnight_gaps" in out:
         out["overnight_gaps"] = None      # only the position-size tool reads them, and it is not published
+    if out.get("promises"):     # the same claims as the hosted Model page: none about loss or mix figures
+        out["promises"] = public_model({"promises": out["promises"]})["promises"]
     return out
 
 

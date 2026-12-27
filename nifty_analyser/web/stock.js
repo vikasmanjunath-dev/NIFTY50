@@ -7,6 +7,7 @@ import { meetings } from "./lists.js";
 import { filings } from "./filings.js";
 import { record } from "./model.js";
 import { term } from "./guide.js";
+import { promiseLine } from "./explain.js";
 
 function priceCard(prices, notes) {
   const spans = [["1M", 22], ["6M", 126], ["1Y", 260]];
@@ -76,7 +77,8 @@ function forecastCard(d, n, v) {
     d.range_held?.[n] && ["Range held last year, all stocks", pct(d.range_held[n], 0)]].filter(Boolean);
   return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
     h("small", {}, term("chance of above-usual volatility", "Chance of above-usual volatility")), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
-    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
+    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])),
+    h("small", { class: "dim" }, `Range: ${promiseLine(d.promises, `${n}-day 90% range`)}`), h("small", { class: "dim" }, `Chance: ${promiseLine(d.promises, `${n}-day probability level`)}`));
 }
 
 // One printable page: range, forecasts with their record, what is coming. `calendar` is null where the app has none.
