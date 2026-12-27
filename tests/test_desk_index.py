@@ -31,3 +31,9 @@ def test_every_card_is_in_exactly_one_moment():
 
     listed = [key for keys in WHEN.values() for key in keys.split()]
     assert sorted(listed) == sorted(desk.CARDS)
+
+
+@node
+def test_start_row_names_real_cards(tmp_path):
+    keys = run(tmp_path, "console.log(JSON.stringify(m.START.map((r) => r[0])));")
+    assert len(keys) == 5 and set(keys) <= set(desk.CARDS)

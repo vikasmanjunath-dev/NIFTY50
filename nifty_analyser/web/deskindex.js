@@ -11,6 +11,16 @@ const ALSO = {
   shock: "crude oil rupee dollar", reminders: "alarm square off broker",
 };
 
+// Browser storage may be off or damaged: the desk then simply remembers nothing.
+export const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(`desk.${key}`)) ?? fallback; } catch { return fallback; } };
+export const write = (key, value) => { try { localStorage.setItem(`desk.${key}`, JSON.stringify(value)); } catch { /* this visit only */ } };
+
+export const START = [["digest", "Before the open: what was filed since the last close."],
+  ["checklist", "Before any trade in one stock: news, results meetings, usual range."],
+  ["cost", "To see how far a trade must move just to cover charges."],
+  ["sizer", "To turn the rupees you can lose into a number of shares."],
+  ["trainer", "To practise on a stored day with real charges."]];
+
 export function findCards(cards, typed) {
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
   return cards.filter((c) => { const text = `${c.title} ${c.about} ${ALSO[c.key] || ""}`.toLowerCase(); return words.every((w) => text.includes(w)); });
@@ -22,6 +32,15 @@ const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
 const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
 const grid = (cards) => h("div", { class: "grid" }, cards.map(tile));
+
+// The five cards a new reader needs, until they hide the row.
+function startRow(cards, redraw) {
+  if (read("start", "") === "hidden") return [];
+  const rows = START.map(([key, when]) => [cards.find((c) => c.key === key), when]).filter(([c]) => c);
+  return [h("h2", {}, "Start here"),
+    h("ul", { class: "card desk-start" }, rows.map(([c, when]) => h("li", {}, h("a", { href: `#/desk/${c.key}` }, c.title), h("span", { class: "dim" }, ` ${when}`)))),
+    h("p", {}, h("button", { type: "button", onclick: () => { write("start", "hidden"); redraw(); } }, "Hide this"))];
+}
 
 export function deskIndex(cards) {
   const list = h("div", {});
@@ -35,7 +54,8 @@ export function deskIndex(cards) {
     const groups = byMoment(found);
     // buttons, not anchors: the address after # names the page
     const jump = h("p", { class: "links" }, groups.map(([name]) => h("button", { type: "button", onclick: () => { const to = document.getElementById(slug(name)); to.focus(); to.scrollIntoView(); } }, name)));
-    list.replaceChildren(jump, ...groups.flatMap(([name, inside]) => [h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside)]));
+    const top = typed ? [] : startRow(cards, draw);
+    list.replaceChildren(...top, jump, ...groups.flatMap(([name, inside]) => [h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside)]));
   }
   search.addEventListener("input", draw);
   draw();
