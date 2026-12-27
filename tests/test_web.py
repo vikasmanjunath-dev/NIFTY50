@@ -897,3 +897,9 @@ def test_quality_names_missing_sessions_and_unconfirmed_moves(site, tmp_path):
     assert web.quality("NSE:INFY", bars) == {"last_bar": "2026-01-07", "missing": ["2026-01-06", "2026-01-08"], "unverified": []}
     (tmp_path / "suspect500.csv").write_text("symbol,event_time,ret,segment\nINFY,2026-01-07 00:00:00+05:30,-0.4,\nINFY,2020-01-01,0.5,\nTCS,2026-01-07,0.5,\n")
     assert web.quality("NSE:INFY", bars)["unverified"] == [{"date": "2026-01-07", "ret": -0.4}]
+
+
+def test_text_size_is_applied_at_load_and_scales_the_page():
+    system, css = (WEB_DIR / "system.js").read_text(), (WEB_DIR / "app.css").read_text()
+    assert "applySize(savedSize());" in system and "appearance(), textSize()" in system
+    assert "data-text=large] main{zoom:1.15}" in css and "data-text=larger] main{zoom:1.3}" in css and "@media screen{:root[data-text" in css

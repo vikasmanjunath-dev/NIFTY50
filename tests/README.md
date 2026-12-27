@@ -210,7 +210,7 @@
 | [test_vector_index.py](test_vector_index.py) | 9 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
-| [test_web.py](test_web.py) | 75 |
+| [test_web.py](test_web.py) | 76 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 4 |
 | [test_year_place.py](test_year_place.py) | 1 |
