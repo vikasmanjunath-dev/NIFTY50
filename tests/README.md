@@ -18,6 +18,7 @@
 | [test_calendar.py](test_calendar.py) | 3 |
 | [test_calendar_page.py](test_calendar_page.py) | 1 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
+| [test_catalogue_tables.py](test_catalogue_tables.py) | 3 |
 | [test_catch_up.py](test_catch_up.py) | 2 |
 | [test_changes.py](test_changes.py) | 4 |
 | [test_charges.py](test_charges.py) | 3 |
