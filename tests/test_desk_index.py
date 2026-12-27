@@ -151,3 +151,10 @@ def test_own_names_are_found_in_single_cells_and_pairs(tmp_path):
     out = table_run(tmp_path, """const mine = new Set(["INFY"]);
 console.log(JSON.stringify([t.ownRow([{ text: "INFY" }], mine), t.ownRow(["TCS, INFY"], mine), t.ownRow(["INFYX"], mine)]));""")
     assert out == [True, True, False]
+
+
+@node
+def test_day_and_month_cells_sort_by_date_across_the_new_year(tmp_path):
+    out = table_run(tmp_path, """const rows = [["3 Jan 09:00"], ["26 Dec 19:46"], ["3 Dec 10:00"], ["26 Dec 08:00"]];
+console.log(JSON.stringify(t.sorted(rows, 0, false).map((r) => r[0])));""")
+    assert out == ["3 Dec 10:00", "26 Dec 08:00", "26 Dec 19:46", "3 Jan 09:00"]

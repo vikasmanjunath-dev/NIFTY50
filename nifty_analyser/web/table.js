@@ -2,22 +2,28 @@
 import { h } from "./ui.js";
 
 const FOLD = 15;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const text = (c) => String(c && typeof c === "object" ? c.text : c ?? "");
 
 // "₹1,200", "+2.1%", "−0.4%", "3.5×" and "12 of 40" sort as the numbers they start with; dates and words sort as text; "–" goes last.
 export function sortValue(c) {
   const s = text(c).trim();
   if (s === "–" || s === "") return null;
-  const n = s.replace(/−/g, "-").replace(/[₹,+]/g, "").match(/^(-?\d+(?:\.\d+)?)(?:[×%]| |$)/);
+  // "26 Dec 19:46" carries no year: cells sort by month and day, and `sorted` puts early months after late ones when both appear
+  const day = s.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?: (\d\d):(\d\d))?/);
+  if (day) return { month: MONTHS.indexOf(day[2]), rest: Number(day[1]) * 1440 + Number(day[3] || 0) * 60 + Number(day[4] || 0) };
+  const n = s.replace(/−/g, "-").replace(/[₹,+]/g, "").match(/^(-?\d+(?:\.\d+)?)(?:[×%]| of |$)/);
   return n ? Number(n[1]) : s.toLowerCase();
 }
 export function sorted(rows, column, down) {
-  return [...rows].sort((a, b) => {
-    const x = sortValue(a[column]), y = sortValue(b[column]);
+  const keys = rows.map((r) => sortValue(r[column]));
+  const wraps = keys.some((k) => k?.month >= 9) && keys.some((k) => k && k.month <= 2);
+  const key = (k) => (k && typeof k === "object" ? (k.month + (wraps && k.month <= 2 ? 12 : 0)) * 100000 + k.rest : k);
+  return rows.map((r, i) => [r, key(keys[i])]).sort(([, x], [, y]) => {
     if (x === null || y === null) return (x === null) - (y === null);
     const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
     return down ? -order : order;
-  });
+  }).map(([r]) => r);
 }
 // a cell names one of the reader's stocks when it is, or is a pair containing, one of their symbols
 export const ownRow = (row, names) => row.some((c) => text(c).split(/[\s,/]+/).some((word) => names.has(word)));
