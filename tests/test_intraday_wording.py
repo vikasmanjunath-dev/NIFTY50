@@ -27,7 +27,7 @@ def test_the_scanner_catches_a_planted_advice_word_in_javascript():
 
 
 def test_intraday_front_end_files_use_no_advice_words():
-    files = [p for p in WEB.glob("*.js") if re.search(r"intraday|i500", p.name)]   # none exist before M17; the planted test above proves the scan
+    files = [p for p in WEB.glob("*.js") if re.search(r"intraday|i500|desk", p.name)]   # none exist before M17; the planted test above proves the scan
     for p in files:
         assert w.banned(w.js_strings(p.read_text())) == [], p.name
 

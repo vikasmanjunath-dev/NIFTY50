@@ -1,0 +1,524 @@
+{
+ "window": {
+  "fit_end": "2024-12-31",
+  "end": "2025-11-13"
+ },
+ "names": 58,
+ "cone": [
+  {
+   "bar_end": "09:45",
+   "q20": 0.562,
+   "q50": 0.794,
+   "q80": 1.152,
+   "check_inside_20_80": 0.625,
+   "check_below_50": 0.537,
+   "n_check": 12469,
+   "pass": true
+  },
+  {
+   "bar_end": "10:15",
+   "q20": 0.509,
+   "q50": 0.726,
+   "q80": 1.058,
+   "check_inside_20_80": 0.631,
+   "check_below_50": 0.54,
+   "n_check": 12469,
+   "pass": true
+  },
+  {
+   "bar_end": "10:45",
+   "q20": 0.469,
+   "q50": 0.672,
+   "q80": 0.984,
+   "check_inside_20_80": 0.631,
+   "check_below_50": 0.546,
+   "n_check": 12469,
+   "pass": true
+  },
+  {
+   "bar_end": "11:15",
+   "q20": 0.435,
+   "q50": 0.624,
+   "q80": 0.921,
+   "check_inside_20_80": 0.631,
+   "check_below_50": 0.546,
+   "n_check": 12469,
+   "pass": true
+  },
+  {
+   "bar_end": "11:45",
+   "q20": 0.405,
+   "q50": 0.58,
+   "q80": 0.859,
+   "check_inside_20_80": 0.623,
+   "check_below_50": 0.548,
+   "n_check": 12469,
+   "pass": true
+  },
+  {
+   "bar_end": "12:15",
+   "q20": 0.378,
+   "q50": 0.541,
+   "q80": 0.803,
+   "check_inside_20_80": 0.618,
+   "check_below_50": 0.554,
+   "n_check": 12469,
+   "pass": false
+  },
+  {
+   "bar_end": "12:45",
+   "q20": 0.35,
+   "q50": 0.502,
+   "q80": 0.745,
+   "check_inside_20_80": 0.619,
+   "check_below_50": 0.565,
+   "n_check": 12469,
+   "pass": false
+  },
+  {
+   "bar_end": "13:15",
+   "q20": 0.322,
+   "q50": 0.464,
+   "q80": 0.689,
+   "check_inside_20_80": 0.618,
+   "check_below_50": 0.587,
+   "n_check": 12469,
+   "pass": false
+  },
+  {
+   "bar_end": "13:45",
+   "q20": 0.292,
+   "q50": 0.421,
+   "q80": 0.626,
+   "check_inside_20_80": 0.623,
+   "check_below_50": 0.598,
+   "n_check": 12469,
+   "pass": false
+  },
+  {
+   "bar_end": "14:15",
+   "q20": 0.256,
+   "q50": 0.37,
+   "q80": 0.55,
+   "check_inside_20_80": 0.617,
+   "check_below_50": 0.599,
+   "n_check": 12469,
+   "pass": false
+  },
+  {
+   "bar_end": "14:45",
+   "q20": 0.212,
+   "q50": 0.306,
+   "q80": 0.451,
+   "check_inside_20_80": 0.606,
+   "check_below_50": 0.597,
+   "n_check": 12469,
+   "pass": false
+  },
+  {
+   "bar_end": "15:15",
+   "q20": 0.13,
+   "q50": 0.189,
+   "q80": 0.277,
+   "check_inside_20_80": 0.599,
+   "check_below_50": 0.547,
+   "n_check": 12469,
+   "pass": true
+  }
+ ],
+ "level_touch": [
+  {
+   "time": "10:15",
+   "side": "high",
+   "from": 0,
+   "to": 0.1,
+   "fit": {
+    "n": 5565,
+    "touched": 0.862
+   },
+   "check": {
+    "n": 1756,
+    "touched": 0.88
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "high",
+   "from": 0.1,
+   "to": 0.25,
+   "fit": {
+    "n": 11077,
+    "touched": 0.666
+   },
+   "check": {
+    "n": 3331,
+    "touched": 0.665
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "high",
+   "from": 0.25,
+   "to": 0.5,
+   "fit": {
+    "n": 13702,
+    "touched": 0.402
+   },
+   "check": {
+    "n": 4166,
+    "touched": 0.42
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "high",
+   "from": 0.5,
+   "to": null,
+   "fit": {
+    "n": 10880,
+    "touched": 0.175
+   },
+   "check": {
+    "n": 3216,
+    "touched": 0.176
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "low",
+   "from": 0,
+   "to": 0.1,
+   "fit": {
+    "n": 7640,
+    "touched": 0.882
+   },
+   "check": {
+    "n": 2253,
+    "touched": 0.867
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "low",
+   "from": 0.1,
+   "to": 0.25,
+   "fit": {
+    "n": 11828,
+    "touched": 0.707
+   },
+   "check": {
+    "n": 3586,
+    "touched": 0.66
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "low",
+   "from": 0.25,
+   "to": 0.5,
+   "fit": {
+    "n": 12189,
+    "touched": 0.433
+   },
+   "check": {
+    "n": 3749,
+    "touched": 0.417
+   },
+   "unstable": false
+  },
+  {
+   "time": "10:15",
+   "side": "low",
+   "from": 0.5,
+   "to": null,
+   "fit": {
+    "n": 9567,
+    "touched": 0.177
+   },
+   "check": {
+    "n": 2881,
+    "touched": 0.152
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "high",
+   "from": 0,
+   "to": 0.1,
+   "fit": {
+    "n": 4438,
+    "touched": 0.833
+   },
+   "check": {
+    "n": 1575,
+    "touched": 0.817
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "high",
+   "from": 0.1,
+   "to": 0.25,
+   "fit": {
+    "n": 9176,
+    "touched": 0.566
+   },
+   "check": {
+    "n": 2744,
+    "touched": 0.556
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "high",
+   "from": 0.25,
+   "to": 0.5,
+   "fit": {
+    "n": 12643,
+    "touched": 0.276
+   },
+   "check": {
+    "n": 3803,
+    "touched": 0.26
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "high",
+   "from": 0.5,
+   "to": null,
+   "fit": {
+    "n": 15083,
+    "touched": 0.072
+   },
+   "check": {
+    "n": 4347,
+    "touched": 0.064
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "low",
+   "from": 0,
+   "to": 0.1,
+   "fit": {
+    "n": 5806,
+    "touched": 0.849
+   },
+   "check": {
+    "n": 1783,
+    "touched": 0.843
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "low",
+   "from": 0.1,
+   "to": 0.25,
+   "fit": {
+    "n": 10160,
+    "touched": 0.59
+   },
+   "check": {
+    "n": 2751,
+    "touched": 0.573
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "low",
+   "from": 0.25,
+   "to": 0.5,
+   "fit": {
+    "n": 11956,
+    "touched": 0.303
+   },
+   "check": {
+    "n": 3667,
+    "touched": 0.275
+   },
+   "unstable": false
+  },
+  {
+   "time": "12:15",
+   "side": "low",
+   "from": 0.5,
+   "to": null,
+   "fit": {
+    "n": 13418,
+    "touched": 0.078
+   },
+   "check": {
+    "n": 4268,
+    "touched": 0.062
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "high",
+   "from": 0,
+   "to": 0.1,
+   "fit": {
+    "n": 4202,
+    "touched": 0.773
+   },
+   "check": {
+    "n": 1353,
+    "touched": 0.727
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "high",
+   "from": 0.1,
+   "to": 0.25,
+   "fit": {
+    "n": 8017,
+    "touched": 0.437
+   },
+   "check": {
+    "n": 2540,
+    "touched": 0.378
+   },
+   "unstable": true
+  },
+  {
+   "time": "14:15",
+   "side": "high",
+   "from": 0.25,
+   "to": 0.5,
+   "fit": {
+    "n": 11570,
+    "touched": 0.139
+   },
+   "check": {
+    "n": 3492,
+    "touched": 0.104
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "high",
+   "from": 0.5,
+   "to": null,
+   "fit": {
+    "n": 17435,
+    "touched": 0.021
+   },
+   "check": {
+    "n": 5084,
+    "touched": 0.012
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "low",
+   "from": 0,
+   "to": 0.1,
+   "fit": {
+    "n": 4974,
+    "touched": 0.769
+   },
+   "check": {
+    "n": 1594,
+    "touched": 0.765
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "low",
+   "from": 0.1,
+   "to": 0.25,
+   "fit": {
+    "n": 9188,
+    "touched": 0.436
+   },
+   "check": {
+    "n": 2651,
+    "touched": 0.392
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "low",
+   "from": 0.25,
+   "to": 0.5,
+   "fit": {
+    "n": 11312,
+    "touched": 0.145
+   },
+   "check": {
+    "n": 3314,
+    "touched": 0.111
+   },
+   "unstable": false
+  },
+  {
+   "time": "14:15",
+   "side": "low",
+   "from": 0.5,
+   "to": null,
+   "fit": {
+    "n": 15750,
+    "touched": 0.019
+   },
+   "check": {
+    "n": 4910,
+    "touched": 0.011
+   },
+   "unstable": false
+  }
+ ],
+ "regime": {
+  "calm": {
+   "fit": {
+    "days": 282,
+    "range_x_median": 0.959
+   },
+   "check": {
+    "days": 106,
+    "range_x_median": 0.959
+   }
+  },
+  "normal": {
+   "fit": {
+    "days": 310,
+    "range_x_median": 0.967
+   },
+   "check": {
+    "days": 66,
+    "range_x_median": 0.97
+   }
+  },
+  "stressed": {
+   "fit": {
+    "days": 148,
+    "range_x_median": 1.106
+   },
+   "check": {
+    "days": 44,
+    "range_x_median": 0.991
+   }
+  },
+  "pass": false
+ }
+}

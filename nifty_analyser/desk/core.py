@@ -1,0 +1,180 @@
+"""Desk cards: each feature is one function that returns plain tables and tiles; one page renders them all.
+
+A card function takes (store, **params) and returns {"tiles": [[label, value, note]], "tables": [{"title", "columns", "rows"}],
+"notes": [text], "asof": text}. Cells are already formatted text, or {"text", "href"} for a link. Every card names its source (D-022)."""
+from __future__ import annotations
+
+import json
+import math
+from functools import cached_property
+from pathlib import Path
+from typing import Callable
+
+import pandas as pd
+
+from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
+from nifty_analyser.ops.routes.common import current_symbol
+
+IST = "Asia/Kolkata"
+CARDS: dict[str, dict] = {}
+
+
+class NoData(Exception):
+    """The stored data a card needs is missing or does not cover the request; the text is shown to the reader."""
+
+
+def card(key: str, title: str, group: str, about: str, source: str, params: tuple = ()) -> Callable:
+    def register(fn):
+        CARDS[key] = {"key": key, "title": title, "group": group, "about": about, "source": source,
+                      "params": [dict(p) for p in params], "fn": fn}
+        return fn
+    return register
+
+
+def param(name: str, label: str, default="", kind: str = "text", options: list | None = None) -> dict:
+    return {"name": name, "label": label, "type": kind, "default": default, **({"options": options} if options else {})}
+
+
+def number(value, name: str, lo: float = 0.0, hi: float = 1e12) -> float:
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        raise NoData(f"{name} must be a number.") from None
+    if not (math.isfinite(v) and lo <= v <= hi):
+        raise NoData(f"{name} must be between {lo:g} and {hi:g}.")
+    return v
+
+
+def pct(v, d: int = 1) -> str:
+    return "–" if v is None or pd.isna(v) else f"{v * 100:.{d}f}%".replace("-", "−")
+
+
+def signed(v, d: int = 2) -> str:
+    return "–" if v is None or pd.isna(v) else ("+" if v > 0 else "") + pct(v, d)
+
+
+def times(v) -> str:
+    return "–" if v is None or pd.isna(v) else f"{v:.1f}×"
+
+
+def money(v) -> str:
+    return "–" if v is None or pd.isna(v) else f"₹{v:,.0f}".replace("-", "−")
+
+
+def table(columns: list, rows: list, title: str = "") -> dict:
+    return {"title": title, "columns": columns, "rows": rows}
+
+
+def symbol_of(text: str) -> str:
+    """A typed ticker, cleaned; NoData when it is empty or not a ticker."""
+    s = str(text).strip().upper().removeprefix("NSE:")
+    if not s or len(s) > 20 or not all(c.isalnum() or c in "&-" for c in s):
+        raise NoData("Type a stock symbol, for example INFY.")
+    return s
+
+
+def stock_link(symbol: str) -> dict:
+    return {"text": symbol, "href": f"#/m500/{symbol}"}
+
+
+class Store:
+    """Read-only view of the stored files a card may use. `now` is injected so tests and replays can set the clock."""
+
+    def __init__(self, processed: Path = DATA_PROCESSED_DIR, now_fn: Callable | None = None, baselines: Path | None = None):
+        self.processed = Path(processed)
+        self.raw = self.processed.parent / "raw"
+        self.now_fn = now_fn or (lambda: pd.Timestamp.now(tz=IST))
+        self._baselines = Path(baselines) if baselines else Path(__file__).with_name("baselines.json")
+        self._cache: dict = {}
+
+    @property
+    def now(self) -> pd.Timestamp:
+        t = pd.Timestamp(self.now_fn())
+        return t.tz_localize(IST) if t.tzinfo is None else t.tz_convert(IST)
+
+    @cached_property
+    def base(self) -> dict:
+        return json.loads(self._baselines.read_text())
+
+    @cached_property
+    def tables(self) -> dict:
+        """The measured type-level tables (reports/catalogue_tables*.json, rule in docs/CATALOGUE_RULE.md)."""
+        out: dict = {}
+        for name in ("catalogue_tables.json", "catalogue_tables2.json"):
+            path = REPORTS_DIR / name
+            if path.exists():
+                out |= json.loads(path.read_text())
+        return out
+
+    def parquet(self, name: str) -> pd.DataFrame | None:
+        """A raw parquet file, re-read only when it changes; None when absent."""
+        path = self.raw / name
+        if not path.exists():
+            return None
+        stamp = path.stat().st_mtime_ns
+        hit = self._cache.get(name)
+        if not hit or hit[0] != stamp:
+            hit = self._cache[name] = (stamp, pd.read_parquet(path))
+        return hit[1]
+
+    def sessions(self) -> list[str]:
+        """Dates the Nifty 50 index traded, up to now; a weekend or holiday is simply absent."""
+        d = self.parquet("NSE_NIFTY50_INDEX.parquet")
+        if d is None:
+            raise NoData("No index history is stored on this computer.")
+        return [x for x in d.event_time.dt.strftime("%Y-%m-%d") if x <= str(self.now.date())]
+
+    def daily_index(self) -> pd.DataFrame:
+        d = self.parquet("NSE_NIFTY50_INDEX.parquet")
+        if d is None:
+            raise NoData("No index history is stored on this computer.")
+        d = d.sort_values("event_time")
+        d.index = d.event_time.dt.strftime("%Y-%m-%d")
+        return d[d.index <= str(self.now.date())]
+
+    def daily(self, symbol: str) -> pd.DataFrame:
+        """Daily bars of one stock, oldest first, indexed by date text: the Nifty 50 file, else the Nifty 500 store."""
+        name = "".join(c if c.isalnum() else "_" for c in symbol)
+        d = self.parquet(f"NSE_{name}.parquet")
+        if d is None:
+            path = self.processed / "m500_days.parquet"
+            if path.exists():
+                d = pd.read_parquet(path, filters=[("symbol", "==", symbol)])
+        if d is None or not len(d):
+            raise NoData(f"No daily prices are stored for {symbol}.")
+        d = d.sort_values("event_time")
+        d.index = d.event_time.dt.strftime("%Y-%m-%d")
+        return d[d.index <= str(self.now.date())]
+
+    def filings(self) -> pd.DataFrame:
+        """Filings from both stored feeds as one table (id, symbol, at, category, text, url, doc_id), newest first."""
+        frames = []
+        for name in ("announcements_nifty50.parquet", "announcements500.parquet"):
+            d = self.parquet(name)
+            if d is None or not len(d):
+                continue
+            at = d["available_time"] if "available_time" in d else d["event_time"]
+            frames.append(pd.DataFrame({"id": d.instrument_id, "doc_id": d.doc_id, "at": pd.to_datetime(at, utc=True).dt.tz_convert(IST).dt.as_unit("ns"),
+                                        "category": d.category.fillna(""), "text": d["text" if "text" in d else "headline"].fillna(""),
+                                        "url": d["attachment_url"] if "attachment_url" in d else None}))
+        if not frames:
+            raise NoData("No filings are stored on this computer.")
+        out = pd.concat(frames, ignore_index=True).drop_duplicates("doc_id")
+        out = out[out["at"] <= self.now]
+        symbols = {i: current_symbol(i) for i in out.id.unique()}
+        return out.assign(symbol=out.id.map(symbols)).sort_values("at", ascending=False)
+
+
+def run(store: Store, key: str, args: dict) -> dict:
+    spec = CARDS[key]
+    given = {p["name"]: args.get(p["name"], p["default"]) for p in spec["params"]}
+    try:
+        out = spec["fn"](store, **given)
+    except NoData as exc:
+        out = {"empty": str(exc)}
+    return {"key": key, "title": spec["title"], "about": spec["about"], "source": spec["source"],
+            "tiles": [], "tables": [], "notes": [], "widget": None, **out}
+
+
+def listing() -> list[dict]:
+    return [{k: v for k, v in c.items() if k != "fn"} for c in CARDS.values()]

@@ -1,0 +1,111 @@
+"""E4-E7 and D8 from your own trade book: read in memory, never written to disk."""
+from __future__ import annotations
+
+import pandas as pd
+
+from nifty_analyser.desk.bars import cube
+from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, table
+from nifty_analyser.eval.intraday_stats import day_block_bootstrap_ci
+from nifty_analyser.features import journal_pairs as jp
+from nifty_analyser.features import journal_summary as js
+from nifty_analyser.ops.tradebook import MAX_BYTES
+
+BOOK = param("book", "Trade book CSV (symbol, trade_date, trade_type, quantity, price)", "", "file")
+
+
+def read(book: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if not str(book).strip():
+        raise NoData("Choose your trade book file. It is read on this computer and not saved.")
+    if len(book) > MAX_BYTES:
+        raise NoData("The file is too large.")
+    try:
+        fills = jp.parse(book)
+        trips, _ = jp.pair(fills)
+    except (ValueError, KeyError) as exc:
+        raise NoData(f"The file could not be read: {exc}") from None
+    return fills, trips
+
+
+def nth_of_day(trips: pd.DataFrame) -> pd.DataFrame:
+    return trips.sort_values(["day", "entry_time"]).assign(nth=lambda t: t.groupby("day").cumcount() + 1)
+
+
+def after(trips: pd.DataFrame) -> list[list]:
+    """What the next trade looks like after a loss and after a gain, same day: its size and the pause before it."""
+    t = trips.dropna(subset=["entry_time", "exit_time"]).sort_values(["day", "entry_time"]).copy()
+    g = t.groupby("day")
+    t["prev_net"], prev_exit = g.net.shift(), g.exit_time.shift()
+    t["pause"] = (pd.to_datetime(t.entry_time) - pd.to_datetime(prev_exit)).dt.total_seconds() / 60
+    t["value"] = t.qty * t.entry
+    rows = []
+    for name, part in (("after a loss", t[t.prev_net < 0]), ("after a gain", t[t.prev_net > 0])):
+        rows.append([name, str(len(part)), "–" if not len(part) else money(part.value.median()),
+                     "–" if not part.pause.notna().any() else f"{part.pause.clip(lower=0).median():.0f} min", money(part.net.mean()) if len(part) else "–"])
+    return rows
+
+
+@card("mytrades", "Your patterns", "Your trades", "Time of day, how many trades a day, and what you do after a loss.",
+      "Your trade book; charges from features/intraday_costs.py", (BOOK,))
+def mine(store: Store, book: str = "") -> dict:
+    _, trips = read(book)
+    if not len(trips):
+        raise NoData("No intraday round trips are in the file.")
+    total = js.summary(trips)
+    buckets = js.by_bucket(trips)
+    hours = [[r.bucket, str(r.n), money(r.mean_net), "–" if r.low is None else f"{money(r.low)} to {money(r.high)}", pct(r.win_share, 0), "too few to judge" if r.thin else ""]
+             for r in buckets.itertuples()]
+    t = nth_of_day(trips)
+    order = []
+    for name, part in (("1st to 3rd", t[t.nth <= 3]), ("4th to 8th", t[t.nth.between(4, 8)]), ("9th onwards", t[t.nth >= 9])):
+        if len(part):
+            by_day = part.groupby("day").net.sum()
+            order.append([name, str(len(part)), money(part.net.sum()), f"{int((by_day < 0).sum())} of {len(by_day)} days"])
+    over = js.overtrading(trips)
+    gross_wins = trips.gross.clip(lower=0).sum()
+    facts = [f"Charges took {money(total['charges'])}" + (f", {total['charges'] / gross_wins:.0%} of what winning trades made." if gross_wins > 0 else "."),
+             f"{over['quick_reentries_after_loss']} times you re-entered the same stock within 15 minutes of a loss."]
+    # trying several windows finds a bad one by luck, so each needs a range as much stricter as the number tried (Bonferroni)
+    named = trips.assign(bucket=trips.entry_time.map(js.bucket_of))
+    solid = [r for r in buckets[~buckets.thin].itertuples()
+             if day_block_bootstrap_ci(named[named.bucket == r.bucket].net, named[named.bucket == r.bucket].day, alpha=0.05 / len(buckets))[2] < 0]
+    if solid:
+        worst = min(solid, key=lambda r: r.mean_net)
+        facts.append(f"The {worst.bucket} window averaged {money(worst.mean_net)} a trade over {worst.n} trades, below zero even after allowing for "
+                     f"{len(buckets)} windows being tried. See whether it repeats in your next file.")
+    else:
+        facts.append("No time of day is clearly worse than chance in this file.")
+    return {"tiles": [["Round trips", str(total["n"]), f"{total['days']} days"], ["After charges", money(total["net"]), f"before: {money(total['gross'])}"],
+                      ["Mean per trade", money(total["mean_net"]), "too few to judge" if total["thin"] else f"{money(total['low'])} to {money(total['high'])}"]],
+            "tables": [table(["Entry window", "Trades", "Mean after charges", "Likely range of the mean", "Winners", "Note"], hours, "By time of day"),
+                       table(["Trade of the day", "Trades", "After charges", "Losing days"], order, "First trades against later ones"),
+                       table(["Next trade", "Cases", "Median size", "Median pause", "Mean after charges"], after(trips), "What follows a loss or a gain")],
+            "notes": facts + ["A range that includes zero means the difference could be luck."]}
+
+
+@card("execution", "Execution report card", "Your trades", "Your fill prices against the day's average price for the same stock.",
+      "Your trade book and stored 5-minute bars", (BOOK,))
+def execution(store: Store, book: str = "") -> dict:
+    fills, _ = read(book)
+    c = cube(store)
+    rows, cost, value = [], 0.0, 0.0
+    for (sym, day, side), g in fills.groupby(["symbol", "day", "side"]):
+        if sym not in c.names or day not in c.days:
+            continue
+        i, j = c.days.index(day), c.names.index(sym)
+        h, low, cl, vol = (x[i, :, j] for x in (c.high, c.low, c.close, c.volume))
+        ok = vol > 0
+        if ok.sum() < 30:
+            continue
+        vwap = float(((h + low + cl)[ok] / 3 * vol[ok]).sum() / vol[ok].sum())
+        mine = float((g.qty * g.price).sum() / g.qty.sum())
+        worse = (mine / vwap - 1) * side          # paying more, or receiving less, than the day's average
+        amount = float((g.qty * g.price).sum())
+        cost, value = cost + worse * amount, value + amount
+        rows.append([day, sym, "bought" if side > 0 else "sold", f"{mine:,.2f}", f"{vwap:,.2f}", f"{worse * 1e4:+.1f} bps".replace("-", "−")])
+    if not rows:
+        raise NoData(f"None of the fills fall on a stored session ({c.days[0]} to {c.days[-1]}).")
+    avg = cost / value * 1e4
+    return {"tiles": [["Against the day's average", f"{avg:+.1f} bps".replace("-", "−"), "positive is a worse price"], ["Fills compared", str(len(rows)), "stock-days and sides"]],
+            "tables": [table(["Day", "Stock", "Side", "Your average", "Day's average", "Worse by"], rows[-100:])],
+            "notes": ["The day's average is estimated from 5-minute bars, without the opening bar (the feed gives it no volume).",
+                      "Beating or missing it once means little; look for a steady gap."]}

@@ -19,6 +19,7 @@
 | [test_calendar.py](test_calendar.py) | 3 |
 | [test_calendar_page.py](test_calendar_page.py) | 1 |
 | [test_calibrate_impact.py](test_calibrate_impact.py) | 5 |
+| [test_catalogue_tables.py](test_catalogue_tables.py) | 3 |
 | [test_catch_up.py](test_catch_up.py) | 2 |
 | [test_changes.py](test_changes.py) | 4 |
 | [test_charges.py](test_charges.py) | 3 |
@@ -37,6 +38,11 @@
 | [test_deadline.py](test_deadline.py) | 3 |
 | [test_decision_journal.py](test_decision_journal.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
+| [test_desk_more.py](test_desk_more.py) | 9 |
+| [test_desk_news.py](test_desk_news.py) | 5 |
+| [test_desk_news2.py](test_desk_news2.py) | 6 |
+| [test_desk_replay.py](test_desk_replay.py) | 5 |
+| [test_desk_tools.py](test_desk_tools.py) | 8 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
 | [test_disk_report.py](test_disk_report.py) | 1 |
 | [test_docs.py](test_docs.py) | 2 |

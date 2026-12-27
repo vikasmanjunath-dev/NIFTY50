@@ -1,0 +1,63 @@
+{
+ "names_with_industry": 57,
+ "sympathy": {
+  "first_two_bars": {
+   "fit": {
+    "events": 171,
+    "peer_median_x": 1.178,
+    "matched_x": 1.03,
+    "mean_excess": 0.149,
+    "ci95": [
+     0.0047,
+     0.2839
+    ]
+   },
+   "check": {
+    "events": 60,
+    "peer_median_x": 1.307,
+    "matched_x": 1.037,
+    "mean_excess": 0.378,
+    "ci95": [
+     0.2034,
+     0.5523
+    ]
+   },
+   "pass": true
+  },
+  "next_hour": {
+   "fit": {
+    "events": 171,
+    "peer_median_x": 1.172,
+    "matched_x": 1.095,
+    "mean_excess": 0.029,
+    "ci95": [
+     -0.1142,
+     0.1339
+    ]
+   },
+   "check": {
+    "events": 60,
+    "peer_median_x": 1.207,
+    "matched_x": 1.115,
+    "mean_excess": 0.174,
+    "ci95": [
+     0.0807,
+     0.2626
+    ]
+   },
+   "pass": false
+  }
+ },
+ "unexplained_moves": {
+  "fit": {
+   "moves": 47239,
+   "with_filing": 0.408,
+   "any_window_with_filing": 0.389
+  },
+  "check": {
+   "moves": 12170,
+   "with_filing": 0.34,
+   "any_window_with_filing": 0.317
+  }
+ }
+}

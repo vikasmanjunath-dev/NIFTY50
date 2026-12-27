@@ -56,6 +56,9 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 |---|---|
 | [run_beta_study.py](run_beta_study.py) | Which beta to show (T-227). |
 | [study/run_blend_seeds.py](study/run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
+| [study/run_catalogue_tables.py](study/run_catalogue_tables.py) | Measured tables for the catalogue cards, under docs/CATALOGUE_RULE.md. |
+| [study/run_catalogue_tables2.py](study/run_catalogue_tables2.py) | Second batch of catalogue tables (range cone, level touch, regime), rules 8-10 of docs/CATALOGUE_RULE.md. |
+| [study/run_catalogue_tables3.py](study/run_catalogue_tables3.py) | Third batch of catalogue tables (sympathy, unexplained moves), rules 11-12 of docs/CATALOGUE_RULE.md. |
 | [study/run_context_study.py](study/run_context_study.py) | T-185 pattern grid qualified by context, Yahoo 5m store. |
 | [study/run_cost_sensitivity.py](study/run_cost_sensitivity.py) | How wrong can the (uncalibrated) impact coefficient be before the conclusion flips? LightGBM walk-forward long/short, net Sharpe grid. |
 | [run_cov_study.py](run_cov_study.py) | Which co-movement method for mix volatility (T-228). |
@@ -146,6 +149,8 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [check_research_continuity.py](check_research_continuity.py) | Bar continuity of the research set against Yahoo on the sessions both hold (T-207, B-84). |
 | [check_thresholds.py](check_thresholds.py) | Owner-set limits on risk and trading measures: notify on a new crossing (T-289). |
 | [oneoff/cross_check_results.py](oneoff/cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
+| [study/desk_baselines.py](study/desk_baselines.py) | Per-stock blocks the desk shows: past results-day reactions (A11, A17) and the usual day and half hour (B4, D6). |
+| [desk_shot.py](desk_shot.py) | Open desk cards in Chrome against a running app and report errors and sideways scroll at 1280 and 375 px. python3 scripts/desk_shot.py http://127.0.0.1:8317 impact flags ... |
 | [disk_report.py](disk_report.py) | Print free disk space and the 15 largest paths under data/. |
 | [study/explore_next_candle.py](study/explore_next_candle.py) | Exploratory: what does a candle say about the next one? Fit 2022-2024, check 2025 up to 2025-11-13. |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |

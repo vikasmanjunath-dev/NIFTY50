@@ -7,6 +7,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
 | [AUC_PLAN.md](AUC_PLAN.md) | Volatility AUC: plan and experiment tracker |
 | [BRAINSTORM.md](BRAINSTORM.md) | Brainstorm ledger (2026-12-25) |
+| [CATALOGUE_RULE.md](CATALOGUE_RULE.md) | Rule for the catalogue measurement tables (committed before the script runs) |
 | [EXPERIMENTS.md](EXPERIMENTS.md) | Experiment register (T-258) |
 | [FLAG_RULE.md](FLAG_RULE.md) | Filing warning flags: rule written before any label exists (T-288) |
 | [FORWARD500_RULE.md](FORWARD500_RULE.md) | 500-track forward grading: rule written before any forward outcome was scored (T-306) |
