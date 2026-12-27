@@ -1,6 +1,7 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, csvHead, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
+import { term } from "./guide.js";
 import { dataTable } from "./table.js";
 import { watch } from "./common.js";
 import { deskIndex, opened, write, lastSymbol, copyLink, complaint, bookHelp } from "./deskindex.js";
@@ -22,6 +23,14 @@ const howNodes = (how) => (how ? h("details", { class: "noprint" }, h("summary",
 // watched and held tickers, both kept only in this browser
 const myNames = () => new Set([...watch, ...holdings.keys()].map((id) => id.replace("NSE:", "")));
 
+// the desk's jargon, tapped for a definition, only where the card uses the word
+const WORDS = ["Range", "Usual", "Regime", "Breadth", "Delivery"];
+export const wordsUsed = (text) => WORDS.filter((w) => new RegExp(`\\b${w === "Delivery" ? "Deliver(y|ed)" : w}\\b`, "i").test(text));
+function glossary(d) {
+  const used = wordsUsed([d.title, d.about, ...d.tiles.map((t) => t[0]), ...d.tables.flatMap((t) => t.columns)].join(" "));
+  return used.length ? h("p", { class: "noprint desk-words" }, "Words: ", used.map((w) => term(w.toLowerCase(), w))) : null;
+}
+
 export function cardNodes(d) {
   if (d.empty) return [card(h("p", {}, d.empty), d.next && h("p", { class: "dim" }, d.next.href ? h("a", { href: d.next.href }, d.next.text) : d.next.text)), howNodes(d.how)];
   return [
@@ -35,6 +44,7 @@ export function cardNodes(d) {
     ]),
     d.widget && widgets[d.widget.kind] ? widgets[d.widget.kind](d.widget, d) : null,
     d.notes.map((n) => h("p", { class: "dim" }, n)),
+    glossary(d),
     howNodes(d.how),
   ];
 }

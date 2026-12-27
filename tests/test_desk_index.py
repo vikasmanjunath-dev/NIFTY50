@@ -190,3 +190,9 @@ def test_guide_questions_link_to_real_cards():
 def test_today_links_point_at_real_cards():
     keys = __import__("re").findall(r'\["[^"]+", "([a-z-]*)"\]', (WEB / "today_desk.js").read_text())
     assert set(keys) - {""} <= set(desk.CARDS) and "digest" in keys
+
+
+def test_desk_words_are_each_defined_once():
+    source = (WEB / "guide.js").read_text()
+    for word in ("Range", "Usual", "Regime", "Breadth", "Delivery"):
+        assert source.count(f'["{word}", ') == 1, word

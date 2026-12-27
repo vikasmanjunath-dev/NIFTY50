@@ -27,6 +27,11 @@ export const QUESTIONS = [
 ];
 
 export const TERMS = [
+  ["Range", "The highest price minus the lowest in a period. It measures how far the price travelled, not which way."],
+  ["Usual", "The middle value for this stock in this kind of period over earlier stored sessions. Half were above it and half below."],
+  ["Regime", "A label for how rough the whole market is, read from India VIX against its own past year."],
+  ["Breadth", "How many stocks rose compared with how many fell."],
+  ["Delivery", "The share of traded volume that moved into demat accounts instead of being closed the same day."],
   ["Volatility", "How much a price swings, whichever way. A high figure means bigger moves are likely, not that the price will fall."],
   ["Chance of above-usual volatility", "The chance that the next 5 or 20 trading days swing more than this stock normally does, judged against its own past year."],
   ["Volatility (yearly)", "The expected size of swings, scaled to one year so that different periods can be compared."],

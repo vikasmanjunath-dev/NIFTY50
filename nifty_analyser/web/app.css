@@ -191,3 +191,4 @@ main details>summary{min-height:44px;cursor:pointer;padding-block:11px}main dt{f
 @media screen{main table tr.desk-more{display:none}}.desk-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.desk-tools input,.desk-tools button{min-height:44px}
 .desk-print{display:none}@media print{.desk-print{display:block}.desk-tools,.desk-sort::after,main details{display:none}.scroller{overflow:visible}}
 nav-group{display:block}.today-links h2{margin-bottom:4px}
+.desk-words .term{min-height:44px;margin-right:12px}
