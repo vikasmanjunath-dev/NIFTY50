@@ -1,7 +1,7 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
-import { deskIndex, opened } from "./deskindex.js";
+import { deskIndex, opened, write, lastSymbol } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -125,13 +125,14 @@ export async function desk(arg) {
   given.delete("holdings"); // amounts are typed or read from this browser, never taken from an address
   const mine = [...holdings].map(([id, amount]) => `${id.replace("NSE:", "")}:${amount}`).join(", ");
   const kept = (name) => { if (!REMEMBER.includes(name)) return null; try { return localStorage.getItem(`desk.${name}`); } catch { return null; } };
-  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : kept(p.name) ?? p.default) })]);
+  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : lastSymbol(spec.key, p.name) ?? kept(p.name) ?? p.default) })]);
   const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
   let latest = 0;
   const run = async () => {
     const mine = ++latest;
     const entries = await Promise.all(fields.map(async ([p, el]) => [p.name, p.type === "file" ? await el.files[0]?.text() ?? "" : el.value]));
     for (const [name, value] of entries) if (REMEMBER.includes(name)) { try { localStorage.setItem(`desk.${name}`, value); } catch { /* this visit only */ } }
+    for (const [name, value] of entries) if (name === "symbol" && value.trim()) write("symbol", value.trim().toUpperCase());
     const q = new URLSearchParams(entries.filter(([, v]) => v !== ""));
     if (button) button.disabled = true;
     out.replaceChildren(card("Loading…"));

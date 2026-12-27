@@ -15,6 +15,9 @@ const ALSO = {
 export const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(`desk.${key}`)) ?? fallback; } catch { return fallback; } };
 export const write = (key, value) => { try { localStorage.setItem(`desk.${key}`, JSON.stringify(value)); } catch { /* this visit only */ } };
 
+// The stock last looked at carries to the next card. Not on Red flags, where an empty box means every company.
+export const lastSymbol = (key, name) => (name === "symbol" && key !== "flags" ? read("symbol", null) : null);
+
 export const START = [["digest", "Before the open: what was filed since the last close."],
   ["checklist", "Before any trade in one stock: news, results meetings, usual range."],
   ["cost", "To see how far a trade must move just to cover charges."],
