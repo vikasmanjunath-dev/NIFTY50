@@ -886,3 +886,14 @@ def test_mix_on_worst_index_days_names_what_is_missing(site, tmp_path, monkeypat
     assert [x["date"] for x in out] == ["2025-01-07", "2025-01-09"]
     assert out[0]["missing"] == ["TCS"] and out[0]["covered"] == 1000 and round(out[0]["rupees"]) == -200
     assert out[1]["missing"] == [] and round(out[1]["rupees"]) == -10
+
+
+def test_quality_names_missing_sessions_and_unconfirmed_moves(site, tmp_path):
+    ctx, _ = site
+    days = pd.date_range("2026-01-05", periods=4, freq="B", tz="Asia/Kolkata")
+    pd.DataFrame({"event_time": days}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    bars = pd.DataFrame({"event_time": days[[0, 2]]})
+    assert web.quality("NSE:INFY", bars) == {"last_bar": "2026-01-07", "missing": ["2026-01-06", "2026-01-08"], "unverified": []}
+    (tmp_path / "suspect500.csv").write_text("symbol,event_time,ret,segment\nINFY,2026-01-07 00:00:00+05:30,-0.4,\nINFY,2020-01-01,0.5,\nTCS,2026-01-07,0.5,\n")
+    assert web.quality("NSE:INFY", bars)["unverified"] == [{"date": "2026-01-07", "ret": -0.4}]

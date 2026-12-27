@@ -131,6 +131,7 @@ class StockPages:
             out["forward_hidden"] = sum(x["above_usual"] is None for x in out["forward"])
             out["forward"] = [x for x in out["forward"] if x["above_usual"] is not None]
         out["actions_missing"] = self.actions() is None
+        out["quality"] = self.quality(iid, bars)
         table = self.results()
         out["results"] = company.quarter_history(table, iid)
         out["results_old"] = iid in company.behind_on_results(table, self.ctx.now_fn())
@@ -148,10 +149,32 @@ class StockPages:
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
         return actions
 
+    def quality(self, iid: str, bars: pd.DataFrame) -> dict:
+        """What is known to be wrong or absent in the prices shown: sessions the index has and this stock does not, and
+        very large one-day changes kept out of measures because no source confirms them (data/processed/suspect500.csv)."""
+        def days(frame):
+            return pd.to_datetime(frame.event_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
+        mine = days(bars)
+        if mine.empty:
+            return {"last_bar": None, "missing": [], "unverified": []}
+        index = self._parquet("NSE_NIFTY50_INDEX.parquet")
+        missing = [] if index is None else sorted(set(d for d in days(index) if d >= mine.min()) - set(mine))
+        return {"last_bar": mine.max(), "missing": missing, "unverified": unverified_moves(self.processed, get_instrument(iid).symbol, mine.min())}
+
     def price_notes_for(self, iid: str) -> list[dict]:
         """The last five years of dividends, bonuses and splits, ex-date up to today (later ones are on the calendar)."""
         stock, today = get_instrument(iid), self.ctx.now_fn().date()
         return price_notes(self.actions(), (stock.symbol, *stock.aliases), str((pd.Timestamp(today) - pd.DateOffset(years=5)).date()), str(today))
+
+
+def unverified_moves(processed, symbol: str, first: str) -> list[dict]:
+    """This symbol's quarantined days from `first` on; an absent or unreadable list reads as none on file."""
+    try:
+        frame = pd.read_csv(processed / "suspect500.csv", usecols=["symbol", "event_time", "ret"])
+    except (OSError, ValueError):
+        return []
+    frame = frame[(frame.symbol == symbol) & (frame.event_time.astype(str).str[:10] >= first)]
+    return [{"date": str(r.event_time)[:10], "ret": float(r.ret)} for r in frame.itertuples()]
 
 
 def overnight_gaps(bars: pd.DataFrame, sessions: int = 250) -> list[float]:

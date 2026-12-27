@@ -9,6 +9,7 @@ import pandas as pd
 from fastapi import HTTPException
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
+from nifty_analyser.ops.routes.stock import unverified_moves
 
 PAGE = 50
 SORTS = ("symbol", "ret", "surprise", "rel_volume", "own_part", "dist_52w_high", "delivery_pct")
@@ -145,7 +146,7 @@ class Market500:
         saved = self._forecast()
         forecast = saved.get("stocks", {}).get(symbol.upper())
         return {"symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
-                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
+                "latest": self._row(latest), "unverified_days": unverified_moves(self.processed, latest.symbol, str(s.event_time.min().date())), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
 

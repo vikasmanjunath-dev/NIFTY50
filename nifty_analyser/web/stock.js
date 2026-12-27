@@ -61,6 +61,14 @@ function noteCard(id) {
   return h("div", { class: "card noprint" }, h("label", {}, "Your private note", box), said);
 }
 
+const listed = (days) => `${days.slice(-5).join(", ")}${days.length > 5 ? ` and ${days.length - 5} earlier` : ""}`;
+function qualityCard(q) {
+  if (!q?.last_bar) return "";
+  const gaps = [q.missing.length && `No price for ${q.missing.length} session(s) the index traded: ${listed(q.missing)}.`,
+    q.unverified.length && `Large one-day changes not confirmed by any source: ${listed(q.unverified.map((u) => `${u.date} (${pct(u.ret, 0)})`))}.`].filter(Boolean);
+  return h("p", { class: "dim" }, `Prices to ${q.last_bar}. `, gaps.length ? gaps.join(" ") : "No known gaps in the prices shown.");
+}
+
 // One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
 function forecastCard(d, n, v) {
   const rows = [[term("Forecast volatility (yearly)", "Volatility (yearly)"), pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
@@ -90,7 +98,7 @@ export async function stock(id) {
     d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
-    h("h2", {}, "Price"), yearCard(d.prices), priceCard(d.prices, d.actions_missing ? null : d.price_notes),
+    h("h2", {}, "Price"), yearCard(d.prices), priceCard(d.prices, d.actions_missing ? null : d.price_notes), qualityCard(d.quality),
     d.actions_missing && h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: dividends, splits and bonuses are not marked here."),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
