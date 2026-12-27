@@ -49,6 +49,21 @@ export const lastDataLine = (stored) => {
       ? `The last figures this device showed were data to ${v.to}, seen on ${v.on}. They are not kept here, so they cannot go on looking current.` : "";
   } catch { return ""; }
 };
+// Named groups of watched stocks: {name: [ids]}. A stock sits in one group at most; the plain watchlist holds them all.
+export const readGroups = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem("groups"));
+    return Object.fromEntries(Object.entries(v).filter(([n, ids]) => n && n.length <= 30 && Array.isArray(ids) && ids.length).slice(0, 8));
+  } catch { return {}; }
+};
+export function moveToGroup(groups, id, name) {
+  const to = name.trim().slice(0, 30);
+  const out = Object.fromEntries(Object.entries(groups).map(([n, ids]) => [n, ids.filter((x) => x !== id)]).filter(([n, ids]) => ids.length || n === to));
+  if (to && (Object.hasOwn(out, to) || Object.keys(out).length < 8)) out[to] = [...(Object.hasOwn(out, to) ? out[to] : []), id];
+  return out;
+}
+export const saveGroups = (groups) => { try { localStorage.setItem("groups", JSON.stringify(groups)); return true; } catch { return false; } };
+export const watchAlso = (id) => { if (!watch.has(id)) toggleWatch(id); };
 export function star(id, after) {
   const b = h("button", { class: "star", type: "button" });
   const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));

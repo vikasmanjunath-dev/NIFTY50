@@ -2,7 +2,7 @@
 import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
 import { resultsSection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
-import { star, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
+import { star, readGroups, moveToGroup, saveGroups, watchAlso, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
 import { meetings } from "./lists.js";
 import { filings } from "./filings.js";
 import { record } from "./model.js";
@@ -70,6 +70,18 @@ function qualityCard(q) {
   return h("p", { class: "dim" }, `Prices to ${q.last_bar}. `, gaps.length ? gaps.join(" ") : "No known gaps in the prices shown.");
 }
 
+function groupCard(id, repaint) {
+  const names = Object.keys(readGroups()), mine = Object.entries(readGroups()).find(([, ids]) => ids.includes(id))?.[0] || "";
+  const said = h("p", { class: "dim", role: "status" }, "Up to 8 groups. Naming a group also puts this stock on your watchlist.");
+  const input = h("input", { list: "group-names", value: mine, maxlength: 30, "aria-label": "Watchlist group", placeholder: "none", onchange: () => {
+    const next = moveToGroup(readGroups(), id, input.value), wanted = input.value.trim().slice(0, 30);
+    if (wanted && !next[wanted]?.includes(id)) { said.textContent = "Eight groups exist already; use one of them."; return; }
+    if (wanted) { watchAlso(id); repaint(); }
+    said.textContent = !saveGroups(next) ? "This browser did not let the group be saved." : wanted ? `In group ${wanted}.` : "In no group.";
+  } });
+  return h("div", { class: "card noprint" }, h("label", {}, "Watchlist group ", input), h("datalist", { id: "group-names" }, names.map((n) => h("option", { value: n }))), said);
+}
+
 // One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
 function forecastCard(d, n, v) {
   const rows = [[term("Forecast volatility (yearly)", "Volatility (yearly)"), pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
@@ -117,7 +129,9 @@ export async function stock(id) {
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
-  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id),
+  const title = h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id));
+  const repaint = () => title.querySelector("button").replaceWith(star(d.id));
+  const parts = [h("a", { href: "#/today" }, "‹ Today"), title, h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id), groupCard(d.id, repaint),
     h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),

@@ -10,6 +10,7 @@
 | [test_attribution.py](test_attribution.py) | 2 |
 | [test_audit_findings.py](test_audit_findings.py) | 6 |
 | [test_backup_encrypt.py](test_backup_encrypt.py) | 2 |
+| [test_bare_links.py](test_bare_links.py) | 1 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
@@ -216,6 +217,7 @@
 | [test_view_links.py](test_view_links.py) | 1 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
+| [test_watch_groups.py](test_watch_groups.py) | 1 |
 | [test_web.py](test_web.py) | 77 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 4 |

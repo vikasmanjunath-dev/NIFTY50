@@ -6,7 +6,7 @@ import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
 import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
-import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, notice, get, strength, filingList } from "./common.js";
+import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, readGroups, saveGroups, moveToGroup, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
 import { compare, sector, preopen, meetings, shared } from "./lists.js";
 import { filings, ask } from "./filings.js";
@@ -14,7 +14,7 @@ import { record, model } from "./model.js";
 import { system } from "./system.js";
 
 const view = document.getElementById("view");
-const state = { horizon: "5", query: "", sort: "prob", only: "all" };
+const state = { horizon: "5", query: "", sort: "prob", only: "all", group: "" };
 
 let alertAt = (() => { try { return Number(localStorage.getItem("alertAt")) || 0.7; } catch { return 0.7; } })();
 
@@ -23,7 +23,10 @@ function readSaved(text) {
   const data = JSON.parse(text), ok = (id) => typeof id === "string" && /^NSE:[A-Z0-9&-]+$/.test(id);
   const notes = Object.fromEntries(Object.entries(data.notes && typeof data.notes === "object" ? data.notes : {})
     .filter(([id, text]) => ok(id) && typeof text === "string" && text.trim()).map(([id, text]) => [id, text.slice(0, 500)]));
+  const groups = Object.fromEntries(Object.entries(data.groups && typeof data.groups === "object" ? data.groups : {}).slice(0, 8)
+    .map(([name, ids]) => [name.slice(0, 30), (Array.isArray(ids) ? ids : []).filter(ok)]).filter(([name, ids]) => name && ids.length));
   return {
+    ...(Object.keys(groups).length ? { groups } : {}),
     ...(Object.keys(notes).length ? { notes } : {}),
     watch: (Array.isArray(data.watch) ? data.watch : []).filter(ok),
     holdings: (Array.isArray(data.holdings) ? data.holdings : []).filter((x) => Array.isArray(x) && ok(x[0]) && Number.isFinite(x[1]) && x[1] > 0 && x[1] < 1e12).map((x) => [x[0], x[1]]),
@@ -36,8 +39,9 @@ try {
   if (["5", "20"].includes(saved.horizon)) state.horizon = saved.horizon;
   if (["prob", "calm", "jump", "vol", "name"].includes(saved.sort)) state.sort = saved.sort;
   if (["all", "watch"].includes(saved.only)) state.only = saved.only;
+  if (typeof saved.group === "string") state.group = saved.group.slice(0, 30);
 } catch { /* defaults */ }
-const remember = () => { try { localStorage.setItem("view", JSON.stringify({ horizon: state.horizon, sort: state.sort, only: state.only })); } catch { /* this visit only */ } };
+const remember = () => { try { localStorage.setItem("view", JSON.stringify({ horizon: state.horizon, sort: state.sort, only: state.only, group: state.group })); } catch { /* this visit only */ } };
 
 
 const mood = (m) => m ? [h("h2", {}, "Market mood"), h("details", { class: "card" },
@@ -60,7 +64,9 @@ async function today() {
     remember();
     const key = `h${state.horizon}`;
     const q = state.query.trim().toLowerCase();
-    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || watch.has(r.id)));
+    const groups_ = readGroups(), inGroup = Object.hasOwn(groups_, state.group) ? groups_[state.group] : null;
+    groupPick.hidden = state.only !== "watch" || !Object.keys(groups_).length;
+    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || (watch.has(r.id) && (!inGroup || inGroup.includes(r.id)))));
     rows.sort(sorters(key)[state.sort] || sorters(key).prob);
     list.replaceChildren(h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 price move")),
@@ -86,6 +92,8 @@ async function today() {
   const sectors = h("div", { class: "tiles" }), moved = h("div"), board = h("h2", { tabindex: "-1" }, "All stocks");
   const which = h("div", { class: "segmented", role: "group", "aria-label": "Show" }, [["all", "All"], ["watch", "Watchlist"]].map(([v, t]) =>
     h("button", { "data-w": v, type: "button", onclick: () => { state.only = v; draw(); } }, t)));
+  const groupPick = h("select", { "aria-label": "Watchlist group", onchange: (e) => { state.group = e.target.value; draw(); } },
+    h("option", { value: "" }, "Every group"), Object.keys(readGroups()).map((n) => h("option", { value: n, selected: n === state.group }, n)));
   const seg = h("div", { class: "segmented", role: "group", "aria-label": "Horizon" }, ["5", "20"].map((n) =>
     h("button", { "data-h": n, onclick: () => { state.horizon = n; draw(); } }, `${n} days`)));
   const sort = h("select", { "aria-label": "Sort by", onchange: (e) => { state.sort = e.target.value; draw(); } },
@@ -118,7 +126,7 @@ async function today() {
     parts.push(h("div", { class: "card hero" }, h("b", {}, scored.length ? `${high} of ${scored.length}` : "No forecasts yet"),
       h("p", {}, scored.length ? `stocks have a ${pct(BUSY, 0)} or higher chance of a busier week than usual.` : "Forecasts appear here once the daily refresh has run."),
       h("p", { class: "dim" }, "Size of moves only. Up or down is not predictable here.")),
-      firstRun(), sinceCard(data.data_date), watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
+      firstRun(), sinceCard(data.data_date), watchlist(), news, board, h("div", { class: "controls" }, seg, which, groupPick, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))], csvHead("Model forecasts from NSE prices", data.data_date)) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
@@ -196,6 +204,10 @@ function settingsCard() {
       saved.holdings.forEach(([id, amount]) => holdings.set(id, amount));
       localStorage.setItem("watch", JSON.stringify([...watch]));
       saveHoldings();
+      let groups = readGroups();   // a stock already in a group here stays there
+      const placed = new Set(Object.values(groups).flat(Infinity));
+      for (const [name, ids] of Object.entries(saved.groups || {})) for (const id of ids) if (!placed.has(id)) groups = moveToGroup(groups, id, name);
+      saveGroups(groups);
       const mine = readNotes();   // a note already here wins over the one in the file
       for (const [id, text] of Object.entries(saved.notes || {})) if (!mine[id]) writeNote(id, text);
       note.textContent = `Restored ${saved.watch.length} watched and ${saved.holdings.length} holdings. Reload to see them.`;
@@ -203,7 +215,7 @@ function settingsCard() {
   } });
   const save = h("button", { type: "button", class: "primary", onclick: () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings], notes: readNotes() })], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings], notes: readNotes(), groups: readGroups() })], { type: "application/json" }));
     a.download = "nifty-my-list.json";
     a.click();
     setFlag("backupSaved");
@@ -243,6 +255,10 @@ const routes = { week500, sheet, history500, markets, m500, intraday, preopen, r
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
+// "#/stock/TCS" means the same as "#/stock/NSE:TCS": people type the symbol.
+const SYMBOL_PAGES = ["stock", "sheet"];
+const fullId = (v) => (v && !v.includes(":") ? `NSE:${v.toUpperCase()}` : v);
+const notFound = () => [h("h1", {}, "Page not found"), card("There is no page at this address. ", h("a", { href: "#/today" }, "Go to Today"), ".")];
 // An unreachable server is usually just not started yet: look again every 5 seconds while the error is showing.
 function retryWhenReachable(mine) {
   setTimeout(async () => {
@@ -263,7 +279,7 @@ function staleBanner(mine) {
 
 async function route() {
   const [, name = "today", arg] = location.hash.split("/");
-  const page = routes[name] || today;
+  const page = !name ? today : Object.hasOwn(routes, name) ? routes[name] : notFound;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
     const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
@@ -273,7 +289,7 @@ async function route() {
   const slow = setTimeout(() => { if (mine === visit) view.replaceChildren(h("p", { class: "empty", role: "status" }, "Loading…")); }, 300);
   const stuck = setTimeout(() => { if (mine === visit) view.replaceChildren(h("p", { class: "empty", role: "status" }, "Still loading. The connection is slow."),
     h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again"))); }, 8000);
-  try { content = await page(arg && safeDecode(arg)); }
+  try { content = await page(SYMBOL_PAGES.includes(name) ? fullId(arg && safeDecode(arg)) : arg && safeDecode(arg)); }
   catch (err) { offline = err instanceof TypeError; content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up." : err.message, offline && lastDataLine(flag("lastData")) ? h("p", { class: "dim" }, lastDataLine(flag("lastData"))) : "", h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
   clearTimeout(slow);
   clearTimeout(stuck);
