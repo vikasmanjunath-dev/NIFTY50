@@ -124,7 +124,7 @@
 | [test_local_screens.py](test_local_screens.py) | 3 |
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
-| [test_market500.py](test_market500.py) | 11 |
+| [test_market500.py](test_market500.py) | 12 |
 | [test_mix.py](test_mix.py) | 3 |
 | [test_mix_ledger.py](test_mix_ledger.py) | 2 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |

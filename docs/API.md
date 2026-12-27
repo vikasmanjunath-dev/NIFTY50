@@ -12,6 +12,7 @@ Local server only; there is no login.
 | `GET /api/filings` | search filings (`q`, `category`, `instrument` one or comma-separated, `limit`) |
 | `GET /api/filings/categories` | most common filing categories |
 | `GET /api/portfolio` | risk of a mix (`holdings=NSE:INFY:50000,...`, `horizon`) |
+| `GET /api/m500/history` | Nifty 500 breadth by week for one segment |
 | `GET /api/m500/day` | Nifty 500: breadth by segment, biggest moves and unusually large moves, described without causes |
 | `GET /api/i500/health` | Intraday: names, as-of time, stale names, stored replay days |
 | `GET /api/i500/states` | Intraday: state table of the latest completed bar, filtered by segment or group, paged |

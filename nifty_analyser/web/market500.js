@@ -79,7 +79,7 @@ export async function markets() {
   const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
     facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
-    tiles, longTerm() ? null : h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
+    tiles, h("p", { class: "links" }, h("a", { href: "#/history500" }, "Week by week"), longTerm() ? null : h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked.`, thinNote(d.tracked - d.counted - d.unverified),
       d.unverified ? ` ${d.unverified} left out because the price data for the day is not trusted.` : "") : "",
     h("h2", {}, "Biggest rises"), listOf(d.gainers),
@@ -90,6 +90,31 @@ export async function markets() {
     h("footer", {}, "Large = Nifty 100, mid = Midcap 150, small = Smallcap 250, by today's official lists.")];
 }
 
+
+export async function history500() {
+  const out = h("div", { "aria-live": "polite" });
+  let latest = 0;
+  const draw = async (segment) => {
+    const mine = ++latest;
+    const d = await api(`/api/m500/history?segment=${segment}`).catch(pageError);
+    if (mine !== latest) return;
+    if (d.error) return out.replaceChildren(card(d.error));
+    if (!d.weeks.length) return out.replaceChildren(card("No weeks are stored for this group yet."));
+    const w = d.weeks, last = w.at(-1);
+    const graph = (title, key, format) => [h("h2", {}, title), card(chart([{ values: w.map((x) => x[key] ?? 0) }], w.map((x) => x.week_to), format))];
+    out.replaceChildren(h("p", { class: "dim" }, `${last.stocks} ${LABEL[d.segment].toLowerCase()}-cap stocks, ${w.length} weeks to ${last.week_to}. Source: NSE daily price files.`),
+      ...graph("Share of stocks that rose, average day of the week", "share_up", (v) => pct(v, 0)),
+      ...graph("Typical day's median move", "median_ret", (v) => signed(v)),
+      ...graph("How far apart the moves were", "dispersion", (v) => pct(v)),
+      h("details", { class: "card" }, h("summary", {}, "Show figures"), h("div", { style: "overflow-x:auto" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["Week to", "Days", "Rose", "Median move", "Spread", "Stock-days at 52-week high", "at low"].map((c) => h("th", { scope: "col" }, c)))),
+        h("tbody", {}, [...w].reverse().map((x) => h("tr", {}, [x.week_to, x.days, pct(x.share_up, 0), signed(x.median_ret, 2), pct(x.dispersion), x.highs, x.lows].map((c) => h("td", {}, c)))))))));
+  };
+  const pick = h("select", { style: TAP, onchange: (e) => draw(e.target.value) }, Object.entries(LABEL).map(([v, t]) => h("option", { value: v }, `${t} cap`)));
+  await draw("large");
+  return [h("a", { href: "#/markets" }, "‹ Nifty 500"), ...header("Market history", "Week by week: how many stocks rose and how far they moved. It describes the past."),
+    h("div", { class: "controls" }, h("label", {}, "Group ", pick)), out];
+}
 
 const PATTERN = { bear_engulfing: "bearish engulfing", bull_engulfing: "bullish engulfing" };
 const words = (k) => PATTERN[k] || String(k).replaceAll("_", " ");

@@ -139,3 +139,10 @@ def test_a_move_that_looks_like_an_unadjusted_action_is_listed_apart(tmp_path):
     b = _brief_frame(tmp_path, big_move="DDD").brief()
     assert [u["symbol"] for u in b["unverified"]] == ["DDD"]
     assert "DDD" not in [r["symbol"] for r in b["in_play"] + b["leaders"] + b["laggards"]]
+
+
+def test_history_is_one_row_a_week(client):
+    d = client.get("/api/m500/history", params={"segment": "small"}).json()
+    assert len(d["weeks"]) == 10 and sum(w["days"] for w in d["weeks"]) >= 44 and all(w["stocks"] == 1 and 0 <= w["share_up"] <= 1 for w in d["weeks"])
+    assert d["weeks"][-1]["week_to"] == "2026-03-04" and d["weeks"][-1]["highs"] == 0   # 45 days: no 52-week figure yet
+    assert client.get("/api/m500/history", params={"segment": "tiny"}).status_code == 400

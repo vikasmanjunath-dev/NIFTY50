@@ -73,6 +73,22 @@ class Market500:
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,
                 "note": "Descriptions of what happened. Filings and board meetings are listed when they fall on the same day; being listed does not mean they moved the price."}
 
+    def history(self, segment: str = "large") -> dict:
+        """One row a week: advancers and spread averaged over its days, the median of the daily median moves, stock-days at a 52-week high or low."""
+        if segment not in WARNING:
+            raise HTTPException(400, f"segment must be one of {tuple(WARNING)}")
+        path = self.processed / "m500_breadth.parquet"
+        if not path.exists():
+            raise HTTPException(503, "Nifty 500 data not built yet (scripts/build_m500.py)")
+        b = pd.read_parquet(path)
+        b = b[(b.segment == segment) & (b.stocks > 0)].sort_values("event_time")
+        b = b.assign(share_up=b.up / b.stocks, week=b.event_time.dt.strftime("%G-%V"))
+        weeks = b.groupby("week", sort=True).agg(last=("event_time", "max"), days=("event_time", "size"), stocks=("stocks", "last"), share_up=("share_up", "mean"),
+                                                 median_ret=("median_ret", "median"), dispersion=("dispersion", "mean"), highs=("at_52w_high", "sum"), lows=("at_52w_low", "sum"))
+        return {"segment": segment, "weeks": [{"week_to": str(r.last.date()), "days": int(r.days), "stocks": int(r.stocks), "share_up": _num(r.share_up),
+                                               "median_ret": _num(r.median_ret), "dispersion": _num(r.dispersion), "highs": int(r.highs), "lows": int(r.lows)}
+                                              for r in weeks.itertuples()]}
+
     def _filings(self, date: str) -> dict[str, list[str]]:
         """Filing categories published that day, by symbol (the Nifty 50 from its own file, the rest from the 500 file)."""
         out: dict[str, list[str]] = {}
