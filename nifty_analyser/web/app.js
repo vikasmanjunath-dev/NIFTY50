@@ -1,5 +1,5 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
-import { pct, h, card, chart, meter, range, download, BUSY, header, csvHead } from "./ui.js";
+import { pct, h, card, chart, meter, range, download, BUSY, header, csvHead, reportButton } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { flowsSection, reportedSection, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
@@ -306,6 +306,13 @@ function staleBanner(mine) {
   }).catch(() => {});
 }
 
+// The page's own date when its subtitle has one, else the newest market date this device has seen.
+function pageDate(sub) {
+  const own = String(sub || "").match(/\d{4}-\d{2}-\d{2}/);
+  if (own) return own[0];
+  try { const to = JSON.parse(flag("lastData")).to; return `market data to ${to} (latest seen)`; } catch { return ""; }
+}
+
 async function route() {
   const [, name = "today", arg] = location.hash.split("/");
   const page = !name ? today : Object.hasOwn(routes, name) ? routes[name] : notFound;
@@ -327,6 +334,7 @@ async function route() {
   view.replaceChildren(...content.flat(Infinity).filter(Boolean));
   window.scrollTo(0, 0);
   if (name !== "today") staleBanner(mine); // Today carries its own age notice
+  if (!offline) view.append(reportButton(() => ({ address: location.hash || "#/today", title: view.querySelector("h1")?.textContent, asOf: pageDate(view.querySelector(".sub")?.textContent) })));
   const title = view.querySelector("h1")?.textContent;
   document.title = title ? `${title} · Nifty Analyser` : "Nifty Analyser";
   if (visit > 1) view.focus({ preventScroll: true }); // screen readers and keyboards move to the new page

@@ -119,3 +119,17 @@ export const reach = (path, init) => fetch(path, init).catch(() => { throw new T
 export const readJson = (res) => res.json().catch(() => { throw new Error("The server's reply could not be read. Try again."); });
 // A page's own error card is for what the server said. A server that did not answer goes on to the router, which retries by itself.
 export const pageError = (e) => { if (e instanceof TypeError) throw e; return { error: e.message }; };
+
+// A plain text block for reporting a wrong figure. It is copied to the clipboard and goes nowhere by itself.
+export const reportText = (r) => `Wrong figure\nPage: ${r.address}\nTitle: ${r.title || "-"}\nAs of: ${r.asOf || "-"}\nFigure: ${r.value || "(write which number is wrong)"}\nWhat it should be, and your source:\n`;
+export function reportButton(context) {
+  const said = h("div", { role: "status" });
+  // Read on press: the text the reader had selected is the figure in question.
+  let chosen = "";
+  const button = h("button", { type: "button", onpointerdown: () => { chosen = String(getSelection()).trim().slice(0, 200); }, onclick: async () => {
+    const text = reportText({ ...context(), value: chosen || String(getSelection()).trim().slice(0, 200) });
+    try { await navigator.clipboard.writeText(text); said.textContent = "Copied. Paste it into your message; nothing was sent."; }
+    catch { said.replaceChildren(h("textarea", { rows: 7, readonly: true, "aria-label": "Report text to copy", style: "width:100%;font:inherit" }, text)); }
+  } }, "Report a wrong figure");
+  return h("div", { class: "noprint" }, h("p", { class: "dim" }, "Select a number first to include it."), button, said);
+}
