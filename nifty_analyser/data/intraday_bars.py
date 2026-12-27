@@ -6,6 +6,7 @@ simply not sessions. 3m bars do not exist at Yahoo: build them from 1m with `res
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -175,9 +176,18 @@ def share_basis_changed(table: pd.DataFrame, day: str) -> list[str]:
 
 
 def action_factors(path: Path) -> pd.DataFrame:
-    """The factor table from the stored NSE actions; empty when the file is missing."""
-    if not Path(path).exists():
+    """The factor table from the stored NSE actions; empty when the file is missing.
+
+    Kept until the file changes: parsing its dates one by one took most of half a minute per desk card (B-301)."""
+    path = Path(path)
+    if not path.exists():
         return pd.DataFrame(columns=["symbol", "ex_date", "factor"])
+    stat = path.stat()
+    return _factor_table(str(path), stat.st_mtime_ns, stat.st_size).copy()
+
+
+@lru_cache(maxsize=4)
+def _factor_table(path: str, mtime_ns: int, size: int) -> pd.DataFrame:
     actions = json.loads(Path(path).read_text())
     priced = adjust.factors(actions)
     unpriced = pd.DataFrame([(s, d, float("nan")) for s, d in sorted(adjust.events(actions))], columns=priced.columns)

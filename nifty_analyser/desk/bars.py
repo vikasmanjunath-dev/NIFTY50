@@ -56,9 +56,14 @@ def cube(store: Store) -> Cube:
 
 
 def quiet_median(a: np.ndarray, axis=0) -> np.ndarray:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        return np.nanmedian(a, axis=axis)
+    """np.nanmedian without its warnings and much faster on the cubes: sorting puts the gaps last (B-301)."""
+    if axis is None:
+        a, axis = np.ravel(a), 0
+    ordered = np.sort(a, axis=axis)
+    n = np.expand_dims((~np.isnan(a)).sum(axis=axis), axis)
+    low = np.take_along_axis(ordered, np.maximum(n - 1, 0) // 2, axis=axis)
+    high = np.take_along_axis(ordered, n // 2 if a.shape[axis] else n, axis=axis)
+    return np.squeeze(np.where(n > 0, (low + high) / 2, np.nan), axis=axis)
 
 
 class View:

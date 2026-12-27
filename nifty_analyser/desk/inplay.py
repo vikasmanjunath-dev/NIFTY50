@@ -24,8 +24,8 @@ def news_today(store: Store, v: View) -> dict[str, str]:
     except NoData:
         return {}
     close = f"{v.cube.days[v.i - 1]} {regime(v.cube.days[v.i - 1])['close']}"
-    stamp = docs["at"].dt.strftime("%Y-%m-%d %H:%M")
-    docs = docs[(stamp >= close) & (stamp <= f"{v.day} {clock(v.n)}")]          # since the last close, and only what was out by then
+    start, end = pd.Timestamp(close, tz=IST), pd.Timestamp(f"{v.day} {clock(v.n)}", tz=IST) + pd.Timedelta(minutes=1)
+    docs = docs[(docs["at"] >= start) & (docs["at"] < end)]          # since the last close, and only what was out by then
     return {x["symbol"]: x["group"] for x in reversed(ranked(store, docs))} if len(docs) else {}
 
 

@@ -4,8 +4,10 @@ import shutil
 import subprocess
 import sys
 import time
+import warnings
 
 import pandas as pd
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -852,3 +854,33 @@ def test_the_scorecard_is_regraded_when_prices_arrive(tmp_path, monkeypatch):
     (raw / "prices.parquet").write_text("new")
     data.scorecard()
     assert len(calls) == 2
+
+
+def test_the_action_table_is_parsed_once_until_the_file_changes(tmp_path, monkeypatch):
+    """B-301: re-parsing every action on every request made the desk cards take half a minute or more."""
+    from nifty_analyser.data import adjust, intraday_bars
+
+    path = tmp_path / "corporate_actions.json"
+    path.write_text("[]")
+    calls, real = [], adjust.factors
+    monkeypatch.setattr(adjust, "factors", lambda a: calls.append(1) or real(a))
+    intraday_bars.action_factors(path)
+    intraday_bars.action_factors(path)
+    assert len(calls) == 1
+    path.write_text("[ ]")
+    intraday_bars.action_factors(path)
+    assert len(calls) == 2
+
+
+def test_the_cube_median_matches_numpy_with_gaps():
+    from nifty_analyser.desk.bars import quiet_median
+
+    rng = np.random.default_rng(0)
+    a = rng.random((7, 5, 4)).astype("float32")
+    a[rng.random(a.shape) < 0.4] = np.nan
+    a[:, 0, 0] = np.nan
+    for axis in (0, 1, 2, None):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            want = np.nanmedian(a, axis=axis)
+        np.testing.assert_allclose(quiet_median(a, axis=axis), want, rtol=1e-6)

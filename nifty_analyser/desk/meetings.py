@@ -14,7 +14,8 @@ def announced(store: Store, day: str, seen_by: pd.Timestamp | None = None) -> li
         raise NoData("No board-meeting notices are stored.")
     m = pd.concat(frames, ignore_index=True)
     known = min(pd.Timestamp(f"{day} 09:15", tz=IST), store.now, seen_by or store.now)
-    m = m[m.is_results & (m.meeting_date.dt.strftime("%Y-%m-%d") == day) & (m.available_time < known)]
+    start = pd.Timestamp(day, tz=IST)          # compared as times: turning 30,000 dates into text took seconds per card (B-301)
+    m = m[m.is_results & (m.meeting_date >= start) & (m.meeting_date < start + pd.Timedelta(days=1)) & (m.available_time < known)]
     return sorted({current_symbol(i) for i in m.instrument_id})
 
 

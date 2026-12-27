@@ -39,7 +39,8 @@ def luck(panel: pd.DataFrame, chosen: np.ndarray, column: str, draws: int = 1000
     days = panel.day.to_numpy()
     values = panel[column].to_numpy()
     picked = pd.Series(days[chosen]).value_counts()
-    pools = {d: values[days == d] for d in picked.index}
+    rows = panel.groupby("day", sort=False).indices           # one pass, not one comparison of the whole panel per date (B-301)
+    pools = {d: values[rows[d]] for d in picked.index}
     rng = np.random.default_rng(0)
     sample = np.concatenate([rng.choice(pools[d], (draws, n)) for d, n in picked.items()], axis=1)
     return int((np.median(sample, axis=1) >= want).sum())
