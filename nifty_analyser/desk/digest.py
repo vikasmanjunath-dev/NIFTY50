@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import IST, NoData, Store, card, param, table
+from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, table
 from nifty_analyser.desk.news import COLUMNS, FOLDED, ranked, row, score_note
 from nifty_analyser.desk.session import regime
 
@@ -23,8 +23,8 @@ def worth(events: list[dict]) -> list[dict]:
 
 
 @card("digest", "Overnight digest", "News", "What was filed after the last close, the items that matter first.",
-      "NSE announcements and board-meeting notices (stored); reports/catalogue_tables.json", (param("day", "Morning of", "", "date"),))
-def digest(store: Store, day: str = "") -> dict:
+      "NSE announcements and board-meeting notices (stored); reports/catalogue_tables.json", (param("day", "Morning of", "", "date"), param("most", "Show at most", "15", "number"), param("mute", "Mute types (comma separated)")))
+def digest(store: Store, day: str = "", most="15", mute: str = "") -> dict:
     day = day or str(store.now.date())
     start = previous_close(store, day)
     end = min(pd.Timestamp(f"{day} 09:15", tz=IST), store.now)
@@ -32,16 +32,20 @@ def digest(store: Store, day: str = "") -> dict:
     newest = docs["at"].iloc[0] if len(docs) else None
     docs = docs[(docs["at"] >= start) & (docs["at"] < end)]
     events = ranked(store, docs) if len(docs) else []
-    top = worth(events)
+    muted = {m.strip().lower() for m in mute.split(",") if m.strip()}
+    # F1: at most `most` items, red flags first then by score; F4: muted types are dropped, except where a red flag is raised
+    useful = worth(events)
+    top = [x for x in useful if x["flags"] or x["group"] not in muted][: int(number(most, "Show at most", 1, 60))]
     notes = [f"Window: {start:%d %b %H:%M} to {end:%d %b %H:%M} India time.", score_note(store)]
     if newest is not None and end - newest > pd.Timedelta(hours=12):
         notes.insert(0, f"Filings were last received {newest:%d %b %H:%M}. This digest may be missing some: run the daily update.")
     over = store.tables.get("size", {}).get("results / board outcome", {}).get("overnight_first15", {})
     if over.get("median"):
         notes.insert(1, f"Results filed outside hours were followed by a first 15 minutes of {over['median']:.1f}× the usual range (median, n={over['n']}).")
-    return {"asof": day, "tiles": [["Filed", str(len(docs)), "since the last close"], ["Worth reading", str(len(top)), "flags, or above the usual share"],
+    return {"asof": day, "tiles": [["Filed", str(len(docs)), "since the last close"], ["Shown", str(len(top)), f"of {len(useful)} worth reading"],
                                    ["Results", str(sum(x["group"] == "results / board outcome" for x in events)), "companies"]],
-            "tables": [table(COLUMNS, [row(store, x) for x in top[:60]], "Worth reading")], "notes": notes}
+            "tables": [table(COLUMNS, [row(store, x) for x in top], "Worth reading")], "notes": notes,
+            "widget": {"kind": "speak", "lines": [f"{x['symbol']}, {x['group']}" + (f", {', '.join(x['flags'])}" if x["flags"] else "") for x in top[:10]]}}
 
 
 @card("recap", "Day recap", "News", "After the close: what was filed in the session and what the price range did.",

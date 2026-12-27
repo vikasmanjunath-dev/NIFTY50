@@ -39,6 +39,7 @@ function control(p) {
 
 // E11: the reader's own square-off time and the session close, checked every 20 seconds while the page is open.
 const KEY = "deskReminders";
+const REMEMBER = ["most", "mute"];
 export const dueReminders = (now, times, lead) => times.filter(([, at]) => {
   const [h_, m] = at.split(":").map(Number), [nh, nm] = now.split(":").map(Number), left = h_ * 60 + m - nh * 60 - nm;
   return left >= 0 && left <= lead;
@@ -65,6 +66,38 @@ widgets.reminders = (w) => {
   return h("div", {}, h("div", { class: "controls desk" }, h("label", {}, h("small", {}, "Your square-off time"), off), h("label", {}, h("small", {}, "Minutes before"), lead)), note);
 };
 
+// A23: the browser's own voice reads the shortlist; nothing leaves this computer.
+widgets.speak = (w) => {
+  if (!("speechSynthesis" in window) || !w.lines.length) return null;
+  return h("p", {}, h("button", { type: "button", onclick: () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(w.lines.join(". "))); } }, "Read the top items aloud"),
+    " ", h("button", { type: "button", onclick: () => speechSynthesis.cancel() }, "Stop"));
+};
+
+// E9: walk a stored session bar by bar, take paper trades, and see them after charges. Nothing is sent or saved.
+widgets.trainer = (w) => {
+  let k = w.first, open = null;
+  const trades = [];
+  const now = h("p", { role: "status", class: "card" }), ledger = h("div", {}), shown = h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": "Bars so far" });
+  const net = (t, price) => (price - t.price) * t.way * w.qty - (t.price + price) * w.qty * w.rate;
+  const last = () => w.bars[k - 1];
+  const button = (label, onclick, cls) => h("button", { type: "button", class: cls, onclick }, label);
+  const act = (way) => () => { if (!open) open = { way, price: last()[4], at: last()[0] }; draw(); };
+  const step = button("Next bar", () => { k = Math.min(k + 1, w.bars.length); draw(); }, "primary");
+  const up = button("Take a long", act(1)), down = button("Take a short", act(-1));
+  const close = button("Close it", () => { trades.push([open.at, open.way > 0 ? "long" : "short", open.price, last()[0], last()[4], net(open, last()[4])]); open = null; draw(); });
+  const grid = (heads, rows) => h("table", {}, h("thead", {}, h("tr", {}, heads.map((c) => h("th", { scope: "col" }, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))));
+  function draw() {
+    const [at, , , , price] = last(), done = k >= w.bars.length;
+    step.disabled = done; up.disabled = down.disabled = !!open || done; close.disabled = !open;
+    now.textContent = `Bar ending ${at}: close ${price.toFixed(2)}. ${open ? `Open ${open.way > 0 ? "long" : "short"} from ${open.price.toFixed(2)}; closed now it would leave ₹${net(open, price).toFixed(0)} after charges.` : "No open trade."}${done ? " The session is over." : ""}`;
+    shown.replaceChildren(grid(["Bar ending", "Open", "High", "Low", "Close", "Volume"], w.bars.slice(Math.max(0, k - 8), k).reverse().map((b) => [b[0], b[1].toFixed(2), b[2].toFixed(2), b[3].toFixed(2), b[4].toFixed(2), b[5].toLocaleString("en-IN")])));
+    ledger.replaceChildren(...(trades.length ? [h("p", {}, `${trades.length} closed, ₹${trades.reduce((a, t) => a + t[5], 0).toFixed(0)} after charges.`),
+      h("div", { class: "scroller card" }, grid(["In", "Side", "Price", "Out", "Price", "After charges"], trades.map((t) => [t[0], t[1], t[2].toFixed(2), t[3], t[4].toFixed(2), `₹${t[5].toFixed(0)}`])))] : []));
+  }
+  draw();
+  return h("div", {}, now, h("div", { class: "controls desk" }, step, up, down, close), shown, ledger, w.news.length ? h("p", { class: "dim" }, `Filed that day: ${w.news.join("; ")}`) : null);
+};
+
 export async function desk(arg) {
   const [key, query = ""] = (arg || "").split("?");
   let cards;
@@ -81,12 +114,14 @@ export async function desk(arg) {
   const given = new URLSearchParams(query);
   given.delete("holdings"); // amounts are typed or read from this browser, never taken from an address
   const mine = [...holdings].map(([id, amount]) => `${id.replace("NSE:", "")}:${amount}`).join(", ");
-  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : p.default) })]);
+  const kept = (name) => { if (!REMEMBER.includes(name)) return null; try { return localStorage.getItem(`desk.${name}`); } catch { return null; } };
+  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : kept(p.name) ?? p.default) })]);
   const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
   let latest = 0;
   const run = async () => {
     const mine = ++latest;
     const entries = await Promise.all(fields.map(async ([p, el]) => [p.name, p.type === "file" ? await el.files[0]?.text() ?? "" : el.value]));
+    for (const [name, value] of entries) if (REMEMBER.includes(name)) { try { localStorage.setItem(`desk.${name}`, value); } catch { /* this visit only */ } }
     const q = new URLSearchParams(entries.filter(([, v]) => v !== ""));
     if (button) button.disabled = true;
     out.replaceChildren(card("Loading…"));

@@ -71,3 +71,22 @@ def test_analogs_read_nothing_from_the_holdout(tmp_path):
     pd.concat([r for r in rows if r.event_time.iloc[0].year == 2026]).to_parquet(folder / "2026-03.parquet")
     out = desk.run(store, "analogs", {"symbol": "HOT", "at": "10:30"})
     assert max(r[0] for r in out["tables"][0]["rows"]) <= "2025-11-13" and out["tiles"][2][2] == "n=120"
+
+
+def test_trainer_hands_over_the_day_and_a_charge_rate(tmp_path):
+    store = site(tmp_path)
+    write_bars(tmp_path)
+    out = desk.run(store, "trainer", {"symbol": "HOT"})
+    w = out["widget"]
+    assert len(w["bars"]) == 75 and w["bars"][0][0] == "09:20" and w["bars"][-1][0] == "15:30" and 0 < w["rate"] < 0.001
+
+
+def test_digest_keeps_to_the_attention_budget_and_mutes(tmp_path):
+    from desk_site import filing, stamp
+
+    store = site(tmp_path, [filing(n, s, "2026-12-18 07:00", "Outcome of Board Meeting", "results") for n, s in enumerate(("AA", "BB", "CC"))]
+                 + [filing(9, "DD", "2026-12-18 07:00", "Updates", "Resignation of the statutory auditor")])
+    pd.DataFrame({"event_time": [stamp("2026-12-17")]}).to_parquet(tmp_path / "raw" / "NSE_NIFTY50_INDEX.parquet")
+    assert len(desk.run(store, "digest", {"most": "2"})["tables"][0]["rows"]) == 2
+    muted = desk.run(store, "digest", {"mute": "results / board outcome"})
+    assert [r[1]["text"] for r in muted["tables"][0]["rows"]] == ["DD"] and muted["widget"]["lines"][0].startswith("DD")
