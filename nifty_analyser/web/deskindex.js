@@ -65,6 +65,20 @@ export function complaint(p, value) {
   return n < (p.min ?? -Infinity) || n > (p.max ?? Infinity) ? `Between ${p.min} and ${p.max}.` : "";
 }
 
+// A made-up trade book in the columns the reader accepts, so the upload can be tried.
+export const SAMPLE = `symbol,trade_date,trade_type,quantity,price,order_execution_time
+INFY,2026-12-21,buy,10,1500.00,2026-12-21T09:32:00
+INFY,2026-12-21,sell,10,1506.50,2026-12-21T10:05:00
+TCS,2026-12-21,sell,5,3200.00,2026-12-21T11:10:00
+TCS,2026-12-21,buy,5,3212.00,2026-12-21T13:40:00
+INFY,2026-12-22,buy,20,1490.00,2026-12-22T09:20:00
+INFY,2026-12-22,sell,20,1481.00,2026-12-22T09:48:00
+`;
+export const bookHelp = (save) => h("div", { class: "card noprint" },
+  h("p", {}, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. order_execution_time, if present, adds time-of-day figures."),
+  h("p", { class: "dim" }, "The file is read by this app on your computer. It is not sent anywhere else and not saved."),
+  h("p", {}, h("button", { type: "button", onclick: () => save("sample-trade-book.csv", SAMPLE.trim().split("\n").map((line) => line.split(","))) }, "Download a sample file")));
+
 export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) => cards.find((c) => c.key === k)).filter(Boolean);
 
 // The five cards a new reader needs, until they hide the row.

@@ -3,7 +3,7 @@ import { h, card, header, stat, download, csvHead, reach, readJson } from "./ui.
 import { holdings } from "./portfolio.js";
 import { dataTable } from "./table.js";
 import { watch } from "./common.js";
-import { deskIndex, opened, write, lastSymbol, copyLink, complaint } from "./deskindex.js";
+import { deskIndex, opened, write, lastSymbol, copyLink, complaint, bookHelp } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -119,6 +119,9 @@ widgets.trainer = (w) => {
   return h("div", {}, now, h("div", { class: "controls desk" }, step, up, down, close), shown, ledger, filed);
 };
 
+// The trade book chosen on one card, held in memory only, so the other card need not ask again. A reload forgets it.
+let chosen = null;
+
 export async function desk(arg) {
   const [key, query = ""] = (arg || "").split("?");
   let cards;
@@ -163,7 +166,11 @@ export async function desk(arg) {
   };
   const run = async () => {
     const mine = ++latest;
-    const entries = await Promise.all(fields.map(async ([p, el]) => [p.name, p.type === "file" ? await el.files[0]?.text() ?? "" : el.value]));
+    const entries = await Promise.all(fields.map(async ([p, el]) => {
+      if (p.type !== "file") return [p.name, el.value];
+      if (el.files[0]) chosen = { name: el.files[0].name, text: await el.files[0].text() };
+      return [p.name, chosen?.text ?? ""];
+    }));
     for (const [name, value] of entries) if (REMEMBER.includes(name)) { try { localStorage.setItem(`desk.${name}`, value); } catch { /* this visit only */ } }
     for (const [name, value] of entries) if (name === "symbol" && value.trim()) write("symbol", value.trim().toUpperCase());
     const q = new URLSearchParams(entries.filter(([, v]) => v !== ""));
@@ -179,16 +186,21 @@ export async function desk(arg) {
     finally { clearInterval(tick); }
     if (mine !== latest) return;
     if (data) replayed(data.replay);
+    if (help.length) showHeld();
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;
   };
+  const help = spec.params.some((p) => p.type === "file") ? [bookHelp(download)] : [];
+  const held = h("p", { class: "dim noprint", role: "status" });
+  const showHeld = () => held.replaceChildren(...(chosen ? [`Using ${chosen.name}, chosen a moment ago. `, h("button", { type: "button", onclick: () => { chosen = null; for (const [p, el] of fields) if (p.type === "file") el.value = ""; showHeld(); run(); } }, "Forget it")] : []));
+  if (help.length) { showHeld(); fields.find(([p]) => p.type === "file")[1].addEventListener("change", (e) => { held.replaceChildren(e.target.files[0] ? "Press Show to read it." : ""); }); }
   const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); const wrong = valid(); if (wrong.length) wrong[0].focus(); else run(); } },
     fields.map(([p, el]) => h("label", {}, h("small", {}, p.required ? `${p.label} (needed)` : p.label), el, messages.get(p.name))), button);
   const names = fields.some(([p]) => p.name === "symbol") ? h("datalist", { id: "desk-symbols" }) : null;
   if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
   // an address or a remembered value may be incomplete: the server then says what is missing, as before
   run();
-  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, banner, out,
+  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, held, ...help, banner, out,
     copyLink(spec.key, () => fields.filter(([p]) => p.type !== "file").map(([p, el]) => [p.name, el.value])),
     h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
 }

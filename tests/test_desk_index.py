@@ -167,3 +167,12 @@ def test_flags_and_cost_say_their_date(tmp_path):
     assert desk.run(store, "clarifications", {}).get("asof") in (None, "2026-12-18")
     assert desk.run(store, "cost", {"price": "100", "qty": "10"})["asof"] == "2026-12-18"
     assert desk.run(store, "flags", {}).get("asof") == "2026-12-18"
+
+
+@node
+def test_sample_trade_book_parses_into_round_trips(tmp_path):
+    from nifty_analyser.features import journal_pairs as jp
+
+    sample = run(tmp_path, "console.log(JSON.stringify(m.SAMPLE));")
+    trips, _ = jp.pair(jp.parse(sample))
+    assert len(trips) == 3
