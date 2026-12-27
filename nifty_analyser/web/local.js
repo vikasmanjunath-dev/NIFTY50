@@ -1,11 +1,22 @@
 // Screens for this computer only, never published: the trade book (T-297), your own limits (T-289) and your decision journal.
-import { pct, h, card, stat, header } from "./ui.js";
+import { pct, h, card, stat, header, download } from "./ui.js";
 import { get } from "./common.js";
 import { rupees } from "./portfolio.js";
 
 const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) }).catch(() => null);
 const why = async (res) => { const d = res && (await res.json().catch(() => null))?.detail; return typeof d === "string" ? d : "The app's server did not accept it."; };
 const back = () => h("a", { href: "#/system" }, "‹ System");
+
+// Month by month, for whoever prepares your return. Built here from the reply; nothing is written on the computer.
+function monthly(d) {
+  const rows = d.months.map((m) => [m.month, m.turnover, m.charges]);
+  return h("section", {}, h("h2", {}, "By month"), h("div", { class: "card", tabindex: 0 }, h("table", {},
+    h("thead", {}, h("tr", {}, ["Month", "Turnover", "Charges (estimated)"].map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, rows.map(([m, t, c]) => h("tr", {}, [m, rupees(t), rupees(c)].map((x) => h("td", {}, x))))))),
+    h("p", {}, h("button", { type: "button", onclick: () => download("trade-statement-by-month.csv", [["month", "turnover_rupees", "estimated_charges_rupees"], ...rows,
+      ["total", d.turnover, d.charges], [], ["note", `Charges are estimates at rates of ${d.rates_as_of}; use your broker's contract notes. Not tax advice.`]]) }, "Download the statement (CSV)")),
+    h("p", { class: "dim" }, "Not tax advice. Turnover here is bought plus sold, which is not the figure every tax rule means by turnover."));
+}
 
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
@@ -23,7 +34,8 @@ export async function trades() {
         stat("Same-day round trips", String(d.intraday.round_trips), held(d.intraday.avg_hold_min, "minutes")),
         stat("Delivery shares closed", String(d.delivery.shares_closed), held(d.delivery.avg_hold_days, "days"))),
       h("p", { class: "dim" }, `${d.delivery.shares_still_held} shares still held. ${d.delivery.shares_sold_without_purchase} sold with no purchase in the file (no hold time or gain for those). `
-        + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`));
+        + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`),
+      monthly(d));
   } });
   return [back(), ...header("Trade book", "What your trades turned over, what charges took and how long you held. Read on this computer and not saved."), h("div", { class: "controls" }, file),
     h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them."), out];

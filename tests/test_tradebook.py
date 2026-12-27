@@ -19,3 +19,9 @@ def test_same_day_and_carried_parts_are_split():
     assert out["turnover"] == 10000 + 6060 + 5100 and out["intraday"] == {"round_trips": 1, "avg_hold_min": 30}
     assert out["delivery"] == {"shares_closed": 40, "avg_hold_days": 2, "shares_still_held": 0, "shares_sold_without_purchase": 10}
     assert out["gross_realised"] == 60 + 40 * 2
+
+
+def test_months_add_up_to_the_totals():
+    out = tb.report(HEAD + "AAA,2027-01-04,buy,100,100,\nAAA,2027-02-14,sell,100,110,\nBBB,2027-02-15,buy,10,50,09:30:00\nBBB,2027-02-15,sell,10,51,10:00:00\n")
+    assert [m["month"] for m in out["months"]] == ["2027-01", "2027-02"] and [m["turnover"] for m in out["months"]] == [10000, 12010]
+    assert sum(m["charges"] for m in out["months"]) == pytest.approx(out["charges"], abs=0.02)
