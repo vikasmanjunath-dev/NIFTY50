@@ -56,6 +56,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 |---|---|
 | [run_beta_study.py](run_beta_study.py) | Which beta to show (T-227). |
 | [study/run_blend_seeds.py](study/run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
+| [study/run_card_checks.py](study/run_card_checks.py) | Do the desk cards' filing numbers hold up? Rules in docs/SUPPORT_RULE.md (committed first). |
 | [study/run_catalogue_tables.py](study/run_catalogue_tables.py) | Measured tables for the catalogue cards, under docs/CATALOGUE_RULE.md. |
 | [study/run_catalogue_tables2.py](study/run_catalogue_tables2.py) | Second batch of catalogue tables (range cone, level touch, regime), rules 8-10 of docs/CATALOGUE_RULE.md. |
 | [study/run_catalogue_tables3.py](study/run_catalogue_tables3.py) | Third batch of catalogue tables (sympathy, unexplained moves), rules 11-12 of docs/CATALOGUE_RULE.md. |

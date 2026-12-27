@@ -7,7 +7,8 @@ Locked results. The script column is matched by file name and may be approximate
 |---|---|
 | [beta_study.json](beta_study.json) | run_beta_study.py |
 | [blend_seeds.json](blend_seeds.json) | run_blend_seeds.py, run_stat_rigor.py |
-| [catalogue_tables.json](catalogue_tables.json) | desk_baselines.py, run_catalogue_tables.py |
+| [card_checks.json](card_checks.json) | run_card_checks.py |
+| [catalogue_tables.json](catalogue_tables.json) | desk_baselines.py, run_card_checks.py, run_catalogue_tables.py |
 | [catalogue_tables2.json](catalogue_tables2.json) | run_catalogue_tables2.py |
 | [catalogue_tables3.json](catalogue_tables3.json) | run_catalogue_tables3.py |
 | [cost_sensitivity.json](cost_sensitivity.json) | run_cost_sensitivity.py |

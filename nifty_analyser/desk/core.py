@@ -100,7 +100,7 @@ class Store:
     def tables(self) -> dict:
         """The measured type-level tables (reports/catalogue_tables*.json, rule in docs/CATALOGUE_RULE.md)."""
         out: dict = {}
-        for name in ("catalogue_tables.json", "catalogue_tables2.json"):
+        for name in ("catalogue_tables.json", "catalogue_tables2.json", "catalogue_tables3.json"):
             path = REPORTS_DIR / name
             if path.exists():
                 out |= json.loads(path.read_text())

@@ -73,7 +73,9 @@ def expected(store: Store, g: str, at: pd.Timestamp) -> str:
         return "not enough history"
     if now["median"] < 1.2:
         return f"usually no visible effect (n={now['n']})"
-    tail = f"; {times(later['median'])} after 15 min" if "median" in later else ""
+    # reports/card_checks.json (docs/SUPPORT_RULE.md): this one figure did not hold in 2025
+    drift = " (4.4× in 2025)" if g == "results / board outcome" else ""
+    tail = f"; {times(later['median'])} after 15 min{drift}" if "median" in later else ""
     return f"{times(now['median'])} usual range ({times(now['q25'])} to {times(now['q75'])}){tail} (n={now['n']})"
 
 
@@ -130,7 +132,7 @@ def score_note(store: Store) -> str:
     return ("Score: of past Nifty 50 filings of this type at this time of day (2022-24), the percentage followed by one of the busiest tenth "
             "of 5-minute bars (outside hours: a busy first 15 minutes next session), beside the same figure for any moment. "
             f"On 2025 filings it ranks them with AUC {check.get('auc', '–')} (0.5 is chance, n={check.get('n_check', 0)}). Measured on 58 large "
-            "stocks; for others it is extrapolated. It says nothing about direction. Rule: docs/CATALOGUE_RULE.md.")
+            "stocks; for others it is extrapolated. The type of filing carries the score; adding the time of day did not improve it. It says nothing about direction. Rule: docs/CATALOGUE_RULE.md.")
 
 
 @card("impact", "Filings by likely impact", "News", "Every filing of a day, scored, with routine ones folded away.",
