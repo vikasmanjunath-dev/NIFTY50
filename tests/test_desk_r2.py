@@ -25,6 +25,8 @@ def test_amounts_need_a_rupee_sign_and_a_unit():
     assert ordersize.amounts("wins order of Rs. 1,407 crores") == [1407e7]
     assert ordersize.amounts("worth INR 25 lakh and ₹3 million") == [25e5, 3e6]
     assert ordersize.amounts("order worth $20 million, 500 units") == []
+    assert ordersize.amounts("Rs 1.2 lakh crore") == [1.2e12]
+    assert ordersize.CHARGE.search("Order of GST authority raising demand valued at Rs 10 crore")
 
 
 def test_orders_show_share_of_a_year_of_revenue(tmp_path):
@@ -75,6 +77,14 @@ def test_daily_loss_limit_reports_what_followed(tmp_path):
     rows = [f"HOT,{d},buy,100,100,{d}T09:20:00", f"HOT,{d},sell,100,90,{d}T09:30:00", f"HOT,{d},buy,10,100,{d}T09:35:00", f"HOT,{d},sell,10,99,{d}T09:40:00"]
     out = desk.run(site(tmp_path), "brake", {"book": head + "\n".join(rows), "limit": "500"})
     assert [t[1] for t in out["tiles"][:2]] == ["1", "1"] and out["tables"][0]["rows"][0][1] == "1"
+
+
+def test_backtest_restates_for_a_bonus():
+    from nifty_analyser.desk import backtest
+    days = ["2025-01-01", "2025-01-02"]
+    d = pd.DataFrame({"open": [100.0, 80.0], "high": [101.0, 81.0], "low": [99.0, 79.0], "close": [100.0, 80.0], "volume": [10.0, 10.0]}, index=days)
+    out = backtest.restated(d, pd.DataFrame({"ex_date": [days[1]], "factor": [0.8]}))
+    assert not backtest.signals(out, [("down", 10.0)]).any() and backtest.signals(d, [("down", 10.0)]).any()
 
 
 def test_owner_files_are_asked_for_then_read(tmp_path):

@@ -9,6 +9,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from nifty_analyser.data.intraday_bars import action_factors
 from nifty_analyser.desk.core import NoData, Store, card, number, param, table
 from nifty_analyser.desk.study import END
 from nifty_analyser.eval.intraday_stats import day_block_bootstrap_ci
@@ -42,25 +43,48 @@ def parse(text: str) -> list[tuple[str, float]]:
 def panel(store: Store) -> list[pd.DataFrame]:
     """One frame per Nifty 50 stock, holdout cut off before anything is computed; re-read when a file changes."""
     files = sorted(f for f in store.raw.glob("NSE_*.parquet") if "NIFTY50_INDEX" not in f.name)
-    stamp = tuple((f.name, f.stat().st_mtime_ns) for f in files)
+    actions = store.raw / "corporate_actions.json"
+    stamp = tuple((f.name, f.stat().st_mtime_ns) for f in [*files, *([actions] if actions.exists() else [])])
     hit = store._cache.get("backtest")
     if not hit or hit[0] != stamp:
+        factors = action_factors(actions)
         out = []
         for f in files:
-            d = pd.read_parquet(f, columns=["event_time", "open", "high", "low", "close", "volume"]).sort_values("event_time")
+            d = pd.read_parquet(f).sort_values("event_time")
+            symbol = str(d.instrument_id.iloc[0]).split(":")[-1] if "instrument_id" in d else f.stem.removeprefix("NSE_")
             d.index = d.event_time.dt.strftime("%Y-%m-%d")
-            out.append(d[d.index <= END])
+            out.append(restated(d[d.index <= END], factors[factors.symbol.astype(str).str.split(":").str[-1] == symbol]))
         hit = store._cache["backtest"] = (stamp, out)
     if not hit[1]:
         raise NoData("No daily price files are stored.")
     return hit[1]
 
 
+def restated(d: pd.DataFrame, actions: pd.DataFrame) -> pd.DataFrame:
+    """Earlier bars put on the later share basis, so a bonus, split or dividend is not read as a move or a new low. Same-day returns
+    are unchanged. Where an action has no known ratio, `unknown` blanks the rule for the 250 sessions that would compare across it."""
+    d = d[["open", "high", "low", "close", "volume"]].astype(float)
+    unknown = pd.Series(0.0, index=d.index)
+    for r in actions.itertuples():
+        ex = f"{pd.Timestamp(r.ex_date):%Y-%m-%d}"
+        before = d.index < ex
+        if not before.any() or before.all():
+            continue
+        if pd.notna(r.factor) and r.factor > 0:
+            d.loc[before, ["open", "high", "low", "close"]] *= r.factor
+            d.loc[before, "volume"] /= r.factor
+        else:
+            unknown.iloc[int(before.sum())] = 1.0
+    return d.assign(unknown=unknown.rolling(250, min_periods=1).max())
+
+
 def signals(d: pd.DataFrame, rule: list[tuple[str, float]]) -> pd.Series:
     prev = d.close.shift()
     move, gap = d.close / prev - 1, d.open / prev - 1
     width = (d.high - d.low) / d.open
-    keep = move.abs() < 0.3          # an unadjusted split is not a move
+    keep = move.abs() < 0.3          # an action missing from the file is not a move
+    if "unknown" in d:
+        keep &= d.unknown == 0
     for name, x in rule:
         if name == "up":
             keep &= move >= x / 100
@@ -101,7 +125,7 @@ def tried(store: Store, key: str) -> int:
 
 @card("backtest", "Honest backtester", "Study", "Test one intraday rule after costs, with later data held back and every try counted.",
       "Stored daily prices of Nifty 50 stocks up to 13 Nov 2025; charges from features/intraday_costs.py",
-      (param("rule", "Rule, judged at a day's close", EXAMPLE), param("side", "Next day", "long", "select", ["long", "short"]),
+      (param("rule", "Rule, judged at a day's close", EXAMPLE), param("side", "Your own rule test: paper trade is", "long", "select", ["long", "short"]),
        param("slip", "Slippage per side, basis points", "5", "number")))
 def backtest(store: Store, rule: str = EXAMPLE, side: str = "long", slip="5") -> dict:
     clauses = parse(rule)
@@ -137,9 +161,9 @@ def backtest(store: Store, rule: str = EXAMPLE, side: str = "long", slip="5") ->
         mean, low, high = day_block_bootstrap_ci(part.net, part.day, alpha=0.05 / min(n_tried, 50))
         bp = lambda v: f"{v * 1e4:+.1f}".replace("-", "−")
         rows.append([name, str(len(part)), str(part.day.nunique()), bp(mean), f"{bp(low)} to {bp(high)}", f"{(part.net > 0).mean():.0%}", bp(any_.net.mean())])
-        verdict.append(low > 0)
-    said = ("Above zero after costs in both periods, even allowing for the number of rules tried. That is still history, not a forecast."
-            if all(verdict) else "Not shown to beat its costs: the range includes zero or loses money in at least one period.")
+        verdict.append(low > 0 and mean > any_.net.mean())
+    said = ("Above zero after costs and above any stock on any day in both periods, allowing for the number of rules tried. That is history, not a forecast."
+            if all(verdict) else "Not shown: in at least one period the range includes zero or loses money, or the mean is no better than any stock on any day.")
     return {"asof": all_days[-1], "tiles": [["Cost per trade", f"{cost * 1e4:.1f} bps", f"charges on ₹{TRADE:,} plus slippage"],
                                            ["Different rules tried", str(n_tried), "on this computer; the range widens with each"],
                                            ["Times the rule held", str(len(trades)), f"{len(frames)} stocks"]],

@@ -6,6 +6,7 @@ import pandas as pd
 from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, table
 from nifty_analyser.desk.digest import previous_close, worth
 from nifty_analyser.desk.news import ranked
+from nifty_analyser.eval.intraday_stats import day_block_bootstrap_ci
 
 WIDE = 1.5
 SINCE = "2026-11-14"          # the day after the study holdout ends
@@ -30,6 +31,7 @@ def trackrecord(store: Store, sessions="20") -> dict:
     days = [d for d in x.index if SINCE < d < str(store.now.date())][-n:]
     docs = store.filings()
     rows, hits, listed, base = [], 0, 0, []
+    gaps, gap_days = [], []
     for day in days:
         window = docs[(docs["at"] >= previous_close(store, day)) & (docs["at"] < pd.Timestamp(f"{day} 09:15", tz=IST))]
         if not len(window):
@@ -42,12 +44,17 @@ def trackrecord(store: Store, sessions="20") -> dict:
         wide, share = int((got >= WIDE).sum()), float((all_ >= WIDE).mean())
         hits, listed = hits + wide, listed + len(got)
         base.append((share, len(got)))
+        gaps += list((got >= WIDE).astype(float) - share)
+        gap_days += [day] * len(got)
         rows.append([day, str(len(got)), str(wide), f"{wide / len(got):.0%}", f"{share:.0%}"])
     if not rows:
         raise NoData("No past session has both stored filings and prices for the listed stocks.")
     chance = sum(s * k for s, k in base) / listed
+    gap, low, high = day_block_bootstrap_ci(gaps, gap_days)
+    points = lambda v: f"{v * 100:+.0f}".replace("-", "−")
+    spread = f"likely {points(low)} to {points(high)}, n={len(rows)} days" if len(rows) >= 10 else f"too few days (n={len(rows)}) for a range"
     return {"asof": days[-1], "tiles": [["Listed stocks with a wide day", f"{hits / listed:.0%}", f"{hits} of {listed}"],
-                                       ["Any stock, same days", f"{chance:.0%}", "weighted the same way"], ["Sessions", str(len(rows)), f"wide: {WIDE}× its usual range"]],
+                                       ["Any stock, same days", f"{chance:.0%}", "weighted the same way"], ["Listed minus any stock", f"{points(gap)} points", spread], ["Sessions", str(len(rows)), f"wide: {WIDE}× its usual range"]],
             "tables": [table(["Session", "Listed", "Wide", "Share", "All stocks"], rows[::-1])],
             "notes": ["Recomputed with today's rules and stored filings, so it is not a record of what you were shown and can flatter the rules.",
                       "A few weeks is a small sample. Wide means a big range in either direction."]}

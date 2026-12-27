@@ -10,16 +10,20 @@ from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, st
 from nifty_analyser.desk.groups import group
 
 # only rupee amounts with an explicit unit; dollar and unitless figures are left alone rather than converted or guessed
-AMOUNT = re.compile(r"(?:\bRs\.?|\bINR|₹)\s*([\d,]*\d(?:\.\d+)?)\s*(crores?|cr\b|lakhs?|million|mn\b|billion|bn\b)", re.I)
-UNIT = {"cr": 1e7, "lakh": 1e5, "mi": 1e6, "mn": 1e6, "bi": 1e9, "bn": 1e9}
+AMOUNT = re.compile(r"(?:\bRs\.?|\bINR|₹)\s*([\d,]*\d(?:\.\d+)?)\s*(lakhs?\s+crores?|crores?|cr\b|lakhs?|million|mn\b|billion|bn\b)", re.I)
+UNIT = {"lakh c": 1e12, "cr": 1e7, "lakh": 1e5, "mi": 1e6, "mn": 1e6, "bi": 1e9, "bn": 1e9}
 
 
 def amounts(text: str) -> list[float]:
     out = []
     for value, unit in AMOUNT.findall(str(text)):
-        u = unit.lower()
+        u = " ".join(unit.lower().replace("lakhs", "lakh").split())
         out.append(float(value.replace(",", "")) * next(v for k, v in UNIT.items() if u.startswith(k)))
     return out
+
+
+# money demanded from the company, not an order it won
+CHARGE = re.compile(r"(?i)\b(demand\w*|penalt\w*|tax\w*|gst|court|tribunal|authorit\w*|sebi)\b")
 
 
 def crore(rupees: float) -> str:
@@ -47,7 +51,10 @@ def orders(store: Store, days="30") -> dict:
     docs = docs[docs["at"] >= store.now - pd.Timedelta(days=n)]
     rows, unstated = [], 0
     for r in docs.itertuples():
-        if group(r.category) != "order / contract" and not re.search(r"(?i)\b(order|contract)s?\b.*\b(worth|valued?|wins?|bags?|secure[sd]?)\b|\b(wins?|bags?|secure[sd]?)\b.*\b(order|contract)", r.text):
+        kind = group(r.category)
+        if kind == "regulatory / legal" or CHARGE.search(r.text):
+            continue
+        if kind != "order / contract" and not re.search(r"(?i)\b(order|contract)s?\b.*\b(worth|valued?|wins?|bags?|secure[sd]?)\b|\b(wins?|bags?|secure[sd]?)\b.*\b(order|contract)", r.text):
             continue
         found = amounts(r.text)
         if len(found) != 1:          # several figures: which one is the order cannot be told from a headline
