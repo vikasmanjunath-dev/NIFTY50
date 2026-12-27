@@ -159,3 +159,5 @@ input:not([type]),input[type=text]{border:0;background:var(--fill);color:inherit
 th .plain{color:var(--accent);font:inherit;padding:0}
 /* Beside the sidebar a small tablet has room for two columns of rupee figures, not three (B-143). */
 @media (min-width:761px) and (max-width:999px){.grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.grid:has(>:nth-child(5):last-child)>:last-child:nth-child(odd){grid-column:1/-1}}
+button.term{border:0;background:none;color:inherit;font:inherit;padding:0;min-height:44px;min-width:44px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
+.definition{display:block;font-weight:400;font-size:13px;color:var(--text);background:var(--fill);border-radius:8px;padding:8px 16px;margin-bottom:8px;text-align:left}.definition[hidden]{display:none}

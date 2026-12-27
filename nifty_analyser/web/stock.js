@@ -6,6 +6,7 @@ import { star, readNotes, writeNote, notice, get, strength, filingList } from ".
 import { meetings } from "./lists.js";
 import { filings } from "./filings.js";
 import { record } from "./model.js";
+import { term } from "./guide.js";
 
 function priceCard(prices, notes) {
   const spans = [["1M", 22], ["6M", 126], ["1Y", 260]];
@@ -62,11 +63,11 @@ function noteCard(id) {
 
 // One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
 function forecastCard(d, n, v) {
-  const rows = [["Forecast volatility (yearly)", pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
-    ["9-in-10 price move", range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
+  const rows = [[term("Forecast volatility (yearly)", "Volatility (yearly)"), pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
+    [term("9-in-10 price move"), range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
     d.range_held?.[n] && ["Range held last year, all stocks", pct(d.range_held[n], 0)]].filter(Boolean);
   return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
-    h("small", {}, "chance of above-usual volatility"), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
+    h("small", {}, term("chance of above-usual volatility", "Chance of above-usual volatility")), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
     h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
 }
 

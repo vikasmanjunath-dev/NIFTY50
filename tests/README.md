@@ -194,6 +194,7 @@
 | [test_stress_corr.py](test_stress_corr.py) | 2 |
 | [test_summary_preset.py](test_summary_preset.py) | 2 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
+| [test_terms.py](test_terms.py) | 1 |
 | [test_thresholds.py](test_thresholds.py) | 3 |
 | [test_tradebook.py](test_tradebook.py) | 2 |
 | [test_triple_barrier.py](test_triple_barrier.py) | 5 |

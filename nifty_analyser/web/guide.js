@@ -44,6 +44,16 @@ export const TERMS = [
   ["Missing or withheld numbers", "Forecasts are hidden when the data is out of date or the kill switch is on."],
 ];
 
+// A label that opens its definition under itself. Enter or Space opens (a real button), Escape closes and keeps focus on it.
+export function term(label, name = label) {
+  const text = TERMS.find(([t]) => t === name)?.[1];
+  if (!text) return label;
+  const box = h("span", { class: "definition", role: "note", hidden: true }, text);
+  const show = (on) => { box.hidden = !on; button.setAttribute("aria-expanded", String(on)); };
+  const button = h("button", { type: "button", class: "term", "aria-expanded": "false", onclick: () => show(box.hidden) }, label);
+  return h("span", { onkeydown: (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); show(false); button.focus(); } } }, button, box);
+}
+
 const amount = (v) => `₹${Math.round(Math.abs(v)).toLocaleString("en-IN")}`;
 const signed = (v) => `${v < 0 ? "−" : "+"}${amount(v)}`;
 const NONE = "Not available for your holdings in this copy of the app.";
