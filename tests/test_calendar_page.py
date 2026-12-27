@@ -18,3 +18,14 @@ def test_events_across_a_weekend_are_grouped(tmp_path):
     (tmp_path / "run.js").write_text(f'import {{ byDay }} from "./calendar.js"; console.log(JSON.stringify(byDay({json.dumps(events)}).map(([d, l]) => [d, l.length])));')
     out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [["2026-12-25", 1], ["2026-12-28", 3]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_watched_names_are_listed_with_holdings(tmp_path):
+    for name in ("calendar.js", "ui.js"):
+        (tmp_path / name).write_text((WEB / name).read_text())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "run.js").write_text('import { holdingsNote } from "./calendar.js"; console.log(JSON.stringify([holdingsNote(0, 0, 0), holdingsNote(2, 1, 3)]));')
+    out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["Star a stock or add holdings on the Portfolio page to see theirs first.", "3 announced for your names, 1 of them in the next 7 days."]
+    assert "[...holdings.keys(), ...watch]" in (WEB / "app.js").read_text()

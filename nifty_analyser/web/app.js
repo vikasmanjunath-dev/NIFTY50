@@ -150,7 +150,7 @@ async function review() {
 }
 
 async function calendar() {
-  return calendarNodes(await get("/api/calendar"), holdings);
+  return calendarNodes(await get("/api/calendar"), new Set([...holdings.keys(), ...watch]));
 }
 
 // One printable page: the stocks you watch or hold, with the numbers that matter.
