@@ -56,7 +56,7 @@
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_file_formats.py](test_file_formats.py) | 3 |
 | [test_filing_tags.py](test_filing_tags.py) | 2 |
-| [test_first_run.py](test_first_run.py) | 3 |
+| [test_first_run.py](test_first_run.py) | 1 |
 | [test_flag_study.py](test_flag_study.py) | 6 |
 | [test_forecast500.py](test_forecast500.py) | 7 |
 | [test_forward_report.py](test_forward_report.py) | 3 |

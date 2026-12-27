@@ -3,7 +3,7 @@
 import { pct, h, header, range } from "./ui.js";
 import { quantMix, quantChanges } from "./quant.js";
 import { holdings } from "./portfolio.js";
-import { longTerm, setLongTerm } from "./common.js";
+import { longTerm, setLongTerm, setFlag } from "./common.js";
 
 export const QUESTIONS = [
   { key: "move", question: "How far can it move?",
@@ -97,6 +97,7 @@ export function own(held, { overview, mix, changes, calendar }) {
 }
 
 export async function guidePage(get) {
+  setFlag("seenGuide");
   const held = [...holdings];
   const or = (p) => p.catch(() => null);
   const [overview, mix, changes, calendar] = await Promise.all([or(get("/api/overview")), held.length ? quantMix(held) : null,

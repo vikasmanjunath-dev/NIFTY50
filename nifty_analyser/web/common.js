@@ -17,6 +17,15 @@ export function writeNote(id, text) {
   text.trim() ? all[id] = text.slice(0, 500) : delete all[id];
   try { localStorage.setItem("notes", JSON.stringify(all)); return true; } catch { return false; }
 }
+// Small flags kept in this browser; unavailable storage reads as unset.
+export const flag = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+export const setFlag = (name, value = "1") => { try { localStorage.setItem(name, value); } catch { /* this visit only */ } };
+// The first-run list, or null. Someone who already had holdings before ever seeing it is not new.
+export function firstSteps(saved, watched, held) {
+  if (saved.firstRun === "done" || (!saved.firstRun && held > 0)) return null;
+  return [["Star a stock in the list below", watched > 0, "#/today"], ["Add your holdings", held > 0, "#/portfolio"],
+    ["Read what the numbers mean", saved.seenGuide === "1", "#/guide"], ["Save your list to a file", saved.backupSaved === "1", "#/summary"]];
+}
 export function star(id, after) {
   const b = h("button", { class: "star", type: "button" });
   const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));
