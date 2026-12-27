@@ -12,6 +12,7 @@ Hosted copy, checked with `curl -I` on 2026-12-14: Content-Security-Policy (same
 | Another website writing through the local server (refresh, limits, wipe, open count) | requires a custom header and matching origin |
 | Uploaded holdings or trade-book files | read in memory and not stored (`/api/holdings/parse`, `/api/tradebook`) |
 | Hostile text inside company filings | inserted with `textContent` only; non-HTTPS links dropped; language-model answers pass guardrails |
+| Holdings or a trade book sent to a desk card | POST body only, with the app header; the server drops both from a GET query; nothing is written (`ops/desk_api.py`) |
 | Spreadsheet formula injection from CSV export | text cells beginning with `= + - @` are neutralised |
 | Injected or foreign scripts; framing | Content-Security-Policy, no-sniff, no-referrer on the web app |
 | Whole-ledger rewrite | each publish includes `data/anchor.json` (last sequence and hash of each ledger) |

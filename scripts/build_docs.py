@@ -37,6 +37,9 @@ ROUTES = {
     "GET /api/m500/screen": "Nifty 500: filter by segment and sector, sort by a measure, 50 a page",
     "GET /api/m500/screen.csv": "the same screen as a CSV file",
     "GET /api/sector/{name}": "one sector's stocks and how they move together", "GET /api/preopen": "today's pre-open risk list, if it was generated today", "GET /api/record": "saved forecasts by date, graded as they mature; `late` marks a date saved after the next session opened (not counted, D-015)", "GET /api/backup": "zip of the forward ledgers", "GET /api/model": "progress, reliability, rejected ideas", "GET /api/system": "health, audit, ledgers, forward scorecard",
+    "POST /api/holdings/parse": "read a broker holdings file into amounts; nothing is stored", "GET /api/calendar": "company events ahead that are known today", "GET /api/desk": "the intraday desk cards and the inputs each takes",
+    "POST /api/holdings/parse": "read a broker holdings file into amounts; nothing is stored", "GET /api/calendar": "company events ahead that are known today", "GET /api/desk/{key}": "one card over stored data",
+    "POST /api/holdings/parse": "read a broker holdings file into amounts; nothing is stored", "GET /api/calendar": "company events ahead that are known today", "POST /api/desk/{key}": "one card with holdings or a trade book in the body; not saved (app only)",
     "POST /api/holdings/parse": "read a broker holdings file into amounts; nothing is stored", "GET /api/calendar": "company events ahead that are known today", "GET /api/records/check": "verify every ledger chain and the age of the newest backup; read-only", "GET /api/freshness": "newest price date and weekdays since it, for the stale-data banner", "GET /api/review": "forecasts that came due in the past week", "POST /api/opened": "count one app open for today (app only)", "POST /api/wipe": "remove the decision journal and trade files, here and in backups (app only)", "POST /api/refresh": "start the daily refresh (app only)", "GET /api/refresh": "refresh state",
     "GET /api/journal": "your decision journal with marks and score; local only", "POST /api/journal": "write one journal entry (app only)", "POST /api/journal/mark": "mark a due entry true or false (app only)", "POST /api/tradebook": "turnover, charges and holding time from a broker trade book; local, nothing is stored",
     "GET /api/quant/measures": "how each Quant Lens measure is defined (needs `--quant`, as do all `/api/quant` routes)",
@@ -73,7 +76,7 @@ def table(head, rows):
 
 def routes_in_code() -> set[str]:
     found = set()
-    for f in ("api.py", "web.py", "quant_api.py"):
+    for f in ("api.py", "web.py", "quant_api.py", "desk_api.py"):
         source = (ROOT / "nifty_analyser" / "ops" / f).read_text()
         found |= {f"{m.upper()} {p}" for m, p in re.findall(r'app\.(get|post)\("([^"]+)"', source)}
     return found

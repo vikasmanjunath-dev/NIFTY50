@@ -8,7 +8,7 @@ The working plan. Item-level history is in [TRACKER.md](../TRACKER.md); model ex
 | Direction forecasting | No demonstrated edge (AUC about 0.50). Closed. |
 | Volatility forecasting | Live. AUC 0.691 (5-day), 0.750 (20-day) on 2021+ out-of-sample rows. |
 | Filing intelligence | Retrieval, guarded answers, event classifier. |
-| Web app | Today, stock, compare, sector, portfolio, filings, ask, model, system, guide; Nifty 500, Intraday, Quant Lens and journal tools on the local app ([../README.md](../README.md#screens-and-commands)). |
+| Web app | Today, stock, compare, sector, portfolio, filings, ask, model, system, guide; Nifty 500, Intraday, Intraday desk, Quant Lens and journal tools on the local app ([../README.md](../README.md#screens-and-commands)). |
 | Forward record | 17 data dates in time; 746 five-day forecasts graded (AUC 0.664, too few dates for a verdict). Current plan: [../PLAN.md](../PLAN.md). |
 
 ## Now
