@@ -58,6 +58,8 @@ def event_study(store: Store, when: str = "volume above (times usual)", than="3"
     n, days = int(chosen.sum()), p.day[chosen].nunique()
     if n < 30 or days < 20:
         raise NoData(f"Only {n} cases on {days} dates: too few to say anything.")
+    if n > len(p) / 2:
+        raise NoData("That condition matches most sessions, so there is nothing to compare. Raise the value.")
     rows = []
     for column, name in (("next", "Next day"), ("week", "Next five days, average")):
         hit = luck(p, np.flatnonzero(chosen), column)

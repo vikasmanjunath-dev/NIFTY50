@@ -81,21 +81,30 @@ widgets.trainer = (w) => {
   const net = (t, price) => (price - t.price) * t.way * w.qty - (t.price + price) * w.qty * w.rate;
   const last = () => w.bars[k - 1];
   const button = (label, onclick, cls) => h("button", { type: "button", class: cls, onclick }, label);
-  const act = (way) => () => { if (!open) open = { way, price: last()[4], at: last()[0] }; draw(); };
+  // an order is given on a finished bar and fills at the next bar's open
+  const advance = () => { k = Math.min(k + 1, w.bars.length); return last()[1]; };
+  const act = (way) => () => { if (!open && k < w.bars.length) { const price = advance(); open = { way, price, at: last()[0] }; } draw(); };
   const step = button("Next bar", () => { k = Math.min(k + 1, w.bars.length); draw(); }, "primary");
   const up = button("Take a long", act(1)), down = button("Take a short", act(-1));
-  const close = button("Close it", () => { trades.push([open.at, open.way > 0 ? "long" : "short", open.price, last()[0], last()[4], net(open, last()[4])]); open = null; draw(); });
+  const close = button("Close it", () => {
+    const price = k < w.bars.length ? advance() : last()[4]; // after the last bar there is only its close
+    trades.push([open.at, open.way > 0 ? "long" : "short", open.price, last()[0], price, net(open, price)]);
+    open = null; draw();
+  });
+  const filed = h("p", { class: "dim" });
   const grid = (heads, rows) => h("table", {}, h("thead", {}, h("tr", {}, heads.map((c) => h("th", { scope: "col" }, c)))), h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))));
   function draw() {
     const [at, , , , price] = last(), done = k >= w.bars.length;
     step.disabled = done; up.disabled = down.disabled = !!open || done; close.disabled = !open;
+    const out = w.news.filter(([t]) => t <= at); // nothing filed after the bar being looked at
+    filed.textContent = out.length ? `Filed so far: ${out.map(([t, what]) => `${t} ${what}`).join("; ")}` : "";
     now.textContent = `Bar ending ${at}: close ${price.toFixed(2)}. ${open ? `Open ${open.way > 0 ? "long" : "short"} from ${open.price.toFixed(2)}; closed now it would leave ₹${net(open, price).toFixed(0)} after charges.` : "No open trade."}${done ? " The session is over." : ""}`;
     shown.replaceChildren(grid(["Bar ending", "Open", "High", "Low", "Close", "Volume"], w.bars.slice(Math.max(0, k - 8), k).reverse().map((b) => [b[0], b[1].toFixed(2), b[2].toFixed(2), b[3].toFixed(2), b[4].toFixed(2), b[5].toLocaleString("en-IN")])));
     ledger.replaceChildren(...(trades.length ? [h("p", {}, `${trades.length} closed, ₹${trades.reduce((a, t) => a + t[5], 0).toFixed(0)} after charges.`),
       h("div", { class: "scroller card" }, grid(["In", "Side", "Price", "Out", "Price", "After charges"], trades.map((t) => [t[0], t[1], t[2].toFixed(2), t[3], t[4].toFixed(2), `₹${t[5].toFixed(0)}`])))] : []));
   }
   draw();
-  return h("div", {}, now, h("div", { class: "controls desk" }, step, up, down, close), shown, ledger, w.news.length ? h("p", { class: "dim" }, `Filed that day: ${w.news.join("; ")}`) : null);
+  return h("div", {}, now, h("div", { class: "controls desk" }, step, up, down, close), shown, ledger, filed);
 };
 
 export async function desk(arg) {

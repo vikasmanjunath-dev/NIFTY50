@@ -1,4 +1,4 @@
-"""B5 busy-soon after a volume spike, D5 heavy trade with little movement, A13 moving without a filing."""
+"""B5 busy-soon after a volume spike, D5 heavy trade with little movement."""
 from __future__ import annotations
 
 import json
@@ -6,8 +6,8 @@ import json
 import numpy as np
 
 from nifty_analyser.config import REPORTS_DIR
-from nifty_analyser.desk.bars import AT, DAY, View, clock, link, mean, view
-from nifty_analyser.desk.core import NoData, Store, card, signed, table, times
+from nifty_analyser.desk.bars import AT, DAY, View, clock, link, view
+from nifty_analyser.desk.core import NoData, Store, card, table, times
 from nifty_analyser.features.intraday_spikes import Z
 
 
@@ -56,25 +56,3 @@ def absorption(store: Store, day: str = "", at: str = "") -> dict:
     rows = [[link(v, j), clock(k + 1), times(float(v.volume_x[k, j])), times(float(v.range_x[k, j]))] for k, j, _ in found]
     return {"asof": v.asof, "tables": [table(["Stock", "Bar ending", "Volume vs usual", "Range vs usual"], rows)],
             "notes": ["Large volume with a small range can be a large order being met. The bars do not say who traded, or why."]}
-
-
-@card("nonews", "Moving with no filing", "Replay", "Trading far above usual while no filing is stored.",
-      "Stored 5-minute bars and NSE announcements", (DAY, AT))
-def no_news(store: Store, day: str = "", at: str = "") -> dict:
-    v = view(store, day, at)
-    if v.n < 4:
-        raise NoData("Four completed bars are needed.")
-    xr, xv = mean(v.range_x[-12:]), mean(v.volume_x[-12:])
-    docs = store.filings()
-    since = v.cube.days[v.i - 1]
-    filed = set(docs[(docs["at"].dt.strftime("%Y-%m-%d") >= since) & (docs["at"].dt.strftime("%Y-%m-%d %H:%M") <= f"{v.day} {clock(v.n)}")].symbol)
-    hot = [j for j in np.argsort(-np.nan_to_num(np.sqrt(xr * xv), nan=-1)) if xr[j] >= 2 and xv[j] >= 3 and v.names[j] not in filed][:30]
-    if not hot:
-        raise NoData("No stock is at twice its usual range and three times its usual volume without a filing.")
-    rows = [[link(v, j), times(float(xr[j])), times(float(xv[j])), signed(float(v.last[j] / v.prev_close[j] - 1))] for j in hot]
-    t = store.tables.get("unexplained_moves", {}).get("check")
-    notes = ["No filing stored since the previous session is not the same as no news: media and rumours are not covered."]
-    if t:
-        notes.append(f"Most large moves have no filing: in 2025 only {t['with_filing']:.0%} of {t['moves']:,} large moves had one, "
-                     f"close to the {t['any_window_with_filing']:.0%} of any moment.")
-    return {"asof": v.asof, "tables": [table(["Stock", "Range vs usual", "Volume vs usual", "Since previous close"], rows)], "notes": notes}

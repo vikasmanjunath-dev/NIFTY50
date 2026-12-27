@@ -7,13 +7,13 @@ from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, st
 from nifty_analyser.ops.routes.common import current_symbol
 
 
-def announced(store: Store, day: str) -> list[str]:
-    """Companies whose results meeting on `day` was published before 09:15 that day (and before now)."""
+def announced(store: Store, day: str, seen_by: pd.Timestamp | None = None) -> list[str]:
+    """Companies whose results meeting on `day` was published before 09:15 that day, before now, and before `seen_by` (a replayed time)."""
     frames = [f for f in (store.parquet("board_meetings.parquet"), store.parquet("board_meetings500.parquet")) if f is not None]
     if not frames:
         raise NoData("No board-meeting notices are stored.")
     m = pd.concat(frames, ignore_index=True)
-    known = min(pd.Timestamp(f"{day} 09:15", tz=IST), store.now)
+    known = min(pd.Timestamp(f"{day} 09:15", tz=IST), store.now, seen_by or store.now)
     m = m[m.is_results & (m.meeting_date.dt.strftime("%Y-%m-%d") == day) & (m.available_time < known)]
     return sorted({current_symbol(i) for i in m.instrument_id})
 

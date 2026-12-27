@@ -44,7 +44,7 @@ function wipeCard() {
     if (!armed) { armed = true; button.textContent = "Press again to remove it all"; said.textContent = "This cannot be undone."; return; }
     armed = false; button.textContent = "Remove my holdings and journal"; button.disabled = true;
     holdings.clear(); saveHoldings();
-    try { localStorage.removeItem("deskReminders"); } catch { /* storage off: nothing was kept */ }
+    try { for (const key of ["deskReminders", "desk.most", "desk.mute"]) localStorage.removeItem(key); } catch { /* storage off: nothing was kept */ }
     const res = await fetch("/api/wipe", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
     const out = res?.ok ? await res.json() : null;
     button.disabled = false;

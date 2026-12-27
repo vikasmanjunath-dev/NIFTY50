@@ -45,7 +45,7 @@ def test_in_play_and_quiet_rank_the_planted_stocks(store):
     assert rows(store, "inplay")["tables"][0]["rows"][0][1]["text"] == "HOT"
     assert rows(store, "surprise")["tables"][0]["rows"][0][0]["text"] == "HOT"
     assert [r[0]["text"] for r in rows(store, "quiet")["tables"][0]["rows"]] == ["CALM"]
-    assert [r[0]["text"] for r in rows(store, "nonews")["tables"][0]["rows"]] == ["HOT"]
+    assert "nonews" not in desk.CARDS                    # the measurement failed: no such alert
     assert "HOT" in {r[0]["text"] for r in rows(store, "spikes")["tables"][0]["rows"]}
 
 
@@ -69,3 +69,21 @@ def test_stock_cards_and_bad_input(store):
     assert "Write the time" in desk.run(store, "surprise", {"at": "soon"})["empty"]
     assert "No 5-minute bars are stored for ZZZ" in desk.run(store, "gap", {"symbol": "ZZZ"})["empty"]
     assert "earlier sessions are needed" in desk.run(store, "surprise", {"day": DAYS[3]})["empty"]
+
+
+def test_a_replayed_board_sees_only_filings_already_out(tmp_path):
+    s = site(tmp_path, [filing(1, "AA", "2026-12-18 14:00", "Press Release", "later in the day"), filing(2, "BB", "2026-12-17 19:00", "Press Release", "evening")])
+    write_bars(tmp_path)
+    filed = {r[1]["text"]: r[5] for r in rows(s, "inplay")["tables"][0]["rows"]}
+    assert filed["AA"] == "none stored" and filed["BB"] == "press release"
+
+
+def test_an_ex_date_is_not_a_fall(tmp_path):
+    import json
+
+    s = site(tmp_path)
+    write_bars(tmp_path)
+    (tmp_path / "raw" / "corporate_actions.json").write_text(json.dumps([{"symbol": "AA", "series": "EQ", "exDate": "18-Dec-2026",
+                                                                          "subject": "Face Value Split From Rs 10/- To Rs 5/-"}]))
+    v = b.view(s)
+    assert v.prev_close[v.idx("AA")] == pytest.approx(50) and v.prev_close[v.idx("BB")] == pytest.approx(100)

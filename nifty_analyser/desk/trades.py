@@ -6,6 +6,7 @@ import pandas as pd
 
 from nifty_analyser.desk.bars import cube
 from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, table
+from nifty_analyser.eval.intraday_stats import day_block_bootstrap_ci
 from nifty_analyser.features import journal_pairs as jp
 from nifty_analyser.features import journal_summary as js
 from nifty_analyser.ops.tradebook import MAX_BYTES
@@ -64,11 +65,14 @@ def mine(store: Store, book: str = "") -> dict:
     gross_wins = trips.gross.clip(lower=0).sum()
     facts = [f"Charges took {money(total['charges'])}" + (f", {total['charges'] / gross_wins:.0%} of what winning trades made." if gross_wins > 0 else "."),
              f"{over['quick_reentries_after_loss']} times you re-entered the same stock within 15 minutes of a loss."]
-    solid = buckets[~buckets.thin & (buckets.high.astype(float) < 0)]
-    if len(solid):
-        worst = solid.sort_values("mean_net").iloc[0]
-        facts.append(f"Entries in the {worst.bucket} window have lost more than chance explains: {money(worst.mean_net)} a trade over {worst.n} trades. "
-                     "One habit to try: skip that window for a week.")
+    # trying several windows finds a bad one by luck, so each needs a range as much stricter as the number tried (Bonferroni)
+    named = trips.assign(bucket=trips.entry_time.map(js.bucket_of))
+    solid = [r for r in buckets[~buckets.thin].itertuples()
+             if day_block_bootstrap_ci(named[named.bucket == r.bucket].net, named[named.bucket == r.bucket].day, alpha=0.05 / len(buckets))[2] < 0]
+    if solid:
+        worst = min(solid, key=lambda r: r.mean_net)
+        facts.append(f"The {worst.bucket} window averaged {money(worst.mean_net)} a trade over {worst.n} trades, below zero even after allowing for "
+                     f"{len(buckets)} windows being tried. See whether it repeats in your next file.")
     else:
         facts.append("No time of day is clearly worse than chance in this file.")
     return {"tiles": [["Round trips", str(total["n"]), f"{total['days']} days"], ["After charges", money(total["net"]), f"before: {money(total['gross'])}"],

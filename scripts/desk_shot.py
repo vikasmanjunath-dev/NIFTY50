@@ -19,6 +19,7 @@ with sync_playwright() as p:
             path, _, query = key.partition("?")
             page.goto(f"{base}/#/desk/{key}" if path != "index" else f"{base}/#/desk")
             page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(500)          # a hash change starts its requests a moment later
             page.locator("#view").get_by_text("Loading…").wait_for(state="detached")
             page.wait_for_timeout(200)
             text = page.inner_text("#view")

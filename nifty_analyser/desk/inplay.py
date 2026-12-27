@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
-from nifty_analyser.desk.bars import DAY, AT, View, link, mean, view
-from nifty_analyser.desk.core import NoData, Store, card, signed, table, times
+from nifty_analyser.desk.bars import DAY, AT, View, clock, link, mean, view
+from nifty_analyser.desk.core import IST, NoData, Store, card, signed, table, times
 from nifty_analyser.desk.news import ranked
+from nifty_analyser.desk.session import regime
 
 
 def first_quarter(v: View):
@@ -21,7 +23,9 @@ def news_today(store: Store, v: View) -> dict[str, str]:
         docs = store.filings()
     except NoData:
         return {}
-    docs = docs[(docs["at"].dt.strftime("%Y-%m-%d") == v.day)]
+    close = f"{v.cube.days[v.i - 1]} {regime(v.cube.days[v.i - 1])['close']}"
+    stamp = docs["at"].dt.strftime("%Y-%m-%d %H:%M")
+    docs = docs[(stamp >= close) & (stamp <= f"{v.day} {clock(v.n)}")]          # since the last close, and only what was out by then
     return {x["symbol"]: x["group"] for x in reversed(ranked(store, docs))} if len(docs) else {}
 
 
@@ -40,7 +44,7 @@ def inplay(store: Store, day: str = "") -> dict:
     if t:
         notes.insert(0, f"Measured on 58 large stocks in 2025: {t['picked_stayed_busy']:.0%} of the five picks stayed in the day's busiest fifth, "
                         f"against {t['all_names']:.0%} by chance (n={t['days']} days). This board covers about 500 names, where it is untested.")
-    return {"asof": v.asof, "tables": [table(["Rank", "Stock", "Range vs usual", "Volume vs usual", "Since previous close", "Filing today"], rows)], "notes": notes}
+    return {"asof": v.asof, "tables": [table(["Rank", "Stock", "Range vs usual", "Volume vs usual", "Since previous close", "Filed since last close"], rows)], "notes": notes}
 
 
 @card("surprise", "Surprise board", "Replay", "Ordered by how unusual the session is for each stock, not by percentage change.",
@@ -70,7 +74,7 @@ def quiet(store: Store, day: str = "", at: str = "") -> dict:
     for k in range(6, -1, -1):
         d = str((np.datetime64(v.day) + k))
         try:
-            soon |= dict.fromkeys(announced(store, d), d)
+            soon |= dict.fromkeys(announced(store, d, pd.Timestamp(f"{v.day} {clock(v.n)}", tz=IST)), d)
         except NoData:
             break
     order = [j for j in np.argsort(np.nan_to_num(xr, nan=np.inf)) if np.isfinite(xr[j]) and xr[j] <= 0.5]

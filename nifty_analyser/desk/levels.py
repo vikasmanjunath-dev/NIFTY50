@@ -4,9 +4,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from nifty_analyser.data.intraday_bars import action_factors
 from nifty_analyser.desk.bars import AT, DAY, View, clock, quiet_median, view
 from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, signed, symbol_of, table, times
+from nifty_analyser.desk.session import regime
 
 SYMBOL = param("symbol", "Stock", "INFY")
 
@@ -20,18 +20,6 @@ def stock(store: Store, symbol: str, day: str, at: str) -> tuple[str, View, int]
     return s, v, j
 
 
-def previous_close(store: Store, v: View, s: str, j: int) -> float:
-    """The last close of the session before, restated for a split, bonus or dividend that takes effect on the day."""
-    prev = float(v.prev_close[j])
-    path = store.raw / "corporate_actions.json"
-    if path.exists():
-        f = action_factors(path)
-        hit = f[(f.symbol.astype(str).str.split(":").str[-1] == s) & (pd.to_datetime(f.ex_date).dt.strftime("%Y-%m-%d") == v.day)]
-        for factor in hit.factor:
-            prev *= factor
-    return prev
-
-
 def day_ranges(v: View, j: int) -> np.ndarray:
     c, past = v.cube, slice(max(v.i - 60, 0), v.i)
     hi, lo = c.high[past, :, j], c.low[past, :, j]
@@ -43,7 +31,7 @@ def day_ranges(v: View, j: int) -> np.ndarray:
       "Stored 5-minute bars; reports/catalogue_tables.json", (SYMBOL, DAY, AT))
 def gap(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> dict:
     s, v, j = stock(store, symbol, day, at)
-    prev = previous_close(store, v, s, j)
+    prev = float(v.prev_close[j])          # already restated for a split, bonus or dividend
     size = float(v.day_open[j]) / prev - 1
     if not np.isfinite(size):
         raise NoData(f"No comparable previous close for {s}.")
@@ -131,9 +119,14 @@ def quiet_time(store: Store, symbol: str = "INFY") -> dict:
 def volume_clock(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> dict:
     s, v, j = stock(store, symbol, day, at)
     c, past = v.cube, slice(max(v.i - 60, 0), v.i)
+    # the shape of a day differs between session rules: use sessions under today's rules when there are enough
+    same = np.array([regime(d) == regime(v.day) for d in c.days[past]])
     vol = np.nan_to_num(c.volume[past, 1:, j])          # the 09:15 bar has no volume in this feed
     total = vol.sum(axis=1)
     keep = total > 0
+    mixed = (keep & same).sum() < 20
+    if not mixed:
+        keep &= same
     if keep.sum() < 20 or v.n < 3:
         raise NoData("Needs 20 earlier sessions and three completed bars.")
     share = vol[keep][:, : v.n - 1].sum(axis=1) / total[keep]
@@ -143,4 +136,5 @@ def volume_clock(store: Store, symbol: str = "INFY", day: str = "", at: str = ""
     return {"asof": v.asof, "tiles": [["Traded so far", f"{done:,.0f}", "shares, from 09:20"], ["Heading for", f"{projected:,.0f}", f"8 in 10 range {low:,.0f} to {high:,.0f}"],
                                       ["Against usual", times(projected / usual), f"median of {int(keep.sum())} sessions"]],
             "notes": [f"By this time a median {pct(float(np.median(share)), 0)} of the day's volume has usually traded.",
-                      "Excludes the 09:15 bar, which the stored feed leaves empty."]}
+                      "Excludes the 09:15 bar, which the stored feed leaves empty."]
+            + (["Too few sessions under today's closing rules, so older ones are mixed in and the share by time may be skewed."] if mixed else [])}

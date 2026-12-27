@@ -24,8 +24,8 @@ def trainer(store: Store, symbol: str = "INFY", day: str = "", qty="100") -> dic
     try:
         docs = store.filings()
         docs = docs[(docs.symbol == s) & (docs["at"].dt.strftime("%Y-%m-%d") == v.day)].sort_values("at")
-        news = [f"{r.at:%H:%M} {r.category}" for r in docs.head(10).itertuples()]
+        news = [[f"{r.at:%H:%M}", r.category] for r in docs.head(30).itertuples()]
     except NoData:
         news = []
     return {"asof": f"{v.day}, {s} (stored bars)", "widget": {"kind": "trainer", "bars": bars, "first": 3, "qty": q, "rate": rate, "news": news},
-            "notes": [f"Each paper trade is {q} shares, filled at the bar's close, with charges. Real fills are worse: there is a spread and your own order moves price."]}
+            "notes": [f"Each paper trade is {q} shares, filled at the next bar's open, with charges. The whole day is already in this page, so it practises habits, not foresight. Real fills are worse: there is a spread and your own order moves price."]}

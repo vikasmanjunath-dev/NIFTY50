@@ -61,5 +61,5 @@ def sympathy(store: Store, symbol: str = "INFY") -> dict:
     t = store.tables.get("sympathy", {}).get("first_two_bars", {}).get("check")
     note = (f"In 2025, peers ranged a median {t['peer_median_x']:.1f}× usual in the two bars after a results filing, against {t['matched_x']:.1f}× otherwise "
             f"(n={t['events']} filings, 58 large stocks). A modest effect; an hour later it did not pass the test." if t else "No measured figure is stored.")
-    return {"asof": v.asof, "tiles": [["Sector", mine, f"{len(peers)} peers"]], "tables": [table(["Peer", "Range vs usual, last hour of bars"], rows)],
+    return {"asof": v.asof, "tiles": [["Sector", mine, f"{len(peers)} peers"]], "tables": [table(["Peer", "Range vs usual, latest hour (whether or not a filing came)"], rows)],
             "notes": [note, "Peers share a sector label. Suppliers and customers are not mapped."]}

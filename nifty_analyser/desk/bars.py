@@ -9,6 +9,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from nifty_analyser.data.intraday_bars import action_factors
 from nifty_analyser.desk.core import IST, NoData, Store, param, stock_link
 from nifty_analyser.desk.session import regime
 
@@ -63,7 +64,7 @@ def quiet_median(a: np.ndarray, axis=0) -> np.ndarray:
 class View:
     """One session as it stood after `n` completed bars, beside the usual for each stock and slot."""
 
-    def __init__(self, c: Cube, i: int, n: int):
+    def __init__(self, c: Cube, i: int, n: int, factors: dict | None = None):
         self.day, self.n, self.names, self.cube, self.i = c.days[i], n, c.names, c, i
         past = slice(max(i - WINDOW, 0), i)
         if i < FLOOR:
@@ -90,8 +91,11 @@ class View:
             self.range_x = (self.high - self.low) / self.open / self.usual_range
             self.volume_x = np.where(self.volume > 0, self.volume, np.nan) / self.usual_volume
         # the close of the previous session
-        prev = pd.DataFrame(c.close[i - 1]).ffill().iloc[-1].to_numpy("float32")
+        prev = pd.DataFrame(c.close[i - 1]).ffill().iloc[-1].to_numpy("float32").copy()
         self.prev_close = prev
+        for symbol, factor in (factors or {}).items():          # a split, bonus or dividend taking effect today is not a move
+            if symbol in self.names:
+                prev[self.names.index(symbol)] *= factor
         self.last = pd.DataFrame(self.close).ffill().iloc[-1].to_numpy("float32")
         self.day_open = pd.DataFrame(self.open).bfill().iloc[0].to_numpy("float32")
 
@@ -131,7 +135,20 @@ def view(store: Store, day: str = "", at: str = "") -> View:
         n = min(n, (now.hour * 60 + now.minute - OPEN) // 5)      # only bars that have finished
     if n < 1:
         raise NoData("No bar has completed by that time.")
-    return View(c, i, n)
+    return View(c, i, n, ex_factors(store, day))
+
+
+def ex_factors(store: Store, day: str) -> dict[str, float]:
+    """symbol -> factor restating the previous close for corporate actions effective on `day` (unknown ratios give NaN: no comparison)."""
+    path = store.raw / "corporate_actions.json"
+    if not path.exists():
+        return {}
+    f = action_factors(path)
+    out: dict[str, float] = {}
+    for r in f[pd.to_datetime(f.ex_date).dt.strftime("%Y-%m-%d") == day].itertuples():
+        s = str(r.symbol).split(":")[-1]
+        out[s] = out.get(s, 1.0) * r.factor
+    return out
 
 
 def mean(a: np.ndarray, axis=0) -> np.ndarray:

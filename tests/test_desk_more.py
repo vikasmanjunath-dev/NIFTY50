@@ -90,3 +90,22 @@ def test_digest_keeps_to_the_attention_budget_and_mutes(tmp_path):
     assert len(desk.run(store, "digest", {"most": "2"})["tables"][0]["rows"]) == 2
     muted = desk.run(store, "digest", {"mute": "results / board outcome"})
     assert [r[1]["text"] for r in muted["tables"][0]["rows"]] == ["DD"] and muted["widget"]["lines"][0].startswith("DD")
+
+
+def test_trainer_carries_filing_times_and_wipe_clears_desk_settings(tmp_path):
+    from pathlib import Path
+
+    from desk_site import filing
+
+    store = site(tmp_path, [filing(1, "HOT", f"{DAYS[-1]} 14:00", "Press Release", "later")])
+    write_bars(tmp_path)
+    assert desk.run(store, "trainer", {"symbol": "HOT"})["widget"]["news"] == [["14:00", "Press Release"]]
+    web = Path(__file__).resolve().parents[1] / "nifty_analyser" / "web"
+    assert "w.news.filter(([t]) => t <= at)" in (web / "desk.js").read_text()          # nothing later than the bar shown
+    assert all(f'"{key}"' in (web / "system.js").read_text() for key in ("desk.most", "desk.mute", "deskReminders"))
+    assert "nonews" not in desk.CARDS
+
+
+def test_one_bad_window_among_several_needs_a_stricter_range(tmp_path):
+    out = desk.run(site(tmp_path), "mytrades", {"book": book(DAYS[-3:])})
+    assert not any("skip" in n for n in out["notes"])
