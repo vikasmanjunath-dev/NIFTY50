@@ -231,6 +231,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/review")(data.review)
     app.get("/api/calendar")(data.calendar)
     app.get("/api/freshness")(lambda: data.staleness())
+    app.get("/api/records/check")(lambda: data.records_check())
     app.post("/api/refresh")(refresh)
     app.get("/api/refresh")(lambda: refresher.state)
     app.get("/api/overview")(data.overview)

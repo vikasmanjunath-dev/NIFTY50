@@ -67,6 +67,26 @@ function wipeCard() {
   return h("div", { class: "card" }, h("p", {}, "Removes your holdings and private notes from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
 }
 
+// Read-only: says which record fails its chain, and whether the backup is recent. Nothing is repaired or written.
+export function recordLines(d) {
+  const bad = d.ledgers.filter((l) => !l.ok), b = d.backup;
+  return [!d.ledgers.length ? "No records are stored yet." : bad.length ? `${bad.length} of ${d.ledgers.length} records do not verify: ${bad.map((l) => `${l.name} (from entry ${l.first_bad_entry})`).join(", ")}. See docs/OPERATIONS.md before changing anything.`
+    : `All ${d.ledgers.length} records verify.`,
+  !b.set ? "No backup folder is set, so there is no second copy." : !b.reachable ? "The backup folder is not reachable." : b.newest_days == null ? "The backup folder holds no copy yet."
+    : `The newest backup is ${b.newest_days === 0 ? "from today" : `${b.newest_days} day${b.newest_days === 1 ? "" : "s"} old`}.`];
+}
+function checkCard() {
+  const said = h("div", { role: "status" });
+  const button = h("button", { type: "button", onclick: async () => {
+    button.disabled = true;
+    said.replaceChildren(h("p", { class: "dim" }, "Checking…"));
+    const d = await get("/api/records/check").catch(() => null);
+    said.replaceChildren(...(d ? recordLines(d).map((t) => h("p", {}, t)) : [h("p", {}, "The check could not run. Is the app's server running?")]));
+    button.disabled = false;
+  } }, "Check records now");
+  return h("div", { class: "card" }, button, said);
+}
+
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
@@ -89,7 +109,7 @@ export async function system() {
     h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
       h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
     h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
-    h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits"), " · ", h("a", { href: "#/journal" }, "Decision journal")),
+    h("h2", {}, "Records"), checkCard(), h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits"), " · ", h("a", { href: "#/journal" }, "Decision journal")),
     h("h2", {}, "Forward scorecard"), Object.keys(d.scorecard).length ? h("div", { class: "grid" }, Object.entries(d.scorecard).map(([n, s]) =>
       stat(`${n}-day, new data only`, s.auc == null ? "–" : s.auc.toFixed(3),
         `AUC (0.5 is chance) · ${pct(s.accuracy, 0)} right of ${s.n} from ${s.dates || 1} date${(s.dates || 1) === 1 ? "" : "s"}${s.coverage_90 == null ? "" : ` · ${pct(s.coverage_90, 0)} in range`}`)))

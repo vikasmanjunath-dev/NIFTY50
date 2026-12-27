@@ -80,6 +80,7 @@ APP_EDITS = [
     # the weekly review and the holdings file need this computer's server
     ('h("a", { href: "#/review" }, "Past week"), ', ""),
     ('h("a", { href: "#/calendar" }, "Calendar"), ', ""),
+    ('h("h2", {}, "Records"), checkCard(), ', ""),       # there is no server to check them with
     ('h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits"), " · ", h("a", { href: "#/journal" }, "Decision journal")),', ""),       # there is no server, so no journal to remove
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),

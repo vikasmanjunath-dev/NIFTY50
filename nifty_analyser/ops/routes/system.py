@@ -1,11 +1,13 @@
 """Health page sources: data freshness, missed days, price oddities."""
 import json
 from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import anomalies, company
+from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import missed_days
 from nifty_analyser.ops.routes.common import _json
 
@@ -41,6 +43,23 @@ class SystemPages:
             out.append({"source": "Corporate actions (splits, bonuses, dividends)", "newest": None, "age_days": None, "limit_days": 7, "late": True,
                         "refresh_with": "python3 scripts/fetch_corporate_actions.py"})
         return out + self.lagging_stocks(today) + self.lagging_results()
+
+    def records_check(self) -> dict:
+        """Read-only: does every ledger's hash chain verify, and how old is the newest backup folder."""
+        ledgers = []
+        for path in sorted(self.processed.glob("*ledger*.jsonl")):
+            ok, bad = AuditLog(path).verify()
+            ledgers.append({"name": path.name, "ok": ok, "first_bad_entry": bad})
+        setting = self.processed / "backup_dir.txt"
+        backup = {"set": setting.exists(), "newest_days": None, "reachable": False}
+        if setting.exists():
+            target = Path(setting.read_text().strip()).expanduser()
+            backup["reachable"] = target.is_dir()
+            folders = [p for p in target.glob("nifty-ledgers-*") if p.is_dir()] if target.is_dir() else []
+            if folders:
+                newest = pd.Timestamp(max(p.stat().st_mtime for p in folders), unit="s", tz="Asia/Kolkata")
+                backup["newest_days"] = max((self.ctx.now_fn().date() - newest.date()).days, 0)
+        return {"ledgers": ledgers, "backup": backup}
 
     def staleness(self) -> dict:
         """Weekdays since the newest usable price, for the banner on every page. Today counts only after 19:00.
