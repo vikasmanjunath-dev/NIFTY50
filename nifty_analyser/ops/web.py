@@ -129,7 +129,7 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report", "trades", "limits", "journal", "history500")
+PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report", "trades", "limits", "journal", "history500", "week500")
 PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500", "sheet")
 
 
@@ -249,6 +249,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/m500/brief")(m500.brief)
     app.get("/api/m500/history")(m500.history)
     app.get("/api/m500/sectors")(m500.sectors)
+    app.get("/api/m500/week")(m500.week)
     def m500_stock(symbol: str):
         out = m500.stock(symbol)
         if out["forecast"] and (why := withheld(ctx, out["forecast_date"])):

@@ -155,3 +155,12 @@ def test_sector_medians_match_a_hand_computation(client, tmp_path):
     by_hand = [(1 + d[(d.symbol == s) & d.event_time.isin(last5)].ret).prod() - 1 for s in ("AAA", "BBB")]
     assert rows["IT"]["names"] == 2 and rows["IT"]["few"] and rows["IT"]["n_5"] == 2
     assert abs(rows["IT"]["median_5"] - sum(by_hand) / 2) < 1e-12 and rows["Power"]["up_1"] == 1.0
+
+
+def test_week_lists_usual_size_breaks_and_meetings_either_side(client, tmp_path):
+    day = lambda s: pd.Timestamp(s, tz="Asia/Kolkata")
+    pd.DataFrame({"instrument_id": ["NSE:AAA", "NSE:BBB", "NSE:CCC"], "meeting_date": [day("2026-03-02"), day("2026-03-09"), day("2026-04-20")],
+                  "is_results": [True, False, True]}).to_parquet(tmp_path / "board_meetings500.parquet")
+    d = client.get("/api/m500/week").json()
+    assert (d["from"], d["to"]) == ("2026-02-26", "2026-03-04") and d["breaks"][0]["symbol"] == "CCC" and d["breaks"][0]["times"] >= 3
+    assert d["results"] == [{"symbol": "AAA", "date": "2026-03-02", "results": True}] and d["ahead"] == [{"symbol": "BBB", "date": "2026-03-09", "results": False}]

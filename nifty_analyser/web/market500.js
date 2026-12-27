@@ -1,7 +1,8 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
 import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, reach, readJson, pageError } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
-import { longTerm } from "./common.js";
+import { longTerm, watch } from "./common.js";
+import { holdings } from "./portfolio.js";
 
 const api = async (path) => {
   const r = await reach(path, { cache: "no-store" });
@@ -93,7 +94,7 @@ export async function markets(arg) {
   const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
     facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
-    tiles, h("p", { class: "links" }, h("a", { href: "#/history500" }, "Week by week"), longTerm() ? null : h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
+    tiles, h("p", { class: "links" }, h("a", { href: "#/history500" }, "Week by week"), h("a", { href: "#/week500" }, "This week"), longTerm() ? null : h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked.`, thinNote(d.tracked - d.counted - d.unverified),
       d.unverified ? ` ${d.unverified} left out because the price data for the day is not trusted.` : "") : "",
     ...(sectorTable(sectors) || []),
@@ -129,6 +130,25 @@ export async function history500() {
   await draw("large");
   return [h("a", { href: "#/markets" }, "‹ Nifty 500"), ...header("Market history", "Week by week: how many stocks rose and how far they moved. It describes the past."),
     h("div", { class: "controls" }, h("label", {}, "Group ", pick)), out];
+}
+
+// `mine`: symbols you watch or hold; they are listed first and nothing about them is sent.
+export function weekNodes(d, mine) {
+  const first = (rows) => [...rows].sort((a, b) => mine.has(b.symbol) - mine.has(a.symbol));
+  const item = (r, text) => h("a", { class: "filing", href: link(r.symbol) }, h("strong", {}, r.symbol), mine.has(r.symbol) ? [" ", h("span", { class: "badge" }, "Yours")] : "", ` ${text}`);
+  const block = (title, rows, text, none, cap) => [h("h2", {}, `${title} (${rows.length})`), rows.length
+    ? h("div", { class: "list" }, first(rows).slice(0, cap).map((r) => item(r, text(r)))) : card(none),
+    rows.length > cap ? h("p", { class: "dim" }, `The first ${cap} are shown, yours before the rest.`) : null];
+  return [h("a", { href: "#/markets" }, "‹ Nifty 500"), ...header("Week in review", `${d.from} to ${d.to}. It describes the week; it does not forecast.`),
+    ...block("Moves far outside the usual size", d.breaks, (r) => `${r.date} · ${signed(r.ret)}, ${times(r.times)} its usual daily move`, "No move passed 3 times a stock's usual size.", 20),
+    ...block("Results meetings held", d.results, (r) => r.date, "No results meetings are on file for this week.", 30),
+    ...block("Meetings in the next 7 days", d.ahead, (r) => `${r.date}${r.results ? " · results" : ""}`, "No meetings are on file for the next 7 days.", 30)];
+}
+
+export async function week500() {
+  const d = await api("/api/m500/week").catch(pageError);
+  if (d.error) return [back(), ...header("Week in review", ""), card(d.error)];
+  return weekNodes(d, new Set([...watch, ...holdings.keys()].map((id) => id.split(":").pop())));
 }
 
 const PATTERN = { bear_engulfing: "bearish engulfing", bull_engulfing: "bullish engulfing" };

@@ -237,7 +237,8 @@ const report = () => mixReport({ get, state, notice });
 const guide = () => guidePage(get);
 const history500 = async () => (await import("./market500.js")).history500();
 const sheet = async (id) => (await import("./stock.js")).sheet(id);
-const routes = { sheet, history500, markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report, trades, limits, journal };
+const week500 = async () => (await import("./market500.js")).week500();
+const routes = { week500, sheet, history500, markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report, trades, limits, journal };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
@@ -264,7 +265,7 @@ async function route() {
   const page = routes[name] || today;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;

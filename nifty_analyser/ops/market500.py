@@ -113,6 +113,30 @@ class Market500:
             rows.append(row)
         return {"date": str(pd.Timestamp(dates[-1]).date()), "rows": sorted(rows, key=lambda r: r["sector"])}
 
+    def week(self) -> dict:
+        """The seven days to the newest session: moves far outside a stock's usual size, results meetings held, and meetings
+        announced for the seven days after. Descriptive only."""
+        d = self._days()
+        last = d.event_time.max()
+        start = last - pd.Timedelta(days=6)
+        w = d[(d.event_time >= start) & d.in_universe.fillna(False).astype(bool) & ~d.suspect.fillna(False).astype(bool) & (d.surprise.abs() >= 3)]
+        w = w.assign(times=w.surprise.abs()).sort_values("times", ascending=False).drop_duplicates("symbol")
+        breaks = [{"symbol": r.symbol, "date": str(r.event_time.date()), "ret": _num(r.ret), "times": _num(r.times)} for r in w.itertuples()]
+        day = lambda t: t.strftime("%Y-%m-%d")
+        held, ahead = self._meetings_between(day(start), day(last)), self._meetings_between(day(last + pd.Timedelta(days=1)), day(last + pd.Timedelta(days=7)))
+        return {"from": day(start), "to": day(last), "breaks": breaks, "results": [m for m in held if m["results"]], "ahead": ahead}
+
+    def _meetings_between(self, first: str, last: str) -> list[dict]:
+        out = {}
+        for name in ("board_meetings500.parquet", "board_meetings.parquet"):
+            path = self.raw / name
+            if path.exists():
+                m = pd.read_parquet(path, columns=["instrument_id", "meeting_date", "is_results"])
+                for r in m.assign(day=m.meeting_date.dt.strftime("%Y-%m-%d")).query("@first <= day <= @last").itertuples():
+                    key = (r.instrument_id.split(":")[-1], r.day)
+                    out[key] = out.get(key, False) or bool(r.is_results)
+        return [{"symbol": s, "date": d, "results": v} for (s, d), v in sorted(out.items(), key=lambda kv: (kv[0][1], kv[0][0]))]
+
     def _filings(self, date: str) -> dict[str, list[str]]:
         """Filing categories published that day, by symbol (the Nifty 50 from its own file, the rest from the 500 file)."""
         out: dict[str, list[str]] = {}

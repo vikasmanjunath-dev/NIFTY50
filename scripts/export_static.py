@@ -100,7 +100,7 @@ def public_system(system: dict) -> dict:
 
 
 # Pages that need this computer's data or server: the hosted copy has nothing to show at their addresses.
-LOCAL_PAGES = ("markets", "m500", "review", "calendar", "trades", "limits", "journal", "history500")
+LOCAL_PAGES = ("markets", "m500", "review", "calendar", "trades", "limits", "journal", "history500", "week500")
 
 
 def page_redirects() -> list[dict]:
