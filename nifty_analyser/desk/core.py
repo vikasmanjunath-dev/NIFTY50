@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from difflib import get_close_matches
 from functools import cached_property
 from pathlib import Path
@@ -29,6 +30,15 @@ WHEN = {
     "My money": "cost sizer exposure correlation factors mytrades execution",
     "Research and practice": "eventstudy analogs trainer",
 }
+
+
+def next_step(message: str) -> dict:
+    """What a reader can do about an empty card: fill the form, or let the daily update fetch the data."""
+    if re.match(r"(Enter|Type|Choose|Write)\b|.* must be ", message):
+        return {"text": "Fill in the boxes above, then press Show."}
+    if message.startswith("No red-flag") or message.startswith("No results meeting"):
+        return {"text": "Nothing is wrong: try more days, or another company.", "href": None}
+    return {"text": "The daily update fetches stored data. See what ran, or run it, on the System page.", "href": "#/system"}
 
 
 class NoData(Exception):
@@ -197,6 +207,8 @@ def run(store: Store, key: str, args: dict) -> dict:
     asked = str(given.get("symbol", "")).strip().upper().removeprefix("NSE:")
     if "empty" in out and asked and asked not in (known := store.symbols()) and (near := get_close_matches(asked, known, 3)):
         out["empty"] += f" No stored symbol is {asked[:20]}. Close ones: {', '.join(near)}."
+    if "empty" in out:
+        out["next"] = next_step(out["empty"])
     return {"key": key, "title": spec["title"], "about": spec["about"], "source": spec["source"],
             "tiles": [], "tables": [], "notes": [], "widget": None, "how": how(key), **out}
 

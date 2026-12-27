@@ -107,3 +107,13 @@ def test_every_card_says_how_to_read_it():
     for key in HOW:
         said = how(key)
         assert said["cannot"] and wording.banned(" ".join([said["cannot"], *(m for _, m in said["columns"])])) == [], key
+
+
+def test_every_empty_card_has_a_next_step(tmp_path):
+    from desk_site import site
+
+    store = site(tmp_path)
+    for spec in desk.listing():
+        out = desk.run(store, spec["key"], {})
+        assert not out.get("empty") or out["next"]["text"], spec["key"]
+    assert "boxes above" in desk.run(store, "cost", {})["next"]["text"] and desk.run(store, "gap", {})["next"]["href"] == "#/system"

@@ -18,7 +18,7 @@ const howNodes = (how) => (how ? h("details", { class: "noprint" }, h("summary",
   h("dl", {}, how.columns.map(([name, means]) => [h("dt", {}, name), h("dd", {}, means)])), h("p", {}, h("strong", {}, "It cannot say: "), how.cannot)) : null);
 
 export function cardNodes(d) {
-  if (d.empty) return [card(d.empty)];
+  if (d.empty) return [card(h("p", {}, d.empty), d.next && h("p", { class: "dim" }, d.next.href ? h("a", { href: d.next.href }, d.next.text) : d.next.text)), howNodes(d.how)];
   return [
     d.asof ? h("p", { class: "dim" }, `As of ${d.asof}`) : null,
     d.tiles.length ? h("div", { class: "grid" }, d.tiles.map(([label, value, note]) => stat(label, value, note))) : null,
