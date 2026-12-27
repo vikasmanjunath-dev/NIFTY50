@@ -64,6 +64,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [mixvar_study.json](mixvar_study.json) | build_quant.py, run_mixvar_study.py |
 | [nested_hpo.json](nested_hpo.json) | run_nested_hpo.py |
 | [next_candle_exploration.json](next_candle_exploration.json) | explore_next_candle.py |
+| [next_range.json](next_range.json) | run_next_range.py |
 | [nli_probe.json](nli_probe.json) | run_nli_probe.py |
 | [nli_replay.json](nli_replay.json) | run_nli_replay.py |
 | [overnight_direction.json](overnight_direction.json) | run_overnight_direction.py |

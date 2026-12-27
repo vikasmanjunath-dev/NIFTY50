@@ -330,3 +330,7 @@ Rule: [QUANT_RULE.md](QUANT_RULE.md). Numbers: `reports/holdout.json`.
 | Beta, 63 days | shrunk | RMSE 0.358 on 9 dates | 0.363 | pass, gain not distinguishable from zero |
 | Mix volatility | EWMA correlation, past-only level correction | standardised moves 1.04 | 1.23 | pass |
 Read with care: breach rates ran above 5% for every loss method, one day saw 54-78% of names breach together, and the intervals are wide.
+
+## Next-candle range (rule `docs/NEXT_RANGE_RULE.md` committed first; `scripts/study/run_next_range.py`, `reports/next_range.json`), 2026-12-27
+**Verdict: fails on all five frames; nothing adopted.** On confirm (2025, 58 names) LightGBM quantiles beat a three-term linear formula by 2.4% (5m), 2.2% (15m), 2.3% (30m),
+2.1% (1h) and 0.0% (4h), against a pass mark of 3%. Band coverage 77% to 80%. The holdout was not read.

@@ -108,7 +108,7 @@ Each tier must beat the one below on the same walk-forward split, or it is not u
 | Tier | Model | Purpose |
 |---|---|---|
 | 0 | time-of-day profile; HAR on intraday ranges | the bar to beat |
-| 1 | LightGBM quantile (one per frame), features: recent bars, slot, ATR, VWAP distance, market and sector bar, India VIX, results day | likely winner for range and volume |
+| 1 | LightGBM quantile (one per frame), features: recent bars, slot, ATR, VWAP distance, market and sector bar, India VIX, results day | tested for range: beats the simple formula by about 2%, short of the 3% mark (section 9). Volume: not tested |
 | 2 | small temporal network (dilated CNN or transformer over the last 128 bars), one shared model, heads for range quantiles, volume and direction | pools information across stocks |
 | 3 | pre-trained from Hugging Face, zero-shot first, then fine-tuned | must justify its compute |
 
@@ -157,6 +157,22 @@ A direction alert ships only if it passes 1 to 4 net of cost. On present evidenc
 3. Direction odds: shown beside the range as above (recommended), or hidden until they pass.
 4. For you alone, or for others. Sending trading alerts to other people in India can require SEBI research analyst registration; SEBI has acted against
    unregistered signal sellers. I did not check the circulars themselves, so get advice before anyone else receives an alert.
+
+## 9. First result (added after the draft, 2026-12-27)
+Rule committed before the run: `docs/NEXT_RANGE_RULE.md`. Confirm window 2025, 58 names; the last 12 months not read. Pinball loss, lower is better.
+
+| Frame | Time-of-day profile | Simple linear formula | LightGBM | LightGBM over the formula | Its 10-90 band held |
+|---|---|---|---|---|---|
+| 5m | 0.1340 | 0.1115 | 0.1088 | 2.4% | 79.6% |
+| 15m | 0.1231 | 0.1038 | 0.1015 | 2.2% | 80.0% |
+| 30m | 0.1190 | 0.1018 | 0.0995 | 2.3% | 80.1% |
+| 1h | 0.1168 | 0.1015 | 0.0994 | 2.1% | 79.7% |
+| 4h | 0.1148 | 0.1032 | 0.1032 | 0.0% | 77.2% |
+
+- **No frame passes.** The gain over the formula is real from 5m to 1h but below 3%.
+- The formula (this bar, the last 12, the same slot yesterday, each against usual) is 10% to 17% better than the time-of-day profile. That is the
+  candidate for the range on the Next Candle card. Its own band coverage still has to be tested before it is shown.
+- A pre-trained model (tier 3) now has a clear bar: beat the formula by 3%.
 
 ## Sources
 - [Kronos model card](https://huggingface.co/NeoQuasar/Kronos-small) and [repository](https://github.com/shiyu-coder/Kronos)
