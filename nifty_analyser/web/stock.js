@@ -1,5 +1,5 @@
 // One stock's page.
-import { pct, h, card, stat, chart, legend, meter, range, download } from "./ui.js";
+import { pct, h, card, stat, chart, legend, meter, range, download, header } from "./ui.js";
 import { resultsSection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
 import { star, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
@@ -79,13 +79,43 @@ function forecastCard(d, n, v) {
     h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
 }
 
+// One printable page: range, forecasts with their record, what is coming. `calendar` is null where the app has none.
+export function sheetParts(d, calendar) {
+  const table = (head, rows) => h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))))));
+  const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
+  const graded = d.forward.filter((x) => x.inside_range != null), inside = graded.filter((x) => x.inside_range).length;
+  const coming = calendar ? calendar.events.filter((e) => e.id === d.id) : null;
+  const last = d.prices.at(-1);
+  return [header("Stock sheet", `${d.symbol}${d.sector ? ` · ${d.sector}` : ""}${last ? ` · close ₹${last[1].toLocaleString("en-IN")} on ${last[0]}` : ""}`),
+    notice(d.status),
+    h("h2", {}, "How far it may move (size, not direction)"),
+    f.length ? table(["Horizon", "Chance of above-usual volatility", "9-in-10 price move", "Volatility (yearly)", "Data to"],
+      f.map(([n, v]) => [`${n} days`, pct(v.prob_above_usual, 0), range(v), pct(v.forecast_vol_annualised), v.data_date])) : h("p", {}, "No forecast is shown for this stock at the moment."),
+    d.next_range ? h("p", {}, `Next trading day, high to low, 8 days in 10: ${pct(d.next_range.low)} to ${pct(d.next_range.high)} (from ${d.next_range.data_date}).`) : null,
+    h("p", { class: "dim" }, graded.length ? `Saved forecasts of this stock that have matured: the price stayed inside its range ${inside} of ${graded.length} times.` : "No saved forecast of this stock has matured yet."),
+    f.some(([n]) => d.range_held?.[n]) ? h("p", { class: "dim" }, `Past tests, all stocks: range held ${f.filter(([n]) => d.range_held?.[n]).map(([n]) => `${pct(d.range_held[n], 0)} (${n} days)`).join(", ")}.`) : null,
+    h("h2", {}, "Announced ahead"),
+    coming == null ? h("p", {}, "The calendar is not available in this copy.") : coming.length
+      ? table(["Date", "What"], coming.map((e) => [e.date, e.kind === "ex_date" ? `Ex-date: ${e.detail}` : String(e.kind).replaceAll("_", " ")]))
+      : h("p", {}, `Nothing on file for the next ${calendar.days} days.`),
+    h("h2", {}, "Latest filings"), d.filings.length ? table(["Date", "Type"], d.filings.slice(0, 6).map((x) => [x.date, x.category])) : h("p", {}, "None on file."),
+    h("p", { class: "dim" }, d.disclaimer)].flat(Infinity).filter(Boolean);
+}
+
+export async function sheet(id) {
+  const [d, calendar] = await Promise.all([get(`/api/stock/${encodeURIComponent(id)}`), get("/api/calendar?days=90").catch(() => null)]);
+  return [h("a", { href: `#/stock/${encodeURIComponent(d.id)}`, class: "noprint" }, `‹ ${d.symbol}`),
+    h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"), h("div", { class: "report" }, sheetParts(d, calendar))];
+}
+
 export async function stock(id) {
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
-  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status), noteCard(d.id),
+  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id),
     h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),

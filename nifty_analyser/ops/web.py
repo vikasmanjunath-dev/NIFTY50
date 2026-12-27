@@ -130,7 +130,7 @@ def current_symbol(instrument_id: str) -> str:
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
 PAGES = ("markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report", "trades", "limits", "journal", "history500")
-PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500")
+PAGES_WITH_ARGUMENT = ("stock", "sector", "compare", "m500", "sheet")
 
 
 def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refresher | None = None, hosts=LOCAL_HOSTS,

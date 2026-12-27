@@ -194,6 +194,7 @@
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
 | [test_static_shim.py](test_static_shim.py) | 5 |
 | [test_step_budget.py](test_step_budget.py) | 5 |
+| [test_stock_sheet.py](test_stock_sheet.py) | 1 |
 | [test_stress_corr.py](test_stress_corr.py) | 2 |
 | [test_summary_preset.py](test_summary_preset.py) | 2 |
 | [test_survivorship.py](test_survivorship.py) | 4 |
@@ -209,6 +210,7 @@
 | [test_var_study.py](test_var_study.py) | 4 |
 | [test_var_study_500.py](test_var_study_500.py) | 3 |
 | [test_vector_index.py](test_vector_index.py) | 9 |
+| [test_view_links.py](test_view_links.py) | 1 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
 | [test_web.py](test_web.py) | 76 |

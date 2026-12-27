@@ -7,6 +7,16 @@ export const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d).re
 // Browser storage may be unavailable or damaged; either way the answer is an empty list.
 export const storedList = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch { return []; } };
 
+// A page's filters kept in its address, so reload, back and a copied link restore them. Unknown keys and overlong values are dropped.
+export function readView(arg, keys) {
+  const given = new URLSearchParams(arg || "");
+  return Object.fromEntries(keys.filter((k) => given.get(k) && given.get(k).length <= 80).map((k) => [k, given.get(k)]));
+}
+export function writeView(page, values) {
+  const query = new URLSearchParams(Object.entries(values).filter(([, v]) => v !== "" && v !== 0 && v != null)).toString();
+  history.replaceState(null, "", `#/${page}${query ? `/${encodeURIComponent(query)}` : ""}`);
+}
+
 export function h(tag, attrs = {}, ...children) {
   const svg = ["svg", "path", "line", "text", "polyline"].includes(tag);
   const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);

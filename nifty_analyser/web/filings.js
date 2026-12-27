@@ -1,5 +1,5 @@
 // Filings search and the question page.
-import { h, card, download, header } from "./ui.js";
+import { h, card, download, header, readView, writeView } from "./ui.js";
 import { get, filingList } from "./common.js";
 import { holdings } from "./portfolio.js";
 
@@ -69,14 +69,16 @@ function savedSearches(now, open) {
   return h("div", {}, h("p", {}, save), said, list);
 }
 
-export async function filings() {
+export async function filings(arg) {
   const results = h("div", { "aria-live": "polite" });
+  const given = readView(arg, ["q", "category"]);
   let timer, latest = 0, query = "", category = "", limit = 30;
   const categories = await get("/api/filings/categories");
   const run = async (q, more = false) => {
     limit = more ? Math.min(100, limit + 35) : 30;
     query = q;
     const mine = ++latest;
+    if (latest > 1) writeView("filings", { q, category });
     const items = await get(searchUrl(q, category, limit));
     if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items)) }, "Download these as CSV")) : "",
       filingList(items), items.length === limit && limit < 100
@@ -84,16 +86,17 @@ export async function filings() {
       : items.length === 100 ? h("p", { class: "dim" }, "Showing the newest 100. Narrow the search for older ones.") : "");
     return items;
   };
-  const search = h("input", { type: "search", placeholder: "e.g. INFY dividend", "aria-label": "Search filings",
+  category = categories.includes(given.category) ? given.category : "";
+  const search = h("input", { type: "search", value: given.q || "", placeholder: "e.g. INFY dividend", "aria-label": "Search filings",
     oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => run(e.target.value), 250); } });
   const pick = h("select", { "aria-label": "Category", onchange: (e) => { category = e.target.value; run(query); } },
-    h("option", { value: "" }, "All categories"), categories.map((c) => h("option", { value: c }, c)));
+    h("option", { value: "" }, "All categories"), categories.map((c) => h("option", { value: c, selected: c === category }, c)));
   const kept = savedSearches(() => ({ q: search.value, category }), (q, c) => {
     clearTimeout(timer);
     search.value = q; pick.value = c; category = c;
     return run(q).catch(() => null);
   });
-  const [, fresh] = await Promise.all([run(""), sinceLastVisit()]);
+  const [, fresh] = await Promise.all([run(given.q || ""), sinceLastVisit()]);
   return [...header("Filings", "Company announcements to the exchange, newest first"), fresh, h("div", { class: "controls" }, search, pick), kept, results];
 }
 

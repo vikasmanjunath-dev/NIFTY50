@@ -1,5 +1,5 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header, chart, breadthCard, reach, readJson, pageError } from "./ui.js";
+import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, reach, readJson, pageError } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
 import { longTerm } from "./common.js";
 
@@ -22,15 +22,21 @@ const row = (r) => h("a", { class: "row", href: link(r.symbol), "aria-label": `$
 const head = () => h("div", { class: "row head", "aria-hidden": "true" }, ["Stock", "Group", "Move", "Volume"].map((t) => h("span", {}, t)));
 const listOf = (rows) => h("div", { class: "list" }, rows.length ? head() : null, rows.map(row));
 
-function screener(day) {
-  const q = { segment: "", sector: "", sort: "surprise", page: 0 };
+const SORT_CHOICES = [["surprise", "Size of move versus usual"], ["ret", "Move"], ["rel_volume", "Volume versus usual"], ["own_part", "Own move"],
+  ["dist_52w_high", "Distance from 52-week high"], ["delivery_pct", "Delivery share"], ["symbol", "Name"]];
+
+function screener(day, arg) {
+  const given = readView(arg, ["segment", "sector", "sort", "page"]);
+  const q = { segment: given.segment in LABEL ? given.segment : "", sector: given.sector || "",
+    sort: SORT_CHOICES.some(([v]) => v === given.sort) ? given.sort : "surprise", page: /^\d{1,3}$/.test(given.page) ? Number(given.page) : 0 };
   let latest = 0; // a slow answer to an older choice must not overwrite a newer one
   const out = h("div", { class: "list" }), pager = h("p", { class: "links" }), count = h("p", { class: "dim", role: "status" });
   const select = (label, key, options) => h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, `${label} `, h("select", { style: TAP, onchange: (e) => { q[key] = e.target.value; q.page = 0; draw(); } },
-    ...options.map(([v, t]) => h("option", { value: v }, t))));
+    ...options.map(([v, t]) => h("option", { value: v, selected: v === q[key] }, t))));
   const query = () => new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort, page: q.page }).toString();
   async function draw() {
     const mine = ++latest;
+    if (latest > 1) writeView("markets", q);
     const d = await api(`/api/m500/screen?${query()}`).catch((e) => ({ rows: [], total: 0, page: 0, page_size: 50, sectors: [], error: e.message }));
     if (mine !== latest) return;
     if (d.error) { out.replaceChildren(card(d.error)); return; }
@@ -46,14 +52,13 @@ function screener(day) {
         a.href = URL.createObjectURL(new Blob(["\ufeff" + await res.text()], { type: "text/csv" }));
         a.download = "nifty500-screen.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       } }, "Export CSV"));
-    if (!screener.sectors) { screener.sectors = d.sectors; sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v }, t))); }
+    if (sectorBox.options.length === 1) { sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v, selected: v === q.sector }, t))); }
   }
   const sectorBox = h("select", { style: TAP, onchange: (e) => { q.sector = e.target.value; q.page = 0; draw(); } }, h("option", { value: "" }, "All sectors"));
   const controls = h("div", { class: "links", style: "display:flex;flex-wrap:wrap;gap:8px 16px" },
     select("Size", "segment", [["", "All"], ["large", "Large"], ["mid", "Mid"], ["small", "Small"]]),
     h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, "Sector ", sectorBox),
-    select("Sort by", "sort", [["surprise", "Size of move versus usual"], ["ret", "Move"], ["rel_volume", "Volume versus usual"], ["own_part", "Own move"],
-      ["dist_52w_high", "Distance from 52-week high"], ["delivery_pct", "Delivery share"], ["symbol", "Name"]]));
+    select("Sort by", "sort", SORT_CHOICES));
   draw();
   return [h("h2", {}, "Screener"), controls, count, out, pager];
 }
@@ -80,7 +85,7 @@ function sectorTable(s) {
 
 const thinNote = (n) => (n > 0 ? ` ${n} left out because they trade too thinly (outside the 750 most traded stocks over the past six months).` : "");
 
-export async function markets() {
+export async function markets(arg) {
   const d = await api("/api/m500/day").catch(pageError);
   const brief = await api("/api/m500/brief").catch(() => null);
   const sectors = await api("/api/m500/sectors").catch(() => null);
@@ -96,7 +101,7 @@ export async function markets() {
     h("h2", {}, "Biggest falls"), listOf(d.losers),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>
       h("a", { class: "filing", href: link(u.symbol) }, u.text, u.board_meeting ? " A board meeting was held that day." : "", u.filings?.length ? ` Filed that day: ${u.filings.join("; ")}.` : ""))) : card("None today."),
-    ...screener(d), quant500Screen(), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
+    ...screener(d, arg), quant500Screen(), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
     h("footer", {}, "Large = Nifty 100, mid = Midcap 150, small = Smallcap 250, by today's official lists.")];
 }
 
