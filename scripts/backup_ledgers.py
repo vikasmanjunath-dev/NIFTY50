@@ -24,6 +24,7 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
     if not ledgers:
         raise ValueError(f"no ledgers in {source}")
     folder = target / f"nifty-ledgers-{stamp}"
+    before = [p for p in _dated(target) if p != folder]
     folder.mkdir(parents=True, exist_ok=True)
     broken = []
     for ledger in ledgers:
@@ -32,6 +33,12 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
             broken.append(ledger.name)
     if broken:  # keep older copies: they may be the last good ones
         raise ValueError(f"copied, but the hash chain does not verify: {', '.join(broken)}")
+    # A ledger cut short still has a valid chain. They only ever grow, so each must begin with the last copy's bytes (B-145).
+    cut = [p.name for p in (before[-1].glob("*ledger*.jsonl") if before else ())
+           if not (folder / p.name).exists() or not (folder / p.name).read_bytes().startswith(p.read_bytes())]
+    if cut:
+        shutil.move(folder, target / f"suspect-ledgers-{stamp}")     # kept for inspection, never used as the next run's yardstick
+        raise ValueError(f"shorter or changed since the last backup, older copies kept: {', '.join(sorted(cut))}. Restore from {before[-1].name} (docs/OPERATIONS.md)")
     for old in _dated(target)[:-keep]:
         shutil.rmtree(old)
     return [ledger.name for ledger in ledgers]

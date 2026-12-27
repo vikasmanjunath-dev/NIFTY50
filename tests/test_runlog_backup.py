@@ -289,3 +289,31 @@ def test_a_torn_line_costs_only_itself(tmp_path):
     runlog.append_run(log, "2026-01-06T19:00:00", "2026-01-06T19:10:00", True, [], {"a.py": 5})
     assert [r["started"] for r in runlog.recent_runs(log)] == ["2026-01-06T19:00:00"]
     assert runlog.step_p95(log) == {"a.py": 5.0} and runlog.budget_report(log)["runs"] == 1
+
+
+def test_a_ledger_cut_short_never_pushes_out_the_good_copies(tmp_path):
+    """B-145: a truncated ledger keeps a valid hash chain, so twelve backups of it would have deleted every whole copy."""
+    import pytest
+
+    from nifty_analyser.ops.audit import AuditLog
+
+    source, target = tmp_path / "processed", tmp_path / "away"
+    source.mkdir()
+    ledger = AuditLog(source / "vol_ledger.jsonl")
+    for n in range(3):
+        ledger.append("forecast", {"n": n})
+    backup(source, target, "1", keep=1, project=tmp_path / "project")
+    ledger.append("forecast", {"n": 3})
+    backup(source, target, "2", keep=1, project=tmp_path / "project")              # growing is normal and prunes as before
+    whole = (target / "nifty-ledgers-2" / "vol_ledger.jsonl").read_bytes()
+    (source / "vol_ledger.jsonl").write_bytes(b"".join(whole.splitlines(keepends=True)[:1]))
+    assert AuditLog(source / "vol_ledger.jsonl").verify()[0]                                       # the chain alone cannot tell
+    for stamp in ("3", "4"):
+        with pytest.raises(ValueError, match="shorter or changed"):
+            backup(source, target, stamp, keep=1, project=tmp_path / "project")
+    assert (target / "nifty-ledgers-2" / "vol_ledger.jsonl").read_bytes() == whole
+    assert sorted(p.name for p in target.glob("nifty-ledgers-*")) == ["nifty-ledgers-2"]
+    (source / "vol_ledger.jsonl").unlink()
+    AuditLog(source / "other_ledger.jsonl").append("x", {})
+    with pytest.raises(ValueError, match="vol_ledger.jsonl"):                                      # a ledger that vanished counts too
+        backup(source, target, "5", keep=1, project=tmp_path / "project")

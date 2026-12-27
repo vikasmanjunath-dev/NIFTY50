@@ -98,6 +98,9 @@ For an encrypted copy every day as well (in `<backup folder>/encrypted/`, last 1
 `security add-generic-password -s stm-ledger-pass -a "$USER" -w` (it asks for it). Keep it somewhere else too: without it the copies cannot be read.
 Restore one with `python3 -m nifty_analyser.ops.ledger_crypt restore <file> <new empty folder>`. Removing your data in the app also removes these copies.
 
+"backup failed: shorter or changed since the last backup" means a ledger lost lines or was edited. Nothing older was deleted. Compare the file in
+`suspect-ledgers-*` with the newest `nifty-ledgers-*` copy and restore from the copy before the next refresh.
+
 Restore the forward ledgers: copy the `*.jsonl` files from the newest `nifty-ledgers-*` folder in the backup location into
 `data/processed/`, then check the System page says the record is intact. Never overwrite a live ledger that has more entries.
 
