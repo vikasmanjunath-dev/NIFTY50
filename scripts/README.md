@@ -159,6 +159,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [intraday_shakedown.py](intraday_shakedown.py) | Ten-session forward shakedown driver (T-203, KR8.2, KR8.3). |
 | [kept_promises.py](kept_promises.py) | Scoreboard of the app's claims on forward records (T-256). |
 | [measure_intraday_budget.py](measure_intraday_budget.py) | Time and memory budget for the intraday jobs on the last stored session of 499 names (T-200, KR8.6). |
+| [notify_results.py](notify_results.py) | Desktop notice for results meetings of your names (F-022); does nothing unless turned on. |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [recompute_quant.py](recompute_quant.py) | Recompute the Quant Lens numbers a second way and compare with data/processed/quant.json (T-236). |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
