@@ -44,6 +44,7 @@ function wipeCard() {
     if (!armed) { armed = true; button.textContent = "Press again to remove it all"; said.textContent = "This cannot be undone."; return; }
     armed = false; button.textContent = "Remove my holdings and journal"; button.disabled = true;
     holdings.clear(); saveHoldings();
+    try { localStorage.removeItem("notes"); } catch { /* storage unavailable */ }
     const res = await fetch("/api/wipe", { method: "POST", headers: { "X-Requested-With": "nifty-web" } }).catch(() => null);
     const out = res?.ok ? await res.json() : null;
     button.disabled = false;
@@ -51,7 +52,7 @@ function wipeCard() {
       : `Holdings removed from this browser. ${out.removed} journal or trade file${out.removed === 1 ? "" : "s"} removed.`
         + (out.failed.length ? ` Could not remove: ${out.failed.join(", ")}.` : "") + (out.backup_unreachable ? " The backup folder is not reachable, so copies there remain." : "");
   }, onblur: () => { armed = false; button.textContent = "Remove my holdings and journal"; } }, "Remove my holdings and journal");
-  return h("div", { class: "card" }, h("p", {}, "Removes your holdings from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
+  return h("div", { class: "card" }, h("p", {}, "Removes your holdings and private notes from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
 }
 
 export async function system() {

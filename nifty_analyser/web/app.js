@@ -6,7 +6,7 @@ import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
 import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
-import { oldName, watch, star, notice, get, strength, filingList } from "./common.js";
+import { oldName, watch, star, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
 import { compare, sector, preopen, meetings, shared } from "./lists.js";
 import { filings, ask } from "./filings.js";
@@ -21,7 +21,10 @@ let alertAt = (() => { try { return Number(localStorage.getItem("alertAt")) || 0
 // A restored file is untrusted input: keep only well-formed ids and positive amounts.
 function readSaved(text) {
   const data = JSON.parse(text), ok = (id) => typeof id === "string" && /^NSE:[A-Z0-9&-]+$/.test(id);
+  const notes = Object.fromEntries(Object.entries(data.notes && typeof data.notes === "object" ? data.notes : {})
+    .filter(([id, text]) => ok(id) && typeof text === "string" && text.trim()).map(([id, text]) => [id, text.slice(0, 500)]));
   return {
+    ...(Object.keys(notes).length ? { notes } : {}),
     watch: (Array.isArray(data.watch) ? data.watch : []).filter(ok),
     holdings: (Array.isArray(data.holdings) ? data.holdings : []).filter((x) => Array.isArray(x) && ok(x[0]) && Number.isFinite(x[1]) && x[1] > 0 && x[1] < 1e12).map((x) => [x[0], x[1]]),
   };
@@ -93,11 +96,13 @@ async function today() {
     h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
+    const notes = readNotes();
     const hits = data.rows.filter((r) => watch.has(r.id)).map((r) => ({ r, chance: r.h5?.prob_above_usual, meeting: data.upcoming.find((u) => u.id === r.id) }))
-      .filter((x) => x.chance >= alertAt || x.meeting);
+      .filter((x) => x.chance >= alertAt || x.meeting || notes[x.r.id]);
     return hits.length ? [h("h2", {}, "On your watchlist"), h("div", { class: "tiles" }, hits.map(({ r, chance, meeting }) =>
       h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
-        h("div", { class: "dim" }, [chance >= alertAt ? `${pct(chance, 0)} chance of a busy week` : "", meeting ? `meeting ${meeting.date}` : ""].filter(Boolean).join(" · ")))))] : [];
+        h("div", { class: "dim" }, [chance >= alertAt ? `${pct(chance, 0)} chance of a busy week` : "", meeting ? `meeting ${meeting.date}` : ""].filter(Boolean).join(" · ")),
+        notes[r.id] ? h("div", {}, `Your note: ${notes[r.id]}`) : "")))] : [];
   };
   const news = h("div");
   if (watch.size) { // loaded after the page so it never delays the board
@@ -166,12 +171,14 @@ function settingsCard() {
       saved.holdings.forEach(([id, amount]) => holdings.set(id, amount));
       localStorage.setItem("watch", JSON.stringify([...watch]));
       saveHoldings();
+      const mine = readNotes();   // a note already here wins over the one in the file
+      for (const [id, text] of Object.entries(saved.notes || {})) if (!mine[id]) writeNote(id, text);
       note.textContent = `Restored ${saved.watch.length} watched and ${saved.holdings.length} holdings. Reload to see them.`;
     } catch { note.textContent = "That file could not be read."; }
   } });
   const save = h("button", { type: "button", class: "primary", onclick: () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings] })], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings], notes: readNotes() })], { type: "application/json" }));
     a.download = "nifty-my-list.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);

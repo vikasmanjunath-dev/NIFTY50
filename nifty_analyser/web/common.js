@@ -10,6 +10,13 @@ function toggleWatch(id) {
   watch.has(id) ? watch.delete(id) : watch.add(id);
   try { localStorage.setItem("watch", JSON.stringify([...watch])); } catch { /* keep it for this visit only */ }
 }
+// Private notes, one per stock, kept only in this browser. Damaged storage reads as no notes.
+export const readNotes = () => { try { const v = JSON.parse(localStorage.getItem("notes")); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+export function writeNote(id, text) {
+  const all = readNotes();
+  text.trim() ? all[id] = text.slice(0, 500) : delete all[id];
+  try { localStorage.setItem("notes", JSON.stringify(all)); return true; } catch { return false; }
+}
 export function star(id, after) {
   const b = h("button", { class: "star", type: "button" });
   const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));

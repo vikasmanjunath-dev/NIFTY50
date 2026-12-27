@@ -2,7 +2,7 @@
 import { pct, h, card, stat, chart, legend, meter, range, download } from "./ui.js";
 import { resultsSection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
-import { star, notice, get, strength, filingList } from "./common.js";
+import { star, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
 import { meetings } from "./lists.js";
 import { filings } from "./filings.js";
 import { record } from "./model.js";
@@ -52,6 +52,14 @@ async function sizing(d) {
 // Same-sector stocks, highest 5-day chance first.
 const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.sector && r.id !== d.id && r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual);
 
+function noteCard(id) {
+  const said = h("p", { class: "dim", role: "status" }, "Kept only in this browser and in the list you save to a file.");
+  const box = h("textarea", { rows: 2, maxlength: 500, style: "width:100%;font:inherit;color:inherit;background:var(--fill);border:0;border-radius:var(--radius);padding:8px 16px",
+    oninput: (e) => { if (!writeNote(id, e.target.value)) said.textContent = "This browser did not let the note be saved."; } });
+  box.value = readNotes()[id] || "";
+  return h("div", { class: "card noprint" }, h("label", {}, "Your private note", box), said);
+}
+
 // One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
 function forecastCard(d, n, v) {
   const rows = [["Forecast volatility (yearly)", pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
@@ -68,7 +76,7 @@ export async function stock(id) {
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
-  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
+  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status), noteCard(d.id),
     h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
