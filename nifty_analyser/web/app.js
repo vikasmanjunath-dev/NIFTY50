@@ -168,18 +168,39 @@ function sinceCard(dataDate) {
   return box;
 }
 
-// Cmd-K / Ctrl-K: jump to a stock from anywhere.
+// Cmd-K / Ctrl-K: jump to a stock or a page from anywhere. Arrows choose, Enter opens.
+const JUMP_PAGES = [["Today", "today"], ["Portfolio", "portfolio"], ["Filings", "filings"], ["Ask", "ask"], ["Model", "model"], ["System", "system"],
+  ["Calendar", "calendar"], ["Nifty 500", "markets"], ["Week in review", "week500"], ["Market history", "history500"], ["My summary", "summary"],
+  ["Guide", "guide"], ["Past week", "review"], ["Meetings", "meetings"], ["Before the open", "preopen"], ["Live record", "record"], ["Decision journal", "journal"]];
+// Nifty 50 first (by symbol or an old name), then the rest of the 500, then pages whose name contains the text.
+export function jumpMatches(typed, rows, wider, pages, limit = 8) {
+  const q = typed.trim().toLowerCase();
+  const starts = (name) => name.toLowerCase().startsWith(q);
+  const near = rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some(starts));
+  const taken = new Set(rows.map((r) => r.symbol));
+  return [...near.map((r) => [r.symbol, `#/stock/${encodeURIComponent(r.id)}`]),
+    ...(q ? wider.filter((s) => !taken.has(s) && starts(s)).map((s) => [`${s} (Nifty 500)`, `#/m500/${encodeURIComponent(s)}`]) : []),
+    ...(q ? pages.filter(([label]) => label.toLowerCase().includes(q)).map(([label, page]) => [`${label} (page)`, `#/${page}`]) : [])].slice(0, limit);
+}
 async function switcher() {
   if (document.querySelector("dialog[open]")) return;
   const rows = (await get("/api/overview")).rows.slice().sort((a, b) => a.symbol.localeCompare(b.symbol));
-  const input = h("input", { type: "search", placeholder: "Stock symbol", "aria-label": "Stock symbol", autocomplete: "off" });
+  let wider = [], at = 0;
+  const input = h("input", { type: "search", placeholder: "Stock or page", "aria-label": "Stock or page", autocomplete: "off" });
   const list = h("div", { class: "list" });
-  const typed = () => input.value.trim().toLowerCase();
-  const matches = () => rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some((name) => name.toLowerCase().startsWith(typed()))).slice(0, 8);
-  const draw = () => list.replaceChildren(...matches().map((r) => h("a", { class: "filing", href: `#/stock/${encodeURIComponent(r.id)}`, onclick: () => box.close() }, r.symbol)));
-  const box = h("dialog", { "aria-label": "Go to stock" }, h("form", { onsubmit: (e) => { e.preventDefault(); const first = matches()[0];
-    if (first) location.hash = `#/stock/${encodeURIComponent(first.id)}`; box.close(); } }, input), list);
-  input.addEventListener("input", draw);
+  const matches = () => jumpMatches(input.value, rows, wider, JUMP_PAGES);
+  const draw = () => list.replaceChildren(...matches().map(([label, to], i) => h("a", { class: "filing", href: to, "aria-current": i === at ? "true" : null, onclick: () => box.close() }, label)));
+  const box = h("dialog", { "aria-label": "Go to stock or page" }, h("form", { onsubmit: (e) => { e.preventDefault(); const chosen = matches()[at];
+    if (chosen) location.hash = chosen[1]; box.close(); } }, input), list);
+  input.addEventListener("input", () => { at = 0; draw(); });
+  input.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const n = matches().length;
+    if (n) { at = (at + step + n) % n; draw(); }
+  });
+  get("/api/m500/symbols").then((s) => { wider = s; draw(); }).catch(() => { /* no 500 data: the rest still works */ });
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
   draw();

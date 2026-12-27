@@ -113,6 +113,7 @@
 | [test_journal_pairs.py](test_journal_pairs.py) | 11 |
 | [test_journal_summary.py](test_journal_summary.py) | 7 |
 | [test_judge.py](test_judge.py) | 5 |
+| [test_jump.py](test_jump.py) | 1 |
 | [test_keep_awake.py](test_keep_awake.py) | 2 |
 | [test_known_gaps.py](test_known_gaps.py) | 3 |
 | [test_last_quarter.py](test_last_quarter.py) | 4 |

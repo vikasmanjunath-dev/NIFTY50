@@ -250,6 +250,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/m500/history")(m500.history)
     app.get("/api/m500/sectors")(m500.sectors)
     app.get("/api/m500/week")(m500.week)
+    app.get("/api/m500/symbols")(m500.symbols)
     def m500_stock(symbol: str):
         out = m500.stock(symbol)
         if out["forecast"] and (why := withheld(ctx, out["forecast_date"])):

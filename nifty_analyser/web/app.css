@@ -163,3 +163,4 @@ button.term{border:0;background:none;color:inherit;font:inherit;padding:0;min-he
 .definition{display:block;font-weight:400;font-size:13px;color:var(--text);background:var(--fill);border-radius:8px;padding:8px 16px;margin-bottom:8px;text-align:left}.definition[hidden]{display:none}
 .figures{max-height:320px;overflow:auto}.figures table{font-variant-numeric:tabular-nums;text-align:left}
 @media screen{:root[data-text=large] main{zoom:1.15}:root[data-text=larger] main{zoom:1.3}}
+dialog a[aria-current]{background:var(--fill)}
