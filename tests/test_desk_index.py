@@ -181,3 +181,8 @@ def test_sample_trade_book_parses_into_round_trips(tmp_path):
 def test_the_chosen_trade_book_is_never_stored():
     source = (WEB / "desk.js").read_text()
     assert not any("chosen" in line and "Storage" in line for line in source.splitlines())
+
+
+def test_guide_questions_link_to_real_cards():
+    keys = __import__("re").findall(r'\?", "([a-z-]+)"\]', (WEB / "desklinks.js").read_text().split("QUESTIONS = ")[1].split(";")[0])
+    assert len(keys) >= 10 and set(keys) <= set(desk.CARDS)
