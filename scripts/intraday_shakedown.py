@@ -83,6 +83,8 @@ def tick(snap: str, led: AuditLog, fetch=lambda: fetch_main(["--interval", "5m",
             table = action_factors(DATA_RAW_DIR / "corporate_actions.json") if actions is None else actions
             if len(proj):                                  # a split or bonus name would be graded against volume on another share count
                 proj = proj[~proj.symbol.isin(share_basis_changed(table, day))]
+            if proj.empty:
+                return f"{day} {snap}: too little stored history to project from, nothing recorded"
             e = il.record(led, day, snap, proj, now=now)
             return f"{day} {snap}: " + (f"recorded {e['payload']['n']} names, seq {e['seq']}" if e else "already recorded")
         if i < RETRIES - 1:

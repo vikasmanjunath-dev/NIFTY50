@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
 
+from nifty_analyser.data.timestamps import write_parquet_atomic
 from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.documents.ingest import ingest_announcements_universe
@@ -45,7 +46,7 @@ def run() -> None:
         running_total = sum(len(d) for d in accumulated)
         print(f"  window {window_start.date()} .. {window_end.date()}: "
               f"+{len(window_df)} rows (running total {running_total})")
-        pd.concat(accumulated, ignore_index=True).to_parquet(_CHECKPOINT_PATH, index=False)
+        write_parquet_atomic(pd.concat(accumulated, ignore_index=True), _CHECKPOINT_PATH)
 
     all_docs = ingest_announcements_universe(start, end, on_window_complete=_on_window_complete)
 
@@ -53,7 +54,7 @@ def run() -> None:
         print("No announcements ingested at all.")
         return
 
-    all_docs.to_parquet(_FINAL_PATH, index=False)
+    write_parquet_atomic(all_docs, _FINAL_PATH)     # a forecast input: never half a file
     _CHECKPOINT_PATH.unlink(missing_ok=True)
     print(f"\nWrote {len(all_docs)} rows to {_FINAL_PATH}")
     print(all_docs["quality_flag"].value_counts())

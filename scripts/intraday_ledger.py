@@ -3,7 +3,6 @@
   grade                      grade every recorded, ungraded snapshot of the last stored session once its 15:25 bars exist
   verify                     check the hash chain
   scorecard                  running coverage and error per snapshot"""
-import glob
 import json
 import sys
 from pathlib import Path
@@ -12,7 +11,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.data.intraday_bars import IST, load_stored
 from nifty_analyser.ops import intraday_ledger as il
 from nifty_analyser.ops.audit import AuditLog
 
@@ -20,7 +19,7 @@ LEDGER = DATA_PROCESSED_DIR / "intraday_ledger.jsonl"
 
 
 def bars() -> pd.DataFrame:
-    return pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(DATA_RAW_DIR / "intraday_bars" / "interval=5m" / "*.parquet")))], ignore_index=True)
+    return load_stored(DATA_RAW_DIR)
 
 
 def main(argv: list[str]) -> int:

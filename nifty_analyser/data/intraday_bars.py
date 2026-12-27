@@ -54,6 +54,15 @@ def slot_of(event_time: pd.Series) -> pd.Series:
     return t.dt.strftime("%H:%M")
 
 
+def load_stored(raw: Path, interval: str = "5m") -> pd.DataFrame:
+    """Every stored month of `interval` bars under `raw`; an empty store is said in words, with what to run."""
+    folder = Path(raw) / "intraday_bars" / f"interval={interval}"
+    files = sorted(folder.glob("*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"no {interval} bars in {folder}. Run: python3 scripts/fetch_intraday_yahoo.py --interval {interval} --period 60d")
+    return pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+
+
 def resample(bars: pd.DataFrame, interval: str) -> pd.DataFrame:
     """Aggregate 1m bars to `interval` aligned to 09:15 (3m: 09:15, 09:18 ...). Per symbol; a bucket needs every minute that traded
     inside it, so a bucket with no 1m bar at all is dropped, never invented."""

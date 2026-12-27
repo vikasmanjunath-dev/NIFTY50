@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from nifty_analyser.data.timestamps import write_text_atomic
 from nifty_analyser.monitoring.drift import scale_free_drift_table
 
 GREEN, AMBER, RED = "GREEN", "AMBER", "RED"
@@ -100,9 +101,7 @@ class KillSwitch:
         return {"tripped": True, "reason": f"switch file unreadable ({self.path.name}); reset it to resume", "by": "system"}
 
     def _save(self, state: dict) -> dict:
-        tmp = self.path.with_name(self.path.name + ".tmp")
-        tmp.write_text(json.dumps(state))
-        tmp.replace(self.path)
+        write_text_atomic(self.path, json.dumps(state))
         return state
 
     def trip(self, reason: str, by: str) -> dict:

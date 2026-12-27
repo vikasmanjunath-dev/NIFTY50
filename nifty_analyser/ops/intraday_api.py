@@ -19,9 +19,9 @@ from nifty_analyser.features.intraday_vwap import bands
 from nifty_analyser.ops import intraday_replay as replay
 
 NOTE = "Describes where each stock stands on completed 5-minute bars. It does not forecast, explain or recommend."
-SYMBOL = re.compile(r"^[A-Z0-9&-]{1,20}$")
-DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-END = re.compile(r"^\d{2}:\d{2}$")
+SYMBOL = re.compile(r"^[A-Z0-9&-]{1,20}\Z")
+DAY = re.compile(r"^\d{4}-\d{2}-\d{2}\Z")
+END = re.compile(r"^\d{2}:\d{2}\Z")
 SEGMENTS = ("large", "mid", "small")
 
 
@@ -55,6 +55,14 @@ class Intraday500:
             return pd.read_parquet(self.states_path)
         except Exception as exc:        # caught mid-write
             raise HTTPException(503, "The intraday state file is being written; try again") from exc
+
+    @staticmethod
+    def _stored(read, *args, **kw):
+        """A replay read; a damaged file is a message, not a server error."""
+        try:
+            return read(*args, **kw)
+        except (OSError, ValueError) as exc:
+            raise HTTPException(503, "That stored replay cannot be read; run scripts/replay_day.py again") from exc
 
     def health(self) -> dict:
         s = self._states()
@@ -165,7 +173,7 @@ class Intraday500:
         path, path_day = self._session_path(symbol, row.bar_end.iloc[0]), state_day
         days = sorted(p.stem for p in self.replay_dir.glob("*.parquet")) if self.replay_dir.exists() else []
         if not path and days:           # an earlier session; the page says so
-            f = pd.read_parquet(self.replay_dir / f"{days[-1]}.parquet", filters=[("symbol", "==", symbol)])
+            f = self._stored(pd.read_parquet, self.replay_dir / f"{days[-1]}.parquet", filters=[("symbol", "==", symbol)])
             path, path_day = _clean(f[["replay_end", "last_close", "vwap", "rvol", "pos_in_range"]].sort_values("replay_end")), days[-1]
         return {"state": _clean(row)[0], "replay_day": path_day if path else None, "path": path, "pattern_evidence": self._pattern_evidence(), "note": NOTE}
 
@@ -181,7 +189,7 @@ class Intraday500:
     def replay_ends(self, day: str) -> dict:
         if not DAY.match(day):
             raise HTTPException(400, "day must look like 2026-12-18")
-        ends = replay.bar_ends(self.replay_dir, day)
+        ends = self._stored(replay.bar_ends, self.replay_dir, day)
         if not ends:
             raise HTTPException(404, "no replay stored for that day")
         return {"day": day, "bars": ends}
@@ -189,7 +197,7 @@ class Intraday500:
     def replay_frame(self, day: str, end: str, page: int = Query(0), size: int = Query(50)) -> dict:
         if not DAY.match(day) or not END.match(end):
             raise HTTPException(400, "day must look like 2026-12-18 and the bar end like 10:35")
-        f = replay.frame(self.replay_dir, day, end)
+        f = self._stored(replay.frame, self.replay_dir, day, end)
         if f.empty:
             raise HTTPException(404, "that bar is not stored")
         return self._scan(f, [], "symbol", False, page, size)

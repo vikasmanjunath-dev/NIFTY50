@@ -2,7 +2,6 @@
 
 Measured: prepare (once a session), snapshot per 5-minute bar, scanner, and the read-only API through the app, plus the peak memory of this process
 (macOS reports bytes in ru_maxrss). Run it on an otherwise idle machine; numbers are for this Mac only."""
-import glob
 import json
 import resource
 import sys
@@ -18,7 +17,7 @@ from fastapi.testclient import TestClient
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, PROJECT_ROOT
 from nifty_analyser.data import instrument_master as im
 from nifty_analyser.data import intraday_tags as tg
-from nifty_analyser.data.intraday_bars import IST
+from nifty_analyser.data.intraday_bars import IST, load_stored
 from nifty_analyser.features import intraday_state as st
 from nifty_analyser.ops import intraday_scanner as sc
 
@@ -42,7 +41,7 @@ def rss_mb():
 
 
 def main() -> int:
-    bars = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(DATA_RAW_DIR / "intraday_bars" / "interval=5m" / "*.parquet")))], ignore_index=True)
+    bars = load_stored(DATA_RAW_DIR)
     day = pd.to_datetime(bars.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d").max()
     daily = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "event_time", "turnover_lacs"])
     tags = tg.tags(DATA_RAW_DIR / "index_lists", daily, set(im.CURRENT_SYMBOLS))

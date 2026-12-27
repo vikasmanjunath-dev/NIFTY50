@@ -10,6 +10,7 @@
 | [test_attribution.py](test_attribution.py) | 2 |
 | [test_audit_findings.py](test_audit_findings.py) | 6 |
 | [test_backup_encrypt.py](test_backup_encrypt.py) | 2 |
+| [test_backup_partial.py](test_backup_partial.py) | 2 |
 | [test_bars500.py](test_bars500.py) | 1 |
 | [test_beta_study.py](test_beta_study.py) | 3 |
 | [test_bhav500.py](test_bhav500.py) | 3 |
@@ -22,7 +23,9 @@
 | [test_changes.py](test_changes.py) | 4 |
 | [test_charges.py](test_charges.py) | 3 |
 | [test_chunking.py](test_chunking.py) | 6 |
+| [test_claims_and_units.py](test_claims_and_units.py) | 2 |
 | [test_company.py](test_company.py) | 5 |
+| [test_concurrency.py](test_concurrency.py) | 4 |
 | [test_contracts.py](test_contracts.py) | 4 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
 | [test_corrections.py](test_corrections.py) | 9 |
@@ -41,7 +44,7 @@
 | [test_documents_ingest.py](test_documents_ingest.py) | 9 |
 | [test_documents_ingest_universe.py](test_documents_ingest_universe.py) | 6 |
 | [test_documents_schemas.py](test_documents_schemas.py) | 6 |
-| [test_download_failures.py](test_download_failures.py) | 6 |
+| [test_download_failures.py](test_download_failures.py) | 10 |
 | [test_drift_scale_free.py](test_drift_scale_free.py) | 10 |
 | [test_embeddings.py](test_embeddings.py) | 9 |
 | [test_event_classifier.py](test_event_classifier.py) | 3 |
@@ -73,6 +76,7 @@
 | [test_import_safety.py](test_import_safety.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_index_range.py](test_index_range.py) | 3 |
+| [test_input_limits.py](test_input_limits.py) | 6 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_alerts_wired.py](test_intraday_alerts_wired.py) | 2 |
 | [test_intraday_api.py](test_intraday_api.py) | 15 |
@@ -159,6 +163,7 @@
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_red_team.py](test_red_team.py) | 12 |
 | [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
+| [test_refresh_failures.py](test_refresh_failures.py) | 3 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_refresh_lock.py](test_refresh_lock.py) | 1 |
 | [test_reload.py](test_reload.py) | 2 |

@@ -76,3 +76,59 @@ def test_a_new_copy_without_prices_says_what_to_run(monkeypatch, tmp_path):
     monkeypatch.setattr(ingest, "DATA_RAW_DIR", tmp_path)
     with pytest.raises(FileNotFoundError, match="first_run.py"):
         store.load_universe_bars()
+
+
+def test_empty_intraday_store_names_what_to_run(tmp_path):
+    from nifty_analyser.data.intraday_bars import load_stored
+
+    with pytest.raises(FileNotFoundError, match="fetch_intraday_yahoo.py --interval 5m"):
+        load_stored(tmp_path)
+
+
+def test_tick_with_too_little_history_says_so(monkeypatch, tmp_path):
+    import sys
+    from pathlib import Path
+
+    import pandas as pd
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import intraday_shakedown as sh
+    from nifty_analyser.ops.audit import AuditLog
+
+    today = pd.DataFrame({"symbol": ["TCS"], "event_time": [pd.Timestamp("2026-12-24 10:25", tz="Asia/Kolkata")], "open": [1.0], "high": [1.0],
+                          "low": [1.0], "close": [1.0], "volume": [1.0]})
+    said = sh.tick("10:30", AuditLog(tmp_path / "l.jsonl"), fetch=lambda: None, load=lambda: today, now="2026-12-24T10:35+05:30",
+                   actions=pd.DataFrame(columns=["symbol", "ex_date", "factor"]))
+    assert said.endswith("nothing recorded") and "history" in said
+
+
+def test_setup_state_survives_a_write_cut_short(monkeypatch, tmp_path):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from scripts import first_run
+
+    state = tmp_path / "state.json"
+    steps = [("a.py", [], True), ("b.py", [], True)]
+    monkeypatch.setattr(first_run, "script_path", lambda name, root=None: name)
+    real = Path.write_text
+
+    def full_disk(self, text, *a, **k):
+        if "b.py" in text:
+            real(self, text[:3])
+            raise OSError(28, "No space left on device")
+        return real(self, text, *a, **k)
+
+    monkeypatch.setattr(Path, "write_text", full_disk)
+    ok = lambda cmd, **k: SimpleNamespace(returncode=0)
+    with pytest.raises(OSError):
+        first_run.setup(state, steps, run=ok)
+    monkeypatch.setattr(Path, "write_text", real)
+    assert first_run.setup(state, steps, run=ok) == []       # resumes; a half-written file used to stop every later run
+
+
+def test_filings_backfill_never_writes_its_files_in_place():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "scripts" / "backfill_announcements.py").read_text()
+    assert ".to_parquet(" not in source and source.count("write_parquet_atomic(") == 2

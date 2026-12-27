@@ -1,6 +1,5 @@
 """Build the intraday state table for the last stored session (T-179, KR8.6). With --time, take 20 snapshots through that session and write
 reports/intraday_snapshot_timing.json (p50 and p95 seconds; target p95 <= 20 s)."""
-import glob
 import json
 import sys
 import time
@@ -13,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, PROJECT_ROOT
 from nifty_analyser.data import instrument_master as im
 from nifty_analyser.data import intraday_tags as tg
-from nifty_analyser.data.intraday_bars import IST, action_factors, blank_unverified
+from nifty_analyser.data.intraday_bars import IST, action_factors, blank_unverified, load_stored
 from nifty_analyser.features import intraday_state as st
 from nifty_analyser.ops.intraday_feed import write_atomic
 
@@ -31,7 +30,7 @@ def pick_session(bars: pd.DataFrame) -> tuple[str, pd.Timestamp]:
 
 
 def main() -> int:
-    bars = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(DATA_RAW_DIR / "intraday_bars" / "interval=5m" / "*.parquet")))], ignore_index=True)
+    bars = load_stored(DATA_RAW_DIR)
     day, end = pick_session(bars)
     daily = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "event_time", "turnover_lacs"])
     tags = tg.tags(DATA_RAW_DIR / "index_lists", daily, set(im.CURRENT_SYMBOLS))

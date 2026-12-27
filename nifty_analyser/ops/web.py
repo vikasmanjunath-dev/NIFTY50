@@ -1,5 +1,6 @@
 """Read-only JSON for the web app, plus the static files. All data comes from files the pipeline already writes.
 Forecasts are withheld while the kill switch is tripped or when they are stale. Page methods are in ops/routes/."""
+import logging
 import threading
 from datetime import date
 from pathlib import Path
@@ -8,8 +9,9 @@ from urllib.parse import quote
 import pandas as pd
 from fastapi import Body, FastAPI, Header, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from pyarrow import ArrowInvalid
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.ingest import cache_path, load_cached
@@ -138,6 +140,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     data, refresher = data or WebData(ctx), refresher or Refresher()
     # Rejects requests that reach the server under another site's name (DNS rebinding).
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts))
+
+    @app.exception_handler(ArrowInvalid)        # a damaged or half-copied data file: say what to do, not "Internal Server Error"
+    def damaged(request, exc):
+        logging.getLogger(__name__).warning("unreadable data file on %s: %s", request.url.path, exc)
+        return JSONResponse({"detail": "A stored data file is damaged. Run scripts/daily_refresh.py to build it again."}, status_code=503)
 
     def refresh(x_requested_with: str | None = Header(None), origin: str | None = Header(None), host: str = Header("")):
         # A custom header cannot be sent cross-site without a CORS preflight, which this server never grants.

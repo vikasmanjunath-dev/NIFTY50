@@ -13,6 +13,8 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nifty_analyser.data.timestamps import write_parquet_atomic
+from nifty_analyser.ops.refresh import single_instance
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 
 OUT = DATA_RAW_DIR / "intraday_bars"
@@ -64,12 +66,11 @@ def save(df: pd.DataFrame, interval: str, root: Path = OUT) -> dict[str, int]:
     for month, part in df.groupby(df.event_time.dt.strftime("%Y-%m")):
         path = root / f"interval={interval}" / f"{month}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True)
-        if path.exists():
-            part = pd.concat([pd.read_parquet(path), part], ignore_index=True)
-        part = part.drop_duplicates(["symbol", "event_time"], keep="last").sort_values(["symbol", "event_time"])
-        tmp = path.with_suffix(".tmp")
-        part.to_parquet(tmp, index=False)
-        tmp.replace(path)
+        with single_instance(path.with_suffix(".lock"), wait=True):     # a second fetch must merge into this one's result, not over it
+            if path.exists():
+                part = pd.concat([pd.read_parquet(path), part], ignore_index=True)
+            part = part.drop_duplicates(["symbol", "event_time"], keep="last").sort_values(["symbol", "event_time"])
+            write_parquet_atomic(part, path)
         written[month] = len(part)
     return written
 
