@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import datetime as dt
 
+import os
+import threading
+
 import pandas as pd
 
 from nifty_analyser.config import IST, NSE_CLOSE_HOUR_IST, NSE_CLOSE_MINUTE_IST
@@ -14,9 +17,14 @@ def to_ist(timestamp: pd.Timestamp | dt.datetime | str) -> pd.Timestamp:
     return ts.tz_localize(IST) if ts.tzinfo is None else ts.tz_convert(IST)
 
 
+def _part(path):
+    """A scratch name of this writer's own: with one shared name, two writers at once take each other's file away."""
+    return path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+
+
 def write_parquet_atomic(frame: pd.DataFrame, path) -> None:
     """Replace `path` only once the new file is complete, so readers and crashes never leave half a file."""
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = _part(path)
     try:
         frame.to_parquet(tmp, index=False)
         tmp.replace(path)
@@ -26,7 +34,7 @@ def write_parquet_atomic(frame: pd.DataFrame, path) -> None:
 
 def write_text_atomic(path, text: str) -> None:
     """The same rule for text files: a full disk or a crash leaves the previous file, never half of the new one."""
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = _part(path)
     try:
         tmp.write_text(text)
         tmp.replace(path)

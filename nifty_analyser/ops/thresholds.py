@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import json
 import math
-import os
 from pathlib import Path
 
 from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.data.timestamps import write_text_atomic
 from nifty_analyser.ops.notify import notify
 
 MEASURES = {"vol_20d": "20-day volatility", "vol_66d": "66-day volatility", "vol_percentile": "volatility percentile",
@@ -87,9 +87,7 @@ def save(rules, folder: Path = DATA_PROCESSED_DIR) -> list[dict]:
     known = set(_stocks(folder))
     if unknown := sorted({r["id"] for r in rules} - known) if known else []:
         raise ValueError(f"no measures are held for: {', '.join(unknown)}")
-    part = folder / "thresholds.json.part"
-    part.write_text(json.dumps(rules, indent=1))
-    os.replace(part, folder / "thresholds.json")
+    write_text_atomic(folder / "thresholds.json", json.dumps(rules, indent=1))
     return rules
 
 
@@ -105,9 +103,7 @@ def run(folder: Path = DATA_PROCESSED_DIR, send=notify) -> list[str]:
     messages, state = evaluate(rules, _stocks(folder), state)
     for text in messages:
         send(text)
-    part = folder / "thresholds_state.json.part"
-    part.write_text(json.dumps(state))
-    os.replace(part, folder / "thresholds_state.json")
+    write_text_atomic(folder / "thresholds_state.json", json.dumps(state))
     return messages
 
 

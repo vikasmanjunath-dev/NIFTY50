@@ -156,3 +156,5 @@
 | B-204 | A replay date followed by a newline gave a server error | `$` in the pattern matches before a trailing newline | patterns end with `\Z` | `tests/test_input_limits.py` | swarm/debug |
 | B-205 | A replay file read while it was being rewritten, or damaged, gave a server error | written in place; reads unguarded | atomic write; a 503 with what to run | `tests/test_input_limits.py` | swarm/debug |
 | B-206 | A typed address with a bare symbol (#/stock/TCS) showed "Page not available" | the page passed the text to a server that takes exact ids | the page adds the NSE prefix and capitals | `tests/test_input_limits.py` | swarm/debug |
+| B-207 | Two saves of the limits or the kill switch at once gave one of them a server error | every writer used the same scratch file name | each writer has its own; the shared atomic helpers too | `tests/test_concurrency.py` | swarm/debug |
+| B-208 | Requests arriving together on an expired health value each recomputed it, and a first call could read a half-set cache | no lock; value and time set in two steps | locked, set in one step | `tests/test_concurrency.py` | swarm/debug |

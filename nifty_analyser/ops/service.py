@@ -7,6 +7,7 @@ signal, low confidence / stale data returns ABSTAIN, unknown or data-less instru
 any signal can be deterministically replayed (``replay``) from its audit entry."""
 from __future__ import annotations
 
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -73,12 +74,14 @@ class TTLCached:
     """Cache an expensive health computation for ``seconds``."""
 
     def __init__(self, fn: Callable[[], Health], seconds: float = 300.0, clock=time.monotonic):
-        self.fn, self.seconds, self.clock, self._v, self._t = fn, seconds, clock, None, None
+        self.fn, self.seconds, self.clock = fn, seconds, clock
+        self._kept, self._lock = None, threading.Lock()     # (value, when), set in one step
 
     def __call__(self) -> Health:
-        if self._v is None or self.clock() - self._t >= self.seconds:
-            self._v, self._t = self.fn(), self.clock()
-        return self._v
+        with self._lock:       # requests that arrive together wait for one computation instead of each starting one
+            if self._kept is None or self.clock() - self._kept[1] >= self.seconds:
+                self._kept = (self.fn(), self.clock())
+            return self._kept[0]
 
 
 @dataclass
