@@ -1,5 +1,6 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
+import { holdings } from "./portfolio.js";
 
 const api = async (path) => {
   const r = await reach(path, { cache: "no-store" });
@@ -8,6 +9,9 @@ const api = async (path) => {
 };
 const cell = (c) => (c && typeof c === "object" ? h("a", { href: c.href, ...(c.href.startsWith("https://") ? { target: "_blank", rel: "noopener noreferrer" } : {}) }, c.text) : c);
 const plain = (c) => (c && typeof c === "object" ? c.text : c);
+
+// widgets add the parts that need this browser: saved times, speech, timers.
+export const widgets = {};
 
 export function cardNodes(d) {
   if (d.empty) return [card(d.empty)];
@@ -22,6 +26,7 @@ export function cardNodes(d) {
         h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))]) }, "Download as CSV"))]
         : card("Nothing to list."),
     ]),
+    d.widget && widgets[d.widget.kind] ? widgets[d.widget.kind](d.widget, d) : null,
     d.notes.map((n) => h("p", { class: "dim" }, n)),
   ];
 }
@@ -30,6 +35,34 @@ function control(p) {
   if (p.type === "select") return h("select", { name: p.name }, p.options.map((o) => h("option", { value: o, selected: o === p.default }, o)));
   return h("input", { name: p.name, type: p.type === "number" ? "text" : p.type, inputmode: p.type === "number" ? "decimal" : null, value: p.default || "", maxlength: "120" });
 }
+
+// E11: the reader's own square-off time and the session close, checked every 20 seconds while the page is open.
+const KEY = "deskReminders";
+export const dueReminders = (now, times, lead) => times.filter(([, at]) => {
+  const [h_, m] = at.split(":").map(Number), [nh, nm] = now.split(":").map(Number), left = h_ * 60 + m - nh * 60 - nm;
+  return left >= 0 && left <= lead;
+});
+let timer;
+widgets.reminders = (w) => {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* first visit */ }
+  const off = h("input", { type: "time", value: saved.off || "", "aria-label": "Your broker's square-off time" });
+  const lead = h("input", { type: "text", inputmode: "numeric", value: saved.lead || "15", "aria-label": "Minutes before" });
+  const note = h("p", { role: "status", class: "card notice" });
+  const check = () => {
+    if (!note.isConnected && timer) return;
+    const now = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+    const due = w.weekend ? [] : dueReminders(now, [["Your square-off time", off.value], ["The regular session closes", w.close]].filter(([, t]) => t), Number(lead.value) || 15);
+    note.textContent = due.length ? due.map(([what, at]) => `${what}: ${at}. It is ${now}.`).join(" ") : "No reminder due now.";
+  };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ off: off.value, lead: lead.value })); } catch { /* this visit only */ } check(); };
+  off.addEventListener("change", keep);
+  lead.addEventListener("change", keep);
+  clearInterval(timer);
+  timer = setInterval(check, 20000);
+  setTimeout(check, 0);
+  return h("div", {}, h("div", { class: "controls desk" }, h("label", {}, h("small", {}, "Your square-off time"), off), h("label", {}, h("small", {}, "Minutes before"), lead)), note);
+};
 
 export async function desk(arg) {
   const [key, query = ""] = (arg || "").split("?");
@@ -45,7 +78,8 @@ export async function desk(arg) {
   }
   const out = h("div", { "aria-live": "polite" });
   const given = new URLSearchParams(query);
-  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? p.default })]);
+  const mine = [...holdings].map(([id, amount]) => `${id.replace("NSE:", "")}:${amount}`).join(", ");
+  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : p.default) })]);
   const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
   let latest = 0;
   const run = async () => {

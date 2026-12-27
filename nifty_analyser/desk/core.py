@@ -124,6 +124,14 @@ class Store:
             raise NoData("No index history is stored on this computer.")
         return [x for x in d.event_time.dt.strftime("%Y-%m-%d") if x <= str(self.now.date())]
 
+    def daily_index(self) -> pd.DataFrame:
+        d = self.parquet("NSE_NIFTY50_INDEX.parquet")
+        if d is None:
+            raise NoData("No index history is stored on this computer.")
+        d = d.sort_values("event_time")
+        d.index = d.event_time.dt.strftime("%Y-%m-%d")
+        return d[d.index <= str(self.now.date())]
+
     def daily(self, symbol: str) -> pd.DataFrame:
         """Daily bars of one stock, oldest first, indexed by date text: the Nifty 50 file, else the Nifty 500 store."""
         name = "".join(c if c.isalnum() else "_" for c in symbol)
@@ -165,7 +173,7 @@ def run(store: Store, key: str, args: dict) -> dict:
     except NoData as exc:
         out = {"empty": str(exc)}
     return {"key": key, "title": spec["title"], "about": spec["about"], "source": spec["source"],
-            "tiles": [], "tables": [], "notes": [], **out}
+            "tiles": [], "tables": [], "notes": [], "widget": None, **out}
 
 
 def listing() -> list[dict]:
