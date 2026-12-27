@@ -298,6 +298,10 @@
     "basis": "type and time"
    }
   ],
+  "any_moment_score": {
+   "in hours": 17,
+   "outside hours": 10
+  },
   "in hours": {
    "n_check": 1608,
    "busy_share": 0.239,
