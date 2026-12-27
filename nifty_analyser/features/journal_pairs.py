@@ -55,6 +55,8 @@ def parse(csv_text: str) -> pd.DataFrame:
     text = csv_text.lstrip("\ufeff")
     header = text.lstrip().split("\n", 1)[0]          # a CSV file, cells pasted from a spreadsheet, or a spreadsheet's semicolon CSV
     delimiter = max((",", "\t", ";"), key=header.count)
+    # Spreadsheets leave trailing delimiters and rows of nothing but delimiters; pandas would read the first as a shifted row.
+    text = "\n".join(line.rstrip(delimiter + " \r") for line in text.split("\n"))
     df = pd.read_csv(io.StringIO(text), dtype=str, skipinitialspace=True, sep=delimiter)
     df.columns = [str(c).strip().lower() for c in df.columns]
     missing = NEED - set(df.columns)

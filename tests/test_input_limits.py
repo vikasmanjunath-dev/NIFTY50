@@ -36,3 +36,9 @@ def test_damaged_replay_file_is_reported(tmp_path):
 def test_stock_page_takes_a_bare_symbol():
     src = (WEB_DIR / "stock.js").read_text()
     assert "`NSE:${name.toUpperCase().replace(/^NSE:/, \"\")}`" in src
+
+
+@pytest.mark.parametrize("body", ["TCS,2026-01-01,buy,1,100,\nTCS,2026-01-02,sell,1,101,\n", "TCS,2026-01-01,buy,1,100\nTCS,2026-01-02,sell,1,101\n,,,,\n"])
+def test_trade_book_with_trailing_commas_or_blank_rows_is_read(body):
+    out = tradebook.report(HEAD + body)
+    assert out["fills"] == 2 and out["turnover"] == 201.0
