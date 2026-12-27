@@ -54,6 +54,7 @@
 | [test_export_static.py](test_export_static.py) | 7 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
+| [test_file_formats.py](test_file_formats.py) | 3 |
 | [test_filing_tags.py](test_filing_tags.py) | 2 |
 | [test_first_run.py](test_first_run.py) | 3 |
 | [test_flag_study.py](test_flag_study.py) | 6 |

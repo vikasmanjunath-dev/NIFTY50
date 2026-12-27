@@ -35,16 +35,22 @@ def _amount(x: float) -> bool:
 
 def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str]) -> dict:
     """`by_symbol` and `by_isin` map to instrument ids. Returns {holdings: {id: rupees}, unread: [{line, text, why}]}."""
-    try:        # old Mac exports end lines with a bare carriage return, which the reader rejects
-        rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n"))))
-    except csv.Error:
-        return {"holdings": {}, "unread": [{"line": 1, "text": "", "why": "this is not a readable CSV file"}]}
-    for start, row in enumerate(rows):
-        header = [re.sub(r"\s*\((₹|rs\.?|inr)\)$", "", c.strip().lower()) for c in row]     # "Current Value (₹)"
-        name, isin = _find(header, SYMBOL), _find(header, ISIN)
-        value, qty, price = _find(header, VALUE), _find(header, QUANTITY), _find(header, PRICE)
-        if (name is not None or isin is not None) and (value is not None or (qty is not None and price is not None)):
-            break
+    # old Mac exports end lines with a bare carriage return, which the reader rejects
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    for delimiter in (",", "\t", ";"):          # a CSV file, cells pasted from a spreadsheet, or a spreadsheet's semicolon CSV
+        try:
+            rows = list(csv.reader(io.StringIO(text), delimiter=delimiter))
+        except csv.Error:
+            return {"holdings": {}, "unread": [{"line": 1, "text": "", "why": "this is not a readable CSV file"}]}
+        for start, row in enumerate(rows):
+            header = [re.sub(r"\s*\((₹|rs\.?|inr)\)$", "", c.strip().lower()) for c in row]     # "Current Value (₹)"
+            name, isin = _find(header, SYMBOL), _find(header, ISIN)
+            value, qty, price = _find(header, VALUE), _find(header, QUANTITY), _find(header, PRICE)
+            if (name is not None or isin is not None) and (value is not None or (qty is not None and price is not None)):
+                break
+        else:
+            continue
+        break
     else:
         return {"holdings": {}, "unread": [{"line": 1, "text": "", "why": "no header with a symbol or ISIN and a value or quantity and price"}]}
     holdings: dict[str, float] = {}
@@ -53,7 +59,7 @@ def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str]) -> dict
         if not any(c.strip() for c in row):
             continue
         cell = lambda i: row[i].strip() if i is not None and i < len(row) else ""
-        symbol = cell(name).upper()
+        symbol = cell(name).upper().removeprefix("NSE:").removesuffix(".NS")
         iid = by_isin.get(cell(isin).upper()) or by_symbol.get(symbol) or by_symbol.get(symbol.rsplit("-", 1)[0] if symbol.endswith(("-EQ", "-BE")) else symbol)
         rupees = _number(cell(value))
         if rupees is None and qty is not None and price is not None:

@@ -51,7 +51,10 @@ def _number(col: pd.Series) -> pd.Series:
 
 def parse(csv_text: str) -> pd.DataFrame:
     """CSV text -> fills with columns symbol, day, time, side (+1 buy, -1 sell), qty, price, order, sorted in execution order. Bad rows raise ValueError."""
-    df = pd.read_csv(io.StringIO(csv_text.lstrip("\ufeff")), dtype=str, skipinitialspace=True)
+    text = csv_text.lstrip("\ufeff")
+    header = text.lstrip().split("\n", 1)[0]          # a CSV file, cells pasted from a spreadsheet, or a spreadsheet's semicolon CSV
+    delimiter = max((",", "\t", ";"), key=header.count)
+    df = pd.read_csv(io.StringIO(text), dtype=str, skipinitialspace=True, sep=delimiter)
     df.columns = [str(c).strip().lower() for c in df.columns]
     missing = NEED - set(df.columns)
     if missing:
