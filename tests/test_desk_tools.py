@@ -73,3 +73,19 @@ def test_no_card_output_uses_advice_words(tmp_path):
     for spec in desk.listing():
         out = desk.run(store, spec["key"], {})
         assert wording.banned(" ".join([*out["notes"], out.get("empty", ""), spec["title"], spec["about"]])) == [], spec["key"]
+
+
+def test_holdings_are_only_accepted_in_a_post_body(tmp_path):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from nifty_analyser.ops.desk_api import attach_desk
+
+    app = FastAPI()
+    attach_desk(app, site(tmp_path))
+    client = TestClient(app)
+    assert "Enter holdings" in client.get("/api/desk/exposure?holdings=INFY:5").json()["empty"]
+    assert client.post("/api/desk/exposure", json={"holdings": "INFY:5"}).status_code == 403
+    posted = client.post("/api/desk/exposure", json={"holdings": "INFY:5"}, headers={"X-Requested-With": "nifty-web"}).json()
+    assert "Enter holdings" not in posted.get("empty", "")
+    assert client.get("/api/desk/nothing").status_code == 404

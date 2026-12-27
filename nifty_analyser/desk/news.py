@@ -20,7 +20,7 @@ RED_FLAGS = [
 _FLAGS = [(name, re.compile(pat, re.I)) for name, pat in RED_FLAGS]
 # a phrase that says the thing did not happen, or was undone, is cut out before matching
 _NOT = re.compile(r"\b(no|not|nil|without)\b[^.,;]{0,40}?(default\w*|penalt\w*|fraud|show cause|downgrad\w*|resign\w*)"
-                  r"|(release|revocation|withdrawal|waiver|removal)\w*[^.,;]{0,40}?(pledge\w*|encumbrance|penalt\w*|downgrade\w*)"
+                  r"|(?<!press )(release|revocation|withdrawal|waiver|removal)(d| of)?\b[^.,;]{0,40}?(pledge\w*|encumbrance|penalt\w*|downgrade\w*)"
                   r"|fraud (prevention|risk)\w*|not received[^.,;]{0,40}show cause|pledge\w* (shares )?released", re.I)
 # types folded away by default; everything else stays visible, whatever its score
 FOLDED = ("routine paperwork", "analyst meet / presentation")
@@ -31,9 +31,21 @@ def flags(category: str, text: str) -> list[str]:
     return [name for name, rx in _FLAGS if rx.search(hay)]
 
 
-def bucket(at: pd.Timestamp) -> str:
+def holidays(store: Store) -> set[str]:
+    """Weekdays inside the stored index history on which there was no session."""
+    if "holidays" not in store._cache:
+        try:
+            traded = store.sessions()
+            days = pd.bdate_range(traded[0], traded[-1]).strftime("%Y-%m-%d")
+            store._cache["holidays"] = set(days) - set(traded)
+        except (NoData, IndexError):
+            store._cache["holidays"] = set()
+    return store._cache["holidays"]
+
+
+def bucket(at: pd.Timestamp, closed: set[str] = frozenset()) -> str:
     minute = at.hour * 60 + at.minute
-    if at.weekday() >= 5 or not 9 * 60 + 15 <= minute < 15 * 60 + 30:
+    if at.weekday() >= 5 or str(at.date()) in closed or not 9 * 60 + 15 <= minute < 15 * 60 + 30:
         return "outside hours"
     return "09:15-10:00" if minute < 600 else "10:00-13:30" if minute < 810 else "13:30-15:30"
 
@@ -43,7 +55,7 @@ def score(store: Store, g: str, at: pd.Timestamp) -> tuple[int | None, int]:
     impact = store.tables.get("impact")
     if not impact:
         return None, 0
-    when = bucket(at)
+    when = bucket(at, holidays(store))
     cell = next((r for r in impact["table"] if r["group"] == g and r["bucket"] == when), {})
     return cell.get("score"), impact["any_moment_score"]["outside hours" if when == "outside hours" else "in hours"]
 
@@ -51,8 +63,10 @@ def score(store: Store, g: str, at: pd.Timestamp) -> tuple[int | None, int]:
 def expected(store: Store, g: str, at: pd.Timestamp) -> str:
     """A2: what this type typically did, in words, with the spread and the count."""
     size = store.tables.get("size", {}).get(g, {})
-    if bucket(at) == "outside hours":
+    if bucket(at, holidays(store)) == "outside hours":
         x = size.get("overnight_first15", {})
+        if "median" not in x:
+            return "not enough history"
         return f"next open: first 15 min {times(x['median'])} usual range (n={x['n']})" if x.get("median", 0) >= 1.2 else "usually no visible effect"
     now, later = size.get("bar_plus_0", {}), size.get("bar_plus_3", {})
     if "median" not in now:
@@ -76,10 +90,10 @@ def cluster(docs: pd.DataFrame) -> list[dict]:
             e["copies"] += 1
             e["flags"] = sorted(set(e["flags"]) | set(f))
             if rank(g) < rank(e["group"]):
-                e.update(group=g, category=r.category, text=r.text, url=r.url)
+                e.update(group=g, category=r.category, text=r.text, url=r.url, head=r.at)
             continue
         e = last[r.symbol] = {"symbol": r.symbol, "at": r.at, "until": r.at, "category": r.category, "text": r.text, "url": r.url,
-                              "copies": 1, "group": g, "flags": f}
+                              "copies": 1, "group": g, "flags": f, "head": r.at}
         events.append(e)
     return events
 
@@ -102,7 +116,7 @@ def band(x: dict) -> str:
 
 def row(store: Store, x: dict) -> list:
     text = x["text"][:220] + ("…" if len(x["text"]) > 220 else "")
-    what = x["group"] + (f" ({x['copies']} filings)" if x["copies"] > 1 else "") + (f" · {', '.join(x['flags'])}" if x["flags"] else "")
+    what = x["group"] + (f" ({x['copies']} filings)" if x["copies"] > 1 else "") + (f", that one filed {x['head']:%H:%M}" if x["head"] != x["at"] else "") + (f" · {', '.join(x['flags'])}" if x["flags"] else "")
     url = x["url"] if str(x["url"]).startswith("https://") else None
     return [x["at"].strftime("%d %b %H:%M"), stock_link(x["symbol"]), band(x), what, expected(store, x["group"], x["at"]),
             {"text": text, "href": url} if url else text]

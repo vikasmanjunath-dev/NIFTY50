@@ -23,6 +23,7 @@ def test_filings_are_scored_joined_and_routine_ones_folded(tmp_path):
 
 def test_red_flags_match_phrases_not_releases():
     assert news.flags("Updates", "Release of pledge of shares") == []
+    assert news.flags("Press Release", "Press release on creation of pledge over shares") == ["shares pledged"]
     for text in ("Revocation of encumbrance", "There is no default", "No penalty is levied", "Company has not received any show cause notice",
                  "Withdrawal of the downgrade watch", "Fraud prevention policy adopted", "Release of pledged shares"):
         assert news.flags("Updates", text) == [], text

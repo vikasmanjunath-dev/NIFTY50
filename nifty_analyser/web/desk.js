@@ -2,8 +2,8 @@
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
 
-const api = async (path) => {
-  const r = await reach(path, { cache: "no-store" });
+const api = async (path, body) => {
+  const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
   if (!r.ok) throw new Error(`The server returned ${r.status}. Restart it if this page was just added.`);
   return readJson(r);
 };
@@ -78,6 +78,7 @@ export async function desk(arg) {
   }
   const out = h("div", { "aria-live": "polite" });
   const given = new URLSearchParams(query);
+  given.delete("holdings"); // amounts are typed or read from this browser, never taken from an address
   const mine = [...holdings].map(([id, amount]) => `${id.replace("NSE:", "")}:${amount}`).join(", ");
   const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : p.default) })]);
   const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
@@ -88,7 +89,8 @@ export async function desk(arg) {
     if (button) button.disabled = true;
     out.replaceChildren(card("Loading…"));
     let nodes;
-    try { nodes = cardNodes(await api(`/api/desk/${spec.key}?${q}`)); } catch (e) { nodes = [card(e.message)]; }
+    const body = q.has("holdings") ? Object.fromEntries(q) : null;
+    try { nodes = cardNodes(await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body)); } catch (e) { nodes = [card(e.message)]; }
     if (mine !== latest) return;
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;

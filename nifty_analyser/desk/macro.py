@@ -80,6 +80,7 @@ def shock(store: Store, driver: str = "crude") -> dict:
         d = store.parquet(path.name)
         d = d[d.available_time <= store.now].tail(261)
         y = pd.Series(d.close.to_numpy(), d.event_time.dt.strftime("%Y-%m-%d")).pct_change()
+        y = y.where(y.abs() < 0.3)          # an unadjusted split is not a move
         both = pd.concat([y, rets], axis=1, join="inner").dropna()
         if len(both) < 150:
             continue

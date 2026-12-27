@@ -37,7 +37,7 @@
 | [test_desk_news.py](test_desk_news.py) | 5 |
 | [test_desk_news2.py](test_desk_news2.py) | 6 |
 | [test_desk_replay.py](test_desk_replay.py) | 3 |
-| [test_desk_tools.py](test_desk_tools.py) | 7 |
+| [test_desk_tools.py](test_desk_tools.py) | 8 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
 | [test_disk_report.py](test_disk_report.py) | 1 |
 | [test_docs.py](test_docs.py) | 2 |

@@ -12,7 +12,7 @@ HOLDINGS = param("holdings", "Holdings as SYMBOL:rupees, comma separated", "")
 
 
 @card("checklist", "Before you trade", "Risk", "News, results meetings, red flags and the usual range for one stock.",
-      "Stored filings, board-meeting notices and desk/baselines.json", (param("symbol", "Stock", "INFY"),))
+      "Stored filings, board-meeting notices, daily prices and desk/baselines.json", (param("symbol", "Stock", "INFY"),))
 def checklist(store: Store, symbol: str = "INFY") -> dict:
     s = symbol_of(symbol)
     day = store.now.normalize()
@@ -29,10 +29,15 @@ def checklist(store: Store, symbol: str = "INFY") -> dict:
         except NoData:
             break
     b = store.base["symbols"].get(s, {})
+    try:
+        d = store.daily(s).tail(60)
+        usual = float(((d.high - d.low) / d.open).median()) if len(d) >= 20 else None
+    except NoData:
+        usual = None
     rows = [["Filings since yesterday", f"{len(recent)}: " + ", ".join(sorted({x['group'] for x in recent})) if recent else "none stored"],
             ["Results meeting, next 3 days", ", ".join(soon) if soon else "none announced"],
             ["Red flags, past 14 days", ", ".join(sorted({f for x in flagged for f in x["flags"]})) if flagged else "none found"],
-            ["Usual day range", pct(b["usual_day_range"]) if b.get("usual_day_range") else "not stored"],
+            ["Usual day range, last 60 sessions", pct(usual) if usual else "not stored"],
             ["Past results days", times(b["results_range_x"]) + " usual range" if b.get("results_n", 0) >= 4 else "too few"],
             ["Session today", regime(str(day.date()))["name"]],
             ["Spread and depth", "not available: no order-book data"]]

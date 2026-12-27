@@ -1,6 +1,9 @@
 """E1 cost-to-win meter and E2 position sizer: arithmetic on the dated charges table. No view on any price."""
 from __future__ import annotations
 
+import numpy as np
+
+from nifty_analyser.desk.bars import view
 from nifty_analyser.desk.core import NoData, Store, card, money, number, param, pct, symbol_of, table
 from nifty_analyser.features.intraday_costs import breakeven_pct, round_trip, table_for
 
@@ -61,7 +64,7 @@ def size(risk: float, price: float, stop: float, side: str, day: str) -> int:
 
 
 @card("sizer", "Position size from money at risk", "Money", "Shares for a chosen rupee loss, charges included, beside the stock's usual 5-minute range.",
-      "Charge rates in features/intraday_costs.py; usual range in desk/baselines.json",
+      "Charge rates in features/intraday_costs.py; usual range from stored 5-minute bars",
       (param("risk", "Most you will lose, rupees", "", "number"), param("price", "Entry price", "", "number"), param("bad", "Exit if wrong", "", "number"),
        SIDE, param("symbol", "Stock (optional)")))
 def sizer(store: Store, risk="", price="", bad="", side="long", symbol="") -> dict:
@@ -79,10 +82,14 @@ def sizer(store: Store, risk="", price="", bad="", side="long", symbol="") -> di
     tiles = [["Shares", f"{q:,}", f"{money(q * p)} position"], ["Loss at the wrong exit", money(loss), f"of {money(r)} allowed"]]
     if str(symbol).strip():
         s = symbol_of(symbol)
-        half = store.base["symbols"].get(s, {}).get("half_hour")
-        if half:
-            usual = sorted(x[0] for x in half if x[0])[len(half) // 2] * p
-            tiles.append(["Usual 5-minute range", money(usual) if usual >= 10 else f"₹{usual:.2f}", f"{s}, typical half hour"])
+        try:
+            v = view(store)
+            bars = v.range_x.shape[0]
+            usual = float(np.nanmedian(v.usual_range[:bars, v.idx(s)])) * p
+        except NoData:
+            usual = float("nan")
+        if np.isfinite(usual):
+            tiles.append(["Usual 5-minute range", money(usual) if usual >= 10 else f"₹{usual:.2f}", f"{s}, stored sessions before {v.day}"])
             if abs(p - b) < usual:
                 notes.insert(0, "Your wrong exit is closer than one usual 5-minute bar, so ordinary movement can reach it.")
         else:
