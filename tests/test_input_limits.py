@@ -1,10 +1,12 @@
 """Debug pass: absurd trade-book figures, a date with a trailing newline and a damaged replay file are answered, not crashed on."""
 import pytest
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 
 from nifty_analyser.ops import tradebook
 from nifty_analyser.ops.intraday_api import Intraday500
-from nifty_analyser.ops.web import WEB_DIR
+from nifty_analyser.ops.market500 import Market500
+from nifty_analyser.ops.web import WEB_DIR, WebData, attach_web
 
 HEAD = "symbol,trade_date,trade_type,quantity,price\n"
 
@@ -42,3 +44,11 @@ def test_stock_page_takes_a_bare_symbol():
 def test_trade_book_with_trailing_commas_or_blank_rows_is_read(body):
     out = tradebook.report(HEAD + body)
     assert out["fills"] == 2 and out["turnover"] == 201.0
+
+
+def test_damaged_data_file_is_answered_with_what_to_run(tmp_path):
+    (tmp_path / "m500_days.parquet").write_bytes(b"PAR1 half a file")
+    app = FastAPI()
+    attach_web(app, None, data=WebData(None, tmp_path, tmp_path, tmp_path), market500=Market500(tmp_path, tmp_path))
+    r = TestClient(app, base_url="http://127.0.0.1").get("/api/m500/day")
+    assert r.status_code == 503 and "daily_refresh" in r.json()["detail"]
