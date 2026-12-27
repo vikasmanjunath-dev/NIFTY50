@@ -58,6 +58,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [study/run_blend_seeds.py](study/run_blend_seeds.py) | Seed robustness of the faint cross-sectional signal + tree blend (no data given up to calibration slices). |
 | [study/run_catalogue_tables.py](study/run_catalogue_tables.py) | Measured tables for the catalogue cards, under docs/CATALOGUE_RULE.md. |
 | [study/run_catalogue_tables2.py](study/run_catalogue_tables2.py) | Second batch of catalogue tables (range cone, level touch, regime), rules 8-10 of docs/CATALOGUE_RULE.md. |
+| [study/run_catalogue_tables3.py](study/run_catalogue_tables3.py) | Third batch of catalogue tables (sympathy, unexplained moves), rules 11-12 of docs/CATALOGUE_RULE.md. |
 | [study/run_context_study.py](study/run_context_study.py) | T-185 pattern grid qualified by context, Yahoo 5m store. |
 | [study/run_cost_sensitivity.py](study/run_cost_sensitivity.py) | How wrong can the (uncalibrated) impact coefficient be before the conclusion flips? LightGBM walk-forward long/short, net Sharpe grid. |
 | [run_cov_study.py](run_cov_study.py) | Which co-movement method for mix volatility (T-228). |

@@ -65,6 +65,14 @@ def table(columns: list, rows: list, title: str = "") -> dict:
     return {"title": title, "columns": columns, "rows": rows}
 
 
+def symbol_of(text: str) -> str:
+    """A typed ticker, cleaned; NoData when it is empty or not a ticker."""
+    s = str(text).strip().upper().removeprefix("NSE:")
+    if not s or len(s) > 20 or not all(c.isalnum() or c in "&-" for c in s):
+        raise NoData("Type a stock symbol, for example INFY.")
+    return s
+
+
 def stock_link(symbol: str) -> dict:
     return {"text": symbol, "href": f"#/m500/{symbol}"}
 
@@ -108,6 +116,27 @@ class Store:
         if not hit or hit[0] != stamp:
             hit = self._cache[name] = (stamp, pd.read_parquet(path))
         return hit[1]
+
+    def sessions(self) -> list[str]:
+        """Dates the Nifty 50 index traded, up to now; a weekend or holiday is simply absent."""
+        d = self.parquet("NSE_NIFTY50_INDEX.parquet")
+        if d is None:
+            raise NoData("No index history is stored on this computer.")
+        return [x for x in d.event_time.dt.strftime("%Y-%m-%d") if x <= str(self.now.date())]
+
+    def daily(self, symbol: str) -> pd.DataFrame:
+        """Daily bars of one stock, oldest first, indexed by date text: the Nifty 50 file, else the Nifty 500 store."""
+        name = "".join(c if c.isalnum() else "_" for c in symbol)
+        d = self.parquet(f"NSE_{name}.parquet")
+        if d is None:
+            path = self.processed / "m500_days.parquet"
+            if path.exists():
+                d = pd.read_parquet(path, filters=[("symbol", "==", symbol)])
+        if d is None or not len(d):
+            raise NoData(f"No daily prices are stored for {symbol}.")
+        d = d.sort_values("event_time")
+        d.index = d.event_time.dt.strftime("%Y-%m-%d")
+        return d[d.index <= str(self.now.date())]
 
     def filings(self) -> pd.DataFrame:
         """Filings from both stored feeds as one table (id, symbol, at, category, text, url, doc_id), newest first."""
