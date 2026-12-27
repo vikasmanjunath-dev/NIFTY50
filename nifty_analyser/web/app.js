@@ -6,7 +6,7 @@ import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
 import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
-import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, notice, get, strength, filingList } from "./common.js";
+import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
 import { compare, sector, preopen, meetings, shared } from "./lists.js";
 import { filings, ask } from "./filings.js";
@@ -117,7 +117,7 @@ async function today() {
     parts.push(h("div", { class: "card hero" }, h("b", {}, scored.length ? `${high} of ${scored.length}` : "No forecasts yet"),
       h("p", {}, scored.length ? `stocks have a ${pct(BUSY, 0)} or higher chance of a busier week than usual.` : "Forecasts appear here once the daily refresh has run."),
       h("p", { class: "dim" }, "Size of moves only. Up or down is not predictable here.")),
-      firstRun(), watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
+      firstRun(), sinceCard(data.data_date), watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
@@ -138,6 +138,20 @@ function firstRun() {
   const box = h("section", { class: "card", "aria-label": "Getting started" }, h("h2", {}, "Getting started"),
     steps.map(([label, done, to]) => h("p", {}, h("a", { href: to }, label), " ", h("span", { class: "badge" }, done ? "Done" : "To do"))),
     h("button", { type: "button", onclick: () => { setFlag("firstRun", "done"); box.remove(); } }, "Dismiss"));
+  return box;
+}
+
+// Filled in after the page, so it never delays it. Without both lists nothing is compared or stored.
+function sinceCard(dataDate) {
+  const box = h("div"), names = new Set([...watch, ...holdings.keys()]);
+  if (!names.size) return box;
+  Promise.all([get(`/api/filings?limit=100&instrument=${encodeURIComponent([...names].join(","))}`), get("/api/calendar")]).then(([filings, calendar]) => {
+    let seen = null;
+    try { seen = JSON.parse(flag("lastVisit")); } catch { /* treated as a first visit */ }
+    const { now, lines } = sinceLast(seen, dataDate, filings, calendar.events.filter((e) => names.has(e.id)));
+    setFlag("lastVisit", JSON.stringify(now));
+    if (lines.length) box.replaceChildren(h("section", { class: "card", "aria-label": "Since your last visit" }, h("h2", {}, "Since your last visit"), lines.map((t) => h("p", {}, t))));
+  }).catch(() => { /* the public copy has no calendar; the board works without this */ });
   return box;
 }
 

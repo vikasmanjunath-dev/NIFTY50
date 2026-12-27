@@ -26,6 +26,21 @@ export function firstSteps(saved, watched, held) {
   return [["Star a stock in the list below", watched > 0, "#/today"], ["Add your holdings", held > 0, "#/portfolio"],
     ["Read what the numbers mean", saved.seenGuide === "1", "#/guide"], ["Save your list to a file", saved.backupSaved === "1", "#/summary"]];
 }
+// What is new for your names since the last visit. `seen` is what was stored then (null on a first visit: nothing to compare).
+export function sinceLast(seen, dataDate, filings, events) {
+  const now = { dataDate, keys: [...filings.map((f) => `f|${f.id}|${f.date}|${f.category}|${(f.text || "").slice(0, 60)}`),
+    ...events.map((e) => `e|${e.id}|${e.date}|${e.kind}`)] };
+  if (!seen || !Array.isArray(seen.keys)) return { now, lines: [] };
+  const old = new Set(seen.keys), fresh = (i) => !old.has(now.keys[i]);
+  const filed = filings.filter((_, i) => fresh(i)), dated = events.filter((_, i) => fresh(filings.length + i));
+  const results = [...new Set(filed.filter((f) => /result/i.test(f.category)).map((f) => f.symbol))];
+  return { now, lines: [
+    dataDate && seen.dataDate && dataDate > seen.dataDate && `New market data: to ${dataDate}, was ${seen.dataDate}.`,
+    results.length && `Results filings: ${results.join(", ")}.`,
+    filed.length && `${filed.length} new filing${filed.length === 1 ? "" : "s"} from your names.`,
+    ...dated.slice(0, 6).map((e) => `${e.symbol}: ${String(e.kind).replaceAll("_", " ")} on ${e.date}.`),
+  ].filter(Boolean) };
+}
 export function star(id, after) {
   const b = h("button", { class: "star", type: "button" });
   const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));
