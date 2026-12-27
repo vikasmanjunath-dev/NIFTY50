@@ -1,0 +1,26 @@
+"""The desk's front page (F-101 on): pure parts of web/deskindex.js, run under node."""
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from appsource import WEB
+from nifty_analyser import desk
+
+node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+
+
+def run(tmp_path, body):
+    """Run `body` as a module beside a copy of deskindex.js, with the real card list as `cards`; returns what it prints as JSON."""
+    for name in ("deskindex.js", "ui.js"):
+        (tmp_path / name).write_text((WEB / name).read_text())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "run.js").write_text(f'const cards = {json.dumps(desk.listing())};\nconst m = await import("./deskindex.js");\n' + body)
+    return json.loads(subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout)
+
+
+@node
+def test_search_uses_title_about_and_synonyms(tmp_path):
+    out = run(tmp_path, 'const k = (q) => m.findCards(cards, q).map((c) => c.key);\nconsole.log(JSON.stringify([k("charges"), k("stop loss"), k("zzz"), k("").length]));')
+    assert "cost" in out[0] and {"cost", "sizer"} <= set(out[1]) and out[2] == [] and out[3] == len(desk.CARDS)

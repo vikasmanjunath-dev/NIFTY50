@@ -1,6 +1,7 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
+import { deskIndex } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -114,10 +115,7 @@ export async function desk(arg) {
   const back = h("a", { href: "#/today" }, "‹ Today");
   const spec = cards.find((c) => c.key === key);
   if (!spec) {
-    const groups = [...new Set(cards.map((c) => c.group))];
-    return [back, ...header("Intraday desk", "Tools over stored data. Nothing here is live, and nothing here says which way a price will go."),
-      ...groups.map((g) => [h("h2", {}, g), h("div", { class: "grid" }, cards.filter((c) => c.group === g).map((c) =>
-        h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about))))])];
+    return [back, ...header("Intraday desk", "Tools over stored data. Nothing here is live, and nothing here says which way a price will go."), ...deskIndex(cards)];
   }
   const out = h("div", { "aria-live": "polite" });
   const given = new URLSearchParams(query);
