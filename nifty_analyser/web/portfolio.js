@@ -29,6 +29,15 @@ function parseHoldings(text, bySymbol) {
 const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id) => known.has(id) && !held.has(id)).map((id) => [id, amount]);
 
 // Saved holdings this app has no figures for (a stock that left the index): said on the page, never dropped quietly.
+function worstDays(days) {
+  if (!days?.length) return [h("h2", {}, "Your mix on the market's worst stored days"), card("No index history is stored, so this cannot be shown.")];
+  return [h("h2", {}, "Your mix on the market's worst stored days"),
+    h("p", { class: "dim" }, `Today's amounts applied to the index's ${days.length} largest one-day falls in the stored history. It says what happened then, not what will.`),
+    h("div", { class: "list" }, days.map((x) => h("div", { class: "filing" }, h("strong", {}, x.date), ` · index ${pct(x.index_move)} · your mix `,
+      h("b", {}, x.rupees == null ? "no prices" : `${x.rupees < 0 ? "−" : "+"}${rupees(Math.abs(x.rupees))}`),
+      h("span", { class: "dim" }, x.missing.length ? ` on ${rupees(x.covered)} covered; no price that day: ${x.missing.join(", ")}` : ` on ${rupees(x.covered)}`))))];
+}
+
 function uncovered(held, symbols) {
   const gone = [...held.keys()].filter((id) => !symbols.has(id)).map((id) => id.split(":").pop());
   return gone.length ? `Not covered, so left out of every figure here: ${gone.join(", ")}.` : "";
@@ -63,7 +72,8 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
         h("span", { class: "dim" }, `${pct(p.volatility)} volatility`,
           p.without != null ? ` · mix without it: ${pct(p.without)}` : "")))),
       ...(d.linked.length ? [h("h2", {}, "Moves together"), h("div", { class: "list" }, d.linked.map((x) => h("div", { class: "filing" },
-        h("strong", {}, `${x.a} and ${x.b}`), ` · correlation ${x.correlation.toFixed(2)} over the past year`)))] : []));
+        h("strong", {}, `${x.a} and ${x.b}`), ` · correlation ${x.correlation.toFixed(2)} over the past year`)))] : []),
+      ...worstDays(d.worst_days));
   };
   const refresh = () => analyse().catch((err) => result.replaceChildren(card(err.message)));
   const change = (id, input) => {

@@ -871,3 +871,18 @@ def test_stock_actions_cover_five_years_up_to_today(site, tmp_path):
     web = WebData(ctx, tmp_path, tmp_path, tmp_path)
     assert [n["date"] for n in web.price_notes_for("NSE:INFY")] == ["2026-01-05", "2022-01-05"]
     assert web.price_notes_for("NSE:TCS") == []
+
+
+def test_mix_on_worst_index_days_names_what_is_missing(site, tmp_path, monkeypatch):
+    from nifty_analyser.ops import web
+
+    ctx, _ = site
+    days = pd.date_range("2025-01-06", periods=4, freq="B", tz="Asia/Kolkata")
+    pd.DataFrame({"event_time": days, "close": [100.0, 90.0, 99.0, 98.01]}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")
+    bars = {"NSE:INFY": pd.DataFrame({"event_time": days, "close": [10.0, 8.0, 8.0, 8.0]}),
+            "NSE:TCS": pd.DataFrame({"event_time": days[2:], "close": [50.0, 49.0]})}
+    monkeypatch.setattr(web, "load_cached", bars.__getitem__)
+    out = WebData(ctx, tmp_path, tmp_path, tmp_path).worst_days({"NSE:INFY": 1000.0, "NSE:TCS": 500.0})
+    assert [x["date"] for x in out] == ["2025-01-07", "2025-01-09"]
+    assert out[0]["missing"] == ["TCS"] and out[0]["covered"] == 1000 and round(out[0]["rupees"]) == -200
+    assert out[1]["missing"] == [] and round(out[1]["rupees"]) == -10
