@@ -77,8 +77,15 @@ async function today() {
     const strong = data.rows.filter((r) => r[key] && (r[key].prob_above_usual >= 0.7 || r[key].prob_above_usual <= 0.3)).length;
     count.textContent = `${rows.length} stocks · next ${state.horizon} trading days · ${strong ? `${strong} strong call${strong === 1 ? "" : "s"} (70% or more either way)` : "no strong calls: every chance is between 30% and 70%, so treat them as weak"}`;
     for (const b of seg.children) b.setAttribute("aria-pressed", b.dataset.h === state.horizon);
-    const c = data.changes[state.horizon];
-    moved.replaceChildren(...(c && c.rows.length ? [h("h2", {}, `Biggest changes since ${c.since}`), h("div", { class: "tiles" }, c.rows.map((m) =>
+    // "Watchlist" means my names everywhere on this page: watched or held.
+    const mine = (x) => state.only === "all" || watch.has(x.id) || holdings.has(x.id);
+    const meetings = data.upcoming.filter(mine);
+    coming.replaceChildren(...[data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), meetings.length ? h("div", { class: "tiles" }, meetings.map((u) =>
+      h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
+        h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`)))) : card("None announced for your names.")] : [],
+      reportedSection((data.reported || []).filter(mine))].flat(Infinity).filter(Boolean));
+    const c = data.changes[state.horizon], changed = (c?.rows || []).filter(mine);
+    moved.replaceChildren(...(changed.length ? [h("h2", {}, `Biggest changes since ${c.since}`), h("div", { class: "tiles" }, changed.map((m) =>
       h("a", { class: "card", href: `#/stock/${encodeURIComponent(m.id)}` }, h("strong", {}, m.symbol),
         h("div", { class: "dim" }, `${m.now > m.before ? "▲" : "▼"} ${pct(m.before, 0)} → ${pct(m.now, 0)}`))))] : []));
     for (const b of which.children) b.setAttribute("aria-pressed", b.dataset.w === state.only);
@@ -89,7 +96,7 @@ async function today() {
         onclick: () => { state.query = state.query === name ? "" : name; search.value = state.query; draw(); board.focus({ preventScroll: true }); board.scrollIntoView(); } },
         h("strong", {}, name || "Other"), h("span", {}, `${pct(mean, 0)} · ${n}`))));
   };
-  const sectors = h("div", { class: "tiles" }), moved = h("div"), board = h("h2", { tabindex: "-1" }, "All stocks");
+  const sectors = h("div", { class: "tiles" }), moved = h("div"), coming = h("div"), board = h("h2", { tabindex: "-1" }, "All stocks");
   const which = h("div", { class: "segmented", role: "group", "aria-label": "Show" }, [["all", "All"], ["watch", "Watchlist"]].map(([v, t]) =>
     h("button", { "data-w": v, type: "button", onclick: () => { state.only = v; draw(); } }, t)));
   const groupPick = h("select", { "aria-label": "Watchlist group", onchange: (e) => { state.group = e.target.value; draw(); } },
@@ -130,10 +137,7 @@ async function today() {
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))], csvHead("Model forecasts from NSE prices", data.data_date)) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
-      data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), h("div", { class: "tiles" }, data.upcoming.map((u) =>
-        h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
-          h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`))))] : [],
-      reportedSection(data.reported), flowsSection(data.flows), mood(data.market));
+      coming, flowsSection(data.flows), mood(data.market));
     draw();
   }
   parts.push(h("footer", {}, data.disclaimer));

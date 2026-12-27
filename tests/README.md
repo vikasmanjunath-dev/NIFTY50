@@ -131,6 +131,7 @@
 | [test_mix_ledger.py](test_mix_ledger.py) | 2 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
 | [test_moved_scripts.py](test_moved_scripts.py) | 1 |
+| [test_my_names.py](test_my_names.py) | 1 |
 | [test_new_filings.py](test_new_filings.py) | 1 |
 | [test_notes.py](test_notes.py) | 2 |
 | [test_notify.py](test_notify.py) | 2 |
