@@ -36,6 +36,7 @@ Local server only; there is no login.
 | `GET /api/system` | health, audit, ledgers, forward scorecard |
 | `POST /api/holdings/parse` | read a broker holdings file into amounts; nothing is stored |
 | `GET /api/calendar` | company events ahead that are known today |
+| `GET /api/freshness` | newest price date and weekdays since it, for the stale-data banner |
 | `GET /api/review` | forecasts that came due in the past week |
 | `POST /api/opened` | count one app open for today (app only) |
 | `POST /api/wipe` | remove the decision journal and trade files, here and in backups (app only) |

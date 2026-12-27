@@ -852,3 +852,13 @@ def test_the_scorecard_is_regraded_when_prices_arrive(tmp_path, monkeypatch):
     (raw / "prices.parquet").write_text("new")
     data.scorecard()
     assert len(calls) == 2
+
+
+def test_staleness_counts_weekdays_only(site, tmp_path):
+    ctx, client = site
+    assert client.get("/api/freshness").json() == {"newest": None, "behind": 0, "stale": False, "updated": None}
+    pd.DataFrame({"event_time": pd.to_datetime(["2026-01-09 15:30+05:30"])}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")   # a Friday
+    (tmp_path / "refresh_runs.jsonl").write_text('{"finished": "2026-01-09T19:00:00", "ok": true}\nbroken\n{"finished": "2026-01-12T19:00:00", "ok": false}\n')
+    for now, behind, stale in (("2026-01-11 12:00", 0, False), ("2026-01-13 12:00", 1, False), ("2026-01-14 12:00", 2, True), ("2026-01-14 20:00", 3, True)):
+        ctx.now = pd.Timestamp(now, tz="Asia/Kolkata")
+        assert client.get("/api/freshness").json() == {"newest": "2026-01-09", "behind": behind, "stale": stale, "updated": "2026-01-09"}

@@ -215,6 +215,15 @@ function retryWhenReachable(mine) {
   }, 5000);
 }
 
+// Added after the page so it never delays it; the public copy has no such route and shows nothing.
+function staleBanner(mine) {
+  get("/api/freshness").then((s) => {
+    if (mine !== visit || !s.stale) return;
+    view.prepend(h("div", { class: "card notice", role: "status" }, `Prices are ${s.behind} weekdays old: the newest are from ${s.newest}.`,
+      s.updated ? ` Last successful update: ${s.updated}. ` : " ", h("a", { href: "#/system" }, "Refresh on the System page")));
+  }).catch(() => {});
+}
+
 async function route() {
   const [, name = "today", arg] = location.hash.split("/");
   const page = routes[name] || today;
@@ -235,6 +244,7 @@ async function route() {
   if (offline) retryWhenReachable(mine);
   view.replaceChildren(...content.flat(Infinity).filter(Boolean));
   window.scrollTo(0, 0);
+  if (name !== "today") staleBanner(mine); // Today carries its own age notice
   const title = view.querySelector("h1")?.textContent;
   document.title = title ? `${title} · Nifty Analyser` : "Nifty Analyser";
   if (visit > 1) view.focus({ preventScroll: true }); // screen readers and keyboards move to the new page
