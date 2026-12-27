@@ -135,10 +135,14 @@ export async function desk(arg) {
     for (const [name, value] of entries) if (name === "symbol" && value.trim()) write("symbol", value.trim().toUpperCase());
     const q = new URLSearchParams(entries.filter(([, v]) => v !== ""));
     if (button) button.disabled = true;
-    out.replaceChildren(card("Loading…"));
+    const loading = h("p", { role: "status" }, "Loading…"), since = Date.now();
+    out.replaceChildren(card(loading));
+    const tick = setInterval(() => { const s = Math.round((Date.now() - since) / 1000); if (s >= 3) loading.textContent = `Loading… ${s} seconds`; }, 1000);
     let nodes;
     const body = q.has("holdings") || q.has("book") ? Object.fromEntries(q) : null;
-    try { nodes = cardNodes(await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body)); } catch (e) { nodes = [card(e.message)]; }
+    try { nodes = cardNodes(await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body)); }
+    catch (e) { nodes = [card(h("p", { role: "alert" }, e instanceof TypeError ? "The app's server did not answer." : e.message), h("button", { type: "button", class: "primary", onclick: run }, "Retry"))]; }
+    finally { clearInterval(tick); }
     if (mine !== latest) return;
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;
