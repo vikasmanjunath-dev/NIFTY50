@@ -17,7 +17,7 @@ SLOTS, OPEN = 75, 9 * 60 + 15
 WINDOW, FLOOR = 60, 20
 CLOSING = 72          # the bar starting 15:15
 DAY = param("day", "Session", "", "date")
-AT = param("at", "As of time (HH:MM)", "", "text")
+AT = param("at", "As of time", "", "text")
 
 
 def clock(slots: int) -> str:
