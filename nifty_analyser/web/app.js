@@ -238,8 +238,12 @@ async function summary() {
   const data = await get("/api/overview");
   const mine = data.rows.filter((r) => watch.has(r.id) || holdings.has(r.id)).sort((a, b) => (b.h5?.prob_above_usual ?? 0) - (a.h5?.prob_above_usual ?? 0));
   const meeting = (id) => data.upcoming.find((u) => u.id === id)?.date || "–";
-  const body = mine.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "5-day chance", "20-day chance", "5-day 9-in-10 move", "Next meeting"].map((c) => h("th", {}, c)))),
-    h("tbody", {}, mine.map((r) => h("tr", {}, [r.symbol, pct(r.h5?.prob_above_usual, 0), pct(r.h20?.prob_above_usual, 0), range(r.h5), meeting(r.id)].map((c) => h("td", {}, c))))))
+  const [calendar, filed] = await Promise.all([get("/api/calendar").catch(() => null),
+    mine.length ? get(`/api/filings?limit=100&instrument=${encodeURIComponent(mine.map((r) => r.id).join(","))}`).catch(() => null) : null]);
+  const exDate = (id) => calendar?.events.find((e) => e.id === id && e.kind === "ex_date")?.date || (calendar ? "–" : "not available");
+  const latest = (id) => { const x = filed?.find((f) => f.id === id); return x ? `${x.date}: ${x.category}` : filed ? "–" : "not available"; };
+  const body = mine.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "5-day chance", "20-day chance", "5-day 9-in-10 move", "Next meeting", "Next ex-date", "Latest filing"].map((c) => h("th", {}, c)))),
+    h("tbody", {}, mine.map((r) => h("tr", {}, [r.symbol, pct(r.h5?.prob_above_usual, 0), pct(r.h20?.prob_above_usual, 0), range(r.h5), meeting(r.id), exDate(r.id), latest(r.id)].map((c) => h("td", {}, c))))))
     : card("Star a stock on ", h("a", { href: "#/today" }, "Today"), ", or add holdings in ", h("a", { href: "#/portfolio" }, "Portfolio"), ", to see them here.");
   return [h("a", { href: "#/today", class: "noprint" }, "‹ Today"), ...header("My summary", data.data_date ? `Market data to ${data.data_date}` : ""), notice(data.status),
     mine.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "", Object.assign(card(body), { tabIndex: 0 }), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
