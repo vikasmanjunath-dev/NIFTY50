@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import fcntl
 import json
+import os
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,17 @@ def digest(obj) -> str:
 
 def _entry_hash(body: dict) -> str:
     return hashlib.sha256(canonical({k: v for k, v in body.items() if k != "hash"}).encode()).hexdigest()
+
+
+def _write_whole(fd: int, data: bytes) -> None:
+    """Append all of `data` or nothing: a write cut short (full disk) is taken back, or the half line would fail `verify` for good."""
+    size = os.fstat(fd).st_size
+    try:
+        while data:
+            data = data[os.write(fd, data):]
+    except OSError:
+        os.ftruncate(fd, size)        # only the bytes this call added; nothing recorded earlier is touched
+        raise
 
 
 class AuditLog:
@@ -59,13 +71,11 @@ class AuditLog:
             self._seq, self._tail = (entries[-1]["seq"], entries[-1]["hash"]) if entries else (0, GENESIS)
             f.seek(0)
             existing = f.read()
-            if existing and not existing.endswith("\n"):
-                f.write("\n")  # never glue a new entry onto a torn one
+            torn = "\n" if existing and not existing.endswith("\n") else ""   # never glue a new entry onto a torn one
             body = {"seq": self._seq + 1, "ts": datetime.now(timezone.utc).isoformat(), "kind": kind,
                     "payload": json.loads(canonical(payload)), "prev_hash": self._tail}
             body["hash"] = _entry_hash(body)
-            f.write(canonical(body) + "\n")
-            f.flush()
+            _write_whole(f.fileno(), (torn + canonical(body) + "\n").encode())
             self._seq, self._tail = body["seq"], body["hash"]
             return body
 

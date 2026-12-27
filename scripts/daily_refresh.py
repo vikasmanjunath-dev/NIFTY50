@@ -152,6 +152,8 @@ def main():
     for attempt in range(3):   # the vendor is sometimes late for a few stocks; the forecast waits for 95% of members
         try:
             run("backfill_bars.py", timeout=900)
+            failed[:] = [f for f in failed if f != "backfill_bars.py"]     # an earlier attempt's failure is mended
+            failed_calls.pop("backfill_bars.py", None)
         except subprocess.CalledProcessError as exc:   # keep going on cached prices; the run is logged as failed
             print(f"some prices were not refreshed: {exc}")
         if newest_day_coverage() >= 0.95 or attempt == 2 or time.time() - started_at > BARS_RETRY_S:
@@ -231,8 +233,15 @@ def cli() -> None:
             main()
             retry_failed()
             ok = not failed
+        except Exception as exc:     # a crash must be named in the log and the notification, not end silently
+            failed.append(f"refresh crashed: {type(exc).__name__}: {str(exc)[:100]}")
+            raise
         finally:
-            append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
+            try:
+                append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
+            except OSError as exc:       # a full disk must not also swallow the notification
+                failed.append("run log not written")
+                print(f"run log not written: {exc}")
             if text := message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date())):
                 notify(text)
             print(budget_text(budget_report(log)))

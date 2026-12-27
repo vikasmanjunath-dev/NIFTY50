@@ -159,6 +159,7 @@
 | [test_range_clock.py](test_range_clock.py) | 4 |
 | [test_red_team.py](test_red_team.py) | 12 |
 | [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
+| [test_refresh_failures.py](test_refresh_failures.py) | 3 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_refresh_lock.py](test_refresh_lock.py) | 1 |
 | [test_reload.py](test_reload.py) | 2 |
