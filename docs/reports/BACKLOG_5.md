@@ -45,5 +45,18 @@ Nothing here touches the frozen forecast model (D-009), publishes the snapshot s
 23. `STATE.md`, `OPERATIONS.md` and README match what was changed
 24. CI warnings
 
+## Where it stands (2026-12-27 11:00)
+| Items | State |
+|---|---|
+| A2, A5 | done: preopen rehearsed for Monday 08:30; with no network the run fails loudly and the ledgers are unchanged |
+| A1 | the real refresh of 2026-12-26 finished with all 29 steps ok; my own rehearsal was stopped part way to avoid doubling exchange requests |
+| A3 | ledger rows are append-only and a rerun now shows the recorded figures (B-142); no second full run was made |
+| A4 | the lock is free after a kill (`tests/test_refresh_lock.py`); a kill in the middle of each step was not rehearsed |
+| A2 shakedown | not rehearsed; the error in its log was fixed earlier (B-97) |
+| B, C | done; B8: 250 fast switches, no wrong page or script error; a few pages took up to about 8 s to draw while the machine was busy testing |
+| D | 14 and 16 to 18 done; junk input into every form (15) only partly; text zoom at 200% open |
+| E19 | pages opened with the clock on 2026-12-28 and 2027-01-04: old data is marked, then forecasts withheld. Jobs not run on a 2027 clock |
+| E20, F21, F22, F24 | open |
+
 ## Left to the owner
 Public snapshot take-down (R-03, due 2027-01-01 without written permission), catch-up job and wake time, labelling, second-machine restore, question diary.
