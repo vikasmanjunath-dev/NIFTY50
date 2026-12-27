@@ -28,6 +28,8 @@ def quarters(store: Store, symbol: str) -> pd.DataFrame:
 def compare(q: pd.DataFrame, field: str) -> dict:
     end = q.index[-1]
     value = q[field].iloc[-1]
+    basis = q.consolidated.iloc[-1] if "consolidated" in q else None      # standalone is never compared with consolidated
+    q = q if basis is None else q[q.consolidated == basis]
     near = lambda days: next((q[field].loc[t] for t in q.index if abs((end - t).days - days) <= 20), None)  # noqa: E731
     yoy = change(value, near(365))
     # the company's own trend: the median year-on-year growth of its previous four quarters

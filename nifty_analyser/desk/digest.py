@@ -5,6 +5,7 @@ import pandas as pd
 
 from nifty_analyser.desk.core import IST, NoData, Store, card, param, table
 from nifty_analyser.desk.news import COLUMNS, FOLDED, ranked, row, score_note
+from nifty_analyser.desk.session import regime
 
 QUIET = ("routine paperwork", "analyst meet / presentation")
 
@@ -14,7 +15,7 @@ def previous_close(store: Store, day: str) -> pd.Timestamp:
     past = [d for d in store.sessions() if d < day]
     if not past:
         raise NoData("No earlier session is stored.")
-    return pd.Timestamp(f"{past[-1]} 15:30", tz=IST)
+    return pd.Timestamp(f"{past[-1]} {regime(past[-1])['close']}", tz=IST)
 
 
 def worth(events: list[dict]) -> list[dict]:
