@@ -26,7 +26,7 @@
 | [QUESTION_SHEET.md](QUESTION_SHEET.md) | The six questions: answer sheet (T-238, T-299) |
 | [SECURITY.md](SECURITY.md) | Security and privacy |
 | [STATE.md](STATE.md) | STATE |
-| [TODAY_AUDIT.md](TODAY_AUDIT.md) | Today page audit: task list (nothing started) |
+| [TODAY_AUDIT.md](TODAY_AUDIT.md) | Today page audit: task list (statuses not tracked) |
 | [UNSEEN_RULE.md](UNSEEN_RULE.md) | Unseen-stock test: rule written before any run (T-136, KR7.1, R-16) |
 | [VWAP_HALFLIFE.md](VWAP_HALFLIFE.md) | How long does a gap to VWAP last? (T-176, KR8.4, descriptive) |
 | [../blueprint.md](../blueprint.md) | design, decisions D-nnn, risks R-nn, assumptions, glossary |

@@ -1,4 +1,6 @@
-# Today page audit: task list (nothing started)
+# Today page audit: task list (statuses not tracked)
+
+Written against the 2026-12-15 page. The page has changed since and this list was not kept up to date (for example, TA-06's focusable table heading is now in `web/app.js`), so check each item against the code before working on it.
 
 Scope: the Today page as committed on 2026-12-15 (hero count, quick-link pills, table heading, sector-tile jump, sticky controls, hover/press, forced-colours, reduced-motion, phone layout, public-copy export). Baseline: 536 tests and `scripts/smoke_web.py` (61 routes) pass. Gap found: no test reads the hero, the pills or the jump.
 
