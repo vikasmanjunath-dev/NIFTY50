@@ -63,3 +63,22 @@ def sympathy(store: Store, symbol: str = "INFY") -> dict:
             f"(n={t['events']} filings, 58 large stocks). A modest effect; an hour later it did not pass the test." if t else "No measured figure is stored.")
     return {"asof": v.asof, "tiles": [["Sector", mine, f"{len(peers)} peers"]], "tables": [table(["Peer", "Range vs usual, latest hour (whether or not a filing came)"], rows)],
             "notes": [note, "Peers share a sector label. Suppliers and customers are not mapped."]}
+
+
+@card("indexchanges", "Index list changes", "Market", "Names that joined or left an index between the lists stored on this computer.",
+      "data/raw/index_lists (dated copies of the exchange's constituent files)")
+def index_changes(store: Store) -> dict:
+    dated = sorted(p for p in (store.raw / "index_lists").glob("????-??-??") if p.is_dir() and p.name <= str(store.now.date()))
+    if len(dated) < 2:
+        raise NoData("Two dated copies of the index lists are needed.")
+    rows, compared = [], 0
+    for name in sorted({f.name for f in dated[-1].glob("*.csv")}):
+        series = [(p.name, set(pd.read_csv(p / name).Symbol)) for p in dated if (p / name).exists()]
+        compared = max(compared, len(series))
+        for (_, before), (day, after) in zip(series, series[1:]):
+            rows += [[day, name.removesuffix(".csv"), "joined", stock_link(s)] for s in sorted(after - before)]
+            rows += [[day, name.removesuffix(".csv"), "left", stock_link(s)] for s in sorted(before - after)]
+    note = [f"Compared {compared} stored copies, {dated[0].name} to {dated[-1].name}.",
+            "The date is when a copy first showed the change, not the date it took effect. A renamed ticker shows as one leaving and one joining.",
+            "No estimate of fund buying or selling is made."]
+    return {"asof": dated[-1].name, "tables": [table(["Seen on", "Index", "Change", "Stock"], rows[::-1])], "notes": note}
