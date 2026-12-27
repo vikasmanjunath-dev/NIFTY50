@@ -1,7 +1,8 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header, chart, breadthCard, reach, readJson, pageError } from "./ui.js";
+import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, reach, readJson, pageError, csvHead, csvCell } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
-import { longTerm } from "./common.js";
+import { longTerm, watch } from "./common.js";
+import { holdings } from "./portfolio.js";
 
 const api = async (path) => {
   const r = await reach(path, { cache: "no-store" });
@@ -22,15 +23,21 @@ const row = (r) => h("a", { class: "row", href: link(r.symbol), "aria-label": `$
 const head = () => h("div", { class: "row head", "aria-hidden": "true" }, ["Stock", "Group", "Move", "Volume"].map((t) => h("span", {}, t)));
 const listOf = (rows) => h("div", { class: "list" }, rows.length ? head() : null, rows.map(row));
 
-function screener(day) {
-  const q = { segment: "", sector: "", sort: "surprise", page: 0 };
+const SORT_CHOICES = [["surprise", "Size of move versus usual"], ["ret", "Move"], ["rel_volume", "Volume versus usual"], ["own_part", "Own move"],
+  ["dist_52w_high", "Distance from 52-week high"], ["delivery_pct", "Delivery share"], ["symbol", "Name"]];
+
+function screener(day, arg) {
+  const given = readView(arg, ["segment", "sector", "sort", "page"]);
+  const q = { segment: given.segment in LABEL ? given.segment : "", sector: given.sector || "",
+    sort: SORT_CHOICES.some(([v]) => v === given.sort) ? given.sort : "surprise", page: /^\d{1,3}$/.test(given.page) ? Number(given.page) : 0 };
   let latest = 0; // a slow answer to an older choice must not overwrite a newer one
   const out = h("div", { class: "list" }), pager = h("p", { class: "links" }), count = h("p", { class: "dim", role: "status" });
   const select = (label, key, options) => h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, `${label} `, h("select", { style: TAP, onchange: (e) => { q[key] = e.target.value; q.page = 0; draw(); } },
-    ...options.map(([v, t]) => h("option", { value: v }, t))));
+    ...options.map(([v, t]) => h("option", { value: v, selected: v === q[key] }, t))));
   const query = () => new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort, page: q.page }).toString();
   async function draw() {
     const mine = ++latest;
+    if (latest > 1) writeView("markets", q);
     const d = await api(`/api/m500/screen?${query()}`).catch((e) => ({ rows: [], total: 0, page: 0, page_size: 50, sectors: [], error: e.message }));
     if (mine !== latest) return;
     if (d.error) { out.replaceChildren(card(d.error)); return; }
@@ -43,17 +50,16 @@ function screener(day) {
         const res = await fetch(`/api/m500/screen.csv?${new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort })}`).catch(() => null);
         if (!res || !res.ok) { count.textContent = "The export is not available right now."; return; }
         const a = document.createElement("a"); // the server already quotes every cell, so the text is saved as it came
-        a.href = URL.createObjectURL(new Blob(["\ufeff" + await res.text()], { type: "text/csv" }));
+        a.href = URL.createObjectURL(new Blob(["\ufeff" + csvHead("NSE daily price and filing files", day.date).map((r) => r.map(csvCell).join(",")).join("\n") + "\n" + await res.text()], { type: "text/csv" }));
         a.download = "nifty500-screen.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       } }, "Export CSV"));
-    if (!screener.sectors) { screener.sectors = d.sectors; sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v }, t))); }
+    if (sectorBox.options.length === 1) { sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v, selected: v === q.sector }, t))); }
   }
   const sectorBox = h("select", { style: TAP, onchange: (e) => { q.sector = e.target.value; q.page = 0; draw(); } }, h("option", { value: "" }, "All sectors"));
   const controls = h("div", { class: "links", style: "display:flex;flex-wrap:wrap;gap:8px 16px" },
     select("Size", "segment", [["", "All"], ["large", "Large"], ["mid", "Mid"], ["small", "Small"]]),
     h("label", { style: "display:flex;flex-direction:column;max-width:100%" }, "Sector ", sectorBox),
-    select("Sort by", "sort", [["surprise", "Size of move versus usual"], ["ret", "Move"], ["rel_volume", "Volume versus usual"], ["own_part", "Own move"],
-      ["dist_52w_high", "Distance from 52-week high"], ["delivery_pct", "Delivery share"], ["symbol", "Name"]]));
+    select("Sort by", "sort", SORT_CHOICES));
   draw();
   return [h("h2", {}, "Screener"), controls, count, out, pager];
 }
@@ -70,26 +76,80 @@ function briefCard(b) {
     b.unverified.length ? h("p", { class: "dim" }, `Left out because the move is too large to trust yet (likely a split, bonus or demerger not in the data): ${b.unverified.map((u) => `${u.symbol} ${signed(u.ret)}`).join(", ")}.`) : null];
 }
 
+function sectorTable(s) {
+  if (!s?.rows?.length) return null;
+  const cell = (r, n) => (r[`median_${n}`] == null ? "–" : `${signed(r[`median_${n}`])}, ${pct(r[`up_${n}`], 0)} up`);
+  return [h("h2", {}, "By sector"), h("p", { class: "dim" }, `Median move and share of names up, to ${s.date}. A sector marked * has fewer than 5 names: read it as those names, not the sector.`),
+    h("div", { class: "card", tabindex: 0 }, h("table", {}, h("thead", {}, h("tr", {}, ["Sector", "Names", "1 session", "5 sessions", "20 sessions"].map((c) => h("th", { scope: "col" }, c)))),
+      h("tbody", {}, s.rows.map((r) => h("tr", {}, [`${r.sector}${r.few ? " *" : ""}`, r.names, cell(r, 1), cell(r, 5), cell(r, 20)].map((c) => h("td", {}, c)))))))];
+}
+
 const thinNote = (n) => (n > 0 ? ` ${n} left out because they trade too thinly (outside the 750 most traded stocks over the past six months).` : "");
 
-export async function markets() {
+export async function markets(arg) {
   const d = await api("/api/m500/day").catch(pageError);
   const brief = await api("/api/m500/brief").catch(() => null);
+  const sectors = await api("/api/m500/sectors").catch(() => null);
   if (d.error) return [back(), ...header("Nifty 500", "Every stock in the index"), card(d.error)];
   const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
     facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
   return [back(), ...header("Nifty 500", `What happened on ${d.date}`), d.age_days > 3 ? h("div", { class: "card notice", role: "status" }, `These figures are ${d.age_days} days old. Run the daily refresh.`) : null,
-    tiles, longTerm() ? null : h("p", { class: "links" }, h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
+    tiles, h("p", { class: "links" }, h("a", { href: "#/history500" }, "Week by week"), h("a", { href: "#/week500" }, "This week"), longTerm() ? null : h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked.`, thinNote(d.tracked - d.counted - d.unverified),
       d.unverified ? ` ${d.unverified} left out because the price data for the day is not trusted.` : "") : "",
+    ...(sectorTable(sectors) || []),
     h("h2", {}, "Biggest rises"), listOf(d.gainers),
     h("h2", {}, "Biggest falls"), listOf(d.losers),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>
       h("a", { class: "filing", href: link(u.symbol) }, u.text, u.board_meeting ? " A board meeting was held that day." : "", u.filings?.length ? ` Filed that day: ${u.filings.join("; ")}.` : ""))) : card("None today."),
-    ...screener(d), quant500Screen(), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
+    ...screener(d, arg), quant500Screen(), h("footer", {}, d.note, " Describes the day; it does not forecast, explain or recommend."),
     h("footer", {}, "Large = Nifty 100, mid = Midcap 150, small = Smallcap 250, by today's official lists.")];
 }
 
+
+export async function history500() {
+  const out = h("div", { "aria-live": "polite" });
+  let latest = 0;
+  const draw = async (segment) => {
+    const mine = ++latest;
+    const d = await api(`/api/m500/history?segment=${segment}`).catch(pageError);
+    if (mine !== latest) return;
+    if (d.error) return out.replaceChildren(card(d.error));
+    if (!d.weeks.length) return out.replaceChildren(card("No weeks are stored for this group yet."));
+    const w = d.weeks, last = w.at(-1);
+    const graph = (title, key, format) => [h("h2", {}, title), card(chart([{ values: w.map((x) => x[key] ?? 0) }], w.map((x) => x.week_to), format))];
+    out.replaceChildren(h("p", { class: "dim" }, `${last.stocks} ${LABEL[d.segment].toLowerCase()}-cap stocks, ${w.length} weeks to ${last.week_to}. Source: NSE daily price files.`),
+      ...graph("Share of stocks that rose, average day of the week", "share_up", (v) => pct(v, 0)),
+      ...graph("Typical day's median move", "median_ret", (v) => signed(v)),
+      ...graph("How far apart the moves were", "dispersion", (v) => pct(v)),
+      h("details", { class: "card" }, h("summary", {}, "Show figures"), h("div", { style: "overflow-x:auto" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["Week to", "Days", "Rose", "Median move", "Spread", "Stock-days at 52-week high", "at low"].map((c) => h("th", { scope: "col" }, c)))),
+        h("tbody", {}, [...w].reverse().map((x) => h("tr", {}, [x.week_to, x.days, pct(x.share_up, 0), signed(x.median_ret, 2), pct(x.dispersion), x.highs, x.lows].map((c) => h("td", {}, c)))))))));
+  };
+  const pick = h("select", { style: TAP, onchange: (e) => draw(e.target.value) }, Object.entries(LABEL).map(([v, t]) => h("option", { value: v }, `${t} cap`)));
+  await draw("large");
+  return [h("a", { href: "#/markets" }, "‹ Nifty 500"), ...header("Market history", "Week by week: how many stocks rose and how far they moved. It describes the past."),
+    h("div", { class: "controls" }, h("label", {}, "Group ", pick)), out];
+}
+
+// `mine`: symbols you watch or hold; they are listed first and nothing about them is sent.
+export function weekNodes(d, mine) {
+  const first = (rows) => [...rows].sort((a, b) => mine.has(b.symbol) - mine.has(a.symbol));
+  const item = (r, text) => h("a", { class: "filing", href: link(r.symbol) }, h("strong", {}, r.symbol), mine.has(r.symbol) ? [" ", h("span", { class: "badge" }, "Yours")] : "", ` ${text}`);
+  const block = (title, rows, text, none, cap) => [h("h2", {}, `${title} (${rows.length})`), rows.length
+    ? h("div", { class: "list" }, first(rows).slice(0, cap).map((r) => item(r, text(r)))) : card(none),
+    rows.length > cap ? h("p", { class: "dim" }, `The first ${cap} are shown, yours before the rest.`) : null];
+  return [h("a", { href: "#/markets" }, "‹ Nifty 500"), ...header("Week in review", `${d.from} to ${d.to}. It describes the week; it does not forecast.`),
+    ...block("Moves far outside the usual size", d.breaks, (r) => `${r.date} · ${signed(r.ret)}, ${times(r.times)} its usual daily move`, "No move passed 3 times a stock's usual size.", 20),
+    ...block("Results meetings held", d.results, (r) => r.date, "No results meetings are on file for this week.", 30),
+    ...block("Meetings in the next 7 days", d.ahead, (r) => `${r.date}${r.results ? " · results" : ""}`, "No meetings are on file for the next 7 days.", 30)];
+}
+
+export async function week500() {
+  const d = await api("/api/m500/week").catch(pageError);
+  if (d.error) return [back(), ...header("Week in review", ""), card(d.error)];
+  return weekNodes(d, new Set([...watch, ...holdings.keys()].map((id) => id.split(":").pop())));
+}
 
 const PATTERN = { bear_engulfing: "bearish engulfing", bull_engulfing: "bullish engulfing" };
 const words = (k) => PATTERN[k] || String(k).replaceAll("_", " ");
@@ -122,6 +182,7 @@ export async function m500(symbol) {
   return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, d.symbol), h("p", { class: "sub" }, `${LABEL[d.segment] || "Unsized"} cap · ${d.sector || "no sector"} · ${d.date}`),
     d.warning ? h("div", { class: "card notice", role: "note" }, d.warning) : null,
     l.limit_day ? h("div", { class: "card notice", role: "note" }, "The close was at a price limit, so the day's range understates the move.") : null,
+    d.unverified_days?.length ? h("p", { class: "dim" }, `Large one-day changes here that no source confirms, left out of measures: ${d.unverified_days.slice(-5).map((u) => `${u.date} (${signed(u.ret, 0)})`).join(", ")}${d.unverified_days.length > 5 ? ` and ${d.unverified_days.length - 5} earlier` : ""}.`) : null,
     h("h2", {}, "The day's move"),
     h("div", { class: "grid" }, stat("Move", signed(l.ret, 2), `close ${l.close}`), stat("Market part", signed(l.market_part, 2), "the average stock that day"),
       stat("Sector part", signed(l.sector_part, 2), `${d.sector} versus the market`), stat("Own part", signed(l.own_part, 2), "what is left")),

@@ -1,0 +1,18 @@
+"""Results notice (F-022): off without the list file, tells each meeting once, only for your names."""
+import json
+from datetime import date
+
+import pandas as pd
+
+from nifty_analyser.ops import result_notice as rn
+
+
+def test_off_by_default_then_told_once(tmp_path):
+    day = lambda s: pd.Timestamp(s, tz="Asia/Kolkata")
+    pd.DataFrame({"instrument_id": ["NSE:INFY", "NSE:TCS", "NSE:ITC", "NSE:INFY"], "meeting_date": [day("2026-01-09"), day("2026-01-09"), day("2026-01-09"), day("2025-01-01")],
+                  "is_results": [True, False, True, True]}).to_parquet(tmp_path / "board_meetings.parquet")
+    told = []
+    run = lambda: rn.run(tmp_path, tmp_path, date(2026, 1, 10), told.append)
+    assert run() is None and told == []
+    (tmp_path / rn.LIST).write_text(json.dumps({"watch": ["NSE:INFY", 5], "holdings": [["NSE:TCS", 10], "x"]}))
+    assert run() == "Results meetings held: INFY. Read the filings in the app." and run() is None and len(told) == 1

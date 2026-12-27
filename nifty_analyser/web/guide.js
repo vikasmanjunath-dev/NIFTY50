@@ -3,7 +3,7 @@
 import { pct, h, header, range } from "./ui.js";
 import { quantMix, quantChanges } from "./quant.js";
 import { holdings } from "./portfolio.js";
-import { longTerm, setLongTerm } from "./common.js";
+import { longTerm, setLongTerm, setFlag } from "./common.js";
 
 export const QUESTIONS = [
   { key: "move", question: "How far can it move?",
@@ -43,6 +43,16 @@ export const TERMS = [
   ["Past tests and the forward record", "Past tests reuse history that has been examined many times. The forward record only grades forecasts saved before the outcome, so trust it more."],
   ["Missing or withheld numbers", "Forecasts are hidden when the data is out of date or the kill switch is on."],
 ];
+
+// A label that opens its definition under itself. Enter or Space opens (a real button), Escape closes and keeps focus on it.
+export function term(label, name = label) {
+  const text = TERMS.find(([t]) => t === name)?.[1];
+  if (!text) return label;
+  const box = h("span", { class: "definition", role: "note", hidden: true }, text);
+  const show = (on) => { box.hidden = !on; button.setAttribute("aria-expanded", String(on)); };
+  const button = h("button", { type: "button", class: "term", "aria-expanded": "false", onclick: () => show(box.hidden) }, label);
+  return h("span", { onkeydown: (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); show(false); button.focus(); } } }, button, box);
+}
 
 const amount = (v) => `₹${Math.round(Math.abs(v)).toLocaleString("en-IN")}`;
 const signed = (v) => `${v < 0 ? "−" : "+"}${amount(v)}`;
@@ -87,6 +97,7 @@ export function own(held, { overview, mix, changes, calendar }) {
 }
 
 export async function guidePage(get) {
+  setFlag("seenGuide");
   const held = [...holdings];
   const or = (p) => p.catch(() => null);
   const [overview, mix, changes, calendar] = await Promise.all([or(get("/api/overview")), held.length ? quantMix(held) : null,

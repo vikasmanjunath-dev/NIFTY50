@@ -1,0 +1,26 @@
+"""Watchlist groups (F-027): one group per stock, at most eight, old saved files still load, new ones round-trip."""
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from appsource import WEB, app_source
+
+
+def piece(source, start, end="\n}\n"):
+    a = source.index(start)
+    return source[a:source.index(end, a) + len(end)]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_moving_and_restoring():
+    move = piece((WEB / "common.js").read_text(), "export function moveToGroup").replace("export ", "")
+    saved = piece(app_source(), "function readSaved")
+    script = move + saved + """
+let g = moveToGroup({}, "a", " Banks "); g = moveToGroup(g, "a", "Ideas");
+const full = Object.fromEntries([..."12345678"].map((n) => [n, ["x" + n]]));
+console.log(JSON.stringify([g, moveToGroup(g, "a", ""), Object.keys(moveToGroup(full, "z", "ninth")).length,
+  readSaved('{"watch":["NSE:TCS"]}'), readSaved(JSON.stringify({groups: {IT: ["NSE:TCS", "<b>"], Bad: 5}})).groups]));"""
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert out == [{"Ideas": ["a"]}, {}, 8, {"watch": ["NSE:TCS"], "holdings": []}, {"IT": ["NSE:TCS"]}]

@@ -1,0 +1,20 @@
+"""Cmd-K jump (F-030): Nifty 50 symbols and old names, then the other 500, then page names."""
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from appsource import WEB
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_matches(tmp_path):
+    source = (WEB / "app.js").read_text()
+    start = source.index("export function jumpMatches")
+    fn = source[start:source.index("\n}\n", start) + 3].replace("export ", "")
+    script = "const oldName = (id) => id.split(':').pop();\n" + fn + """const rows = [{id: "NSE:INFY", symbol: "INFY"}, {id: "NSE:TATAMOTORS", symbol: "TMPV"}], pages = [["Calendar", "calendar"]];
+const to = (q) => jumpMatches(q, rows, ["INFY", "INFOBEAN"], pages).map((m) => m[1]);
+console.log(JSON.stringify([to("inf"), to("tatam"), to("calend"), to("")]));"""
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert out == [["#/stock/NSE%3AINFY", "#/m500/INFOBEAN"], ["#/stock/NSE%3ATATAMOTORS"], ["#/calendar"], ["#/stock/NSE%3AINFY", "#/stock/NSE%3ATATAMOTORS"]]

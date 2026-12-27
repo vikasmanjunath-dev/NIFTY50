@@ -1,12 +1,12 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
-import { pct, h, card, chart, meter, range, download, BUSY, header } from "./ui.js";
+import { pct, h, card, chart, meter, range, download, BUSY, header, csvHead, reportButton } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { flowsSection, reportedSection, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
 import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
-import { oldName, watch, star, notice, get, strength, filingList } from "./common.js";
+import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, readGroups, saveGroups, moveToGroup, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
 import { compare, sector, preopen, meetings, shared } from "./lists.js";
 import { filings, ask } from "./filings.js";
@@ -14,14 +14,20 @@ import { record, model } from "./model.js";
 import { system } from "./system.js";
 
 const view = document.getElementById("view");
-const state = { horizon: "5", query: "", sort: "prob", only: "all" };
+const state = { horizon: "5", query: "", sort: "prob", only: "all", group: "" };
 
 let alertAt = (() => { try { return Number(localStorage.getItem("alertAt")) || 0.7; } catch { return 0.7; } })();
 
 // A restored file is untrusted input: keep only well-formed ids and positive amounts.
 function readSaved(text) {
   const data = JSON.parse(text), ok = (id) => typeof id === "string" && /^NSE:[A-Z0-9&-]+$/.test(id);
+  const notes = Object.fromEntries(Object.entries(data.notes && typeof data.notes === "object" ? data.notes : {})
+    .filter(([id, text]) => ok(id) && typeof text === "string" && text.trim()).map(([id, text]) => [id, text.slice(0, 500)]));
+  const groups = Object.fromEntries(Object.entries(data.groups && typeof data.groups === "object" ? data.groups : {}).slice(0, 8)
+    .map(([name, ids]) => [name.slice(0, 30), (Array.isArray(ids) ? ids : []).filter(ok)]).filter(([name, ids]) => name && ids.length));
   return {
+    ...(Object.keys(groups).length ? { groups } : {}),
+    ...(Object.keys(notes).length ? { notes } : {}),
     watch: (Array.isArray(data.watch) ? data.watch : []).filter(ok),
     holdings: (Array.isArray(data.holdings) ? data.holdings : []).filter((x) => Array.isArray(x) && ok(x[0]) && Number.isFinite(x[1]) && x[1] > 0 && x[1] < 1e12).map((x) => [x[0], x[1]]),
   };
@@ -33,8 +39,9 @@ try {
   if (["5", "20"].includes(saved.horizon)) state.horizon = saved.horizon;
   if (["prob", "calm", "jump", "vol", "name"].includes(saved.sort)) state.sort = saved.sort;
   if (["all", "watch"].includes(saved.only)) state.only = saved.only;
+  if (typeof saved.group === "string") state.group = saved.group.slice(0, 30);
 } catch { /* defaults */ }
-const remember = () => { try { localStorage.setItem("view", JSON.stringify({ horizon: state.horizon, sort: state.sort, only: state.only })); } catch { /* this visit only */ } };
+const remember = () => { try { localStorage.setItem("view", JSON.stringify({ horizon: state.horizon, sort: state.sort, only: state.only, group: state.group })); } catch { /* this visit only */ } };
 
 
 const mood = (m) => m ? [h("h2", {}, "Market mood"), h("details", { class: "card" },
@@ -50,13 +57,16 @@ const sorters = (key) => ({ prob: (a, b) => b[key].prob_above_usual - a[key].pro
 
 async function today() {
   const data = await get("/api/overview");
+  if (data.data_date) setFlag("lastData", JSON.stringify({ to: data.data_date, on: new Date().toLocaleDateString("en-CA") }));
   const list = h("div", { class: "list" });
   const count = h("p", { class: "dim", "aria-live": "polite" });
   const draw = () => {
     remember();
     const key = `h${state.horizon}`;
     const q = state.query.trim().toLowerCase();
-    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || watch.has(r.id)));
+    const groups_ = readGroups(), inGroup = Object.hasOwn(groups_, state.group) ? groups_[state.group] : null;
+    groupPick.hidden = state.only !== "watch" || !Object.keys(groups_).length;
+    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || (watch.has(r.id) && (!inGroup || inGroup.includes(r.id)))));
     rows.sort(sorters(key)[state.sort] || sorters(key).prob);
     list.replaceChildren(h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 price move")),
@@ -67,8 +77,15 @@ async function today() {
     const strong = data.rows.filter((r) => r[key] && (r[key].prob_above_usual >= 0.7 || r[key].prob_above_usual <= 0.3)).length;
     count.textContent = `${rows.length} stocks · next ${state.horizon} trading days · ${strong ? `${strong} strong call${strong === 1 ? "" : "s"} (70% or more either way)` : "no strong calls: every chance is between 30% and 70%, so treat them as weak"}`;
     for (const b of seg.children) b.setAttribute("aria-pressed", b.dataset.h === state.horizon);
-    const c = data.changes[state.horizon];
-    moved.replaceChildren(...(c && c.rows.length ? [h("h2", {}, `Biggest changes since ${c.since}`), h("div", { class: "tiles" }, c.rows.map((m) =>
+    // "Watchlist" means my names everywhere on this page: watched or held.
+    const mine = (x) => state.only === "all" || watch.has(x.id) || holdings.has(x.id);
+    const meetings = data.upcoming.filter(mine);
+    coming.replaceChildren(...[data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), meetings.length ? h("div", { class: "tiles" }, meetings.map((u) =>
+      h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
+        h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`)))) : card("None announced for your names.")] : [],
+      reportedSection((data.reported || []).filter(mine))].flat(Infinity).filter(Boolean));
+    const c = data.changes[state.horizon], changed = (c?.rows || []).filter(mine);
+    moved.replaceChildren(...(changed.length ? [h("h2", {}, `Biggest changes since ${c.since}`), h("div", { class: "tiles" }, changed.map((m) =>
       h("a", { class: "card", href: `#/stock/${encodeURIComponent(m.id)}` }, h("strong", {}, m.symbol),
         h("div", { class: "dim" }, `${m.now > m.before ? "▲" : "▼"} ${pct(m.before, 0)} → ${pct(m.now, 0)}`))))] : []));
     for (const b of which.children) b.setAttribute("aria-pressed", b.dataset.w === state.only);
@@ -79,9 +96,11 @@ async function today() {
         onclick: () => { state.query = state.query === name ? "" : name; search.value = state.query; draw(); board.focus({ preventScroll: true }); board.scrollIntoView(); } },
         h("strong", {}, name || "Other"), h("span", {}, `${pct(mean, 0)} · ${n}`))));
   };
-  const sectors = h("div", { class: "tiles" }), moved = h("div"), board = h("h2", { tabindex: "-1" }, "All stocks");
+  const sectors = h("div", { class: "tiles" }), moved = h("div"), coming = h("div"), board = h("h2", { tabindex: "-1" }, "All stocks");
   const which = h("div", { class: "segmented", role: "group", "aria-label": "Show" }, [["all", "All"], ["watch", "Watchlist"]].map(([v, t]) =>
     h("button", { "data-w": v, type: "button", onclick: () => { state.only = v; draw(); } }, t)));
+  const groupPick = h("select", { "aria-label": "Watchlist group", onchange: (e) => { state.group = e.target.value; draw(); } },
+    h("option", { value: "" }, "Every group"), Object.keys(readGroups()).map((n) => h("option", { value: n, selected: n === state.group }, n)));
   const seg = h("div", { class: "segmented", role: "group", "aria-label": "Horizon" }, ["5", "20"].map((n) =>
     h("button", { "data-h": n, onclick: () => { state.horizon = n; draw(); } }, `${n} days`)));
   const sort = h("select", { "aria-label": "Sort by", onchange: (e) => { state.sort = e.target.value; draw(); } },
@@ -93,11 +112,13 @@ async function today() {
     h("p", { class: "links" }, h("a", { href: "#/desk" }, "Intraday desk"), h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
+    const notes = readNotes();
     const hits = data.rows.filter((r) => watch.has(r.id)).map((r) => ({ r, chance: r.h5?.prob_above_usual, meeting: data.upcoming.find((u) => u.id === r.id) }))
-      .filter((x) => x.chance >= alertAt || x.meeting);
+      .filter((x) => x.chance >= alertAt || x.meeting || notes[x.r.id]);
     return hits.length ? [h("h2", {}, "On your watchlist"), h("div", { class: "tiles" }, hits.map(({ r, chance, meeting }) =>
       h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
-        h("div", { class: "dim" }, [chance >= alertAt ? `${pct(chance, 0)} chance of a busy week` : "", meeting ? `meeting ${meeting.date}` : ""].filter(Boolean).join(" · ")))))] : [];
+        h("div", { class: "dim" }, [chance >= alertAt ? `${pct(chance, 0)} chance of a busy week` : "", meeting ? `meeting ${meeting.date}` : ""].filter(Boolean).join(" · ")),
+        notes[r.id] ? h("div", {}, `Your note: ${notes[r.id]}`) : "")))] : [];
   };
   const news = h("div");
   if (watch.size) { // loaded after the page so it never delays the board
@@ -112,32 +133,74 @@ async function today() {
     parts.push(h("div", { class: "card hero" }, h("b", {}, scored.length ? `${high} of ${scored.length}` : "No forecasts yet"),
       h("p", {}, scored.length ? `stocks have a ${pct(BUSY, 0)} or higher chance of a busier week than usual.` : "Forecasts appear here once the daily refresh has run."),
       h("p", { class: "dim" }, "Size of moves only. Up or down is not predictable here.")),
-      watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
+      firstRun(), sinceCard(data.data_date), watchlist(), news, board, h("div", { class: "controls" }, seg, which, groupPick, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
-            f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
-      data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), h("div", { class: "tiles" }, data.upcoming.map((u) =>
-        h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
-          h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`))))] : [],
-      reportedSection(data.reported), flowsSection(data.flows), mood(data.market));
+            f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))], csvHead("Model forecasts from NSE prices", data.data_date)) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
+      coming, flowsSection(data.flows), mood(data.market));
     draw();
   }
   parts.push(h("footer", {}, data.disclaimer));
   return parts;
 }
 
-// Cmd-K / Ctrl-K: jump to a stock from anywhere.
+function firstRun() {
+  const steps = firstSteps({ firstRun: flag("firstRun"), seenGuide: flag("seenGuide"), backupSaved: flag("backupSaved") }, watch.size, holdings.size);
+  if (!steps) return "";
+  setFlag("firstRun", "shown");
+  const box = h("section", { class: "card", "aria-label": "Getting started" }, h("h2", {}, "Getting started"),
+    steps.map(([label, done, to]) => h("p", {}, h("a", { href: to }, label), " ", h("span", { class: "badge" }, done ? "Done" : "To do"))),
+    h("button", { type: "button", onclick: () => { setFlag("firstRun", "done"); box.remove(); } }, "Dismiss"));
+  return box;
+}
+
+// Filled in after the page, so it never delays it. Without both lists nothing is compared or stored.
+function sinceCard(dataDate) {
+  const box = h("div"), names = new Set([...watch, ...holdings.keys()]);
+  if (!names.size) return box;
+  Promise.all([get(`/api/filings?limit=100&instrument=${encodeURIComponent([...names].join(","))}`), get("/api/calendar")]).then(([filings, calendar]) => {
+    let seen = null;
+    try { seen = JSON.parse(flag("lastVisit")); } catch { /* treated as a first visit */ }
+    const { now, lines } = sinceLast(seen, dataDate, filings, calendar.events.filter((e) => names.has(e.id)));
+    setFlag("lastVisit", JSON.stringify(now));
+    if (lines.length) box.replaceChildren(h("section", { class: "card", "aria-label": "Since your last visit" }, h("h2", {}, "Since your last visit"), lines.map((t) => h("p", {}, t))));
+  }).catch(() => { /* the public copy has no calendar; the board works without this */ });
+  return box;
+}
+
+// Cmd-K / Ctrl-K: jump to a stock or a page from anywhere. Arrows choose, Enter opens.
+const JUMP_PAGES = [["Today", "today"], ["Portfolio", "portfolio"], ["Filings", "filings"], ["Ask", "ask"], ["Model", "model"], ["System", "system"],
+  ["Calendar", "calendar"], ["Nifty 500", "markets"], ["Week in review", "week500"], ["Market history", "history500"], ["My summary", "summary"],
+  ["Guide", "guide"], ["Past week", "review"], ["Meetings", "meetings"], ["Before the open", "preopen"], ["Live record", "record"], ["Decision journal", "journal"]];
+// Nifty 50 first (by symbol or an old name), then the rest of the 500, then pages whose name contains the text.
+export function jumpMatches(typed, rows, wider, pages, limit = 8) {
+  const q = typed.trim().toLowerCase();
+  const starts = (name) => name.toLowerCase().startsWith(q);
+  const near = rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some(starts));
+  const taken = new Set(rows.map((r) => r.symbol));
+  return [...near.map((r) => [r.symbol, `#/stock/${encodeURIComponent(r.id)}`]),
+    ...(q ? wider.filter((s) => !taken.has(s) && starts(s)).map((s) => [`${s} (Nifty 500)`, `#/m500/${encodeURIComponent(s)}`]) : []),
+    ...(q ? pages.filter(([label]) => label.toLowerCase().includes(q)).map(([label, page]) => [`${label} (page)`, `#/${page}`]) : [])].slice(0, limit);
+}
 async function switcher() {
   if (document.querySelector("dialog[open]")) return;
   const rows = (await get("/api/overview")).rows.slice().sort((a, b) => a.symbol.localeCompare(b.symbol));
-  const input = h("input", { type: "search", placeholder: "Stock symbol", "aria-label": "Stock symbol", autocomplete: "off" });
+  let wider = [], at = 0;
+  const input = h("input", { type: "search", placeholder: "Stock or page", "aria-label": "Stock or page", autocomplete: "off" });
   const list = h("div", { class: "list" });
-  const typed = () => input.value.trim().toLowerCase();
-  const matches = () => rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some((name) => name.toLowerCase().startsWith(typed()))).slice(0, 8);
-  const draw = () => list.replaceChildren(...matches().map((r) => h("a", { class: "filing", href: `#/stock/${encodeURIComponent(r.id)}`, onclick: () => box.close() }, r.symbol)));
-  const box = h("dialog", { "aria-label": "Go to stock" }, h("form", { onsubmit: (e) => { e.preventDefault(); const first = matches()[0];
-    if (first) location.hash = `#/stock/${encodeURIComponent(first.id)}`; box.close(); } }, input), list);
-  input.addEventListener("input", draw);
+  const matches = () => jumpMatches(input.value, rows, wider, JUMP_PAGES);
+  const draw = () => list.replaceChildren(...matches().map(([label, to], i) => h("a", { class: "filing", href: to, "aria-current": i === at ? "true" : null, onclick: () => box.close() }, label)));
+  const box = h("dialog", { "aria-label": "Go to stock or page" }, h("form", { onsubmit: (e) => { e.preventDefault(); const chosen = matches()[at];
+    if (chosen) location.hash = chosen[1]; box.close(); } }, input), list);
+  input.addEventListener("input", () => { at = 0; draw(); });
+  input.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const n = matches().length;
+    if (n) { at = (at + step + n) % n; draw(); }
+  });
+  get("/api/m500/symbols").then((s) => { wider = s; draw(); }).catch(() => { /* no 500 data: the rest still works */ });
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
   draw();
@@ -150,7 +213,7 @@ async function review() {
 }
 
 async function calendar() {
-  return calendarNodes(await get("/api/calendar"), holdings);
+  return calendarNodes(await get("/api/calendar"), new Set([...holdings.keys(), ...watch]));
 }
 
 // One printable page: the stocks you watch or hold, with the numbers that matter.
@@ -166,14 +229,21 @@ function settingsCard() {
       saved.holdings.forEach(([id, amount]) => holdings.set(id, amount));
       localStorage.setItem("watch", JSON.stringify([...watch]));
       saveHoldings();
+      let groups = readGroups();   // a stock already in a group here stays there
+      const placed = new Set(Object.values(groups).flat(Infinity));
+      for (const [name, ids] of Object.entries(saved.groups || {})) for (const id of ids) if (!placed.has(id)) groups = moveToGroup(groups, id, name);
+      saveGroups(groups);
+      const mine = readNotes();   // a note already here wins over the one in the file
+      for (const [id, text] of Object.entries(saved.notes || {})) if (!mine[id]) writeNote(id, text);
       note.textContent = `Restored ${saved.watch.length} watched and ${saved.holdings.length} holdings. Reload to see them.`;
     } catch { note.textContent = "That file could not be read."; }
   } });
   const save = h("button", { type: "button", class: "primary", onclick: () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings] })], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings], notes: readNotes(), groups: readGroups() })], { type: "application/json" }));
     a.download = "nifty-my-list.json";
     a.click();
+    setFlag("backupSaved");
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   } }, "Save my list to a file");
   const share = h("button", { type: "button", onclick: async () => {
@@ -189,8 +259,12 @@ async function summary() {
   const data = await get("/api/overview");
   const mine = data.rows.filter((r) => watch.has(r.id) || holdings.has(r.id)).sort((a, b) => (b.h5?.prob_above_usual ?? 0) - (a.h5?.prob_above_usual ?? 0));
   const meeting = (id) => data.upcoming.find((u) => u.id === id)?.date || "–";
-  const body = mine.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "5-day chance", "20-day chance", "5-day 9-in-10 move", "Next meeting"].map((c) => h("th", {}, c)))),
-    h("tbody", {}, mine.map((r) => h("tr", {}, [r.symbol, pct(r.h5?.prob_above_usual, 0), pct(r.h20?.prob_above_usual, 0), range(r.h5), meeting(r.id)].map((c) => h("td", {}, c))))))
+  const [calendar, filed] = await Promise.all([get("/api/calendar").catch(() => null),
+    mine.length ? get(`/api/filings?limit=100&instrument=${encodeURIComponent(mine.map((r) => r.id).join(","))}`).catch(() => null) : null]);
+  const exDate = (id) => calendar?.events.find((e) => e.id === id && e.kind === "ex_date")?.date || (calendar ? "–" : "not available");
+  const latest = (id) => { const x = filed?.find((f) => f.id === id); return x ? `${x.date}: ${x.category}` : filed ? "–" : "not available"; };
+  const body = mine.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "5-day chance", "20-day chance", "5-day 9-in-10 move", "Next meeting", "Next ex-date", "Latest filing"].map((c) => h("th", {}, c)))),
+    h("tbody", {}, mine.map((r) => h("tr", {}, [r.symbol, pct(r.h5?.prob_above_usual, 0), pct(r.h20?.prob_above_usual, 0), range(r.h5), meeting(r.id), exDate(r.id), latest(r.id)].map((c) => h("td", {}, c))))))
     : card("Star a stock on ", h("a", { href: "#/today" }, "Today"), ", or add holdings in ", h("a", { href: "#/portfolio" }, "Portfolio"), ", to see them here.");
   return [h("a", { href: "#/today", class: "noprint" }, "‹ Today"), ...header("My summary", data.data_date ? `Market data to ${data.data_date}` : ""), notice(data.status),
     mine.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "", Object.assign(card(body), { tabIndex: 0 }), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
@@ -200,13 +274,21 @@ const intraday = async (...args) => (await import("./intraday.js")).intraday(...
 const desk = async (arg) => (await import("./desk.js")).desk(arg);   // local only, like the intraday page (D-010)
 const trades = async () => (await import("./local.js")).trades();   // both loaded on use and left out of the public copy
 const limits = async () => (await import("./local.js")).limits();
+const journal = async () => (await import("./local.js")).journal();
 const portfolio = () => workbench({ get, state, notice, watch, oldName });
 const report = () => mixReport({ get, state, notice });
 const guide = () => guidePage(get);
-const routes = { desk, markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report, trades, limits };
+const history500 = async () => (await import("./market500.js")).history500();
+const sheet = async (id) => (await import("./stock.js")).sheet(id);
+const week500 = async () => (await import("./market500.js")).week500();
+const routes = { desk, week500, sheet, history500, markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report, trades, limits, journal };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
+// "#/stock/TCS" means the same as "#/stock/NSE:TCS": people type the symbol.
+const SYMBOL_PAGES = ["stock", "sheet"];
+const fullId = (v) => (v && !v.includes(":") ? `NSE:${v.toUpperCase()}` : v);
+const notFound = () => [h("h1", {}, "Page not found"), card("There is no page at this address. ", h("a", { href: "#/today" }, "Go to Today"), ".")];
 // An unreachable server is usually just not started yet: look again every 5 seconds while the error is showing.
 function retryWhenReachable(mine) {
   setTimeout(async () => {
@@ -216,26 +298,44 @@ function retryWhenReachable(mine) {
   }, 5000);
 }
 
+// Added after the page so it never delays it; the public copy has no such route and shows nothing.
+function staleBanner(mine) {
+  get("/api/freshness").then((s) => {
+    if (mine !== visit || !s.stale) return;
+    view.prepend(h("div", { class: "card notice", role: "status" }, `Prices are ${s.behind} weekdays old: the newest are from ${s.newest}.`,
+      s.updated ? ` Last successful update: ${s.updated}. ` : " ", h("a", { href: "#/system" }, "Refresh on the System page")));
+  }).catch(() => {});
+}
+
+// The page's own date when its subtitle has one, else the newest market date this device has seen.
+function pageDate(sub) {
+  const own = String(sub || "").match(/\d{4}-\d{2}-\d{2}/);
+  if (own) return own[0];
+  try { const to = JSON.parse(flag("lastData")).to; return `market data to ${to} (latest seen)`; } catch { return ""; }
+}
+
 async function route() {
   const [, name = "today", arg] = location.hash.split("/");
-  const page = routes[name] || today;
+  const page = !name ? today : Object.hasOwn(routes, name) ? routes[name] : notFound;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" ? "system" : ["preopen", "stock", "markets", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;
   const slow = setTimeout(() => { if (mine === visit) view.replaceChildren(h("p", { class: "empty", role: "status" }, "Loading…")); }, 300);
   const stuck = setTimeout(() => { if (mine === visit) view.replaceChildren(h("p", { class: "empty", role: "status" }, "Still loading. The connection is slow."),
     h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again"))); }, 8000);
-  try { content = await page(arg && safeDecode(arg)); }
-  catch (err) { offline = err instanceof TypeError; content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up." : err.message, h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
+  try { content = await page(SYMBOL_PAGES.includes(name) ? fullId(arg && safeDecode(arg)) : arg && safeDecode(arg)); }
+  catch (err) { offline = err instanceof TypeError; content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up." : err.message, offline && lastDataLine(flag("lastData")) ? h("p", { class: "dim" }, lastDataLine(flag("lastData"))) : "", h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
   clearTimeout(slow);
   clearTimeout(stuck);
   if (mine !== visit) return;
   if (offline) retryWhenReachable(mine);
   view.replaceChildren(...content.flat(Infinity).filter(Boolean));
   window.scrollTo(0, 0);
+  if (name !== "today") staleBanner(mine); // Today carries its own age notice
+  if (!offline) view.append(reportButton(() => ({ address: location.hash || "#/today", title: view.querySelector("h1")?.textContent, asOf: pageDate(view.querySelector(".sub")?.textContent) })));
   const title = view.querySelector("h1")?.textContent;
   document.title = title ? `${title} · Nifty Analyser` : "Nifty Analyser";
   if (visit > 1) view.focus({ preventScroll: true }); // screen readers and keyboards move to the new page

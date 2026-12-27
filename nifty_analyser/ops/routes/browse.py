@@ -126,6 +126,32 @@ class BrowsePages:
         return {"status": "OK", "horizon": horizon, "data_date": block["data_date"], "total": total,
                 "volatility": float(np.sqrt(variance)), "usual_volatility": float(np.sqrt(weight @ (np.outer(usual, usual) * corr) @ weight)),
                 "undiversified": float(weight @ vol), "typical_move": float(period * total), "large_move": float(multiplier * period * total), "large_move_held": test.get("second_half_within_calibrated"),
+                "worst_days": self.worst_days(amounts),
                 "linked": [{"a": get_instrument(a).symbol, "b": get_instrument(b).symbol, "correlation": round(c, 2)} for c, a, b in pairs],
                 "parts": sorted(({"without": without(k), "id": i, "symbol": get_instrument(i).symbol, "weight": float(weight[k]), "risk_share": float(share[k]),
                                   "volatility": float(vol[k])} for k, i in enumerate(ids)), key=lambda p: -p["risk_share"])}
+
+    def worst_days(self, amounts: dict[str, float], n: int = 10) -> list[dict]:
+        """Today's amounts applied to the index's `n` largest one-day falls on file. A name without both closes of that
+        day is left out of the sum and named. A description of stored days, not a test or a forecast."""
+        index = self._parquet("NSE_NIFTY50_INDEX.parquet")
+        if index is None:
+            return []
+
+        def closes(frame):
+            if "quality_flag" in frame:
+                frame = frame[frame.quality_flag != "FAIL"]
+            days = pd.to_datetime(frame.event_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
+            return pd.Series(frame.close.to_numpy(), index=days).sort_index()
+        market = closes(index)
+        move = market.pct_change()
+        before = dict(zip(market.index[1:], market.index[:-1]))
+        held = {iid: closes(self._load(iid)) for iid in amounts}
+        out = []
+        for day, fall in move[move < 0].nsmallest(n).items():
+            used = {i: s for i, s in held.items() if day in s.index and before[day] in s.index}
+            out.append({"date": day, "index_move": float(fall), "covered": float(sum(amounts[i] for i in used)),
+                        "rupees": float(sum(amounts[i] * (s[day] / s[before[day]] - 1) for i, s in used.items())) if used else None,
+                        "missing": sorted(get_instrument(i).symbol for i in amounts if i not in used)})
+        return out
+

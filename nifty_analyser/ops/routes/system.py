@@ -1,10 +1,13 @@
 """Health page sources: data freshness, missed days, price oddities."""
-from datetime import date
+import json
+from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 
 from nifty_analyser.data.store import load_universe_bars
 from nifty_analyser.ops import anomalies, company
+from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.runlog import missed_days
 from nifty_analyser.ops.routes.common import _json
 
@@ -40,6 +43,46 @@ class SystemPages:
             out.append({"source": "Corporate actions (splits, bonuses, dividends)", "newest": None, "age_days": None, "limit_days": 7, "late": True,
                         "refresh_with": "python3 scripts/fetch_corporate_actions.py"})
         return out + self.lagging_stocks(today) + self.lagging_results()
+
+    def records_check(self) -> dict:
+        """Read-only: does every ledger's hash chain verify, and how old is the newest backup folder."""
+        ledgers = []
+        for path in sorted(self.processed.glob("*ledger*.jsonl")):
+            ok, bad = AuditLog(path).verify()
+            ledgers.append({"name": path.name, "ok": ok, "first_bad_entry": bad})
+        setting = self.processed / "backup_dir.txt"
+        backup = {"set": setting.exists(), "newest_days": None, "reachable": False}
+        if setting.exists():
+            target = Path(setting.read_text().strip()).expanduser()
+            backup["reachable"] = target.is_dir()
+            folders = [p for p in target.glob("nifty-ledgers-*") if p.is_dir()] if target.is_dir() else []
+            if folders:
+                newest = pd.Timestamp(max(p.stat().st_mtime for p in folders), unit="s", tz="Asia/Kolkata")
+                backup["newest_days"] = max((self.ctx.now_fn().date() - newest.date()).days, 0)
+        return {"ledgers": ledgers, "backup": backup}
+
+    def staleness(self) -> dict:
+        """Weekdays since the newest usable price, for the banner on every page. Today counts only after 19:00.
+        Exchange holidays are not known ahead, so one missing weekday is not called stale."""
+        frame = self._usable("NSE_NIFTY50_INDEX.parquet")
+        if frame is None or frame.empty:
+            return {"newest": None, "behind": 0, "stale": False, "updated": None}
+        newest = pd.to_datetime(frame.event_time, utc=True).max().tz_convert("Asia/Kolkata").date()
+        now = self.ctx.now_fn()
+        upto = now.date() + timedelta(days=int(now.hour >= 19))
+        behind = sum((newest + timedelta(days=i)).weekday() < 5 for i in range(1, (upto - newest).days))
+        return {"newest": str(newest), "behind": behind, "stale": behind >= 2, "updated": self._last_update()}
+
+    def _last_update(self) -> str | None:
+        """Day the last successful refresh finished; unreadable lines are skipped."""
+        path, day = self.processed / "refresh_runs.jsonl", None
+        for line in path.read_text(errors="replace").splitlines() if path.exists() else []:
+            try:
+                run = json.loads(line)
+                day = str(run["finished"])[:10] if run.get("ok") else day
+            except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+                continue
+        return day
 
     def lagging_stocks(self, today: date) -> list[dict]:
         """The index can be current while the vendor is late for some stocks (B-45): name those."""

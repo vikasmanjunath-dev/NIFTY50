@@ -1,5 +1,5 @@
 // Compare, sector, pre-open, meetings and shared-watchlist pages.
-import { pct, h, card, stat, chart, legend, meter, range, download, header } from "./ui.js";
+import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
 import { sectorResults } from "./company.js";
 import { screenSection } from "./quant.js";
 import { watch, notice, get, strength } from "./common.js";
@@ -39,7 +39,7 @@ export async function sector(name) {
   const d = await get(`/api/sector/${encodeURIComponent(name || "")}`);
   return [h("a", { href: "#/today" }, "‹ Today"), ...header(d.sector, `${d.rows.length} index stocks`), notice(d.status),
     d.correlation != null && h("div", { class: "grid" }, stat("Move together", d.correlation.toFixed(2), "average correlation over the past year; 1 means in lockstep")),
-    d.rows.some((r) => r.h5) ? h("p", {}, h("button", { type: "button", onclick: () => download(`${d.sector}-stocks.csv`, sectorRows(d.rows)) }, "Download as CSV")) : "",
+    d.rows.some((r) => r.h5) ? h("p", {}, h("button", { type: "button", onclick: () => download(`${d.sector}-stocks.csv`, sectorRows(d.rows), csvHead("Model forecasts from NSE prices", d.data_date)) }, "Download as CSV")) : "",
     h("h2", {}, "Stocks"), h("div", { class: "list" }, h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "5-day chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 move")),
       d.rows.filter((r) => r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual).map((r) => h("a", { class: "row", href: `#/stock/${encodeURIComponent(r.id)}` },

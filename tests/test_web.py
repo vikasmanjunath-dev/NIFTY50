@@ -884,3 +884,59 @@ def test_the_cube_median_matches_numpy_with_gaps():
             warnings.simplefilter("ignore", RuntimeWarning)
             want = np.nanmedian(a, axis=axis)
         np.testing.assert_allclose(quiet_median(a, axis=axis), want, rtol=1e-6)
+
+
+def test_staleness_counts_weekdays_only(site, tmp_path):
+    ctx, client = site
+    assert client.get("/api/freshness").json() == {"newest": None, "behind": 0, "stale": False, "updated": None}
+    pd.DataFrame({"event_time": pd.to_datetime(["2026-01-09 15:30+05:30"])}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")   # a Friday
+    (tmp_path / "refresh_runs.jsonl").write_text('{"finished": "2026-01-09T19:00:00", "ok": true}\nbroken\n{"finished": "2026-01-12T19:00:00", "ok": false}\n')
+    for now, behind, stale in (("2026-01-11 12:00", 0, False), ("2026-01-13 12:00", 1, False), ("2026-01-14 12:00", 2, True), ("2026-01-14 20:00", 3, True)):
+        ctx.now = pd.Timestamp(now, tz="Asia/Kolkata")
+        assert client.get("/api/freshness").json() == {"newest": "2026-01-09", "behind": behind, "stale": stale, "updated": "2026-01-09"}
+
+
+def test_stock_actions_cover_five_years_up_to_today(site, tmp_path):
+    ctx, client = site
+    rows = [{"symbol": "INFY", "exDate": d, "subject": "Interim Dividend - Rs 3 Per Share"} for d in ("05-Jan-2026", "20-Jan-2026", "05-Jan-2022", "05-Jan-2020")]
+    (tmp_path / "corporate_actions.json").write_text(json.dumps(rows))
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    assert [n["date"] for n in web.price_notes_for("NSE:INFY")] == ["2026-01-05", "2022-01-05"]
+    assert web.price_notes_for("NSE:TCS") == []
+
+
+def test_mix_on_worst_index_days_names_what_is_missing(site, tmp_path, monkeypatch):
+    from nifty_analyser.ops import web
+
+    ctx, _ = site
+    days = pd.date_range("2025-01-06", periods=4, freq="B", tz="Asia/Kolkata")
+    pd.DataFrame({"event_time": days, "close": [100.0, 90.0, 99.0, 98.01]}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")
+    bars = {"NSE:INFY": pd.DataFrame({"event_time": days, "close": [10.0, 8.0, 8.0, 8.0]}),
+            "NSE:TCS": pd.DataFrame({"event_time": days[2:], "close": [50.0, 49.0]})}
+    monkeypatch.setattr(web, "load_cached", bars.__getitem__)
+    out = WebData(ctx, tmp_path, tmp_path, tmp_path).worst_days({"NSE:INFY": 1000.0, "NSE:TCS": 500.0})
+    assert [x["date"] for x in out] == ["2025-01-07", "2025-01-09"]
+    assert out[0]["missing"] == ["TCS"] and out[0]["covered"] == 1000 and round(out[0]["rupees"]) == -200
+    assert out[1]["missing"] == [] and round(out[1]["rupees"]) == -10
+
+
+def test_quality_names_missing_sessions_and_unconfirmed_moves(site, tmp_path):
+    ctx, _ = site
+    days = pd.date_range("2026-01-05", periods=4, freq="B", tz="Asia/Kolkata")
+    pd.DataFrame({"event_time": days}).to_parquet(tmp_path / "NSE_NIFTY50_INDEX.parquet")
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    bars = pd.DataFrame({"event_time": days[[0, 2]]})
+    assert web.quality("NSE:INFY", bars) == {"last_bar": "2026-01-07", "missing": ["2026-01-06", "2026-01-08"], "unverified": []}
+    (tmp_path / "suspect500.csv").write_text("symbol,event_time,ret,segment\nINFY,2026-01-07 00:00:00+05:30,-0.4,\nINFY,2020-01-01,0.5,\nTCS,2026-01-07,0.5,\n")
+    assert web.quality("NSE:INFY", bars)["unverified"] == [{"date": "2026-01-07", "ret": -0.4}]
+
+
+def test_text_size_is_applied_at_load_and_scales_the_page():
+    system, css = (WEB_DIR / "system.js").read_text(), (WEB_DIR / "app.css").read_text()
+    assert "applySize(savedSize());" in system and "appearance(), textSize()" in system
+    assert "data-text=large] main{zoom:1.15}" in css and "data-text=larger] main{zoom:1.3}" in css and "@media screen{:root[data-text" in css
+
+
+def test_every_app_csv_says_source_and_date():
+    for name, count in (("app.js", 1), ("company.js", 1), ("filings.js", 1), ("lists.js", 1), ("quant.js", 1), ("stock.js", 2), ("model.js", 1), ("portfolio.js", 1), ("market500.js", 1)):
+        assert (WEB_DIR / name).read_text().count("csvHead(") >= count, name

@@ -37,3 +37,12 @@ export const TRACK = {
   profit_yoy: "From filed results; not graded.",
 };
 export const trackRecord = (key) => TRACK[key] || "No record is kept for this figure.";
+
+// The live record behind one claim from the saved-forecast scoreboard (kept_promises). No held-rate is quoted until enough dates are in.
+export function promiseLine(promises, claim) {
+  const c = (promises?.claims || []).find((x) => x.claim === claim);
+  if (!c) return "No live record is kept for this figure.";
+  const dates = `${c.n_dates} forecast date${c.n_dates === 1 ? "" : "s"}`;
+  if (c.state === "not_yet" || c.observed == null || c.n_dates < c.dates_needed) return `Live record: ${dates} of the ${c.dates_needed} needed. Too early to judge.`;
+  return `Live record: held ${(c.observed * 100).toFixed(0)}% over ${dates}; ${(c.promised * 100).toFixed(0)}% was the aim.`;
+}

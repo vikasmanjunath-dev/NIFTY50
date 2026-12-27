@@ -9,6 +9,7 @@ import pandas as pd
 from fastapi import HTTPException
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
+from nifty_analyser.ops.routes.stock import unverified_moves
 
 PAGE = 50
 SORTS = ("symbol", "ret", "surprise", "rel_volume", "own_part", "dist_52w_high", "delivery_pct")
@@ -73,6 +74,73 @@ class Market500:
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,
                 "note": "Descriptions of what happened. Filings and board meetings are listed when they fall on the same day; being listed does not mean they moved the price."}
 
+    def history(self, segment: str = "large") -> dict:
+        """One row a week: advancers and spread averaged over its days, the median of the daily median moves, stock-days at a 52-week high or low."""
+        if segment not in WARNING:
+            raise HTTPException(400, f"segment must be one of {tuple(WARNING)}")
+        path = self.processed / "m500_breadth.parquet"
+        if not path.exists():
+            raise HTTPException(503, "Nifty 500 data not built yet (scripts/build_m500.py)")
+        b = pd.read_parquet(path)
+        b = b[(b.segment == segment) & (b.stocks > 0)].sort_values("event_time")
+        b = b.assign(share_up=b.up / b.stocks, week=b.event_time.dt.strftime("%G-%V"))
+        weeks = b.groupby("week", sort=True).agg(last=("event_time", "max"), days=("event_time", "size"), stocks=("stocks", "last"), share_up=("share_up", "mean"),
+                                                 median_ret=("median_ret", "median"), dispersion=("dispersion", "mean"), highs=("at_52w_high", "sum"), lows=("at_52w_low", "sum"))
+        return {"segment": segment, "weeks": [{"week_to": str(r.last.date()), "days": int(r.days), "stocks": int(r.stocks), "share_up": _num(r.share_up),
+                                               "median_ret": _num(r.median_ret), "dispersion": _num(r.dispersion), "highs": int(r.highs), "lows": int(r.lows)}
+                                              for r in weeks.itertuples()]}
+
+    def sectors(self) -> dict:
+        """Per sector: median move and share of names up over 1, 5 and 20 sessions. A name needs a trusted price on every session of a window."""
+        d = self._days()
+        dates = sorted(d.event_time.unique())
+        today = d[d.event_time == dates[-1]]
+        names = today[today.in_universe.fillna(False).astype(bool) & today.sector.notna()][["symbol", "sector"]]
+        spans = {}
+        for n in (1, 5, 20):
+            if len(dates) < n:
+                continue
+            w = d[d.event_time.isin(dates[-n:]) & d.symbol.isin(names.symbol)]
+            w = w[w.ret.notna() & ~w.suspect.fillna(False).astype(bool)]
+            g = w.assign(up=1 + w.ret).groupby("symbol").up.agg(["prod", "size"])
+            spans[n] = g[g["size"] == n]["prod"] - 1
+        rows = []
+        for sector, group in names.groupby("sector"):
+            row = {"sector": sector, "names": int(len(group)), "few": bool(len(group) < 5)}
+            for n in (1, 5, 20):
+                v = spans.get(n, pd.Series(dtype=float)).reindex(group.symbol).dropna()
+                row.update({f"median_{n}": _num(v.median()) if len(v) else None, f"up_{n}": _num((v > 0).mean()) if len(v) else None, f"n_{n}": int(len(v))})
+            rows.append(row)
+        return {"date": str(pd.Timestamp(dates[-1]).date()), "rows": sorted(rows, key=lambda r: r["sector"])}
+
+    def symbols(self) -> list[str]:
+        d = self._days()
+        return sorted(d[d.event_time == d.event_time.max()].symbol.unique().tolist())
+
+    def week(self) -> dict:
+        """The seven days to the newest session: moves far outside a stock's usual size, results meetings held, and meetings
+        announced for the seven days after. Descriptive only."""
+        d = self._days()
+        last = d.event_time.max()
+        start = last - pd.Timedelta(days=6)
+        w = d[(d.event_time >= start) & d.in_universe.fillna(False).astype(bool) & ~d.suspect.fillna(False).astype(bool) & (d.surprise.abs() >= 3)]
+        w = w.assign(times=w.surprise.abs()).sort_values("times", ascending=False).drop_duplicates("symbol")
+        breaks = [{"symbol": r.symbol, "date": str(r.event_time.date()), "ret": _num(r.ret), "times": _num(r.times)} for r in w.itertuples()]
+        day = lambda t: t.strftime("%Y-%m-%d")
+        held, ahead = self._meetings_between(day(start), day(last)), self._meetings_between(day(last + pd.Timedelta(days=1)), day(last + pd.Timedelta(days=7)))
+        return {"from": day(start), "to": day(last), "breaks": breaks, "results": [m for m in held if m["results"]], "ahead": ahead}
+
+    def _meetings_between(self, first: str, last: str) -> list[dict]:
+        out = {}
+        for name in ("board_meetings500.parquet", "board_meetings.parquet"):
+            path = self.raw / name
+            if path.exists():
+                m = pd.read_parquet(path, columns=["instrument_id", "meeting_date", "is_results"])
+                for r in m.assign(day=m.meeting_date.dt.strftime("%Y-%m-%d")).query("@first <= day <= @last").itertuples():
+                    key = (r.instrument_id.split(":")[-1], r.day)
+                    out[key] = out.get(key, False) or bool(r.is_results)
+        return [{"symbol": s, "date": d, "results": v} for (s, d), v in sorted(out.items(), key=lambda kv: (kv[0][1], kv[0][0]))]
+
     def _filings(self, date: str) -> dict[str, list[str]]:
         """Filing categories published that day, by symbol (the Nifty 50 from its own file, the rest from the 500 file)."""
         out: dict[str, list[str]] = {}
@@ -106,7 +174,7 @@ class Market500:
         saved = self._forecast()
         forecast = saved.get("stocks", {}).get(symbol.upper())
         return {"symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
-                "latest": self._row(latest), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
+                "latest": self._row(latest), "unverified_days": unverified_moves(self.processed, latest.symbol, str(s.event_time.min().date())), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
 

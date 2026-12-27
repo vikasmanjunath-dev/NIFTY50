@@ -139,3 +139,28 @@ def test_a_move_that_looks_like_an_unadjusted_action_is_listed_apart(tmp_path):
     b = _brief_frame(tmp_path, big_move="DDD").brief()
     assert [u["symbol"] for u in b["unverified"]] == ["DDD"]
     assert "DDD" not in [r["symbol"] for r in b["in_play"] + b["leaders"] + b["laggards"]]
+
+
+def test_history_is_one_row_a_week(client):
+    d = client.get("/api/m500/history", params={"segment": "small"}).json()
+    assert len(d["weeks"]) == 10 and sum(w["days"] for w in d["weeks"]) >= 44 and all(w["stocks"] == 1 and 0 <= w["share_up"] <= 1 for w in d["weeks"])
+    assert d["weeks"][-1]["week_to"] == "2026-03-04" and d["weeks"][-1]["highs"] == 0   # 45 days: no 52-week figure yet
+    assert client.get("/api/m500/history", params={"segment": "tiny"}).status_code == 400
+
+
+def test_sector_medians_match_a_hand_computation(client, tmp_path):
+    rows = {r["sector"]: r for r in client.get("/api/m500/sectors").json()["rows"]}
+    d = pd.read_parquet(tmp_path / "m500_days.parquet")
+    last5 = sorted(d.event_time.unique())[-5:]
+    by_hand = [(1 + d[(d.symbol == s) & d.event_time.isin(last5)].ret).prod() - 1 for s in ("AAA", "BBB")]
+    assert rows["IT"]["names"] == 2 and rows["IT"]["few"] and rows["IT"]["n_5"] == 2
+    assert abs(rows["IT"]["median_5"] - sum(by_hand) / 2) < 1e-12 and rows["Power"]["up_1"] == 1.0
+
+
+def test_week_lists_usual_size_breaks_and_meetings_either_side(client, tmp_path):
+    day = lambda s: pd.Timestamp(s, tz="Asia/Kolkata")
+    pd.DataFrame({"instrument_id": ["NSE:AAA", "NSE:BBB", "NSE:CCC"], "meeting_date": [day("2026-03-02"), day("2026-03-09"), day("2026-04-20")],
+                  "is_results": [True, False, True]}).to_parquet(tmp_path / "board_meetings500.parquet")
+    d = client.get("/api/m500/week").json()
+    assert (d["from"], d["to"]) == ("2026-02-26", "2026-03-04") and d["breaks"][0]["symbol"] == "CCC" and d["breaks"][0]["times"] >= 3
+    assert d["results"] == [{"symbol": "AAA", "date": "2026-03-02", "results": True}] and d["ahead"] == [{"symbol": "BBB", "date": "2026-03-09", "results": False}]

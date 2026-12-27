@@ -57,6 +57,8 @@ def public_stock(stock: dict) -> dict:
     out = {**stock, "next_range": None, "time_of_day": None}
     if "overnight_gaps" in out:
         out["overnight_gaps"] = None      # only the position-size tool reads them, and it is not published
+    if out.get("promises"):     # the same claims as the hosted Model page: none about loss or mix figures
+        out["promises"] = public_model({"promises": out["promises"]})["promises"]
     return out
 
 
@@ -79,7 +81,8 @@ APP_EDITS = [
     # the weekly review and the holdings file need this computer's server
     ('h("a", { href: "#/review" }, "Past week"), ', ""),
     ('h("a", { href: "#/calendar" }, "Calendar"), ', ""),
-    ('h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits")),', ""),       # there is no server, so no journal to remove
+    ('h("h2", {}, "Records"), checkCard(), ', ""),       # there is no server to check them with
+    ('h("h2", {}, "Your data"), wipeCard(), h("p", {}, h("a", { href: "#/trades" }, "Trade book"), " · ", h("a", { href: "#/limits" }, "Your limits"), " · ", h("a", { href: "#/journal" }, "Decision journal")),', ""),       # there is no server, so no journal to remove
     ("Could not start the refresh.", "This is a hosted snapshot; refresh runs only in the local app."),
     ('h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records"))', '""'),
 ]
@@ -101,7 +104,7 @@ def public_system(system: dict) -> dict:
 
 
 # Pages that need this computer's data or server: the hosted copy has nothing to show at their addresses.
-LOCAL_PAGES = ("markets", "m500", "review", "calendar", "trades", "limits")
+LOCAL_PAGES = ("markets", "m500", "review", "calendar", "trades", "limits", "journal", "history500", "week500")
 
 
 def page_redirects() -> list[dict]:

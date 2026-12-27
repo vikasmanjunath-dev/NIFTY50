@@ -48,10 +48,15 @@ def report(csv_text: str) -> dict:
     lots: dict[str, list] = {}       # open delivery purchases [qty, price, day]
     held: list[tuple[int, int]] = []  # (shares, calendar days)
     unmatched = 0
+    month_charges: dict[str, float] = {}
+    for t in trips.itertuples():
+        month_charges[t.day[:7]] = month_charges.get(t.day[:7], 0.0) + t.charges
     for r in left.sort_values(["day", "symbol"]).itertuples():
         qty, value = abs(r.open_qty), _leftover_value(fills, r.symbol, r.day, r.open_qty)
         side, price = 1 if r.open_qty > 0 else -1, value / abs(r.open_qty)
-        charges += delivery_charges(value, side, first_sale=True)
+        fee = delivery_charges(value, side, first_sale=True)
+        charges += fee
+        month_charges[r.day[:7]] = month_charges.get(r.day[:7], 0.0) + fee
         book = lots.setdefault(r.symbol, [])
         if side > 0:
             book.append([qty, price, r.day])
@@ -67,7 +72,9 @@ def report(csv_text: str) -> dict:
         unmatched += qty
     shares = sum(q for q, _ in held)
     minutes = trips.dropna(subset=["hold_min"])
-    return {"fills": len(fills), "first_day": min(fills.day, default=None), "last_day": max(fills.day, default=None),
+    month_turnover = (fills.qty * fills.price).groupby(fills.day.astype(str).str[:7]).sum()
+    months = [{"month": m, "turnover": round(float(v), 2), "charges": round(month_charges.get(m, 0.0), 2)} for m, v in month_turnover.sort_index().items()]
+    return {"months": months, "fills": len(fills), "first_day": min(fills.day, default=None), "last_day": max(fills.day, default=None),
             "turnover": round(turnover, 2), "charges": round(charges, 2), "gross_realised": round(gross, 2), "net_realised": round(gross - charges, 2),
             "charges_share_of_turnover": charges / turnover if turnover else None,
             "intraday": {"round_trips": len(trips), "avg_hold_min": float((minutes.hold_min * minutes.qty).sum() / minutes.qty.sum()) if len(minutes) else None},

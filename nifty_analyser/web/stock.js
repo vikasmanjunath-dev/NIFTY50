@@ -1,11 +1,13 @@
 // One stock's page.
-import { pct, h, card, stat, chart, legend, meter, range, download } from "./ui.js";
+import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
 import { resultsSection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
-import { star, notice, get, strength, filingList } from "./common.js";
+import { star, readGroups, moveToGroup, saveGroups, watchAlso, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
 import { meetings } from "./lists.js";
 import { filings } from "./filings.js";
 import { record } from "./model.js";
+import { term } from "./guide.js";
+import { promiseLine } from "./explain.js";
 
 function priceCard(prices, notes) {
   const spans = [["1M", 22], ["6M", 126], ["1Y", 260]];
@@ -18,9 +20,23 @@ function priceCard(prices, notes) {
   };
   seg.append(...spans.map(([label, n]) => h("button", { type: "button", "data-n": n, onclick: () => show(n) }, label)));
   show(260);
-  return card(seg, holder, notes?.length ? h("details", {}, h("summary", {}, `Dividends, bonuses and splits in this period (${notes.length})`),
+  return card(seg, holder, !notes ? "" : !notes.length ? h("p", { class: "dim" }, "No dividend, bonus or split on file for the last 5 years.") : h("details", {}, h("summary", {}, `Dividends, bonuses and splits, last 5 years (${notes.length})`),
     notes.map((x) => h("div", { class: "dim" }, `${x.date} · ${x.note}`)),
-    h("p", { class: "dim" }, "On these dates the price can step down because holders receive something, not because the company lost value.")) : "");
+    h("p", { class: "dim" }, "Ex-dates, newest first, from the NSE corporate actions list. On these dates the price can step down because holders receive something, not because the company lost value. The price source may adjust past prices for them.")));
+}
+
+// Where the last close sits between the lowest (0) and highest (1) close of the past year; null with under 200 sessions.
+export function yearPlace(prices) {
+  const closes = prices.slice(-252).map((p) => p[1]);
+  if (closes.length < 200) return null;
+  const low = Math.min(...closes), high = Math.max(...closes);
+  return { low, high, at: high > low ? (closes.at(-1) - low) / (high - low) : 0.5, sessions: closes.length, as_of: prices.at(-1)[0] };
+}
+const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
+function yearCard(prices) {
+  const y = yearPlace(prices);
+  return y ? stat("Place in the past year's closes", pct(y.at, 0), `0% is the lowest close ${rupees(y.low)}, 100% the highest ${rupees(y.high)}; ${y.sessions} sessions to ${y.as_of}`)
+    : stat("Place in the past year's closes", "–", "Not enough history: 200 sessions are needed.");
 }
 
 // One row per past test forecast; volatility figures are yearly.
@@ -38,14 +54,73 @@ async function sizing(d) {
 // Same-sector stocks, highest 5-day chance first.
 const sectorPeers = (rows, d) => rows.filter((r) => d.sector && r.sector === d.sector && r.id !== d.id && r.h5).sort((a, b) => b.h5.prob_above_usual - a.h5.prob_above_usual);
 
+function noteCard(id) {
+  const said = h("p", { class: "dim", role: "status" }, "Kept only in this browser and in the list you save to a file.");
+  const box = h("textarea", { rows: 2, maxlength: 500, style: "width:100%;font:inherit;color:inherit;background:var(--fill);border:0;border-radius:var(--radius);padding:8px 16px",
+    oninput: (e) => { if (!writeNote(id, e.target.value)) said.textContent = "This browser did not let the note be saved."; } });
+  box.value = readNotes()[id] || "";
+  return h("div", { class: "card noprint" }, h("label", {}, "Your private note", box), said);
+}
+
+const listed = (days) => `${days.slice(-5).join(", ")}${days.length > 5 ? ` and ${days.length - 5} earlier` : ""}`;
+function qualityCard(q) {
+  if (!q?.last_bar) return "";
+  const gaps = [q.missing.length && `No price for ${q.missing.length} session(s) the index traded: ${listed(q.missing)}.`,
+    q.unverified.length && `Large one-day changes not confirmed by any source: ${listed(q.unverified.map((u) => `${u.date} (${pct(u.ret, 0)})`))}.`].filter(Boolean);
+  return h("p", { class: "dim" }, `Prices to ${q.last_bar}. `, gaps.length ? gaps.join(" ") : "No known gaps in the prices shown.");
+}
+
+function groupCard(id, repaint) {
+  const names = Object.keys(readGroups()), mine = Object.entries(readGroups()).find(([, ids]) => ids.includes(id))?.[0] || "";
+  const said = h("p", { class: "dim", role: "status" }, "Up to 8 groups. Naming a group also puts this stock on your watchlist.");
+  const input = h("input", { list: "group-names", value: mine, maxlength: 30, "aria-label": "Watchlist group", placeholder: "none", onchange: () => {
+    const next = moveToGroup(readGroups(), id, input.value), wanted = input.value.trim().slice(0, 30);
+    if (wanted && !next[wanted]?.includes(id)) { said.textContent = "Eight groups exist already; use one of them."; return; }
+    if (wanted) { watchAlso(id); repaint(); }
+    said.textContent = !saveGroups(next) ? "This browser did not let the group be saved." : wanted ? `In group ${wanted}.` : "In no group.";
+  } });
+  return h("div", { class: "card noprint" }, h("label", {}, "Watchlist group ", input), h("datalist", { id: "group-names" }, names.map((n) => h("option", { value: n }))), said);
+}
+
 // One horizon: the chance and its verdict first, then the supporting figures as labelled rows.
 function forecastCard(d, n, v) {
-  const rows = [["Forecast volatility (yearly)", pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
-    ["9-in-10 price move", range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
+  const rows = [[term("Forecast volatility (yearly)", "Volatility (yearly)"), pct(v.forecast_vol_annualised)], ["This stock's usual", pct(v.usual_vol_annualised)],
+    [term("9-in-10 price move"), range(v)], d.peers[n] && [`Other ${d.sector} stocks, average chance`, pct(d.peers[n].sector_average, 0)],
     d.range_held?.[n] && ["Range held last year, all stocks", pct(d.range_held[n], 0)]].filter(Boolean);
   return h("div", { class: "card stat" }, h("small", {}, `Next ${n} days`), h("b", {}, pct(v.prob_above_usual, 0)),
-    h("small", {}, "chance of above-usual volatility"), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
-    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
+    h("small", {}, term("chance of above-usual volatility", "Chance of above-usual volatility")), h("span", { class: "badge verdict" }, strength(v.prob_above_usual)),
+    h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])),
+    h("small", { class: "dim", style: "display:block" }, `Range: ${promiseLine(d.promises, `${n}-day 90% range`)}`), h("small", { class: "dim", style: "display:block" }, `Chance: ${promiseLine(d.promises, `${n}-day probability level`)}`));
+}
+
+// One printable page: range, forecasts with their record, what is coming. `calendar` is null where the app has none.
+export function sheetParts(d, calendar) {
+  const table = (head, rows) => h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))))));
+  const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
+  const graded = d.forward.filter((x) => x.inside_range != null), inside = graded.filter((x) => x.inside_range).length;
+  const coming = calendar ? calendar.events.filter((e) => e.id === d.id) : null;
+  const last = d.prices.at(-1);
+  return [header("Stock sheet", `${d.symbol}${d.sector ? ` · ${d.sector}` : ""}${last ? ` · close ₹${last[1].toLocaleString("en-IN")} on ${last[0]}` : ""}`),
+    notice(d.status),
+    h("h2", {}, "How far it may move (size, not direction)"),
+    f.length ? table(["Horizon", "Chance of above-usual volatility", "9-in-10 price move", "Volatility (yearly)", "Data to"],
+      f.map(([n, v]) => [`${n} days`, pct(v.prob_above_usual, 0), range(v), pct(v.forecast_vol_annualised), v.data_date])) : h("p", {}, "No forecast is shown for this stock at the moment."),
+    d.next_range ? h("p", {}, `Next trading day, high to low, 8 days in 10: ${pct(d.next_range.low)} to ${pct(d.next_range.high)} (from ${d.next_range.data_date}).`) : null,
+    h("p", { class: "dim" }, graded.length ? `Saved forecasts of this stock that have matured: the price stayed inside its range ${inside} of ${graded.length} times.` : "No saved forecast of this stock has matured yet."),
+    f.some(([n]) => d.range_held?.[n]) ? h("p", { class: "dim" }, `Past tests, all stocks: range held ${f.filter(([n]) => d.range_held?.[n]).map(([n]) => `${pct(d.range_held[n], 0)} (${n} days)`).join(", ")}.`) : null,
+    h("h2", {}, "Announced ahead"),
+    coming == null ? h("p", {}, "The calendar is not available in this copy.") : coming.length
+      ? table(["Date", "What"], coming.map((e) => [e.date, e.kind === "ex_date" ? `Ex-date: ${e.detail}` : String(e.kind).replaceAll("_", " ")]))
+      : h("p", {}, `Nothing on file for the next ${calendar.days} days.`),
+    h("h2", {}, "Latest filings"), d.filings.length ? table(["Date", "Type"], d.filings.slice(0, 6).map((x) => [x.date, x.category])) : h("p", {}, "None on file."),
+    h("p", { class: "dim" }, d.disclaimer)].flat(Infinity).filter(Boolean);
+}
+
+export async function sheet(id) {
+  const [d, calendar] = await Promise.all([get(`/api/stock/${encodeURIComponent(id)}`), get("/api/calendar?days=90").catch(() => null)]);
+  return [h("a", { href: `#/stock/${encodeURIComponent(d.id)}`, class: "noprint" }, `‹ ${d.symbol}`),
+    h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"), h("div", { class: "report" }, sheetParts(d, calendar))];
 }
 
 export async function stock(name) {
@@ -56,7 +131,9 @@ export async function stock(name) {
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
-  const parts = [h("a", { href: "#/today" }, "‹ Today"), h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id)), h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another")), notice(d.status),
+  const title = h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id));
+  const repaint = () => title.querySelector("button").replaceWith(star(d.id));
+  const parts = [h("a", { href: "#/today" }, "‹ Today"), title, h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id), groupCard(d.id, repaint),
     h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
@@ -69,10 +146,10 @@ export async function stock(name) {
     d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
-    h("h2", {}, "Price"), priceCard(d.prices, d.price_notes),
+    h("h2", {}, "Price"), yearCard(d.prices), priceCard(d.prices, d.actions_missing ? null : d.price_notes), qualityCard(d.quality),
     d.actions_missing && h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: dividends, splits and bonuses are not marked here."),
-    h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
-      Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
+    h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices], csvHead("Daily closing prices as stored (price source may adjust past prices)", d.prices.at(-1)?.[0])) }, "Prices as CSV"), " ",
+      Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record), csvHead("Past test forecasts, not the live record", d.prices.at(-1)?.[0])) }, "Test forecasts as CSV") : ""),
     resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),
     Object.entries(d.record).map(([n, r]) => [h("h2", {}, `${n}-day volatility: forecast against what happened`),
       card(legend("Forecast", "Actual"), chart([{ name: "forecast", values: r.forecast }, { name: "actual", values: r.actual }], r.dates, (v) => pct(v, 0)),

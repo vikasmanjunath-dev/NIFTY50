@@ -123,7 +123,7 @@ class StockPages:
         inst = get_instrument(iid)
         out = {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None), "status": status,
                "prices": [[str(t.date()), round(float(c), 2)] for t, c in zip(bars.event_time, bars.close)],
-               "overnight_gaps": overnight_gaps(bars), "price_notes": self.price_notes_for(iid, bars), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
+               "overnight_gaps": overnight_gaps(bars), "price_notes": self.price_notes_for(iid), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": filing_tags.tag(self.filings(instrument=iid, limit=8), self._classifier()), "disclaimer": DISCLAIMER}
@@ -131,6 +131,8 @@ class StockPages:
             out["forward_hidden"] = sum(x["above_usual"] is None for x in out["forward"])
             out["forward"] = [x for x in out["forward"] if x["above_usual"] is not None]
         out["actions_missing"] = self.actions() is None
+        out["promises"] = _json(self.processed / "kept_promises.json")
+        out["quality"] = self.quality(iid, bars)
         table = self.results()
         out["results"] = company.quarter_history(table, iid)
         out["results_old"] = iid in company.behind_on_results(table, self.ctx.now_fn())
@@ -148,12 +150,32 @@ class StockPages:
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
         return actions
 
-    def price_notes_for(self, iid: str, bars: pd.DataFrame) -> list[dict]:
-        actions = self.actions()
-        if not len(bars):
-            return []
-        stock = get_instrument(iid)
-        return price_notes(actions, (stock.symbol, *stock.aliases), str(bars.event_time.min().date()), str(bars.event_time.max().date()))
+    def quality(self, iid: str, bars: pd.DataFrame) -> dict:
+        """What is known to be wrong or absent in the prices shown: sessions the index has and this stock does not, and
+        very large one-day changes kept out of measures because no source confirms them (data/processed/suspect500.csv)."""
+        def days(frame):
+            return pd.to_datetime(frame.event_time, utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")
+        mine = days(bars)
+        if mine.empty:
+            return {"last_bar": None, "missing": [], "unverified": []}
+        index = self._parquet("NSE_NIFTY50_INDEX.parquet")
+        missing = [] if index is None else sorted(set(d for d in days(index) if d >= mine.min()) - set(mine))
+        return {"last_bar": mine.max(), "missing": missing, "unverified": unverified_moves(self.processed, get_instrument(iid).symbol, mine.min())}
+
+    def price_notes_for(self, iid: str) -> list[dict]:
+        """The last five years of dividends, bonuses and splits, ex-date up to today (later ones are on the calendar)."""
+        stock, today = get_instrument(iid), self.ctx.now_fn().date()
+        return price_notes(self.actions(), (stock.symbol, *stock.aliases), str((pd.Timestamp(today) - pd.DateOffset(years=5)).date()), str(today))
+
+
+def unverified_moves(processed, symbol: str, first: str) -> list[dict]:
+    """This symbol's quarantined days from `first` on; an absent or unreadable list reads as none on file."""
+    try:
+        frame = pd.read_csv(processed / "suspect500.csv", usecols=["symbol", "event_time", "ret"])
+    except (OSError, ValueError):
+        return []
+    frame = frame[(frame.symbol == symbol) & (frame.event_time.astype(str).str[:10] >= first)]
+    return [{"date": str(r.event_time)[:10], "ret": float(r.ret)} for r in frame.itertuples()]
 
 
 def overnight_gaps(bars: pd.DataFrame, sessions: int = 250) -> list[float]:

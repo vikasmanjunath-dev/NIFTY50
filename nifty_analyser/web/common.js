@@ -10,6 +10,60 @@ function toggleWatch(id) {
   watch.has(id) ? watch.delete(id) : watch.add(id);
   try { localStorage.setItem("watch", JSON.stringify([...watch])); } catch { /* keep it for this visit only */ }
 }
+// Private notes, one per stock, kept only in this browser. Damaged storage reads as no notes.
+export const readNotes = () => { try { const v = JSON.parse(localStorage.getItem("notes")); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+export function writeNote(id, text) {
+  const all = readNotes();
+  text.trim() ? all[id] = text.slice(0, 500) : delete all[id];
+  try { localStorage.setItem("notes", JSON.stringify(all)); return true; } catch { return false; }
+}
+// Small flags kept in this browser; unavailable storage reads as unset.
+export const flag = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+export const setFlag = (name, value = "1") => { try { localStorage.setItem(name, value); } catch { /* this visit only */ } };
+// The first-run list, or null. Someone who already had holdings before ever seeing it is not new.
+export function firstSteps(saved, watched, held) {
+  if (saved.firstRun === "done" || (!saved.firstRun && held > 0)) return null;
+  return [["Star a stock in the list below", watched > 0, "#/today"], ["Add your holdings", held > 0, "#/portfolio"],
+    ["Read what the numbers mean", saved.seenGuide === "1", "#/guide"], ["Save your list to a file", saved.backupSaved === "1", "#/summary"]];
+}
+// What is new for your names since the last visit. `seen` is what was stored then (null on a first visit: nothing to compare).
+export function sinceLast(seen, dataDate, filings, events) {
+  const now = { dataDate, keys: [...filings.map((f) => `f|${f.id}|${f.date}|${f.category}|${(f.text || "").slice(0, 60)}`),
+    ...events.map((e) => `e|${e.id}|${e.date}|${e.kind}`)] };
+  if (!seen || !Array.isArray(seen.keys)) return { now, lines: [] };
+  const old = new Set(seen.keys), fresh = (i) => !old.has(now.keys[i]);
+  const filed = filings.filter((_, i) => fresh(i)), dated = events.filter((_, i) => fresh(filings.length + i));
+  const results = [...new Set(filed.filter((f) => /result/i.test(f.category)).map((f) => f.symbol))];
+  return { now, lines: [
+    dataDate && seen.dataDate && dataDate > seen.dataDate && `New market data: to ${dataDate}, was ${seen.dataDate}.`,
+    results.length && `Results filings: ${results.join(", ")}.`,
+    filed.length && `${filed.length} new filing${filed.length === 1 ? "" : "s"} from your names.`,
+    ...dated.slice(0, 6).map((e) => `${e.symbol}: ${String(e.kind).replaceAll("_", " ")} on ${e.date}.`),
+  ].filter(Boolean) };
+}
+// What this device last saw, as dates only: no old figure is ever shown as if it were current.
+export const lastDataLine = (stored) => {
+  try {
+    const v = JSON.parse(stored);
+    return /^\d{4}-\d{2}-\d{2}$/.test(v.to) && /^\d{4}-\d{2}-\d{2}$/.test(v.on)
+      ? `The last figures this device showed were data to ${v.to}, seen on ${v.on}. They are not kept here, so they cannot go on looking current.` : "";
+  } catch { return ""; }
+};
+// Named groups of watched stocks: {name: [ids]}. A stock sits in one group at most; the plain watchlist holds them all.
+export const readGroups = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem("groups"));
+    return Object.fromEntries(Object.entries(v).filter(([n, ids]) => n && n.length <= 30 && Array.isArray(ids) && ids.length).slice(0, 8));
+  } catch { return {}; }
+};
+export function moveToGroup(groups, id, name) {
+  const to = name.trim().slice(0, 30);
+  const out = Object.fromEntries(Object.entries(groups).map(([n, ids]) => [n, ids.filter((x) => x !== id)]).filter(([n, ids]) => ids.length || n === to));
+  if (to && (Object.hasOwn(out, to) || Object.keys(out).length < 8)) out[to] = [...(Object.hasOwn(out, to) ? out[to] : []), id];
+  return out;
+}
+export const saveGroups = (groups) => { try { localStorage.setItem("groups", JSON.stringify(groups)); return true; } catch { return false; } };
+export const watchAlso = (id) => { if (!watch.has(id)) toggleWatch(id); };
 export function star(id, after) {
   const b = h("button", { class: "star", type: "button" });
   const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));

@@ -19,4 +19,4 @@ def test_fixture_split_is_labelled():
 
 
 def test_the_chart_is_given_the_notes():
-    assert "priceCard(d.prices, d.price_notes)" in app_source()
+    assert "priceCard(d.prices, d.actions_missing ? null : d.price_notes)" in app_source()

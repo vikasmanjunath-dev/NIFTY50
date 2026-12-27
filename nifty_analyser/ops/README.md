@@ -37,6 +37,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [refresh.py](refresh.py) | Runs scripts/daily_refresh.py for the web app's refresh button: one run at a time, in a separate process. |
 | [registry.py](registry.py) | Model registry (Blueprint §5.4): versioned artifacts with SHA-256 integrity checks. |
 | [reload.py](reload.py) | Re-reading what the daily job replaces under a long-running server. |
+| [result_notice.py](result_notice.py) | A desktop notice when a company you hold or watch had its results meeting (F-022). |
 | [runlog.py](runlog.py) | What each daily refresh did (data/processed/refresh_runs.jsonl) and which trading days the forward record is missing. |
 | [service.py](service.py) | ``/v3/analyse`` contract and serving core (Blueprint §5.4). |
 | [snapshot_inputs.py](snapshot_inputs.py) | Keep the exact inputs of each forecast date so it can be replayed (T-259). |

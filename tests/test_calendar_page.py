@@ -18,3 +18,28 @@ def test_events_across_a_weekend_are_grouped(tmp_path):
     (tmp_path / "run.js").write_text(f'import {{ byDay }} from "./calendar.js"; console.log(JSON.stringify(byDay({json.dumps(events)}).map(([d, l]) => [d, l.length])));')
     out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [["2026-12-25", 1], ["2026-12-28", 3]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_watched_names_are_listed_with_holdings(tmp_path):
+    for name in ("calendar.js", "ui.js"):
+        (tmp_path / name).write_text((WEB / name).read_text())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "run.js").write_text('import { holdingsNote } from "./calendar.js"; console.log(JSON.stringify([holdingsNote(0, 0, 0), holdingsNote(2, 1, 3)]));')
+    out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["Star a stock or add holdings on the Portfolio page to see theirs first.", "3 announced for your names, 1 of them in the next 7 days."]
+    assert "[...holdings.keys(), ...watch]" in (WEB / "app.js").read_text()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_calendar_file_has_one_escaped_event_per_row(tmp_path):
+    for name in ("calendar.js", "ui.js"):
+        (tmp_path / name).write_text((WEB / name).read_text())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    events = [{"id": "NSE:INFY", "symbol": "INFY", "date": "2026-12-31", "kind": "ex_date", "detail": "Dividend - Rs 1,000; x\\y\nz " + "é" * 90},
+              {"id": "NSE:TCS", "symbol": "TCS", "date": "2027-01-05", "kind": "results", "detail": "board meeting"}]
+    (tmp_path / "run.js").write_text(f'import {{ icsText }} from "./calendar.js"; process.stdout.write(icsText({json.dumps(events)}, "2026-12-27"));')
+    out = subprocess.run(["node", "run.js"], cwd=tmp_path, capture_output=True, check=True).stdout.decode()
+    assert out.count("BEGIN:VEVENT") == 2 and out.endswith("END:VCALENDAR\r\n") and all(len(x.encode()) <= 75 for x in out.split("\r\n"))
+    whole = out.replace("\r\n ", "")
+    assert "DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101" in whole and "Rs 1\\,000\\; x\\\\y\\nz" in whole

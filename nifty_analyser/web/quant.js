@@ -1,5 +1,5 @@
 // Quant Lens panels on the stock page (T-233). Every value carries its class, sample size and date. Text goes in with textContent (ui.js h).
-import { pct, h, download } from "./ui.js";
+import { pct, h, download, csvHead } from "./ui.js";
 import { trackRecord } from "./explain.js";
 
 const signedPct = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${pct(Math.abs(v))}`;
@@ -138,7 +138,7 @@ export function screenSection(t) {
   };
   draw();
   return [h("h2", {}, "All stocks side by side"), h("p", { class: "dim" }, `As of ${t.as_of}. In name order until you choose a column. Not a ranking of what to buy or sell.`),
-    h("p", {}, h("button", { type: "button", onclick: () => download(`stocks-${t.as_of}.csv`, screenRows(t, sortRows(t.rows, column, down))) }, "Table as CSV")),
+    h("p", {}, h("button", { type: "button", onclick: () => download(`stocks-${t.as_of}.csv`, screenRows(t, sortRows(t.rows, column, down)), csvHead("Measured figures from NSE prices and filings", t.as_of)) }, "Table as CSV")),
     h("div", { class: "card" }, h("table", {}, h("thead", {}, head), body))];
 }
 

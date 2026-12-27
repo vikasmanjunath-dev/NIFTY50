@@ -1,5 +1,5 @@
 // Filings search and the question page.
-import { h, card, download, header } from "./ui.js";
+import { h, card, download, header, readView, writeView, csvHead } from "./ui.js";
 import { get, filingList } from "./common.js";
 import { holdings } from "./portfolio.js";
 
@@ -27,26 +27,77 @@ async function sinceLastVisit() {
     : h("p", { class: "dim" }, "No new filings for your holdings since your last visit.");
 }
 
-export async function filings() {
+const MAX_SAVED = 10;
+// Stored searches are untrusted (storage can be edited or damaged): keep only well-formed ones.
+export function readSearches(text) {
+  try {
+    return JSON.parse(text).filter((s) => typeof s?.name === "string" && s.name && typeof s.q === "string" && typeof s.category === "string"
+      && typeof s.seen?.since === "string" && Array.isArray(s.seen.keys)).slice(0, MAX_SAVED);
+  } catch { return []; }
+}
+const searchUrl = (q, category, limit) => `/api/filings?limit=${limit}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`;
+
+// Saved searches with the count of filings newer than the last time each was opened. `now` gives the search on screen.
+function savedSearches(now, open) {
+  let saved = readSearches((() => { try { return localStorage.getItem("searches"); } catch { return null; } })());
+  const counts = new Map(), list = h("div", { class: "list" }), said = h("p", { class: "dim", role: "status" });
+  const keep = () => { try { localStorage.setItem("searches", JSON.stringify(saved)); } catch { said.textContent = "This browser did not let the search be saved."; } };
+  const row = (s) => {
+    const n = counts.get(s);
+    const name = h("input", { value: s.name, maxlength: 60, "aria-label": `Name of search ${s.name}`, onchange: (e) => { s.name = e.target.value.trim() || s.name; keep(); draw(); } });
+    return h("div", { class: "filing controls" }, name, h("span", { class: "dim" }, [s.q || "any words", s.category].filter(Boolean).join(" · ")),
+      n ? h("span", { class: "badge" }, `${n >= 100 ? "100 or more" : n} new`) : "",
+      h("button", { type: "button", "aria-label": `Open search ${s.name}`, onclick: async () => {
+        const items = await open(s.q, s.category);
+        if (items) { s.seen = newSince(items, null).seen; counts.set(s, 0); keep(); draw(); }
+      } }, "Open"),
+      h("button", { type: "button", "aria-label": `Delete search ${s.name}`, onclick: () => { saved = saved.filter((x) => x !== s); keep(); draw(); } }, "Delete"));
+  };
+  const draw = () => list.replaceChildren(...saved.map(row));
+  const save = h("button", { type: "button", onclick: async () => {
+    const { q, category } = now();
+    if (!q.trim() && !category) { said.textContent = "Type words or pick a category first."; return; }
+    if (saved.some((s) => s.q === q && s.category === category)) { said.textContent = "That search is already saved."; return; }
+    if (saved.length >= MAX_SAVED) { said.textContent = `Ten searches are saved; delete one first.`; return; }
+    const items = await get(searchUrl(q, category, 100)).catch(() => null);
+    if (!items) { said.textContent = "Could not save: the filings did not load."; return; }
+    saved = [...saved, { name: (q.trim() || category).slice(0, 60), q, category, seen: newSince(items, null).seen }];
+    said.textContent = "Saved."; keep(); draw();
+  } }, "Save this search");
+  draw();
+  for (const s of saved) get(searchUrl(s.q, s.category, 100)).then((items) => { counts.set(s, newSince(items, s.seen).fresh.length); draw(); }).catch(() => {});
+  return h("div", {}, h("p", {}, save), said, list);
+}
+
+export async function filings(arg) {
   const results = h("div", { "aria-live": "polite" });
+  const given = readView(arg, ["q", "category"]);
   let timer, latest = 0, query = "", category = "", limit = 30;
   const categories = await get("/api/filings/categories");
   const run = async (q, more = false) => {
     limit = more ? Math.min(100, limit + 35) : 30;
     query = q;
     const mine = ++latest;
-    const items = await get(`/api/filings?limit=${limit}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`);
-    if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items)) }, "Download these as CSV")) : "",
+    if (latest > 1) writeView("filings", { q, category });
+    const items = await get(searchUrl(q, category, limit));
+    if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items), csvHead("Company announcements to NSE; newest shown", items[0].date)) }, "Download these as CSV")) : "",
       filingList(items), items.length === limit && limit < 100
       ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => run(query, true) }, "Show more"))
       : items.length === 100 ? h("p", { class: "dim" }, "Showing the newest 100. Narrow the search for older ones.") : "");
+    return items;
   };
-  const [, fresh] = await Promise.all([run(""), sinceLastVisit()]);
-  return [...header("Filings", "Company announcements to the exchange, newest first"), fresh, h("div", { class: "controls" },
-    h("input", { type: "search", placeholder: "e.g. INFY dividend", "aria-label": "Search filings",
-      oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => run(e.target.value), 250); } }),
-    h("select", { "aria-label": "Category", onchange: (e) => { category = e.target.value; run(query); } },
-      h("option", { value: "" }, "All categories"), categories.map((c) => h("option", { value: c }, c)))), results];
+  category = categories.includes(given.category) ? given.category : "";
+  const search = h("input", { type: "search", value: given.q || "", placeholder: "e.g. INFY dividend", "aria-label": "Search filings",
+    oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => run(e.target.value), 250); } });
+  const pick = h("select", { "aria-label": "Category", onchange: (e) => { category = e.target.value; run(query); } },
+    h("option", { value: "" }, "All categories"), categories.map((c) => h("option", { value: c, selected: c === category }, c)));
+  const kept = savedSearches(() => ({ q: search.value, category }), (q, c) => {
+    clearTimeout(timer);
+    search.value = q; pick.value = c; category = c;
+    return run(q).catch(() => null);
+  });
+  const [, fresh] = await Promise.all([run(given.q || ""), sinceLastVisit()]);
+  return [...header("Filings", "Company announcements to the exchange, newest first"), fresh, h("div", { class: "controls" }, search, pick), kept, results];
 }
 
 const outcomes = { OK: "Answer checked against the filings below", ABSTAIN: "The filings found do not answer this",

@@ -1,11 +1,22 @@
-// Screens for this computer only, never published: the trade book (T-297) and your own limits (T-289).
-import { pct, h, card, stat, header } from "./ui.js";
+// Screens for this computer only, never published: the trade book (T-297), your own limits (T-289) and your decision journal.
+import { pct, h, card, stat, header, download } from "./ui.js";
 import { get } from "./common.js";
 import { rupees } from "./portfolio.js";
 
 const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) }).catch(() => null);
 const why = async (res) => { const d = res && (await res.json().catch(() => null))?.detail; return typeof d === "string" ? d : "The app's server did not accept it."; };
 const back = () => h("a", { href: "#/system" }, "‹ System");
+
+// Month by month, for whoever prepares your return. Built here from the reply; nothing is written on the computer.
+function monthly(d) {
+  const rows = d.months.map((m) => [m.month, m.turnover, m.charges]);
+  return h("section", {}, h("h2", {}, "By month"), h("div", { class: "card", tabindex: 0 }, h("table", {},
+    h("thead", {}, h("tr", {}, ["Month", "Turnover", "Charges (estimated)"].map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, rows.map(([m, t, c]) => h("tr", {}, [m, rupees(t), rupees(c)].map((x) => h("td", {}, x))))))),
+    h("p", {}, h("button", { type: "button", onclick: () => download("trade-statement-by-month.csv", [["month", "turnover_rupees", "estimated_charges_rupees"], ...rows,
+      ["total", d.turnover, d.charges], [], ["note", `Charges are estimates at rates of ${d.rates_as_of}; use your broker's contract notes. Not tax advice.`]]) }, "Download the statement (CSV)")),
+    h("p", { class: "dim" }, "Not tax advice. Turnover here is bought plus sold, which is not the figure every tax rule means by turnover."));
+}
 
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
@@ -23,7 +34,8 @@ export async function trades() {
         stat("Same-day round trips", String(d.intraday.round_trips), held(d.intraday.avg_hold_min, "minutes")),
         stat("Delivery shares closed", String(d.delivery.shares_closed), held(d.delivery.avg_hold_days, "days"))),
       h("p", { class: "dim" }, `${d.delivery.shares_still_held} shares still held. ${d.delivery.shares_sold_without_purchase} sold with no purchase in the file (no hold time or gain for those). `
-        + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`));
+        + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`),
+      monthly(d));
   } });
   return [back(), ...header("Trade book", "What your trades turned over, what charges took and how long you held. Read on this computer and not saved."), h("div", { class: "controls" }, file),
     h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them."), out];
@@ -55,4 +67,39 @@ export async function limits() {
   draw();
   return [back(), ...header("Your limits", "A notification when a risk or trading measure crosses a number you choose. Price and return alerts are not offered."),
     d.problem ? card(`${d.problem}. Correct or delete the file before editing here.`) : [form, h("p", { class: "dim" }, "Volatility and percentile are fractions: 0.35 is 35%."), said, list]];
+}
+
+export async function journal() {
+  let d = await get("/api/journal");
+  const list = h("div", { class: "list" }), top = h("div"), said = h("p", { class: "dim", role: "status" });
+  const send = async (path, body, done) => {
+    const res = await post(path, body);
+    if (!res?.ok) { said.textContent = await why(res); return false; }
+    d = await res.json();
+    said.textContent = done;
+    draw();
+    return true;
+  };
+  const entry = (e) => h("div", { class: "filing" }, h("strong", {}, `${e.number}. ${e.written}`), " ",
+    h("span", { class: "badge" }, e.came_true == null ? (e.due ? "Ready to mark" : `Look after ${e.sessions} sessions`) : e.came_true ? "Came true" : "Did not come true"),
+    h("p", {}, `Did: ${e.decision}`), h("p", {}, `Expected: ${e.expectation}`, e.chance == null ? "" : ` (your chance ${pct(e.chance, 0)})`),
+    e.due && e.came_true == null ? h("p", {}, [["It came true", true], ["It did not", false]].map(([label, v]) => [h("button", { type: "button", "aria-label": `${label}: entry ${e.number}`,
+      onclick: () => send("/api/journal/mark", { number: e.number, came_true: v }, `Entry ${e.number} marked.`) }, label), " "])) : "");
+  const draw = () => {
+    const s = d.score;
+    top.replaceChildren(...(s && s.marked ? [h("div", { class: "grid" }, stat("Came true", pct(s.share_true, 0), `${s.marked} marked${s.too_few ? ", fewer than 20: read with care" : ""}`),
+      stat("Brier score", s.brier == null ? "–" : s.brier.toFixed(3), `over ${s.with_chance} with a chance; 0 is perfect, always 50% gives 0.250`))] : []));
+    list.replaceChildren(...(d.entries.length ? d.entries.map(entry) : [h("div", { class: "empty" }, "Nothing written yet.")]));
+  };
+  const field = (label, control) => h("label", { style: "display:flex;flex-direction:column;flex:1 1 260px;min-width:0" }, label, control);
+  const decision = h("input", { required: true, maxlength: 500 }), expectation = h("input", { required: true, maxlength: 500 });
+  const sessions = h("input", { type: "number", min: 1, max: 750, value: 20, required: true }), chance = h("input", { type: "number", min: 0, max: 100, placeholder: "optional" });
+  const form = h("form", { class: "controls", onsubmit: async (e) => { e.preventDefault();
+    const body = { decision: decision.value, expectation: expectation.value, sessions: Number(sessions.value), chance: chance.value === "" ? null : Number(chance.value) };
+    if (await send("/api/journal", body, "Written. It cannot be edited.")) { decision.value = ""; expectation.value = ""; chance.value = ""; } } },
+    field("What you decided", decision), field("What you expect", expectation), field("Look after (sessions)", sessions), field("Your chance it comes true (%)", chance),
+    h("button", { class: "primary" }, "Write it down"));
+  draw();
+  return [back(), ...header("Decision journal", "Write what you decided and what you expect. Entries cannot be edited; you mark each one yourself when its time has passed. Kept only on this computer."),
+    d.problem ? card(`${d.problem}. Nothing can be added until the file is restored from a backup.`) : [form, said, top, list]].flat();
 }

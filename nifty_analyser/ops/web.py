@@ -16,7 +16,7 @@ from pyarrow import ArrowInvalid
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR, REPORTS_DIR
 from nifty_analyser.data.ingest import cache_path, load_cached
 from nifty_analyser.data.instrument_master import NIFTY50, get_instrument
-from nifty_analyser.ops import company, filing_tags, holdings, thresholds, tradebook, usage, wipe
+from nifty_analyser.ops import company, decision_journal, filing_tags, holdings, journal_grade, thresholds, tradebook, usage, wipe
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.intraday_api import Intraday500
 from nifty_analyser.ops.market500 import Market500
@@ -133,8 +133,8 @@ def current_symbol(instrument_id: str) -> str:
 
 
 # Page names the app serves after "#/": a plain path such as /system is sent there instead of failing (B-49).
-PAGES = ("desk", "markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report", "trades", "limits")
-PAGES_WITH_ARGUMENT = ("desk", "stock", "sector", "compare", "m500")
+PAGES = ("desk", "markets", "today", "summary", "preopen", "meetings", "guide", "record", "review", "calendar", "filings", "ask", "model", "system", "portfolio", "compare", "report", "trades", "limits", "journal", "history500", "week500")
+PAGES_WITH_ARGUMENT = ("desk", "stock", "sector", "compare", "m500", "sheet")
 
 
 def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refresher | None = None, hosts=LOCAL_HOSTS,
@@ -199,11 +199,49 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
+    def journal_days() -> list[str]:
+        index = data._parquet("NSE_NIFTY50_INDEX.parquet")
+        return [] if index is None else sorted(str(t.date()) for t in pd.to_datetime(index.event_time, utc=True).dt.tz_convert("Asia/Kolkata"))
+
+    def journal_read():
+        try:
+            rows = journal_grade.status(AuditLog(data.processed / decision_journal.PATH.name), journal_days())
+        except ValueError as exc:      # a changed or damaged journal is said, never shown as if whole
+            return {"entries": [], "score": None, "problem": str(exc)}
+        return {"entries": rows[::-1], "score": journal_grade.score(rows), "problem": None}
+
+    def journal_write(x_requested_with: str | None, origin: str | None, host: str, write):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "the journal can only be written from the app itself")
+        try:
+            with journal_lock:
+                write(AuditLog(data.processed / decision_journal.PATH.name))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return journal_read()
+
+    def journal_add(decision: str = Body(...), expectation: str = Body(...), sessions: int = Body(...), chance: int | None = Body(None),
+                    x_requested_with: str | None = Header(None), origin: str | None = Header(None), host: str = Header("")):
+        def write(log):
+            decision_journal.entries(log)      # nothing is added after a damaged past
+            decision_journal.add(log, decision, expectation, sessions, chance)
+        return journal_write(x_requested_with, origin, host, write)
+
+    def journal_mark(number: int = Body(...), came_true: bool = Body(...), x_requested_with: str | None = Header(None),
+                     origin: str | None = Header(None), host: str = Header("")):
+        return journal_write(x_requested_with, origin, host, lambda log: journal_grade.mark(log, journal_days(), number, came_true))
+
+    journal_lock = threading.Lock()
+    app.get("/api/journal")(journal_read)
+    app.post("/api/journal")(journal_add)
+    app.post("/api/journal/mark")(journal_mark)
     app.post("/api/tradebook")(trade_book)
     app.get("/api/limits")(lambda: thresholds.load(data.processed))
     app.post("/api/limits")(save_limits)
     app.get("/api/review")(data.review)
     app.get("/api/calendar")(data.calendar)
+    app.get("/api/freshness")(lambda: data.staleness())
+    app.get("/api/records/check")(lambda: data.records_check())
     app.post("/api/refresh")(refresh)
     app.get("/api/refresh")(lambda: refresher.state)
     app.get("/api/overview")(data.overview)
@@ -220,6 +258,10 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     m500 = market500 or Market500()
     app.get("/api/m500/day")(m500.day)
     app.get("/api/m500/brief")(m500.brief)
+    app.get("/api/m500/history")(m500.history)
+    app.get("/api/m500/sectors")(m500.sectors)
+    app.get("/api/m500/week")(m500.week)
+    app.get("/api/m500/symbols")(m500.symbols)
     def m500_stock(symbol: str):
         out = m500.stock(symbol)
         if out["forecast"] and (why := withheld(ctx, out["forecast_date"])):
