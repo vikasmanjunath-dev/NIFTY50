@@ -143,8 +143,9 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   } });
   importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
   draw();
+  const tools = holdings.size ? await import("./desklinks.js").then((m) => m.mixTools()).catch(() => []) : []; // not in the published copy
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), jumps, form, h("p", {}, fill), filled, importer, seg,
-    h("p", {}, h("a", { href: "#/report" }, "Printable monthly report")), h("h2", {}, "Holdings"), rows, omitted, news, result, lens, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
+    h("p", {}, h("a", { href: "#/report" }, "Printable monthly report")), h("h2", {}, "Holdings"), rows, omitted, news, result, lens, ...tools, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
 }
 
 // A one to two page record of the mix, for printing (T-294). Figures are those of the Portfolio page; filings are the last 31 days.
