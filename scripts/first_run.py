@@ -81,7 +81,9 @@ def setup(state_file: Path, steps=STEPS, run=subprocess.run, root: Path = ROOT) 
         print(f"== {script}: {'ok' if code == 0 else f'failed ({code})'} in {(time.time() - started) / 60:.1f} min", flush=True)
         if code == 0:
             done.add(script)
-            state_file.write_text(json.dumps(sorted(done)))
+            part = state_file.with_name(state_file.name + ".tmp")     # by hand: pandas may not be installed yet
+            part.write_text(json.dumps(sorted(done)))
+            part.replace(state_file)
         else:
             failed.append(script)
             if required:
