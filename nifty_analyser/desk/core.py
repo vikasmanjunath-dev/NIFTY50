@@ -12,7 +12,7 @@ from typing import Callable
 
 import pandas as pd
 
-from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
 from nifty_analyser.ops.routes.common import current_symbol
 
 IST = "Asia/Kolkata"
@@ -87,6 +87,16 @@ class Store:
     @cached_property
     def base(self) -> dict:
         return json.loads(self._baselines.read_text())
+
+    @cached_property
+    def tables(self) -> dict:
+        """The measured type-level tables (reports/catalogue_tables*.json, rule in docs/CATALOGUE_RULE.md)."""
+        out: dict = {}
+        for name in ("catalogue_tables.json", "catalogue_tables2.json"):
+            path = REPORTS_DIR / name
+            if path.exists():
+                out |= json.loads(path.read_text())
+        return out
 
     def parquet(self, name: str) -> pd.DataFrame | None:
         """A raw parquet file, re-read only when it changes; None when absent."""

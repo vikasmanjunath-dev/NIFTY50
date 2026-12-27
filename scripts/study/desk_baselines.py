@@ -1,7 +1,7 @@
-"""Base rates the desk shows (A1, A2, A11, A17, C5, B1, B4, D6). Descriptive and exploratory: no rule was fixed first.
+"""Per-stock blocks the desk shows: past results-day reactions (A11, A17) and the usual day and half hour (B4, D6).
 
-Reads 5-minute bars and filings from 2022-01-03 to 2025-11-13 only; the holdout from 2025-11-14 is never read.
-Writes nifty_analyser/desk/baselines.json, the committed ledger behind every base rate on the desk pages.
+Descriptive history, not a study. Reads 5-minute bars and filings from 2022-01-03 to 2025-11-13 only; the holdout is never read.
+Type-level base rates are not computed here: they come from reports/catalogue_tables.json (docs/CATALOGUE_RULE.md).
     python3 scripts/study/desk_baselines.py"""
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT)]
+from nifty_analyser.data.intraday_bars import action_factors  # noqa: E402
 from nifty_analyser.desk.groups import group  # noqa: E402
 from nifty_analyser.ops.routes.common import current_symbol  # noqa: E402
 
@@ -48,131 +49,53 @@ def main() -> None:
         a[ix] = d[col].to_numpy()
         cube[col] = a
     O, H, L, C, V = (cube[c] for c in ("open", "high", "low", "close", "volume"))
-    R = (H - L) / O
-    usual_r = np.nanmedian(R, axis=0)                     # by slot and name
-    usual_v = np.nanmedian(np.where(V > 0, V, np.nan), axis=0)
-    XR, XV = R / usual_r, V / usual_v
-    top10 = np.nanquantile(XR, 0.9)
+    day_open = O[:, 0, :]
+    last = pd.DataFrame(C.transpose(0, 2, 1).reshape(len(days) * len(names), 75)).ffill(axis=1).iloc[:, -1].to_numpy().reshape(len(days), len(names))
+    prev = np.vstack([np.full((1, len(names)), np.nan), last[:-1]])
+    dn = np.array(days)
+    for _, f in action_factors(ROOT / "data/raw/corporate_actions.json").iterrows():      # splits, bonuses and dividends are not gaps
+        s, ex = str(f.symbol).split(":")[-1], pd.Timestamp(f.ex_date).strftime("%Y-%m-%d")
+        j = int(np.searchsorted(dn, ex))
+        if s in ni and 0 < j < len(days) and ex >= days[0]:
+            prev[j, ni[s]] *= f.factor
+    gap = day_open / prev - 1
+    rng = (np.nanmax(H, axis=1) - np.nanmin(L, axis=1)) / day_open
+    usual_day = pd.DataFrame(rng).rolling(60, min_periods=20).median().shift(1).to_numpy()
+    xday = rng / usual_day
 
     ann = pd.read_parquet(ROOT / "data/raw/announcements_nifty50.parquet", columns=["instrument_id", "available_time", "category"])
     t = ann.available_time.dt.tz_convert("Asia/Kolkata")
-    ann["day"], ann["min"] = t.dt.strftime("%Y-%m-%d"), t.dt.hour * 60 + t.dt.minute + t.dt.second / 60
-    ann = ann[(ann.day >= "2022-01-01") & (ann.day <= END)].copy()
+    ann["day"], ann["min"] = t.dt.strftime("%Y-%m-%d"), t.dt.hour * 60 + t.dt.minute
+    ann = ann[(ann.day >= "2022-01-01") & (ann.day <= END) & ann.category.str.contains("(?i)financial result|outcome of board", na=False)]
     raw = ann.instrument_id.str.split(":").str[-1]
-    ann["symbol"] = [r if r in ni else current_symbol(i) for r, i in zip(raw, ann.instrument_id)]
-    ann = ann[ann.symbol.isin(ni)].sort_values(["symbol", "day", "min"])
-    ann["group"] = ann.category.map(group)
+    ann = ann.assign(symbol=[r if r in ni else current_symbol(i) for r, i in zip(raw, ann.instrument_id)]).sort_values("available_time")
 
-    live = ann[(ann["min"] >= OPEN) & (ann["min"] < 15 * 60 + 25) & ann.day.isin(di)]
-    gap = live.groupby(["symbol", "day", "group"])["min"].diff()
-    live = live[gap.isna() | (gap > 30)]
-    ei, ek, es = live.day.map(di).to_numpy(), ((live["min"] - OPEN) // 5).astype(int).to_numpy(), live.symbol.map(ni).to_numpy()
-
-    def at(a, off):
-        k = ek + off
-        ok = (k >= 0) & (k < 75)
-        out = np.full(len(ek), np.nan)
-        out[ok] = a[ei[ok], k[ok], es[ok]]
-        return out
-
-    moved = np.fmax(at(XR, 0), at(XR, 1))
-    train = (live.day <= "2024-12-31").to_numpy()
-    groups = {}
-    for g in sorted(live.group.unique()):
-        m = (live.group == g).to_numpy()
-        row = {"n": int(m.sum()), "volume_x": num(np.nanmedian(at(XV, 0)[m]))}
-        for off, key in ((0, "bar"), (1, "next"), (3, "after_15m"), (12, "after_1h")):
-            row[key] = num(np.nanmedian(at(XR, off)[m]))
-        for key, sel in (("train", train), ("check", ~train)):
-            v = moved[m & sel]
-            v = v[~np.isnan(v)]
-            row[f"moved_{key}"], row[f"n_{key}"] = num((v >= top10).mean() if len(v) else np.nan, 3), int(len(v))
-        groups[g] = row
-    # how well "share of this type that moved, 2022-24" ranks 2025 filings
-    from sklearn.metrics import roc_auc_score
-
-    p = live.group.map({g: r["moved_train"] for g, r in groups.items()}).to_numpy(float)
-    ok = ~train & ~np.isnan(moved)
-    auc = num(roc_auc_score(moved[ok] >= top10, p[ok]), 3)
-
-    # sessions: gap, range, fill
-    day_open = O[:, 0, :]
-    last = np.full((len(days), len(names)), np.nan)
-    for k in range(75):
-        last = np.where(np.isnan(C[:, k, :]), last, C[:, k, :])
-    prev = np.vstack([np.full((1, len(names)), np.nan), last[:-1]])
-    g_ = np.log(day_open / prev)
-    g_[np.abs(g_) > 0.15] = np.nan                      # splits and bonuses
-    hi, lo = np.nanmax(H, axis=1), np.nanmin(L, axis=1)
-    rng = (hi - lo) / day_open
-    usual_day = pd.DataFrame(rng).rolling(60, min_periods=20).median().shift(1).to_numpy()
-    xday = rng / usual_day
-    filled = np.where(g_ > 0, lo <= prev, hi >= prev)
-
-    over = ann[(ann.group != "routine paperwork") & ((ann["min"] >= 15 * 60 + 30) | (ann["min"] < OPEN) | ~ann.day.isin(di))]
-    dn = np.array(days)
-    flag = np.zeros((len(days), len(names)), bool)
-    for s, dy, mn in zip(over.symbol, over.day, over["min"]):
-        j = np.searchsorted(dn, dy, side="right" if (mn >= 15 * 60 + 30 and dy in di) else "left")
-        if j < len(days):
-            flag[j, ni[s]] = True
-    split = np.array([x <= "2024-12-31" for x in days])[:, None]
-    gaps = []
-    for lo_, hi_ in ((.0025, .005), (.005, .01), (.01, .02), (.02, .05)):
-        row = {"from": lo_, "to": hi_}
-        m = (np.abs(g_) >= lo_) & (np.abs(g_) < hi_) & ~flag
-        for key, sel in (("train", split), ("check", ~split)):
-            row[f"filled_{key}"], row[f"n_{key}"] = num(filled[m & sel].mean(), 3), int((m & sel).sum())
-        gaps.append(row)
-
-    # results filings: the first session that could react
-    res = ann[ann.group == "results"]
     reactions: dict[str, dict] = {}
-    for s, dy, mn in zip(res.symbol, res.day, res["min"]):
-        j = np.searchsorted(dn, dy, side="right" if mn >= 15 * 60 + 30 else "left")
+    for s, dy, mn in zip(ann.symbol, ann.day, ann["min"]):
+        if s not in ni:
+            continue
+        late = mn >= 15 * 60          # too late to show in the same session
+        j = np.searchsorted(dn, dy, side="right" if late else "left")
         if j >= len(days) or (pd.Timestamp(days[j]) - pd.Timestamp(dy)).days > 5:
             continue
         i = ni[s]
-        if not np.isfinite(rng[j, i]):
-            continue
-        reactions.setdefault(s, {})[days[j]] = {"day": days[j], "gap": num(g_[j, i], 4), "range": num(rng[j, i], 4),
-                                                "range_x": num(xday[j, i]), "open_to_close": num(last[j, i] / day_open[j, i] - 1, 4)}
+        mine = reactions.setdefault(s, {})
+        if not np.isfinite(rng[j, i]) or any(abs((pd.Timestamp(days[j]) - pd.Timestamp(k)).days) < 20 for k in mine):
+            continue                  # one per quarter: a restatement is not a second result
+        mine[days[j]] = {"day": days[j], "filed": f"{dy} {mn // 60:02d}:{mn % 60:02d}", "gap": num(gap[j, i], 4), "range": num(rng[j, i], 4),
+                         "range_x": num(xday[j, i]), "open_to_close": num(last[j, i] / day_open[j, i] - 1, 4)}
+
+    R = (H - L) / O
     symbols = {}
     for s, i in ni.items():
         r = sorted(reactions.get(s, {}).values(), key=lambda x: x["day"])
-        xs = [x["range_x"] for x in r if x["range_x"] is not None]
-        half = [(range(k, k + 6)) for k in range(0, 75, 6)]
+        xs = [x["range_x"] for x in r[-8:] if x["range_x"] is not None]
         symbols[s] = {"results": r[-8:], "results_range_x": num(np.median(xs) if xs else np.nan), "results_n": len(xs),
-                      "usual_day_range": num(np.nanmedian(rng[-250:, i]), 4),
-                      # typical 5-minute range and volume by half hour, past 250 sessions
-                      "half_hour": [[num(np.nanmedian(R[-250:, list(h)[0]:min(h.stop, 75), i]), 5),
-                                     num(np.nanmedian(V[-250:, h.start:min(h.stop, 75), i]), 0)] for h in half]}
+                      "usual_day_range": num(np.nanmedian(rng[-60:, i]), 4),
+                      "half_hour": [[num(np.nanmedian(R[-250:, k:k + 6, i]), 5), num(np.nanmedian(V[-250:, k:k + 6, i]), 0)] for k in range(0, 75, 6)]}
 
-    # share of the day's range still to come, by bar
-    cone = []
-    for k in range(75):
-        ahead = (np.nanmax(H[:, k:, :], axis=1) - np.nanmin(L[:, k:, :], axis=1)) / day_open / usual_day
-        v = ahead[np.isfinite(ahead)]
-        cone.append([num(np.quantile(v, q), 3) for q in (0.2, 0.5, 0.8)])
-
-    # stocks in play at 09:30: do the top five by first-15-minute volume and range stay busy?
-    v15, r15, rest = np.nanmean(XV[:, :3, :], axis=1), np.nanmean(XR[:, :3, :], axis=1), np.nanmean(XR[:, 3:, :], axis=1)
-    busy = rest >= np.nanquantile(rest, 0.8)
-    inplay = {}
-    for key, sel in (("train", split[:, 0]), ("check", ~split[:, 0])):
-        hits, base = [], []
-        for j in np.flatnonzero(sel):
-            cand = np.flatnonzero(np.isfinite(v15[j]) & np.isfinite(r15[j]) & np.isfinite(rest[j]))
-            if len(cand) >= 40:
-                score = np.sqrt(v15[j, cand] * r15[j, cand])
-                hits.append(busy[j, cand[np.argsort(-score)[:5]]].mean())
-                base.append(busy[j, cand].mean())
-        inplay[key] = {"hit": num(np.mean(hits), 3), "chance": num(np.mean(base), 3), "days": len(hits)}
-
-    OUT.write_text(json.dumps({"built_from": days[0], "built_to": days[-1], "names": len(names), "top_tenth_range_x": num(top10),
-                               "filing_types": groups, "type_score_auc_2025": auc, "gap_fill": gaps, "cone": cone, "in_play": inplay,
-                               "symbols": symbols}, separators=(",", ":"), allow_nan=False))
-    print(OUT, OUT.stat().st_size, "auc", auc, json.dumps(groups)[:900], gaps, inplay)
+    OUT.write_text(json.dumps({"built_from": days[0], "built_to": days[-1], "symbols": symbols}, separators=(",", ":"), allow_nan=False))
+    print(OUT, OUT.stat().st_size, len(symbols))
 
 
 if __name__ == "__main__":
