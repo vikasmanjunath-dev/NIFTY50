@@ -180,3 +180,4 @@
 | B-226 | "Remove my holdings and journal" left the list of filings and events last shown for held stocks in the browser | two later features keep what they showed under keys the wipe did not list | both keys are removed | `tests/test_desk_debug.py` | swarm/debug |
 | B-227 | Week in review linked Tata Motors to a company page that says Not Found | meeting notices carry the old ticker | today's ticker is used | `tests/test_desk_debug.py` | swarm/debug |
 | B-228 | The desktop notice could say a results meeting was "held" on the morning of the meeting | today's meetings were counted | only earlier days are told | `tests/test_result_notice.py` | swarm/debug |
+| B-229 | "Typical range still to come" was shown for a session that had already ended, with nothing saying so | the card takes the last measured time of a complete day | a first line says the session is over and when the figures stood | `tests/test_desk_debug.py` | swarm/debug |

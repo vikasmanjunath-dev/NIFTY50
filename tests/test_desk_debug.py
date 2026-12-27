@@ -80,3 +80,11 @@ def test_week_review_links_a_renamed_company_by_the_name_its_page_has(tmp_path):
     pd.DataFrame({"instrument_id": ["NSE:TATAMOTORS"], "meeting_date": [stamp("2026-12-18")], "is_results": [True]}).to_parquet(tmp_path / "raw" / "board_meetings.parquet")
     found = Market500(tmp_path, tmp_path / "raw")._meetings_between("2026-12-17", "2026-12-19")
     assert [m["symbol"] for m in found] == ["TMPV"]
+
+
+def test_range_to_come_says_when_the_session_is_already_over(tmp_path):
+    store = site(tmp_path)
+    write_bars(tmp_path)
+    store.__dict__["tables"] = {"cone": [{"bar_end": "09:45", "q20": .5, "q50": .6, "q80": .7, "check_inside_20_80": .6, "n_check": 10, "pass": True}]}
+    out = desk.run(store, "cone", {"symbol": "AA"})
+    assert "is over" in out["notes"][0], out

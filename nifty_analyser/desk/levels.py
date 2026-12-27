@@ -97,6 +97,8 @@ def cone(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> dic
     notes = [f"On 2025 data this band held {b['check_inside_20_80']:.0%} of days (n={b['n_check']:,}).", "A width, not a level: it does not say where the range will sit."]
     if not b["pass"]:
         notes.insert(0, "At this time of day the band missed its pass mark in 2025; read it as rough.")
+    if v.n >= 75:          # the whole session is stored: say so before a "still to come" figure is read as current
+        notes.insert(0, f"The session of {v.day} is over. These are the figures as they stood after {b['bar_end']}.")
     return {"asof": v.asof, "tiles": tiles, "notes": notes}
 
 
