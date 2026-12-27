@@ -1,5 +1,5 @@
 // One stock's page.
-import { pct, h, card, stat, chart, legend, meter, range, download, header } from "./ui.js";
+import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
 import { resultsSection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
 import { star, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
@@ -130,8 +130,8 @@ export async function stock(id) {
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
     h("h2", {}, "Price"), yearCard(d.prices), priceCard(d.prices, d.actions_missing ? null : d.price_notes), qualityCard(d.quality),
     d.actions_missing && h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: dividends, splits and bonuses are not marked here."),
-    h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
-      Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),
+    h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices], csvHead("Daily closing prices as stored (price source may adjust past prices)", d.prices.at(-1)?.[0])) }, "Prices as CSV"), " ",
+      Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record), csvHead("Past test forecasts, not the live record", d.prices.at(-1)?.[0])) }, "Test forecasts as CSV") : ""),
     resultsSection(d.symbol, d.results, d.results_old), deliverySection(d.delivery),
     Object.entries(d.record).map(([n, r]) => [h("h2", {}, `${n}-day volatility: forecast against what happened`),
       card(legend("Forecast", "Actual"), chart([{ name: "forecast", values: r.forecast }, { name: "actual", values: r.actual }], r.dates, (v) => pct(v, 0)),

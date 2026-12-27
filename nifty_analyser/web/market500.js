@@ -1,5 +1,5 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, reach, readJson, pageError } from "./ui.js";
+import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, reach, readJson, pageError, csvHead, csvCell } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
 import { longTerm, watch } from "./common.js";
 import { holdings } from "./portfolio.js";
@@ -50,7 +50,7 @@ function screener(day, arg) {
         const res = await fetch(`/api/m500/screen.csv?${new URLSearchParams({ segment: q.segment, sector: q.sector, sort: q.sort })}`).catch(() => null);
         if (!res || !res.ok) { count.textContent = "The export is not available right now."; return; }
         const a = document.createElement("a"); // the server already quotes every cell, so the text is saved as it came
-        a.href = URL.createObjectURL(new Blob(["\ufeff" + await res.text()], { type: "text/csv" }));
+        a.href = URL.createObjectURL(new Blob(["\ufeff" + csvHead("NSE daily price and filing files", day.date).map((r) => r.map(csvCell).join(",")).join("\n") + "\n" + await res.text()], { type: "text/csv" }));
         a.download = "nifty500-screen.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       } }, "Export CSV"));
     if (sectorBox.options.length === 1) { sectorBox.replaceChildren(...[["", "All sectors"], ...d.sectors.map((s) => [s, s])].map(([v, t]) => h("option", { value: v, selected: v === q.sector }, t))); }

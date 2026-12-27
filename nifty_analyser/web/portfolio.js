@@ -1,5 +1,5 @@
 // The portfolio workbench (T-277): holdings, their risk, and trying a change. Holdings stay in this browser.
-import { pct, h, card, stat, header, meter, download, storedList } from "./ui.js";
+import { pct, h, card, stat, header, meter, download, storedList, csvHead } from "./ui.js";
 import { quantMix, mixSection, whatIfSection, quantChanges, changesSection } from "./quant.js";
 
 // They are sent only to this local server to compute risk.
@@ -66,7 +66,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
       stat("Diversification saves", pct(d.undiversified - d.volatility), "volatility, versus moving in lockstep")),
       h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download(`portfolio-risk-${d.data_date}.csv`,
         [["symbol", "money_share", "risk_share", "volatility", "mix_without_it"], ...d.parts.map((p) => [p.symbol, p.weight, p.risk_share, p.volatility, p.without]),
-          [], ["total_rupees", d.total], ["mix_volatility", d.volatility], ["typical_swing_rupees", d.typical_move], ["horizon_days", d.horizon]]) }, "Export CSV")),
+          [], ["total_rupees", d.total], ["mix_volatility", d.volatility], ["typical_swing_rupees", d.typical_move], ["horizon_days", d.horizon]], csvHead("Model estimate from your amounts and NSE prices", d.data_date)) }, "Export CSV")),
       h("h2", {}, "Where the risk comes from"), h("div", { class: "list" }, d.parts.map((p) => h("div", { class: "row" },
         h("strong", {}, p.symbol), meter(Math.max(0, Math.min(1, p.risk_share))), h("span", {}, `${pct(p.weight, 0)} of money`),
         h("span", { class: "dim" }, `${pct(p.volatility)} volatility`,

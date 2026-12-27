@@ -91,9 +91,11 @@ export const range = (f) => (f && f.move_low_90 != null ? `${pct(f.move_low_90)}
 // Spreadsheet apps run cells that start with =, +, - or @ as formulas; prefix text cells so they stay text.
 export const csvCell = (v) => { const s = String(v ?? ""); return `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`; };
 
-export function download(name, rows) {
+// Where the figures came from and what day they stand at, as the first rows of a file that will travel on its own.
+export const csvHead = (source, asOf) => [["source", source], ["as_of", asOf || "not stated"], []];
+export function download(name, rows, head = []) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + [...head, ...rows].map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

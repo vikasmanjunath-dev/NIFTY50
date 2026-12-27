@@ -1,5 +1,5 @@
 // All text from the server is added with textContent (never innerHTML): filing text is untrusted.
-import { pct, h, card, chart, meter, range, download, BUSY, header } from "./ui.js";
+import { pct, h, card, chart, meter, range, download, BUSY, header, csvHead } from "./ui.js";
 import { markets, m500 } from "./market500.js";
 import { flowsSection, reportedSection, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
@@ -120,7 +120,7 @@ async function today() {
       firstRun(), sinceCard(data.data_date), watchlist(), news, board, h("div", { class: "controls" }, seg, which, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
-            f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))]) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
+            f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))], csvHead("Model forecasts from NSE prices", data.data_date)) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
       data.upcoming.length ? [h("h2", {}, "Announced meetings, next 30 days"), h("div", { class: "tiles" }, data.upcoming.map((u) =>
         h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
           h("div", { class: "dim" }, `${u.date}${u.results ? " · Results" : ""}`))))] : [],

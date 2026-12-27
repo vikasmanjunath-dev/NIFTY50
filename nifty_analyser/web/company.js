@@ -1,5 +1,5 @@
 // Company and market figures shown beside the forecast. Descriptive only. Server text goes in with textContent (ui.js h).
-import { pct, h, card, stat, download } from "./ui.js";
+import { pct, h, card, stat, download, csvHead } from "./ui.js";
 
 const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
 const grouped = (v) => Math.abs(Math.round(v)).toLocaleString("en-IN");
@@ -34,7 +34,7 @@ export function resultsSection(symbol, items, old) {
     h("div", { class: "list" }, items.slice(1).map((r) => h("div", { class: "filing" }, h("strong", {}, r.quarter),
       ` · revenue ${crore(r.revenue)} · profit ${crore(r.profit)}`))),
     yearTable(items),
-    h("p", {}, h("button", { type: "button", onclick: () => download(`${symbol}-results.csv`, resultRows(items)) }, "Results as CSV")),
+    h("p", {}, h("button", { type: "button", onclick: () => download(`${symbol}-results.csv`, resultRows(items), csvHead("Quarterly results as filed with NSE; newest filing date", now.filed)) }, "Results as CSV")),
     h("p", { class: "dim" }, `As first filed with NSE: ${basisText(now.basis)}. Revenue means interest earned for a bank and net premium income for an insurer. Not part of the forecast.`)];
 }
 

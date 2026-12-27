@@ -1,5 +1,5 @@
 // Filings search and the question page.
-import { h, card, download, header, readView, writeView } from "./ui.js";
+import { h, card, download, header, readView, writeView, csvHead } from "./ui.js";
 import { get, filingList } from "./common.js";
 import { holdings } from "./portfolio.js";
 
@@ -80,7 +80,7 @@ export async function filings(arg) {
     const mine = ++latest;
     if (latest > 1) writeView("filings", { q, category });
     const items = await get(searchUrl(q, category, limit));
-    if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items)) }, "Download these as CSV")) : "",
+    if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items), csvHead("Company announcements to NSE; newest shown", items[0].date)) }, "Download these as CSV")) : "",
       filingList(items), items.length === limit && limit < 100
       ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => run(query, true) }, "Show more"))
       : items.length === 100 ? h("p", { class: "dim" }, "Showing the newest 100. Narrow the search for older ones.") : "");

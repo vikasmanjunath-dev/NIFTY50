@@ -903,3 +903,8 @@ def test_text_size_is_applied_at_load_and_scales_the_page():
     system, css = (WEB_DIR / "system.js").read_text(), (WEB_DIR / "app.css").read_text()
     assert "applySize(savedSize());" in system and "appearance(), textSize()" in system
     assert "data-text=large] main{zoom:1.15}" in css and "data-text=larger] main{zoom:1.3}" in css and "@media screen{:root[data-text" in css
+
+
+def test_every_app_csv_says_source_and_date():
+    for name, count in (("app.js", 1), ("company.js", 1), ("filings.js", 1), ("lists.js", 1), ("quant.js", 1), ("stock.js", 2), ("model.js", 1), ("portfolio.js", 1), ("market500.js", 1)):
+        assert (WEB_DIR / name).read_text().count("csvHead(") >= count, name

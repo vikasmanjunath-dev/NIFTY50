@@ -1,5 +1,5 @@
 // Live record and model pages.
-import { pct, h, card, stat, chart, legend, meter, download, header } from "./ui.js";
+import { pct, h, card, stat, chart, legend, meter, download, header, csvHead } from "./ui.js";
 import { promiseSection } from "./quant.js";
 import { get } from "./common.js";
 
@@ -15,7 +15,7 @@ export async function record() {
       stat("Right call", graded ? pct(right / graded, 0) : "–", graded ? `one fixed answer would get ${pct(Math.max(above, graded - above) / graded, 0)}` : "above or not above usual"),
       stat("Inside price range", ranged ? pct(sum("inside") / ranged, 0) : "–", "target 90%"), stat("Record integrity", d.chain_ok ? "Intact" : "BROKEN", "hash chain")),
     d.rows.length ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => download("live-record.csv",
-      [["data_date", "horizon_days", "stocks", "graded", "right", "ranged", "inside_range", "saved_late"], ...d.rows.map((r) => [r.date, r.horizon, r.stocks, r.graded, r.right, r.ranged, r.inside, r.late ? "yes" : "no"])]) }, "Export CSV")) : "",
+      [["data_date", "horizon_days", "stocks", "graded", "right", "ranged", "inside_range", "saved_late"], ...d.rows.map((r) => [r.date, r.horizon, r.stocks, r.graded, r.right, r.ranged, r.inside, r.late ? "yes" : "no"])], csvHead("Saved forecasts graded against NSE prices", d.rows.map((r) => r.date).sort().at(-1))) }, "Export CSV")) : "",
     saved && saved < 60 ? h("p", { class: "dim" }, `Too early to judge: ${saved} of the 60 forecast dates needed are saved, and ${dates} have results so far.`) : "",
     late ? h("p", { class: "dim" }, `${late} date${late === 1 ? " was" : "s were"} saved after the next session had opened. ${late === 1 ? "It is" : "They are"} listed below but not counted above.`) : "",
     h("h2", {}, "By date"), h("div", { class: "list" }, d.rows.length ? d.rows.map((r) => h("div", { class: "filing" }, h("strong", {}, r.date),
