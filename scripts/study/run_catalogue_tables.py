@@ -150,7 +150,11 @@ def main() -> None:
                 share = by_g["mean"].get(key, np.nan)
             table.append({"group": g, "bucket": b, "score": None if used < 30 else int(round(100 * share)), "n": used, "basis": basis})
     score = {(r["group"], r["bucket"]): r["score"] for r in table}
-    out["impact"] = {"table": table}
+    both = np.fmax(XR[:, :-1], XR[:, 1:])
+    quiet_pair = ~np.isnan(both) & fit_day[:, None, None]
+    base_in = float((both[quiet_pair] >= thr_bar).mean())
+    base_out = float((r15[fit_day][~np.isnan(r15[fit_day])] >= thr_15).mean())
+    out["impact"] = {"table": table, "any_moment_score": {"in hours": int(round(100 * base_in)), "outside hours": int(round(100 * base_out))}}
     for name, part in (("in hours", chk[chk.slot >= 0]), ("outside hours", chk[chk.slot < 0])):
         p = np.array([score[(g, b)] if score[(g, b)] is not None else np.nan for g, b in zip(part.group, part.bucket)], float)
         y, day = part.moved.to_numpy()[~np.isnan(p)], part.day.to_numpy()[~np.isnan(p)]

@@ -29,4 +29,6 @@ Outside hours: the next session's first 15 minutes.
 7. Post-results drift (research only, never shown): first move = open of the filing bar to close of the next bar, market-adjusted, over 0.75%;
    outcome = the next 12 bars in the same direction, less 20.6 bps. Pass: mean net above zero with day-block 95% interval above zero in both periods.
 
+Added after the first run (context, no pass mark): the same busy share for any moment, filing or not, printed beside the score.
+
 Intervals: day-block bootstrap, 1,000 resamples, seed 0. Failures are reported as they come.
