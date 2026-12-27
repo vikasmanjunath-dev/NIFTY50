@@ -14,6 +14,9 @@ const plain = (c) => (c && typeof c === "object" ? c.text : c);
 // widgets add the parts that need this browser: saved times, speech, timers.
 export const widgets = {};
 
+const howNodes = (how) => (how ? h("details", { class: "noprint" }, h("summary", {}, "How to read this"),
+  h("dl", {}, how.columns.map(([name, means]) => [h("dt", {}, name), h("dd", {}, means)])), h("p", {}, h("strong", {}, "It cannot say: "), how.cannot)) : null);
+
 export function cardNodes(d) {
   if (d.empty) return [card(d.empty)];
   return [
@@ -29,6 +32,7 @@ export function cardNodes(d) {
     ]),
     d.widget && widgets[d.widget.kind] ? widgets[d.widget.kind](d.widget, d) : null,
     d.notes.map((n) => h("p", { class: "dim" }, n)),
+    howNodes(d.how),
   ];
 }
 

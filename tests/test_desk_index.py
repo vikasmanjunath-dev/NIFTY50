@@ -97,3 +97,13 @@ def test_every_card_has_a_short_use_line():
     for c in desk.listing():
         assert c["use"].startswith("Use ") and 10 < len(c["use"]) <= 90, c["key"]
         assert wording.banned(c["use"]) == [], c["key"]
+
+
+def test_every_card_says_how_to_read_it():
+    from nifty_analyser.desk.help import HOW, how
+    from nifty_analyser.ops import wording
+
+    assert sorted(HOW) == sorted(desk.CARDS)
+    for key in HOW:
+        said = how(key)
+        assert said["cannot"] and wording.banned(" ".join([said["cannot"], *(m for _, m in said["columns"])])) == [], key

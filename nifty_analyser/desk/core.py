@@ -198,7 +198,7 @@ def run(store: Store, key: str, args: dict) -> dict:
     if "empty" in out and asked and asked not in (known := store.symbols()) and (near := get_close_matches(asked, known, 3)):
         out["empty"] += f" No stored symbol is {asked[:20]}. Close ones: {', '.join(near)}."
     return {"key": key, "title": spec["title"], "about": spec["about"], "source": spec["source"],
-            "tiles": [], "tables": [], "notes": [], "widget": None, **out}
+            "tiles": [], "tables": [], "notes": [], "widget": None, "how": how(key), **out}
 
 
 def listing() -> list[dict]:
