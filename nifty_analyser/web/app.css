@@ -192,3 +192,4 @@ main details>summary{min-height:44px;cursor:pointer;padding-block:11px}main dt{f
 .desk-print{display:none}@media print{.desk-print{display:block}.desk-tools,.desk-sort::after,main details{display:none}.scroller{overflow:visible}}
 nav-group{display:block}.today-links h2{margin-bottom:4px}
 .desk-words .term{min-height:44px;margin-right:12px}
+@media (max-width:760px){table.desk-table td[data-label=Stock]{order:-1;justify-content:flex-start;font-weight:700;font-size:16px}table.desk-table td[data-label=Stock]::before{content:none}table.desk-table tr:not(.desk-more){display:flex;flex-direction:column}form.desk>button{position:sticky;bottom:72px;width:100%}}@media print{table.desk-table tr{display:flex;flex-direction:column}}
