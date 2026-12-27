@@ -117,3 +117,15 @@ def test_every_empty_card_has_a_next_step(tmp_path):
         out = desk.run(store, spec["key"], {})
         assert not out.get("empty") or out["next"]["text"], spec["key"]
     assert "boxes above" in desk.run(store, "cost", {})["next"]["text"] and desk.run(store, "gap", {})["next"]["href"] == "#/system"
+
+
+def test_replay_times_follow_the_stored_session(tmp_path):
+    from desk_site import site
+    from test_desk_replay import DAYS, write_bars
+
+    store = site(tmp_path)
+    write_bars(tmp_path, today_rows=72)     # a session that stopped at 15:15
+    today, before = desk.run(store, "surprise", {})["replay"], desk.run(store, "surprise", {"day": DAYS[-2], "at": "09:30"})["replay"]
+    assert (today["day"], today["at"], today["times"][-1]) == (DAYS[-1], "15:15", "15:15")
+    assert (before["day"], before["at"], before["times"][-1], before["times"][0]) == (DAYS[-2], "09:30", "15:30", "09:20")
+    assert "replay" not in desk.run(store, "cost", {})

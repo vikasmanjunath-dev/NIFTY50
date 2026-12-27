@@ -197,6 +197,19 @@ class Store:
         return out.assign(symbol=out.id.map(symbols)).sort_values("at", ascending=False)
 
 
+def replay_of(store: Store, day: str, at: str) -> dict | None:
+    """The stored session a replay card read: its day, the last completed bar time used, and every day and bar time that can be asked for."""
+    from nifty_analyser.desk.bars import clock, cube, view      # bars imports this module
+
+    try:
+        days = [d for d in cube(store).days if d <= str(store.now.date())]
+        whole = view(store, day)
+        used = view(store, day, at)
+    except NoData:
+        return None
+    return {"day": used.day, "at": clock(used.n), "days": days, "times": [clock(n) for n in range(1, whole.n + 1)]}
+
+
 def run(store: Store, key: str, args: dict) -> dict:
     spec = CARDS[key]
     given = {p["name"]: args.get(p["name"], p["default"]) for p in spec["params"]}
@@ -207,6 +220,8 @@ def run(store: Store, key: str, args: dict) -> dict:
     asked = str(given.get("symbol", "")).strip().upper().removeprefix("NSE:")
     if "empty" in out and asked and asked not in (known := store.symbols()) and (near := get_close_matches(asked, known, 3)):
         out["empty"] += f" No stored symbol is {asked[:20]}. Close ones: {', '.join(near)}."
+    if any(p["label"] == "Session" for p in spec["params"]):
+        out["replay"] = replay_of(store, str(given.get("day", "")), str(given.get("at", "")))
     if "empty" in out:
         out["next"] = next_step(out["empty"])
     return {"key": key, "title": spec["title"], "about": spec["about"], "source": spec["source"],

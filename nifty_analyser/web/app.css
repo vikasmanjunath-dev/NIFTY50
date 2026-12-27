@@ -185,3 +185,4 @@ dialog a[aria-current]{background:var(--fill)}
 @media (max-width:760px){nav a.wide{display:none}}
 .desk-wrong{color:var(--text);font-weight:600;max-width:24ch}.desk [aria-invalid=true]{outline:2px solid var(--accent)}
 main details>summary{min-height:44px;cursor:pointer;padding-block:11px}main dt{font-weight:600}main dd{margin:0 0 8px}
+.desk-replay{border-left:4px solid var(--accent)}.desk-replay button{min-height:44px}

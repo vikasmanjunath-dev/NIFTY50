@@ -37,6 +37,8 @@ export function cardNodes(d) {
 }
 
 function control(p) {
+  // the times arrive with the first answer; until then only the asked one is offered
+  if (p.name === "at") return h("select", { name: "at" }, h("option", { value: "" }, "End of the session"), p.default ? h("option", { value: p.default, selected: true }, p.default) : null);
   if (p.type === "file") return h("input", { name: p.name, type: "file", accept: ".csv,.tsv,.txt" });
   if (p.type === "select") return h("select", { name: p.name }, p.options.map((o) => h("option", { value: o, selected: o === p.default }, o)));
   if (p.name === "symbol") return h("input", { name: p.name, type: "text", value: p.default || "", maxlength: "24", list: "desk-symbols", autocapitalize: "characters", autocomplete: "off",
@@ -141,6 +143,21 @@ export async function desk(arg) {
     return said;
   }).map(([, el]) => el);
   let latest = 0;
+  // Replay cards: a banner that cannot be missed, the stored days either side, and the day's own bar times.
+  const banner = h("div", {});
+  const field = (name) => fields.find(([p]) => p.name === name)?.[1];
+  const replayed = (r) => {
+    if (!r) return banner.replaceChildren();
+    const at = field("at"), i = r.days.indexOf(r.day);
+    if (at) {
+      const kept = r.times.includes(at.value) ? at.value : "";
+      at.replaceChildren(h("option", { value: "" }, "End of the session"), ...r.times.map((t) => h("option", { value: t }, t)));
+      at.value = kept;
+    }
+    const step = (label, to) => h("button", { type: "button", disabled: to == null, onclick: () => { field("day").value = to; run(); } }, label);
+    banner.replaceChildren(h("div", { class: "card desk-replay", role: "note" }, h("strong", {}, `Replay of ${r.day}${at ? ` at ${r.at}` : ""}. Not live.`),
+      h("p", { class: "noprint" }, step("‹ Previous day", r.days[i - 1]), " ", step("Next day ›", r.days[i + 1]))));
+  };
   const run = async () => {
     const mine = ++latest;
     const entries = await Promise.all(fields.map(async ([p, el]) => [p.name, p.type === "file" ? await el.files[0]?.text() ?? "" : el.value]));
@@ -153,10 +170,12 @@ export async function desk(arg) {
     const tick = setInterval(() => { const s = Math.round((Date.now() - since) / 1000); if (s >= 3) loading.textContent = `Loading… ${s} seconds`; }, 1000);
     let nodes;
     const body = q.has("holdings") || q.has("book") ? Object.fromEntries(q) : null;
-    try { nodes = cardNodes(await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body)); }
+    let data;
+    try { data = await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body); nodes = cardNodes(data); }
     catch (e) { nodes = [card(h("p", { role: "alert" }, e instanceof TypeError ? "The app's server did not answer." : e.message), h("button", { type: "button", class: "primary", onclick: run }, "Retry"))]; }
     finally { clearInterval(tick); }
     if (mine !== latest) return;
+    if (data) replayed(data.replay);
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;
   };
@@ -166,7 +185,7 @@ export async function desk(arg) {
   if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
   // an address or a remembered value may be incomplete: the server then says what is missing, as before
   run();
-  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
+  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, banner, out,
     copyLink(spec.key, () => fields.filter(([p]) => p.type !== "file").map(([p, el]) => [p.name, el.value])),
     h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
 }
