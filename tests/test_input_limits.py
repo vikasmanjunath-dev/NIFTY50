@@ -4,6 +4,7 @@ from fastapi import HTTPException
 
 from nifty_analyser.ops import tradebook
 from nifty_analyser.ops.intraday_api import Intraday500
+from nifty_analyser.ops.web import WEB_DIR
 
 HEAD = "symbol,trade_date,trade_type,quantity,price\n"
 
@@ -30,3 +31,8 @@ def test_damaged_replay_file_is_reported(tmp_path):
     (api.replay_dir / "2026-12-24.parquet").write_bytes(b"PAR1 half a file")
     assert _status(lambda: api.replay_ends("2026-12-24")) == 503
     assert _status(lambda: api.replay_frame("2026-12-24", "10:30", 0, 50)) == 503
+
+
+def test_stock_page_takes_a_bare_symbol():
+    src = (WEB_DIR / "stock.js").read_text()
+    assert "`NSE:${name.toUpperCase().replace(/^NSE:/, \"\")}`" in src

@@ -155,3 +155,4 @@
 | B-203 | A trade book with an absurd quantity or price (1e308, 1e30) gave a server error or wrong totals | only positivity was checked, so sums overflowed | fills above 1e9 shares or rupees a share are refused in words | `tests/test_input_limits.py` | swarm/debug |
 | B-204 | A replay date followed by a newline gave a server error | `$` in the pattern matches before a trailing newline | patterns end with `\Z` | `tests/test_input_limits.py` | swarm/debug |
 | B-205 | A replay file read while it was being rewritten, or damaged, gave a server error | written in place; reads unguarded | atomic write; a 503 with what to run | `tests/test_input_limits.py` | swarm/debug |
+| B-206 | A typed address with a bare symbol (#/stock/TCS) showed "Page not available" | the page passed the text to a server that takes exact ids | the page adds the NSE prefix and capitals | `tests/test_input_limits.py` | swarm/debug |

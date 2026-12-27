@@ -73,7 +73,7 @@
 | [test_import_safety.py](test_import_safety.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_index_range.py](test_index_range.py) | 3 |
-| [test_input_limits.py](test_input_limits.py) | 3 |
+| [test_input_limits.py](test_input_limits.py) | 4 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_alerts_wired.py](test_intraday_alerts_wired.py) | 2 |
 | [test_intraday_api.py](test_intraday_api.py) | 15 |

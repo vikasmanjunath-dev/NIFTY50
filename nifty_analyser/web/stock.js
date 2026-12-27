@@ -48,7 +48,9 @@ function forecastCard(d, n, v) {
     h("dl", { class: "facts" }, rows.map(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])));
 }
 
-export async function stock(id) {
+export async function stock(name) {
+  // A typed address may carry the bare symbol (#/stock/TCS); the server takes exact ids only.
+  const id = name && `NSE:${name.toUpperCase().replace(/^NSE:/, "")}`;
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
