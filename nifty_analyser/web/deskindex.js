@@ -60,6 +60,17 @@ function startRow(cards, redraw) {
     h("p", {}, h("button", { type: "button", onclick: () => { write("start", "hidden"); redraw(); } }, "Hide this"))];
 }
 
+// Said once; the button brings it back.
+function explainer() {
+  const text = h("div", { class: "card notice" }, h("p", {}, "These cards work on data stored on this computer, so nothing here is live."),
+    h("p", {}, "They describe what was filed and how far prices have moved. None says which way a price will go."),
+    h("p", {}, "New here? Use the Start here cards, or search for what you need."),
+    h("button", { type: "button", onclick: () => { write("seen", true); text.hidden = true; about.focus(); } }, "Got it"));
+  const about = h("button", { type: "button", onclick: () => { text.hidden = !text.hidden; } }, "What is this?");
+  text.hidden = read("seen", false) === true;
+  return [h("p", {}, about), text];
+}
+
 export function deskIndex(cards) {
   const list = h("div", {});
   const count = h("p", { class: "dim", role: "status" });
@@ -80,5 +91,5 @@ export function deskIndex(cards) {
   }
   search.addEventListener("input", draw);
   draw();
-  return [h("div", { class: "controls" }, search), count, list];
+  return [...explainer(), h("div", { class: "controls" }, search), count, list];
 }
