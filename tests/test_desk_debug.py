@@ -1,5 +1,5 @@
 """Faults found reviewing the desk after it was merged (B-220 to B-225)."""
-import json
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -13,6 +13,7 @@ from nifty_analyser.desk.core import day_text, symbol_of
 from nifty_analyser.desk.inplay import news_today
 from nifty_analyser.desk.risk import parse
 from nifty_analyser.ops.desk_api import attach_desk
+from nifty_analyser.ops.market500 import Market500
 from test_desk_replay import DAYS, write_bars
 
 
@@ -65,3 +66,17 @@ def test_a_renamed_company_is_found_by_either_name(tmp_path):
 def test_day_text_matches_strftime_in_the_zone():
     t = pd.Series([stamp("2026-01-01 00:10"), stamp("2026-12-31 23:50")])
     assert list(day_text(t)) == ["2026-01-01", "2026-12-31"]
+
+
+def test_remove_my_data_also_drops_what_was_derived_from_holdings():
+    web = Path(__file__).resolve().parents[1] / "nifty_analyser" / "web"
+    wipe = next(line for line in (web / "system.js").read_text().splitlines() if "localStorage.removeItem(key)" in line)
+    for key in ('"lastVisit"', '"filingsSeen"', '"deskReminders"'):      # the first two hold filings of held names
+        assert key in wipe
+
+
+def test_week_review_links_a_renamed_company_by_the_name_its_page_has(tmp_path):
+    (tmp_path / "raw").mkdir()
+    pd.DataFrame({"instrument_id": ["NSE:TATAMOTORS"], "meeting_date": [stamp("2026-12-18")], "is_results": [True]}).to_parquet(tmp_path / "raw" / "board_meetings.parquet")
+    found = Market500(tmp_path, tmp_path / "raw")._meetings_between("2026-12-17", "2026-12-19")
+    assert [m["symbol"] for m in found] == ["TMPV"]
