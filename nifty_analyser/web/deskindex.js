@@ -42,6 +42,19 @@ const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
 const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}`, onclick: () => leave() }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
 // stored keys that no longer name a card are dropped; order is the reader's
+// An address that reopens a card with the same inputs. Holdings amounts and trade files never go into it.
+export function linkFor(origin, key, entries) {
+  const q = new URLSearchParams(entries.filter(([name, value]) => value !== "" && !["holdings", "book"].includes(name)));
+  return `${origin}/#/desk/${key}${String(q) ? `?${q}` : ""}`;
+}
+export function copyLink(key, inputs) {
+  const said = h("span", { class: "dim", role: "status" });
+  return h("p", { class: "noprint" }, h("button", { type: "button", onclick: async () => {
+    const link = linkFor(location.origin, key, inputs());
+    try { await navigator.clipboard.writeText(link); said.textContent = " Copied. It works on this computer."; } catch { said.textContent = ` Copy this: ${link}`; }
+  } }, "Copy link to this card"), said);
+}
+
 export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) => cards.find((c) => c.key === k)).filter(Boolean);
 
 // The five cards a new reader needs, until they hide the row.

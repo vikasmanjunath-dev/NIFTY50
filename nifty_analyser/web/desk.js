@@ -1,7 +1,7 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
-import { deskIndex, opened, write, lastSymbol } from "./deskindex.js";
+import { deskIndex, opened, write, lastSymbol, copyLink } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -149,5 +149,6 @@ export async function desk(arg) {
   if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
   run();
   return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
+    copyLink(spec.key, () => fields.filter(([p]) => p.type !== "file").map(([p, el]) => [p.name, el.value])),
     h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
 }
