@@ -167,6 +167,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [notify_results.py](notify_results.py) | Desktop notice for results meetings of your names (F-022); does nothing unless turned on. |
 | [preopen_risk.py](preopen_risk.py) | Run before 09:00 IST: fetch the last US session and write data/processed/preopen.json for the Pre-open page. |
 | [recompute_quant.py](recompute_quant.py) | Recompute the Quant Lens numbers a second way and compare with data/processed/quant.json (T-236). |
+| [record_bars.py](record_bars.py) | Keep your own record of 1-minute bars and when each one arrived. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
@@ -174,6 +175,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [study/replay_forecast.py](study/replay_forecast.py) | Recompute one recorded forecast date from its saved inputs and compare with the ledger (T-259). |
 | [replay_recent.py](replay_recent.py) | Replay recent decision days with the live forecasting code on real prices: each forecast sees only what was available on its day, then is graded against what the market did. |
 | [study/report_forward500.py](study/report_forward500.py) | T-306: per-segment forward grading of the 500 track and the K-5 recheck. |
+| [rss_delay.py](rss_delay.py) | Measure how late a filing reaches this computer through the exchange's RSS feed. |
 | [study/rule_power.py](study/rule_power.py) | How often each verdict rule passes by chance (T-346). |
 | [smoke_web.py](smoke_web.py) | End-to-end check of the web app against the real local data: every route, then the main pages in a real browser. |
 | [snapshot_states.py](snapshot_states.py) | Build the intraday state table for the last stored session (T-179, KR8.6). |
