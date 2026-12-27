@@ -129,3 +129,25 @@ def test_replay_times_follow_the_stored_session(tmp_path):
     assert (today["day"], today["at"], today["times"][-1]) == (DAYS[-1], "15:15", "15:15")
     assert (before["day"], before["at"], before["times"][-1], before["times"][0]) == (DAYS[-2], "09:30", "15:30", "09:20")
     assert "replay" not in desk.run(store, "cost", {})
+
+
+def table_run(tmp_path, body):
+    for name in ("table.js", "ui.js"):
+        (tmp_path / name).write_text((WEB / name).read_text())
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "t.js").write_text('const t = await import("./table.js");\n' + body)
+    return json.loads(subprocess.run(["node", "t.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout)
+
+
+@node
+def test_signed_money_and_percent_cells_sort_as_numbers(tmp_path):
+    out = table_run(tmp_path, """const rows = [["+2.0%"], ["−10.5%"], ["–"], ["₹1,200"], ["3.5×"]];
+console.log(JSON.stringify([t.sorted(rows, 0, false).map((r) => r[0]), t.sorted(rows, 0, true).map((r) => r[0])]));""")
+    assert out == [["−10.5%", "+2.0%", "3.5×", "₹1,200", "–"], ["₹1,200", "3.5×", "+2.0%", "−10.5%", "–"]]
+
+
+@node
+def test_own_names_are_found_in_single_cells_and_pairs(tmp_path):
+    out = table_run(tmp_path, """const mine = new Set(["INFY"]);
+console.log(JSON.stringify([t.ownRow([{ text: "INFY" }], mine), t.ownRow(["TCS, INFY"], mine), t.ownRow(["INFYX"], mine)]));""")
+    assert out == [True, True, False]

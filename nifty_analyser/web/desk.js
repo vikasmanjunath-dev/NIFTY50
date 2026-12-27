@@ -1,6 +1,8 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
+import { dataTable } from "./table.js";
+import { watch } from "./common.js";
 import { deskIndex, opened, write, lastSymbol, copyLink, complaint } from "./deskindex.js";
 
 const api = async (path, body) => {
@@ -17,6 +19,9 @@ export const widgets = {};
 const howNodes = (how) => (how ? h("details", { class: "noprint" }, h("summary", {}, "How to read this"),
   h("dl", {}, how.columns.map(([name, means]) => [h("dt", {}, name), h("dd", {}, means)])), h("p", {}, h("strong", {}, "It cannot say: "), how.cannot)) : null);
 
+// watched and held tickers, both kept only in this browser
+const myNames = () => new Set([...watch, ...holdings.keys()].map((id) => id.replace("NSE:", "")));
+
 export function cardNodes(d) {
   if (d.empty) return [card(h("p", {}, d.empty), d.next && h("p", { class: "dim" }, d.next.href ? h("a", { href: d.next.href }, d.next.text) : d.next.text)), howNodes(d.how)];
   return [
@@ -24,9 +29,7 @@ export function cardNodes(d) {
     d.tiles.length ? h("div", { class: "grid" }, d.tiles.map(([label, value, note]) => stat(label, value, note))) : null,
     d.tables.map((t) => [
       t.title ? h("h2", {}, t.title) : null,
-      t.rows.length ? [h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": t.title || d.title },
-        h("table", { class: "stack" }, h("thead", {}, h("tr", {}, t.columns.map((c) => h("th", { scope: "col" }, c)))),
-          h("tbody", {}, t.rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { "data-label": t.columns[i] }, cell(c)))))))),
+      t.rows.length ? [dataTable(t.columns, t.rows, { label: t.title || d.title, names: myNames(), cell }),
         h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))]) }, "Download as CSV"))]
         : card("Nothing to list."),
     ]),
