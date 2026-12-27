@@ -13,5 +13,7 @@ Reader: anyone writing the README, the app text, a post or a demo script. Questi
 | C-07 | Anything here is a signal, advice or an order | Must not say | R-18, D-013: outputs are conditional statistics; the app never places orders | Not unlockable by this project |
 | C-08 | "All tests pass" | Say only with the count and date from STATE | see [STATE.md](STATE.md) | Rerun on a clean tree |
 | C-09 | Intraday data may be published | Must not say | D-014: local only | Licence review, owner asks |
+| C-10 | The next candle's colour or direction can be called | Must not say | An exploratory run found green shares near 50% (`reports/next_candle_exploration.json`) | A rule written first, then a pass on unseen data; D-013 still bars showing it |
+| C-11 | A machine-learning model forecasts the next candle's size much better than a simple formula | Must not say | [NEXT_RANGE_RULE.md](NEXT_RANGE_RULE.md): gain 0.03% to 2.4%, below the 3% mark (`reports/next_range.json`) | A new rule and unseen data |
 
 Banned until evidence exists: accurate, robust, profitable, beats the market, predicts, signal, tip.

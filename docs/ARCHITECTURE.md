@@ -40,3 +40,10 @@ Rules the code keeps: completed bars only (look-ahead truncation tests in `eval/
 
 ## Files not in git
 `data/raw/` (downloads), `data/processed/` (models, features, ledgers).
+
+## Nifty 500 and Quant Lens (local only)
+- Nifty 500: NSE daily files -> `data/adjust.py` -> `scripts/build_bars500.py`, `build_m500.py` -> `ops/market500.py` (`/api/m500/*`, `web/market500.js`); forecasts go to `vol_ledger500.jsonl`.
+- Quant Lens (`serve.py --quant`): `features/quant/` -> `scripts/build_quant.py` -> `ops/quant_api.py` (`/api/quant/*`, `web/quant.js`); what it showed is recorded through `ops/quant_ledger.py`.
+
+## Forward records
+Append-only, hash-chained JSON-lines ledgers in `data/processed/` (forecasts, ranges, intraday, quant, mix, paper, decisions). `scripts/backup_ledgers.py` copies them; `scripts/forward_report.py` grades them.

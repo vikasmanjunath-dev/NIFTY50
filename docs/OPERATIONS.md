@@ -7,7 +7,7 @@
 Double-click `Nifty Analyser.command`, or `python3 scripts/serve.py` and open http://127.0.0.1:8310/.
 Add `--evidence --explain` for the Ask page (needs Ollama).
 
-Shortcuts: `/` focuses the search box; Cmd-K or Ctrl-K jumps to a stock; a focused chart steps with the arrow keys.
+Shortcuts: `/` focuses the search box; Cmd-K or Ctrl-K jumps to a stock; a focused chart steps with the arrow keys; `?` lists the shortcuts and Esc closes the list.
 
 ## Unattended job
 Installed as `com.stm.daily-refresh` (weekdays 19:00, log `~/Library/Logs/stm-daily-refresh.log`). Check: `launchctl print gui/$(id -u)/com.stm.daily-refresh`. Remove: `launchctl bootout gui/$(id -u)/com.stm.daily-refresh`, then delete `~/Library/LaunchAgents/com.stm.daily-refresh.plist`.
@@ -19,16 +19,17 @@ The daily job runs, in order (a step that fails or times out does not stop the l
 
 | Steps | What |
 |---|---|
-| `backfill_bars.py`, `backfill_board_meetings.py`, `refresh_announcements.py` | prices, meeting dates, filings |
+| `backfill_bars.py` (up to 3 tries), macro series, `backfill_board_meetings.py`, `refresh_announcements.py` | prices, India VIX and other macro, meeting dates, filings |
 | `forecast_volatility.py`, `backup_ledgers.py` | the Nifty 50 forecast, then its backup |
 | `backfill_delivery.py`, `backfill_fii_dii.py`, `refresh_fundamentals.py` | delivery, FII/DII, quarterly results |
+| `check_nse_daily.py`, `backfill_global.py`, `build_quant.py`, `kept_promises.py` | price cross-check, index series, Quant Lens figures, promise scoreboard |
 | `build_serving_artifacts.py`, `paper_trade.py`, `backup_ledgers.py` | serving features, paper book, backup |
 | `backfill_bhav500.py`, `fetch_index_lists.py`, `fetch_corporate_actions.py`, `build_bars500.py` | all-NSE files, index lists, splits and dividends, Nifty 500 bars |
 | `build_quant.py --500`, `check_thresholds.py` | figures for the 500 names, notices for your own limits |
 | `backfill_meetings500.py`, `refresh_filings500.py`, `build_m500.py`, `forecast_500.py` | Nifty 500 meetings, filings, pages, forecasts |
 | `fetch_intraday_yahoo.py` (1m, 5m, 15m), `snapshot_states.py` | minute bars and the Intraday table |
 
-Other scheduled jobs: `com.stm.catch-up` (at login, runs the refresh if a forecast was missed) and `com.stm.intraday-shakedown` (`intraday_shakedown.py`); see the launchd README linked below.
+Other scheduled jobs: `com.stm.catch-up` (at login, runs the refresh if a forecast was missed) `com.stm.preopen` (weekdays 08:30) and `com.stm.intraday-shakedown` (`intraday_shakedown.py`); see the launchd README linked below.
 
 ## First-time data setup
 | Order | Command | Gets |
@@ -41,7 +42,7 @@ Other scheduled jobs: `com.stm.catch-up` (at login, runs the refresh if a foreca
 | 6 | `python3 scripts/run_vol_forecast_v2.py`, `scripts/study/run_vol_history.py`, `run_vol_ranges.py` | backtests, ranges |
 | 7 | `python3 scripts/forecast_volatility.py` | live forecasts |
 
-Macro series are refreshed by the daily job. Optional research data: `backfill_global.py`, `oneoff/backfill_intraday.py`, `oneoff/backfill_options.py`.
+Macro series are refreshed by the daily job. Yahoo has no 3-minute interval; 3-minute bars would have to be built from 1-minute bars, which Yahoo keeps for 7 sessions. Optional research data: `backfill_global.py`, `oneoff/backfill_intraday.py`, `oneoff/backfill_options.py`.
 
 The System page lists each data source with its newest date. The daily job also adds new company filings (`refresh_announcements.py`) and embeds them if Ollama is running; restart the server for the Ask page to see them. A running server picks up new forecasts, features and models by itself within about five minutes. `backfill_announcements.py` rebuilds the whole set.
 

@@ -75,7 +75,7 @@ Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship
 
 ## Screens and commands
 
-Screens (local app, `python3 scripts/serve.py --quant`, then `http://127.0.0.1:8310/#/<name>`): Today `today`, Nifty 500 `markets`, Intraday `intraday`, Before the open `preopen`, Meetings `meetings`, Calendar `calendar`, Past week `review`, Portfolio `portfolio`, Monthly mix report `report`, My summary `summary`, Trade book `trades`, Your limits `limits`, Filings `filings`, Ask `ask`, System `system`.
+Screens (local app, `python3 scripts/serve.py --quant`, then `http://127.0.0.1:8310/#/<name>`): Today `today`, Nifty 500 `markets`, Intraday `intraday`, Before the open `preopen`, Meetings `meetings`, Calendar `calendar`, Past week `review`, Portfolio `portfolio`, Monthly mix report `report`, My summary `summary`, Trade book `trades`, Your limits `limits`, Filings `filings`, Ask `ask`, System `system`, Model `model`, Saved forecasts `record`, Guide `guide`, Compare `compare/SYMBOL,SYMBOL`, Sector `sector/NAME`, Shared list `shared/…`, one stock `stock/SYMBOL` or `m500/SYMBOL`.
 What each number and term means: the in-app guide and glossary, `#/guide` ([source](nifty_analyser/web/guide.js)).
 
 | Command | Does |
@@ -119,8 +119,8 @@ Part 6's phase plan). Four phases, each with a distinct goal:
 | 1 | Baseline: ingestion, labels, technical features, walk-forward validation | ✅ complete |
 | 2 | Enrichment: fundamentals (incl. insurance PDFs), macro, FII/DII flows, cross-sectional features, calibration, ensemble, regime, costs, drift | ✅ 10/10 items, all data-coverage gaps closed |
 | 3 | RAG + LLM intelligence layer over NSE announcements | ✅ 9/9 items complete |
-| 5 | Volatility forecasting and web app | ✅ live (see sections near the end) |
 | 4 | Operations: `/v3/analyse` API, monitoring dashboard, hash-chained audit log + replay, kill switch | ✅ 4/4 built and verified (`nifty_analyser/ops/`) |
+| 5 | Volatility forecasting and web app | ✅ live (see sections near the end) |
 
 **Test count and result: [docs/STATE.md](docs/STATE.md)**; per-file counts in [tests/README.md](tests/README.md). See [TRACKER.md](TRACKER.md) for the full
 itemised checklist, every known simplification, every real bug found and fixed (see [BUGS.md](BUGS.md);
@@ -648,11 +648,14 @@ nifty_analyser/
     schemas.py, ingest.py, chunking.py, embeddings.py, retrieval.py, evidence.py,
     extraction.py, llm.py, guardrails.py, eval.py
 
-scripts/                  end-to-end pipeline runners & backfill jobs (one per phase)
+  ops/                    web app server, ledgers, audit, kill switch, intraday and Nifty 500 routes
+  web/                    the app: plain HTML, CSS and JavaScript, no build step
+
+scripts/                  daily jobs and backfills; study/ research runs; oneoff/ repairs
 tests/                    pytest suite — one file per area, one file per module
 data/{raw,processed}/     parquet cache (gitignored except .gitkeep)
-reports/                  locked metrics output from each phase's pipeline run (.md + .json)
-*.pdf                     blueprint & reference documents driving the roadmap
+reports/                  metrics and study outputs (.md + .json)
+docs/                     guides, study rules and reference PDFs (index: docs/README.md)
 TRACKER.md / TRACKER.xlsx  the detailed, line-item build tracker (see below)
 ```
 

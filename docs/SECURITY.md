@@ -9,7 +9,8 @@ Hosted copy, checked with `curl -I` on 2026-12-14: Content-Security-Policy (same
 | Risk | Protection |
 |---|---|
 | Another website reaching the local server by DNS rebinding | foreign `Host` names are rejected |
-| Another website starting a refresh | requires a custom header and matching origin |
+| Another website writing through the local server (refresh, limits, wipe, open count) | requires a custom header and matching origin |
+| Uploaded holdings or trade-book files | read in memory and not stored (`/api/holdings/parse`, `/api/tradebook`) |
 | Hostile text inside company filings | inserted with `textContent` only; non-HTTPS links dropped; language-model answers pass guardrails |
 | Spreadsheet formula injection from CSV export | text cells beginning with `= + - @` are neutralised |
 | Injected or foreign scripts; framing | Content-Security-Policy, no-sniff, no-referrer on the web app |
