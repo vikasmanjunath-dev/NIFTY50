@@ -71,3 +71,8 @@ def test_an_unknown_symbol_gets_close_stored_ones(tmp_path):
     pd.DataFrame({"symbol": ["INFY", "TCS", "TECHM"], "event_time": pd.to_datetime(["2026-12-18"] * 3)}).to_parquet(store.processed / "m500_days.parquet")
     said = desk.run(store, "memory", {"symbol": "nse:infi"})["empty"]
     assert "Close ones: INFY" in said and store.symbols() == ["INFY", "TCS", "TECHM"]
+
+
+def test_links_from_other_pages_name_real_cards():
+    keys = __import__("re").findall(r'\["[^"]+", "([a-z-]+)"\]', (WEB / "desklinks.js").read_text())
+    assert keys and set(keys) <= set(desk.CARDS)
