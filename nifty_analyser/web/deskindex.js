@@ -28,9 +28,16 @@ export function findCards(cards, typed) {
 
 export const MOMENTS = ["Before the open", "During the session (replay)", "After the close", "My money", "Research and practice"];
 export const byMoment = (cards) => MOMENTS.map((m) => [m, cards.filter((c) => c.when === m)]).filter(([, list]) => list.length);
+// Where the reader was on the desk, kept for this tab only, used once on the way back.
+const PLACE = "desk.place";
+let typedNow = "";
+const leave = () => { try { sessionStorage.setItem(PLACE, JSON.stringify({ q: typedNow, y: scrollY })); } catch { /* no place kept */ } };
+function place() {
+  try { const kept = JSON.parse(sessionStorage.getItem(PLACE)); sessionStorage.removeItem(PLACE); return kept; } catch { return null; }
+}
 const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
-const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
+const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}`, onclick: () => leave() }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
 // stored keys that no longer name a card are dropped; order is the reader's
 export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) => cards.find((c) => c.key === k)).filter(Boolean);
 
@@ -77,7 +84,7 @@ export function deskIndex(cards) {
   const search = h("input", { type: "search", placeholder: "Find a card, for example charges", "aria-label": "Find a card", autocomplete: "off" });
   const clear = () => { search.value = ""; draw(); search.focus(); };
   function draw() {
-    const typed = search.value.trim(), found = findCards(cards, typed);
+    const typed = typedNow = search.value.trim(), found = findCards(cards, typed);
     count.textContent = typed ? `${found.length} of ${cards.length} cards` : "";
     if (!found.length) return list.replaceChildren(card("No card matches that. ", h("button", { type: "button", onclick: clear }, "Clear the search")));
     const groups = byMoment(found);
@@ -90,6 +97,9 @@ export function deskIndex(cards) {
     list.replaceChildren(...top, ...(recent.length ? [section("Used recently", recent)] : []), ...(pinned.length ? [section("Pinned", pinned)] : []), jump, ...groups.map(([name, inside]) => section(name, inside)));
   }
   search.addEventListener("input", draw);
+  const kept = place();
+  if (kept?.q) search.value = kept.q;
   draw();
+  if (kept?.y) setTimeout(() => setTimeout(() => scrollTo(0, kept.y), 0), 0); // after the router's own scroll to the top
   return [...explainer(), h("div", { class: "controls" }, search), count, list];
 }
