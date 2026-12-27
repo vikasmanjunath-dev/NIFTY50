@@ -109,9 +109,9 @@ async function today() {
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const scored = data.rows.filter((r) => r.h5), high = scored.filter((r) => r.h5.prob_above_usual >= BUSY).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("div", { class: "today-links" }, [["The market", [["Before the open", "preopen"], ["Meetings calendar", "meetings"], ["Nifty 500", "markets"], ["Past week", "review"], ["Calendar", "calendar"]]],
-      ["Yours and help", [["My printable summary", "summary"], ["What do these numbers mean?", "guide"]]]].map(([title, list]) =>
-      h("nav-group", {}, h("h2", {}, title), h("p", { class: "links" }, list.map(([label, page]) => h("a", { href: `#/${page}` }, label)))))),
+    h("div", { class: "today-links" },
+      h("h2", {}, "The market"), h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), ""),
+      h("h2", {}, "Yours and help"), h("p", { class: "links" }, h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/guide" }, "What do these numbers mean?"))),
     beforeTrade(), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
