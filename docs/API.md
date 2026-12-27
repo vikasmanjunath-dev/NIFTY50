@@ -42,6 +42,9 @@ Local server only; there is no login.
 | `POST /api/wipe` | remove the decision journal and trade files, here and in backups (app only) |
 | `POST /api/refresh` | start the daily refresh (app only) |
 | `GET /api/refresh` | refresh state |
+| `GET /api/journal` | your decision journal with marks and score; local only |
+| `POST /api/journal` | write one journal entry (app only) |
+| `POST /api/journal/mark` | mark a due entry true or false (app only) |
 | `POST /api/tradebook` | turnover, charges and holding time from a broker trade book; local, nothing is stored |
 | `GET /api/quant/measures` | how each Quant Lens measure is defined (needs `--quant`, as do all `/api/quant` routes) |
 | `GET /api/quant/stock/{iid}` | one stock's measured figures and company facts |
