@@ -5,7 +5,7 @@ import re
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, param, stock_link, table, times
+from nifty_analyser.desk.core import NoData, Store, card, param, stock_link, table, times, day_text, symbol_of
 from nifty_analyser.desk.groups import group, rank
 
 # Phrases that call for attention whatever the type's usual price effect. Plain description, never a verdict.
@@ -140,7 +140,7 @@ def impact(store: Store, day: str = "", all: str = "no") -> dict:
     if not len(docs):
         raise NoData("No filings are stored up to now.")
     day = day or str(docs["at"].iloc[0].date())
-    docs = docs[docs["at"].dt.strftime("%Y-%m-%d") == day]
+    docs = docs[day_text(docs["at"]) == day]
     if not len(docs):
         raise NoData(f"No filings stored for {day}.")
     events = ranked(store, docs)
@@ -160,7 +160,7 @@ def red_flags(store: Store, days="14", symbol: str = "") -> dict:
     docs = store.filings()
     docs = docs[docs["at"] >= store.now - pd.Timedelta(days=n)]
     if symbol.strip():
-        docs = docs[docs.symbol == symbol.strip().upper()]
+        docs = docs[docs.symbol == symbol_of(symbol)]
     found = [x for x in ranked(store, docs) if x["flags"]]
     found.sort(key=lambda x: x["at"], reverse=True)
     if not found:

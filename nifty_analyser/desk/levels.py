@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from nifty_analyser.desk.bars import AT, DAY, View, clock, view
-from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, signed, symbol_of, table, times
+from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, signed, symbol_of, table, times, stored
 from nifty_analyser.desk.session import regime
 
 SYMBOL = param("symbol", "Stock", "INFY")
@@ -104,7 +104,7 @@ def cone(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> dic
       "desk/baselines.json (58 large stocks, past 250 sessions to 2025-11-13)", (SYMBOL,))
 def quiet_time(store: Store, symbol: str = "INFY") -> dict:
     s = symbol_of(symbol)
-    half = store.base["symbols"].get(s, {}).get("half_hour")
+    half = store.base["symbols"].get(stored(s), {}).get("half_hour")
     if not half:
         raise NoData(f"No half-hour profile is stored for {s}. Only 58 large stocks have one.")
     mid = np.nanmedian([h[1] or np.nan for h in half[:-1]])

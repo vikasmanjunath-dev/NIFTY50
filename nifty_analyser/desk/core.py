@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from functools import cached_property
 from pathlib import Path
 from typing import Callable
@@ -13,10 +14,14 @@ from typing import Callable
 import pandas as pd
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
+from nifty_analyser.data.instrument_master import NIFTY50
 from nifty_analyser.ops.routes.common import current_symbol
 
 IST = "Asia/Kolkata"
 CARDS: dict[str, dict] = {}
+# companies renamed since the files were first written: today's ticker -> the one the price, result and study files still use
+RENAMED = {i.symbol: k.split(":")[-1] for k, i in NIFTY50.items() if i.symbol != k.split(":")[-1]}
+_CURRENT = {old: new for new, old in RENAMED.items()}
 
 
 class NoData(Exception):
@@ -70,7 +75,29 @@ def symbol_of(text: str) -> str:
     s = str(text).strip().upper().removeprefix("NSE:")
     if not s or len(s) > 20 or not all(c.isalnum() or c in "&-" for c in s):
         raise NoData("Type a stock symbol, for example INFY.")
-    return s
+    return _CURRENT.get(s, s)
+
+
+def stored(symbol: str) -> str:
+    """The ticker the stored Nifty 50 files know this company by."""
+    return RENAMED.get(symbol, symbol)
+
+
+def day_text(times_: pd.Series) -> pd.Series:
+    """YYYY-MM-DD of each time in its own zone. strftime on zoned times took seconds per card (B-224)."""
+    if times_.dt.tz is not None:
+        times_ = times_.dt.tz_localize(None)
+    return pd.Series(times_.to_numpy().astype("datetime64[D]").astype(str), index=times_.index, dtype=object)
+
+
+def valid_day(text: str) -> bool:
+    if not re.fullmatch(r"20\d\d-\d\d-\d\d", text):
+        return False
+    try:
+        pd.Timestamp(text)
+    except ValueError:
+        return False
+    return True
 
 
 def stock_link(symbol: str) -> dict:
@@ -122,19 +149,19 @@ class Store:
         d = self.parquet("NSE_NIFTY50_INDEX.parquet")
         if d is None:
             raise NoData("No index history is stored on this computer.")
-        return [x for x in d.event_time.dt.strftime("%Y-%m-%d") if x <= str(self.now.date())]
+        return [x for x in day_text(d.event_time) if x <= str(self.now.date())]
 
     def daily_index(self) -> pd.DataFrame:
         d = self.parquet("NSE_NIFTY50_INDEX.parquet")
         if d is None:
             raise NoData("No index history is stored on this computer.")
         d = d.sort_values("event_time")
-        d.index = d.event_time.dt.strftime("%Y-%m-%d")
+        d.index = day_text(d.event_time)
         return d[d.index <= str(self.now.date())]
 
     def daily(self, symbol: str) -> pd.DataFrame:
         """Daily bars of one stock, oldest first, indexed by date text: the Nifty 50 file, else the Nifty 500 store."""
-        name = "".join(c if c.isalnum() else "_" for c in symbol)
+        name = "".join(c if c.isalnum() else "_" for c in stored(symbol))
         d = self.parquet(f"NSE_{name}.parquet")
         if d is None:
             path = self.processed / "m500_days.parquet"
@@ -143,7 +170,7 @@ class Store:
         if d is None or not len(d):
             raise NoData(f"No daily prices are stored for {symbol}.")
         d = d.sort_values("event_time")
-        d.index = d.event_time.dt.strftime("%Y-%m-%d")
+        d.index = day_text(d.event_time)
         return d[d.index <= str(self.now.date())]
 
     def filings(self) -> pd.DataFrame:
@@ -169,6 +196,9 @@ def run(store: Store, key: str, args: dict) -> dict:
     spec = CARDS[key]
     given = {p["name"]: args.get(p["name"], p["default"]) for p in spec["params"]}
     try:
+        for p in spec["params"]:
+            if p["type"] == "date" and given[p["name"]] and not valid_day(str(given[p["name"]])):
+                raise NoData(f"{p['label']}: write the date as YYYY-MM-DD, for example {store.now.date()}.")
         out = spec["fn"](store, **given)
     except NoData as exc:
         out = {"empty": str(exc)}

@@ -3,14 +3,14 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, number, param, pct, signed, stock_link, symbol_of, table, times
+from nifty_analyser.desk.core import NoData, Store, card, number, param, pct, signed, stock_link, symbol_of, table, times, stored
 
 
 @card("memory", "Last results days", "News", "What this company's last results days did.",
       "desk/baselines.json (5-minute bars and filings, 2022 to 2025)", (param("symbol", "Stock", "INFY"),))
 def memory(store: Store, symbol: str = "INFY") -> dict:
     s = symbol_of(symbol)
-    b = store.base["symbols"].get(s)
+    b = store.base["symbols"].get(stored(s))
     if not b or not b["results"]:
         raise NoData(f"No past results days are stored for {s}. Only 58 large stocks have them.")
     rows = [[r["day"], r["filed"], signed(r["gap"]), pct(r["range"]), times(r["range_x"]), signed(r["open_to_close"])] for r in reversed(b["results"])]

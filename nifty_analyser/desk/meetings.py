@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, stock_link, table, times
+from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, stock_link, table, times, stored
 from nifty_analyser.ops.routes.common import current_symbol
 
 
@@ -28,7 +28,7 @@ def results_calendar(store: Store, day: str = "", days="5") -> dict:
     for offset in range(int(number(days, "Days shown", 1, 31))):
         d = str((start + pd.Timedelta(days=offset)).date())
         for s in announced(store, d):
-            b = per.get(s, {})
+            b = per.get(stored(s), {})
             n = b.get("results_n", 0)
             rows.append([d, stock_link(s), times(b.get("results_range_x")) if n >= 4 else "too few past results", str(n)])
     if not rows:

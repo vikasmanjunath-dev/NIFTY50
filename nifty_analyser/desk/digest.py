@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, table
+from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, table, day_text
 from nifty_analyser.desk.news import COLUMNS, FOLDED, ranked, row, score_note
 from nifty_analyser.desk.session import regime
 
@@ -53,7 +53,7 @@ def digest(store: Store, day: str = "", most="15", mute: str = "") -> dict:
 def recap(store: Store, day: str = "") -> dict:
     day = day or (store.sessions() or [""])[-1]
     docs = store.filings()
-    docs = docs[docs["at"].dt.strftime("%Y-%m-%d") == day]
+    docs = docs[day_text(docs["at"]) == day]
     events = worth(ranked(store, docs)) if len(docs) else []
     rows = []
     for x in events[:40]:

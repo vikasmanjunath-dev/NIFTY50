@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from nifty_analyser.desk.bars import DAY, clock, view
-from nifty_analyser.desk.core import NoData, Store, card, number, param, symbol_of
+from nifty_analyser.desk.core import NoData, Store, card, number, param, symbol_of, day_text
 from nifty_analyser.features.intraday_costs import round_trip
 
 
@@ -23,7 +23,7 @@ def trainer(store: Store, symbol: str = "INFY", day: str = "", qty="100") -> dic
     rate = round_trip(price, price, q, "long", day=v.day)["total"] / (2 * price * q)      # charges as a share of both legs' value
     try:
         docs = store.filings()
-        docs = docs[(docs.symbol == s) & (docs["at"].dt.strftime("%Y-%m-%d") == v.day)].sort_values("at")
+        docs = docs[(docs.symbol == s) & (day_text(docs["at"]) == v.day)].sort_values("at")
         news = [[f"{r.at:%H:%M}", r.category] for r in docs.head(30).itertuples()]
     except NoData:
         news = []

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from nifty_analyser.desk.bars import AT, DAY, clock, view
-from nifty_analyser.desk.core import NoData, Store, card, number, param, symbol_of, table, times
+from nifty_analyser.desk.core import NoData, Store, card, number, param, symbol_of, table, times, day_text, stored
 
 END = "2025-11-13"
 CONDITIONS = {"gap wider than": "gap", "volume above (times usual)": "volume", "day range above (times usual)": "range", "close moved more than": "move"}
@@ -19,11 +19,12 @@ def daily_panel(store: Store) -> pd.DataFrame:
             if "INDEX" in path.name:
                 continue
             d = pd.read_parquet(path, columns=["event_time", "open", "high", "low", "close", "volume"]).sort_values("event_time")
-            d = d[d.event_time.dt.strftime("%Y-%m-%d") <= END]
+            d = d.assign(on=day_text(d.event_time))
+            d = d[d.on <= END]
             prior = lambda s: s.rolling(60, min_periods=20).median().shift(1)  # noqa: E731
             rng = (d.high - d.low) / d.open
             usual = prior(rng)
-            f = pd.DataFrame({"day": d.event_time.dt.strftime("%Y-%m-%d"), "gap": (d.open / d.close.shift() - 1).abs(), "volume": d.volume / prior(d.volume),
+            f = pd.DataFrame({"day": d.on, "gap": (d.open / d.close.shift() - 1).abs(), "volume": d.volume / prior(d.volume),
                               "range": rng / usual, "move": (d.close / d.close.shift() - 1).abs(), "next": rng.shift(-1) / usual,
                               "week": rng.rolling(5).mean().shift(-5) / usual})
             frames.append(f[(f.move < 0.25) | f.move.isna()])
@@ -86,8 +87,8 @@ def analogs(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> 
         files = [f for f in files if f.stem <= END[:7]]
         if not files:
             raise NoData("The research bars are not stored on this computer.")
-        d = pd.concat([pd.read_parquet(f, columns=["symbol", "event_time", "open", "high", "low", "close"], filters=[("symbol", "in", [s, f"NSE:{s}"])]) for f in files])
-        d = d[d.event_time.dt.strftime("%Y-%m-%d") <= END].sort_values("event_time")
+        d = pd.concat([pd.read_parquet(f, columns=["symbol", "event_time", "open", "high", "low", "close"], filters=[("symbol", "in", [s, stored(s), f"NSE:{s}"])]) for f in files])
+        d = d[day_text(d.event_time) <= END].sort_values("event_time")
         t = d.event_time.dt.tz_convert("Asia/Kolkata")
         d = d.assign(day=t.dt.strftime("%Y-%m-%d"), slot=(t.dt.hour * 60 + t.dt.minute - 555) // 5)
         d = d[d.slot.between(0, 74)].drop_duplicates(["day", "slot"])
