@@ -180,3 +180,4 @@ button.term{border:0;background:none;color:inherit;font:inherit;padding:0;min-he
 @media screen{:root[data-text=large] main{zoom:1.15}:root[data-text=larger] main{zoom:1.3}}
 dialog a[aria-current]{background:var(--fill)}
 .desk-start{list-style:none;margin:0;padding:4px 16px}.desk-start li{padding:4px 0}.desk-start a{display:inline-block;min-height:44px;line-height:44px;font-weight:600;margin-right:8px}
+.desk-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.desk-tile>a{flex:1;align-self:stretch}.desk-tile>button{min-height:44px;min-width:44px}.desk-tile>button[aria-pressed=true]{color:var(--accent);font-weight:600}

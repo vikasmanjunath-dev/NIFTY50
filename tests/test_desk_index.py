@@ -37,3 +37,8 @@ def test_every_card_is_in_exactly_one_moment():
 def test_start_row_names_real_cards(tmp_path):
     keys = run(tmp_path, "console.log(JSON.stringify(m.START.map((r) => r[0])));")
     assert len(keys) == 5 and set(keys) <= set(desk.CARDS)
+
+
+@node
+def test_unknown_stored_keys_are_ignored(tmp_path):
+    assert run(tmp_path, 'console.log(JSON.stringify([m.known(cards, ["gone", "cost"]).map((c) => c.key), m.known(cards, "junk")]));') == [["cost"], []]

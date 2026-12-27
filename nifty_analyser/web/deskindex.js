@@ -31,9 +31,24 @@ export const byMoment = (cards) => MOMENTS.map((m) => [m, cards.filter((c) => c.
 const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
 const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
-const grid = (cards) => h("div", { class: "grid" }, cards.map(tile));
+// stored keys that no longer name a card are dropped; order is the reader's
+export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) => cards.find((c) => c.key === k)).filter(Boolean);
 
 // The five cards a new reader needs, until they hide the row.
+function grid(cards, redraw) {
+  const pins = read("pins", []);
+  return h("div", { class: "grid" }, cards.map((c) => {
+    const on = pins.includes(c.key);
+    return h("div", { class: "desk-tile" }, tile(c), h("button", { type: "button", "aria-pressed": String(on), "aria-label": `Pin ${c.title}`, "data-pin": c.key,
+      onclick: (e) => {
+        const box = e.target.closest("section")?.dataset.name;
+        write("pins", on ? pins.filter((k) => k !== c.key) : [...pins, c.key]);
+        redraw();
+        document.querySelector(`section[data-name="${box}"] [data-pin="${c.key}"], [data-pin="${c.key}"]`)?.focus(); // the list was redrawn
+      } }, on ? "Pinned" : "Pin"));
+  }));
+}
+
 function startRow(cards, redraw) {
   if (read("start", "") === "hidden") return [];
   const rows = START.map(([key, when]) => [cards.find((c) => c.key === key), when]).filter(([c]) => c);
@@ -55,7 +70,9 @@ export function deskIndex(cards) {
     // buttons, not anchors: the address after # names the page
     const jump = h("p", { class: "links" }, groups.map(([name]) => h("button", { type: "button", onclick: () => { const to = document.getElementById(slug(name)); to.focus(); to.scrollIntoView(); } }, name)));
     const top = typed ? [] : startRow(cards, draw);
-    list.replaceChildren(...top, jump, ...groups.flatMap(([name, inside]) => [h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside)]));
+    const section = (name, inside) => h("section", { "data-name": name }, h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside, draw));
+    const pinned = typed ? [] : known(cards, read("pins", []));
+    list.replaceChildren(...top, ...(pinned.length ? [section("Pinned", pinned)] : []), jump, ...groups.map(([name, inside]) => section(name, inside)));
   }
   search.addEventListener("input", draw);
   draw();
