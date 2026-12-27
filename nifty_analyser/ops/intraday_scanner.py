@@ -16,7 +16,7 @@ from nifty_analyser.ops.web import _csv
 OPS = {">": lambda s, v: s > v, ">=": lambda s, v: s >= v, "<": lambda s, v: s < v, "<=": lambda s, v: s <= v,
        "==": lambda s, v: s == v, "!=": lambda s, v: s != v, "in": lambda s, v: s.isin(v)}
 PAGE = 50
-NAME = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+NAME = re.compile(r"^[A-Za-z0-9_-]{1,40}\Z")
 
 
 def _condition(states: pd.DataFrame, cond) -> pd.Series:

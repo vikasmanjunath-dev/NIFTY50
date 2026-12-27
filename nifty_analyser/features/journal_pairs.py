@@ -21,6 +21,7 @@ from nifty_analyser.features.intraday_costs import rates_assumed, round_trip
 
 NEED = {"symbol", "trade_date", "trade_type", "quantity", "price"}
 SERIES = re.compile(r"-(EQ|BE|BZ)$")          # NSE series suffixes; BAJAJ-AUTO keeps its hyphen
+LARGEST = 1e9                                  # shares in one fill, or rupees for one share
 TRIP_COLS = ["symbol", "day", "side", "qty", "entry_time", "exit_time", "entry", "exit", "hold_min", "gross", "charges", "net", "rates_assumed"]
 
 
@@ -67,6 +68,8 @@ def parse(csv_text: str) -> pd.DataFrame:
     qty, price = _number(df.quantity), _number(df.price)
     if not (np.isfinite(qty) & np.isfinite(price) & (qty > 0) & (price > 0)).all():
         raise ValueError("quantity and price must be positive numbers")
+    if (qty > LARGEST).any() or (price > LARGEST).any():     # a slip of the sheet; sums of such figures overflow to infinity
+        raise ValueError("quantity or price is too large to be a share trade")
     if (qty % 1 != 0).any():
         raise ValueError("quantity must be a whole number of shares")
     symbol = df.symbol.fillna("").astype(str).str.strip().str.upper().str.replace(SERIES, "", regex=True)

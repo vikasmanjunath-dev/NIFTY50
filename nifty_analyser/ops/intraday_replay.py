@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from nifty_analyser.data.intraday_bars import IST, slots
+from nifty_analyser.data.timestamps import write_parquet_atomic
 from nifty_analyser.features import intraday_state as st
 
 ENDS = [f"{(int(s[:2]) * 60 + int(s[3:]) + 5) // 60:02d}:{(int(s[:2]) * 60 + int(s[3:]) + 5) % 60:02d}" for s in slots("5m")]   # 09:20 ... 15:30
@@ -37,7 +38,7 @@ def store_day(ctx: st.Context, today: pd.DataFrame, folder: Path) -> int:
         return 0
     Path(folder).mkdir(parents=True, exist_ok=True)
     out = pd.concat(frames, ignore_index=True)
-    out.to_parquet(_path(folder, ctx.day), index=False)
+    write_parquet_atomic(out, _path(folder, ctx.day))     # the server may be reading this day
     return len(out)
 
 
