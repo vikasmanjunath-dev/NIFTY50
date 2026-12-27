@@ -940,3 +940,7 @@ def test_text_size_is_applied_at_load_and_scales_the_page():
 def test_every_app_csv_says_source_and_date():
     for name, count in (("app.js", 1), ("company.js", 1), ("filings.js", 1), ("lists.js", 1), ("quant.js", 1), ("stock.js", 2), ("model.js", 1), ("portfolio.js", 1), ("market500.js", 1)):
         assert (WEB_DIR / name).read_text().count("csvHead(") >= count, name
+
+
+def test_the_500_stock_page_without_a_name_shows_the_list():
+    assert "if (!symbol) return markets();" in (WEB_DIR / "market500.js").read_text()

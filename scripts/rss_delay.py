@@ -1,7 +1,7 @@
 """Measure how late a filing reaches this computer through the exchange's RSS feed. Runs only when you run it; nothing schedules it.
 
 Each poll reads the feed once and appends every item not seen before with the time the exchange stamped and the time it arrived here.
-Polls are at least 60 seconds apart and stop after --minutes. Check the exchange's terms before using it; the default address is unverified.
+Polls are at least 60 seconds apart and stop after --minutes. Check the exchange's terms before using it. The default address answered on 27 December 2026.
 
   python3 scripts/rss_delay.py --run --minutes 30      # poll and record to data/processed/rss_delay.csv
   python3 scripts/rss_delay.py --report                # delay percentiles from what is recorded

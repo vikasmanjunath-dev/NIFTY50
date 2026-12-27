@@ -174,6 +174,7 @@ function intradayPanel(d, dailyClose) {
 }
 
 export async function m500(symbol) {
+  if (!symbol) return markets();   // #/m500 on its own: the list to pick a name from
   const d = await api(`/api/m500/stock/${encodeURIComponent(symbol)}`).catch(pageError);
   const live = await api(`/api/i500/stock/${encodeURIComponent(symbol)}`).catch(() => null);   // the intraday panel is optional: no state file, no panel
   if (d.error) return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, "Not found"), card(d.error)];
