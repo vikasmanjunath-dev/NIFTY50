@@ -26,3 +26,11 @@ def test_a_long_premise_is_read_in_pieces_and_each_claim_takes_its_own_piece():
     assert len(pieces) == 3 and " ".join(pieces) == premise
     runs = np.array([[[0.9, 0.1, 0.0], [0.0, 1.0, 0.0]], [[0.0, 1.0, 0.0], [0.0, 0.2, 0.8]]])
     assert nli.most_relevant(runs).tolist() == [[0.9, 0.1, 0.0], [0.0, 0.2, 0.8]]
+
+
+def test_a_missing_data_file_is_named_without_a_traceback(capsys):
+    from nifty_analyser.cli import explain_missing
+
+    explain_missing(FileNotFoundError, FileNotFoundError(2, "No such file", "data/x.parquet"), None)
+    said = capsys.readouterr().err
+    assert "Missing file: data/x.parquet" in said and "Traceback" not in said

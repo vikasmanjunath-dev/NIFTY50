@@ -1024,3 +1024,5 @@ forward record; the daily publish redoes it weekly.
 Known vendor breaks in adjusted prices are corrected in `nifty_analyser/data/corrections.py`.
 
 A forecast counts as forward evidence only if it was saved before the next session opened at 09:15 IST. Later ones stay in the ledger and are scored separately, on the record page and by `scripts/forward_report.py`.
+
+**Exchange holidays (optional).** List them in `data/processed/holidays.txt`, one `YYYY-MM-DD` a line, and a holiday no longer sends a false "No forecast" notice.

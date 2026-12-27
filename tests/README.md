@@ -133,7 +133,7 @@
 | [test_last_quarter.py](test_last_quarter.py) | 4 |
 | [test_late_records.py](test_late_records.py) | 2 |
 | [test_launcher.py](test_launcher.py) | 1 |
-| [test_leftovers.py](test_leftovers.py) | 2 |
+| [test_leftovers.py](test_leftovers.py) | 3 |
 | [test_limits.py](test_limits.py) | 4 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
