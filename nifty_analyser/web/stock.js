@@ -23,6 +23,20 @@ function priceCard(prices, notes) {
     h("p", { class: "dim" }, "Ex-dates, newest first, from the NSE corporate actions list. On these dates the price can step down because holders receive something, not because the company lost value. The price source may adjust past prices for them.")));
 }
 
+// Where the last close sits between the lowest (0) and highest (1) close of the past year; null with under 200 sessions.
+export function yearPlace(prices) {
+  const closes = prices.slice(-252).map((p) => p[1]);
+  if (closes.length < 200) return null;
+  const low = Math.min(...closes), high = Math.max(...closes);
+  return { low, high, at: high > low ? (closes.at(-1) - low) / (high - low) : 0.5, sessions: closes.length, as_of: prices.at(-1)[0] };
+}
+const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
+function yearCard(prices) {
+  const y = yearPlace(prices);
+  return y ? stat("Place in the past year's closes", pct(y.at, 0), `0% is the lowest close ${rupees(y.low)}, 100% the highest ${rupees(y.high)}; ${y.sessions} sessions to ${y.as_of}`)
+    : stat("Place in the past year's closes", "–", "Not enough history: 200 sessions are needed.");
+}
+
 // One row per past test forecast; volatility figures are yearly.
 const recordRows = (record) => [["horizon_days", "date", "forecast_vol", "actual_vol"],
   ...Object.entries(record).flatMap(([n, r]) => r.dates.map((d, i) => [Number(n), d, r.forecast[i], r.actual[i]]))];
@@ -67,7 +81,7 @@ export async function stock(id) {
     d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
-    h("h2", {}, "Price"), priceCard(d.prices, d.actions_missing ? null : d.price_notes),
+    h("h2", {}, "Price"), yearCard(d.prices), priceCard(d.prices, d.actions_missing ? null : d.price_notes),
     d.actions_missing && h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: dividends, splits and bonuses are not marked here."),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices]) }, "Prices as CSV"), " ",
       Object.keys(d.record).length ? h("button", { type: "button", onclick: () => download(`${d.symbol}-test-forecasts.csv`, recordRows(d.record)) }, "Test forecasts as CSV") : ""),

@@ -208,4 +208,5 @@
 | [test_web.py](test_web.py) | 73 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 4 |
+| [test_year_place.py](test_year_place.py) | 1 |
 | [test_yoy_table.py](test_yoy_table.py) | 2 |
