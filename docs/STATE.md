@@ -4,8 +4,8 @@ Reader: anyone quoting a count, date or status. Question: what is true today? Ot
 
 | Fact | Value | Source | As of |
 |---|---|---|---|
-| Tests collected | 1443 | `python3 -m pytest -q` | 2026-12-27 |
-| Tests passing | 1443 of 1443 | `python3 -m pytest -q` | 2026-12-27 |
+| Tests collected | 1505 | `python3 -m pytest -q` | 2026-12-27 |
+| Tests passing | 1505 of 1505 | `python3 -m pytest -q` | 2026-12-27 |
 | Line coverage, `nifty_analyser/ops/` | 95.9% (2820 of 2942 lines) | `python3 -m pytest --cov=nifty_analyser -q` (needs `pytest-cov`, not in `requirements.txt`) | 2026-12-25 |
 | Line coverage, `nifty_analyser/features/quant/` | 99.0% (312 of 315 lines) | same run | 2026-12-25 |
 | Line coverage, `nifty_analyser/data/` | 87.0% (1145 of 1316 lines) | same run | 2026-12-25 |
