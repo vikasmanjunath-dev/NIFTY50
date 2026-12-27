@@ -186,10 +186,13 @@ export async function desk(arg) {
     finally { clearInterval(tick); }
     if (mine !== latest) return;
     if (data) replayed(data.replay);
+    printed.textContent = fields.filter(([p, el]) => p.type !== "file" && p.name !== "holdings" && el.value).map(([p, el]) => `${p.label}: ${el.value}`).join(" · ");
     if (help.length) showHeld();
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;
   };
+  // on paper the form is hidden, so the inputs are listed; holdings and files are left out
+  const printed = h("p", { class: "desk-print" });
   const help = spec.params.some((p) => p.type === "file") ? [bookHelp(download)] : [];
   const held = h("p", { class: "dim noprint", role: "status" });
   const showHeld = () => held.replaceChildren(...(chosen ? [`Using ${chosen.name}, chosen a moment ago. `, h("button", { type: "button", onclick: () => { chosen = null; for (const [p, el] of fields) if (p.type === "file") el.value = ""; showHeld(); run(); } }, "Forget it")] : []));
@@ -200,7 +203,7 @@ export async function desk(arg) {
   if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
   // an address or a remembered value may be incomplete: the server then says what is missing, as before
   run();
-  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, held, ...help, banner, out,
+  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, held, ...help, printed, banner, out, h("p", { class: "noprint" }, h("button", { type: "button", onclick: () => print() }, "Print this card")),
     copyLink(spec.key, () => fields.filter(([p]) => p.type !== "file").map(([p, el]) => [p.name, el.value])),
     h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
 }
