@@ -24,3 +24,10 @@ def run(tmp_path, body):
 def test_search_uses_title_about_and_synonyms(tmp_path):
     out = run(tmp_path, 'const k = (q) => m.findCards(cards, q).map((c) => c.key);\nconsole.log(JSON.stringify([k("charges"), k("stop loss"), k("zzz"), k("").length]));')
     assert "cost" in out[0] and {"cost", "sizer"} <= set(out[1]) and out[2] == [] and out[3] == len(desk.CARDS)
+
+
+def test_every_card_is_in_exactly_one_moment():
+    from nifty_analyser.desk.core import WHEN
+
+    listed = [key for keys in WHEN.values() for key in keys.split()]
+    assert sorted(listed) == sorted(desk.CARDS)

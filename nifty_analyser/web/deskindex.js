@@ -16,6 +16,10 @@ export function findCards(cards, typed) {
   return cards.filter((c) => { const text = `${c.title} ${c.about} ${ALSO[c.key] || ""}`.toLowerCase(); return words.every((w) => text.includes(w)); });
 }
 
+export const MOMENTS = ["Before the open", "During the session (replay)", "After the close", "My money", "Research and practice"];
+export const byMoment = (cards) => MOMENTS.map((m) => [m, cards.filter((c) => c.when === m)]).filter(([, list]) => list.length);
+const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+
 const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
 const grid = (cards) => h("div", { class: "grid" }, cards.map(tile));
 
@@ -28,8 +32,10 @@ export function deskIndex(cards) {
     const typed = search.value.trim(), found = findCards(cards, typed);
     count.textContent = typed ? `${found.length} of ${cards.length} cards` : "";
     if (!found.length) return list.replaceChildren(card("No card matches that. ", h("button", { type: "button", onclick: clear }, "Clear the search")));
-    const groups = [...new Set(found.map((c) => c.group))];
-    list.replaceChildren(...groups.flatMap((g) => [h("h2", {}, g), grid(found.filter((c) => c.group === g))]));
+    const groups = byMoment(found);
+    // buttons, not anchors: the address after # names the page
+    const jump = h("p", { class: "links" }, groups.map(([name]) => h("button", { type: "button", onclick: () => { const to = document.getElementById(slug(name)); to.focus(); to.scrollIntoView(); } }, name)));
+    list.replaceChildren(jump, ...groups.flatMap(([name, inside]) => [h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside)]));
   }
   search.addEventListener("input", draw);
   draw();

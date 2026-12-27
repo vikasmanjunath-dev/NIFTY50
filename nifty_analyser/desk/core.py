@@ -19,6 +19,16 @@ IST = "Asia/Kolkata"
 CARDS: dict[str, dict] = {}
 
 
+# The desk's groups, by the moment a reader would want the card. Every card is in exactly one.
+WHEN = {
+    "Before the open": "digest regime clock shock results-calendar memory checklist",
+    "During the session (replay)": "reminders inplay surprise quiet gap touch cone quiettime volume why tape spikes absorption",
+    "After the close": "recap impact flags limits delivery sympathy results clarifications",
+    "My money": "cost sizer exposure correlation factors mytrades execution",
+    "Research and practice": "eventstudy analogs trainer",
+}
+
+
 class NoData(Exception):
     """The stored data a card needs is missing or does not cover the request; the text is shown to the reader."""
 
@@ -177,4 +187,5 @@ def run(store: Store, key: str, args: dict) -> dict:
 
 
 def listing() -> list[dict]:
-    return [{k: v for k, v in c.items() if k != "fn"} for c in CARDS.values()]
+    when = {key: moment for moment, keys in WHEN.items() for key in keys.split()}
+    return [{**{k: v for k, v in c.items() if k != "fn"}, "when": when.get(c["key"], "Research and practice")} for c in CARDS.values()]
