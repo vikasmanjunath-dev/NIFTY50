@@ -15,4 +15,5 @@ def test_off_by_default_then_told_once(tmp_path):
     run = lambda: rn.run(tmp_path, tmp_path, date(2026, 1, 10), told.append)
     assert run() is None and told == []
     (tmp_path / rn.LIST).write_text(json.dumps({"watch": ["NSE:INFY", 5], "holdings": [["NSE:TCS", 10], "x"]}))
+    assert rn.run(tmp_path, tmp_path, date(2026, 1, 9), told.append) is None      # the meeting day itself: not yet held
     assert run() == "Results meetings held: INFY. Read the filings in the app." and run() is None and len(told) == 1
