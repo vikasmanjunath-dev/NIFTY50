@@ -20,7 +20,7 @@ def announced(store: Store, day: str, seen_by: pd.Timestamp | None = None) -> li
 
 
 @card("results-calendar", "Results meetings, with usual size", "News", "Who meets on results, and how wide their past results days were.",
-      "NSE board-meeting notices (stored); desk/baselines.json; reports/catalogue_tables.json", (param("day", "Day", "", "date"), param("days", "Days shown", "5", "number")))
+      "NSE board-meeting notices (stored); desk/baselines.json; reports/catalogue_tables.json", (param("day", "Day", "", "date"), param("days", "Days shown", "5", "number", lo=1, hi=31)))
 def results_calendar(store: Store, day: str = "", days="5") -> dict:
     start = pd.Timestamp(day or store.now.date())
     per = store.base["symbols"]

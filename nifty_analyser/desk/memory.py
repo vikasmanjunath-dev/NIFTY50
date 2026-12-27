@@ -28,7 +28,7 @@ QUERY = r"(?i)clarification|news verification|rumour"
 
 
 @card("clarifications", "Exchange queries and replies", "News", "When an exchange asks a company to explain news or a price move.",
-      "NSE announcements (stored)", (param("days", "Days back", "30", "number"),))
+      "NSE announcements (stored)", (param("days", "Days back", "30", "number", lo=1, hi=400),))
 def clarifications(store: Store, days="30") -> dict:
     n = int(number(days, "Days back", 1, 400))
     docs = store.filings()
@@ -40,5 +40,5 @@ def clarifications(store: Store, days="30") -> dict:
         reply = "reply" if any(w in f"{r.category} {r.text}".lower() for w in ("reply", "response", "submitted", "with respect to")) else "query or notice"
         url = r.url if str(r.url).startswith("https://") else None
         rows.append([r.at.strftime("%d %b %H:%M"), stock_link(r.symbol), reply, {"text": r.text[:240], "href": url} if url else r.text[:240]])
-    return {"tables": [table(["Filed", "Stock", "Kind", "Text"], rows)],
+    return {"asof": str(store.filings()["at"].max().date()), "tables": [table(["Filed", "Stock", "Kind", "Text"], rows)],
             "notes": ["Matched on the words clarification, news verification and rumour. Query or reply is read from the wording and can be wrong."]}

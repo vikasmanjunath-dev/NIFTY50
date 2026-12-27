@@ -19,8 +19,8 @@ def outcome(entry: float, exit_: float, qty: int, side: str, slip: float, day: s
 
 @card("cost", "Cost to win", "Money", "Charges on a trade, the move needed to break even, and the win rate needed.",
       "Dated charge rates in nifty_analyser/features/intraday_costs.py",
-      (param("price", "Entry price", "", "number"), param("qty", "Shares", "", "number"), param("good", "Exit if right", "", "number"),
-       param("bad", "Exit if wrong", "", "number"), SIDE, param("slip", "Slippage per side, basis points", "0", "number")))
+      (param("price", "Entry price", "", "number", lo=0.01, hi=10000000.0, required=True), param("qty", "Shares", "", "number", lo=1, hi=10000000.0, required=True), param("good", "Exit if right", "", "number", lo=0.01, hi=10000000.0),
+       param("bad", "Exit if wrong", "", "number", lo=0.01, hi=10000000.0), SIDE, param("slip", "Slippage per side, basis points", "0", "number", lo=0, hi=500)))
 def cost(store: Store, price="", qty="", good="", bad="", side="long", slip="0") -> dict:
     if not str(price).strip() or not str(qty).strip():
         raise NoData("Enter an entry price and a number of shares.")
@@ -45,7 +45,7 @@ def cost(store: Store, price="", qty="", good="", bad="", side="long", slip="0")
         else:
             tiles.append(["Win rate needed to break even", pct(-loss["net"] / (win["net"] - loss["net"])), "over many such trades"])
     rates = table_for(None, day)
-    return {"tiles": tiles, "tables": [table(["Case", "Exit price", "Charges", "After charges"], rows)] if rows else [],
+    return {"asof": day, "tiles": tiles, "tables": [table(["Case", "Exit price", "Charges", "After charges"], rows)] if rows else [],
             "notes": [f"Rates read on {rates.get('as_of', rates.get('from', 'an unknown date'))}; check your broker's contract note.",
                       "Slippage is " + (f"{float(slip):g} basis points a side." if s else "not included."),
                       "A wrong exit can fill far from the price typed when the market gaps."]}
@@ -65,7 +65,7 @@ def size(risk: float, price: float, stop: float, side: str, day: str) -> int:
 
 @card("sizer", "Position size from money at risk", "Money", "Shares for a chosen rupee loss, charges included, beside the stock's usual 5-minute range.",
       "Charge rates in features/intraday_costs.py; usual range from stored 5-minute bars",
-      (param("risk", "Most you will lose, rupees", "", "number"), param("price", "Entry price", "", "number"), param("bad", "Exit if wrong", "", "number"),
+      (param("risk", "Most you will lose, rupees", "", "number", lo=1, hi=1000000000.0, required=True), param("price", "Entry price", "", "number", lo=0.01, hi=1e7, required=True), param("bad", "Exit if wrong", "", "number", lo=0.01, hi=1e7, required=True),
        SIDE, param("symbol", "Stock (optional)")))
 def sizer(store: Store, risk="", price="", bad="", side="long", symbol="") -> dict:
     if not all(str(v).strip() for v in (risk, price, bad)):
@@ -94,4 +94,4 @@ def sizer(store: Store, risk="", price="", bad="", side="long", symbol="") -> di
                 notes.insert(0, "Your wrong exit is closer than one usual 5-minute bar, so ordinary movement can reach it.")
         else:
             notes.append(f"No usual range is stored for {s}.")
-    return {"tiles": tiles, "notes": notes}
+    return {"asof": day, "tiles": tiles, "notes": notes}

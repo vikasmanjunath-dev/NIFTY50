@@ -1,6 +1,10 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
-import { h, card, header, stat, download, reach, readJson } from "./ui.js";
+import { h, card, header, stat, download, csvHead, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
+import { term } from "./guide.js";
+import { dataTable } from "./table.js";
+import { watch } from "./common.js";
+import { deskIndex, opened, write, lastSymbol, copyLink, complaint, bookHelp } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -13,27 +17,45 @@ const plain = (c) => (c && typeof c === "object" ? c.text : c);
 // widgets add the parts that need this browser: saved times, speech, timers.
 export const widgets = {};
 
+const howNodes = (how) => (how ? h("details", { class: "noprint" }, h("summary", {}, "How to read this"),
+  h("dl", {}, how.columns.map(([name, means]) => [h("dt", {}, name), h("dd", {}, means)])), h("p", {}, h("strong", {}, "It cannot say: "), how.cannot)) : null);
+
+// watched and held tickers, both kept only in this browser
+const myNames = () => new Set([...watch, ...holdings.keys()].map((id) => id.replace("NSE:", "")));
+
+// the desk's jargon, tapped for a definition, only where the card uses the word
+const WORDS = ["Range", "Usual", "Regime", "Breadth", "Delivery"];
+export const wordsUsed = (text) => WORDS.filter((w) => new RegExp(`\\b${w === "Delivery" ? "Deliver(y|ed)" : w}\\b`, "i").test(text));
+function glossary(d) {
+  const used = wordsUsed([d.title, d.about, ...d.tiles.map((t) => t[0]), ...d.tables.flatMap((t) => t.columns)].join(" "));
+  return used.length ? h("p", { class: "noprint desk-words" }, "Words: ", used.map((w) => term(w.toLowerCase(), w))) : null;
+}
+
 export function cardNodes(d) {
-  if (d.empty) return [card(d.empty)];
+  if (d.empty) return [card(h("p", {}, d.empty), d.next && h("p", { class: "dim" }, d.next.href ? h("a", { href: d.next.href }, d.next.text) : d.next.text)), howNodes(d.how)];
   return [
     d.asof ? h("p", { class: "dim" }, `As of ${d.asof}`) : null,
     d.tiles.length ? h("div", { class: "grid" }, d.tiles.map(([label, value, note]) => stat(label, value, note))) : null,
     d.tables.map((t) => [
       t.title ? h("h2", {}, t.title) : null,
-      t.rows.length ? [h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": t.title || d.title },
-        h("table", { class: "stack" }, h("thead", {}, h("tr", {}, t.columns.map((c) => h("th", { scope: "col" }, c)))),
-          h("tbody", {}, t.rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { "data-label": t.columns[i] }, cell(c)))))))),
-        h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))]) }, "Download as CSV"))]
+      t.rows.length ? [dataTable(t.columns, t.rows, { label: t.title || d.title, names: myNames(), cell }),
+        h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))], csvHead(d.source, d.asof)) }, "Download as CSV"))]
         : card("Nothing to list."),
     ]),
     d.widget && widgets[d.widget.kind] ? widgets[d.widget.kind](d.widget, d) : null,
     d.notes.map((n) => h("p", { class: "dim" }, n)),
+    glossary(d),
+    howNodes(d.how),
   ];
 }
 
 function control(p) {
+  // the times arrive with the first answer; until then only the asked one is offered
+  if (p.name === "at") return h("select", { name: "at" }, h("option", { value: "" }, "End of the session"), p.default ? h("option", { value: p.default, selected: true }, p.default) : null);
   if (p.type === "file") return h("input", { name: p.name, type: "file", accept: ".csv,.tsv,.txt" });
   if (p.type === "select") return h("select", { name: p.name }, p.options.map((o) => h("option", { value: o, selected: o === p.default }, o)));
+  if (p.name === "symbol") return h("input", { name: p.name, type: "text", value: p.default || "", maxlength: "24", list: "desk-symbols", autocapitalize: "characters", autocomplete: "off",
+    onchange: (e) => { e.target.value = e.target.value.trim().toUpperCase().replace(/^NSE:/, ""); } });
   return h("input", { name: p.name, type: p.type === "number" ? "text" : p.type, inputmode: p.type === "number" ? "decimal" : null, value: p.default || "", maxlength: "120" });
 }
 
@@ -107,6 +129,9 @@ widgets.trainer = (w) => {
   return h("div", {}, now, h("div", { class: "controls desk" }, step, up, down, close), shown, ledger, filed);
 };
 
+// The trade book chosen on one card, held in memory only, so the other card need not ask again. A reload forgets it.
+let chosen = null;
+
 export async function desk(arg) {
   const [key, query = ""] = (arg || "").split("?");
   let cards;
@@ -114,36 +139,81 @@ export async function desk(arg) {
   const back = h("a", { href: "#/today" }, "‹ Today");
   const spec = cards.find((c) => c.key === key);
   if (!spec) {
-    const groups = [...new Set(cards.map((c) => c.group))];
-    return [back, ...header("Intraday desk", "Tools over stored data. Nothing here is live, and nothing here says which way a price will go."),
-      ...groups.map((g) => [h("h2", {}, g), h("div", { class: "grid" }, cards.filter((c) => c.group === g).map((c) =>
-        h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about))))])];
+    return [back, ...header("Intraday desk", "Tools over stored data. Nothing here is live, and nothing here says which way a price will go."), ...deskIndex(cards)];
   }
+  opened(spec.key);
   const out = h("div", { "aria-live": "polite" });
   const given = new URLSearchParams(query);
   given.delete("holdings"); // amounts are typed or read from this browser, never taken from an address
   const mine = [...holdings].map(([id, amount]) => `${id.replace("NSE:", "")}:${amount}`).join(", ");
   const kept = (name) => { if (!REMEMBER.includes(name)) return null; try { return localStorage.getItem(`desk.${name}`); } catch { return null; } };
-  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : kept(p.name) ?? p.default) })]);
+  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : lastSymbol(spec.key, p.name) ?? kept(p.name) ?? p.default) })]);
   const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
+  // each field carries its own message; nothing is sent while one is wrong
+  const messages = new Map(fields.map(([p]) => [p.name, h("small", { class: "desk-wrong", id: `wrong-${p.name}` })]));
+  const valid = () => fields.filter(([p, el]) => {
+    const said = complaint(p, el.value);
+    messages.get(p.name).textContent = said;
+    el.setAttribute("aria-invalid", String(!!said));
+    if (said) el.setAttribute("aria-describedby", `wrong-${p.name}`);
+    return said;
+  }).map(([, el]) => el);
   let latest = 0;
+  // Replay cards: a banner that cannot be missed, the stored days either side, and the day's own bar times.
+  const banner = h("div", {});
+  const field = (name) => fields.find(([p]) => p.name === name)?.[1];
+  const replayed = (r) => {
+    if (!r) return banner.replaceChildren();
+    const at = field("at"), i = r.days.indexOf(r.day);
+    if (at) {
+      const kept = r.times.includes(at.value) ? at.value : "";
+      at.replaceChildren(h("option", { value: "" }, "End of the session"), ...r.times.map((t) => h("option", { value: t }, t)));
+      at.value = kept;
+    }
+    const step = (label, to) => h("button", { type: "button", disabled: to == null, onclick: () => { field("day").value = to; run(); } }, label);
+    banner.replaceChildren(h("div", { class: "card desk-replay", role: "note" }, h("strong", {}, `Replay of ${r.day}${at ? ` at ${r.at}` : ""}. Not live.`),
+      h("p", { class: "noprint" }, step("‹ Previous day", r.days[i - 1]), " ", step("Next day ›", r.days[i + 1]))));
+  };
   const run = async () => {
     const mine = ++latest;
-    const entries = await Promise.all(fields.map(async ([p, el]) => [p.name, p.type === "file" ? await el.files[0]?.text() ?? "" : el.value]));
+    const entries = await Promise.all(fields.map(async ([p, el]) => {
+      if (p.type !== "file") return [p.name, el.value];
+      if (el.files[0]) chosen = { name: el.files[0].name, text: await el.files[0].text() };
+      return [p.name, chosen?.text ?? ""];
+    }));
     for (const [name, value] of entries) if (REMEMBER.includes(name)) { try { localStorage.setItem(`desk.${name}`, value); } catch { /* this visit only */ } }
+    for (const [name, value] of entries) if (name === "symbol" && value.trim()) write("symbol", value.trim().toUpperCase());
     const q = new URLSearchParams(entries.filter(([, v]) => v !== ""));
     if (button) button.disabled = true;
-    out.replaceChildren(card("Loading…"));
+    const loading = h("p", { role: "status" }, "Loading…"), since = Date.now();
+    out.replaceChildren(card(loading));
+    const tick = setInterval(() => { const s = Math.round((Date.now() - since) / 1000); if (s >= 3) loading.textContent = `Loading… ${s} seconds`; }, 1000);
     let nodes;
     const body = q.has("holdings") || q.has("book") ? Object.fromEntries(q) : null;
-    try { nodes = cardNodes(await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body)); } catch (e) { nodes = [card(e.message)]; }
+    let data;
+    try { data = await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body); nodes = cardNodes(data); }
+    catch (e) { nodes = [card(h("p", { role: "alert" }, e instanceof TypeError ? "The app's server did not answer." : e.message), h("button", { type: "button", class: "primary", onclick: run }, "Retry"))]; }
+    finally { clearInterval(tick); }
     if (mine !== latest) return;
+    if (data) replayed(data.replay);
+    printed.textContent = fields.filter(([p, el]) => p.type !== "file" && p.name !== "holdings" && el.value).map(([p, el]) => `${p.label}: ${el.value}`).join(" · ");
+    if (help.length) showHeld();
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;
   };
-  const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); run(); } },
-    fields.map(([p, el]) => h("label", {}, h("small", {}, p.label), el)), button);
+  // on paper the form is hidden, so the inputs are listed; holdings and files are left out
+  const printed = h("p", { class: "desk-print" });
+  const help = spec.params.some((p) => p.type === "file") ? [bookHelp(api, download)] : [];
+  const held = h("p", { class: "dim noprint", role: "status" });
+  const showHeld = () => held.replaceChildren(...(chosen ? [`Using ${chosen.name}, chosen a moment ago. `, h("button", { type: "button", onclick: () => { chosen = null; for (const [p, el] of fields) if (p.type === "file") el.value = ""; showHeld(); run(); } }, "Forget it")] : []));
+  if (help.length) { showHeld(); fields.find(([p]) => p.type === "file")[1].addEventListener("change", (e) => { held.replaceChildren(e.target.files[0] ? "Press Show to read it." : ""); }); }
+  const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); const wrong = valid(); if (wrong.length) wrong[0].focus(); else run(); } },
+    fields.map(([p, el]) => h("label", {}, h("small", {}, p.required ? `${p.label} (needed)` : p.label), el, messages.get(p.name))), button);
+  const names = fields.some(([p]) => p.name === "symbol") ? h("datalist", { id: "desk-symbols" }) : null;
+  if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
+  // an address or a remembered value may be incomplete: the server then says what is missing, as before
   run();
-  return [h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
+  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, held, ...help, printed, banner, out, h("p", { class: "noprint" }, h("button", { type: "button", onclick: () => print() }, "Print this card")),
+    copyLink(spec.key, () => fields.filter(([p]) => p.type !== "file").map(([p, el]) => [p.name, el.value])),
     h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
 }

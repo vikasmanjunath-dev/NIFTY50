@@ -109,7 +109,10 @@ async function today() {
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const scored = data.rows.filter((r) => r.h5), high = scored.filter((r) => r.h5.prob_above_usual >= BUSY).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("p", { class: "links" }, h("a", { href: "#/desk" }, "Intraday desk"), h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
+    h("div", { class: "today-links" },
+      h("h2", {}, "The market"), h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), ""),
+      h("h2", {}, "Yours and help"), h("p", { class: "links" }, h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/guide" }, "What do these numbers mean?"))),
+    beforeTrade(), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const notes = readNotes();
@@ -168,6 +171,13 @@ function sinceCard(dataDate) {
   return box;
 }
 
+// The desk's block on Today: filled when the local desk answers, absent otherwise (the published copy has none).
+function beforeTrade() {
+  const box = h("div", {});
+  import("./today_desk.js").then((m) => m.fill(box)).catch(() => { /* no desk here */ });
+  return box;
+}
+
 // Cmd-K / Ctrl-K: jump to a stock or a page from anywhere. Arrows choose, Enter opens.
 const JUMP_PAGES = [["Today", "today"], ["Portfolio", "portfolio"], ["Filings", "filings"], ["Ask", "ask"], ["Model", "model"], ["System", "system"],
   ["Calendar", "calendar"], ["Nifty 500", "markets"], ["Week in review", "week500"], ["Market history", "history500"], ["My summary", "summary"],
@@ -188,7 +198,8 @@ async function switcher() {
   let wider = [], at = 0;
   const input = h("input", { type: "search", placeholder: "Stock or page", "aria-label": "Stock or page", autocomplete: "off" });
   const list = h("div", { class: "list" });
-  const matches = () => jumpMatches(input.value, rows, wider, JUMP_PAGES);
+  const pages = [...JUMP_PAGES];
+  const matches = () => jumpMatches(input.value, rows, wider, pages);
   const draw = () => list.replaceChildren(...matches().map(([label, to], i) => h("a", { class: "filing", href: to, "aria-current": i === at ? "true" : null, onclick: () => box.close() }, label)));
   const box = h("dialog", { "aria-label": "Go to stock or page" }, h("form", { onsubmit: (e) => { e.preventDefault(); const chosen = matches()[at];
     if (chosen) location.hash = chosen[1]; box.close(); } }, input), list);
@@ -200,6 +211,7 @@ async function switcher() {
     const n = matches().length;
     if (n) { at = (at + step + n) % n; draw(); }
   });
+  get("/api/desk").then((cards) => { pages.push(["Intraday desk", "desk"], ...cards.map((c) => [c.title, `desk/${c.key}`])); draw(); }).catch(() => { /* the published copy has no desk */ });
   get("/api/m500/symbols").then((s) => { wider = s; draw(); }).catch(() => { /* no 500 data: the rest still works */ });
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
@@ -319,7 +331,7 @@ async function route() {
   const page = !name ? today : Object.hasOwn(routes, name) ? routes[name] : notFound;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "desk" && innerWidth > 760 ? "desk" : name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;

@@ -5,6 +5,8 @@ from __future__ import annotations
 from fastapi import Body, FastAPI, Header, HTTPException, Request
 
 from nifty_analyser import desk
+from nifty_analyser.desk import trades
+from nifty_analyser.desk.core import dated
 
 
 def attach_desk(app: FastAPI, store: desk.Store) -> None:
@@ -24,6 +26,7 @@ def attach_desk(app: FastAPI, store: desk.Store) -> None:
             raise HTTPException(413, "too long")
         return desk.run(store, key, given)
 
-    app.get("/api/desk")(desk.listing)
+    app.get("/api/desk-book")(lambda: {"help": trades.HELP, "sample": trades.SAMPLE})
+    app.get("/api/desk")(lambda: dated(store))
     app.get("/api/desk/{key}")(show)
     app.post("/api/desk/{key}")(post)

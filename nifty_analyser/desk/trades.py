@@ -13,6 +13,19 @@ from nifty_analyser.ops.tradebook import MAX_BYTES
 BOOK = param("book", "Trade book CSV (symbol, trade_date, trade_type, quantity, price)", "", "file")
 
 
+HELP = ("A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. "
+        "order_execution_time, if present, adds time-of-day figures.")
+# made up, in the columns the reader accepts, so the upload can be tried
+SAMPLE = """symbol,trade_date,trade_type,quantity,price,order_execution_time
+INFY,2026-12-21,buy,10,1500.00,2026-12-21T09:32:00
+INFY,2026-12-21,sell,10,1506.50,2026-12-21T10:05:00
+TCS,2026-12-21,sell,5,3200.00,2026-12-21T11:10:00
+TCS,2026-12-21,buy,5,3212.00,2026-12-21T13:40:00
+INFY,2026-12-22,buy,20,1490.00,2026-12-22T09:20:00
+INFY,2026-12-22,sell,20,1481.00,2026-12-22T09:48:00
+"""
+
+
 def read(book: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     if not str(book).strip():
         raise NoData("Choose your trade book file. It is read on this computer and not saved.")
@@ -74,7 +87,7 @@ def mine(store: Store, book: str = "") -> dict:
                      f"{len(buckets)} windows being tried. See whether it repeats in your next file.")
     else:
         facts.append("No time of day is clearly worse than chance in this file.")
-    return {"tiles": [["Round trips", str(total["n"]), f"{total['days']} days"], ["After charges", money(total["net"]), f"before: {money(total['gross'])}"],
+    return {"asof": str(trips.day.max())[:10], "tiles": [["Round trips", str(total["n"]), f"{total['days']} days"], ["After charges", money(total["net"]), f"before: {money(total['gross'])}"],
                       ["Mean per trade", money(total["mean_net"]), "too few to judge" if total["thin"] else f"{money(total['low'])} to {money(total['high'])}"]],
             "tables": [table(["Entry window", "Trades", "Mean after charges", "Likely range of the mean", "Winners", "Note"], hours, "By time of day"),
                        table(["Trade of the day", "Trades", "After charges", "Losing days"], order, "First trades against later ones"),
@@ -105,7 +118,7 @@ def execution(store: Store, book: str = "") -> dict:
     if not rows:
         raise NoData(f"None of the fills fall on a stored session ({c.days[0]} to {c.days[-1]}).")
     avg = cost / value * 1e4
-    return {"tiles": [["Against the day's average", f"{avg:+.1f} bps".replace("-", "−"), "positive is a worse price"], ["Fills compared", str(len(rows)), "stock-days and sides"]],
+    return {"asof": str(fills.day.max())[:10], "tiles": [["Against the day's average", f"{avg:+.1f} bps".replace("-", "−"), "positive is a worse price"], ["Fills compared", str(len(rows)), "stock-days and sides"]],
             "tables": [table(["Day", "Stock", "Side", "Your average", "Day's average", "Worse by"], rows[-100:])],
             "notes": ["The day's average is estimated from 5-minute bars, without the opening bar (the feed gives it no volume).",
                       "Beating or missing it once means little; look for a steady gap."]}

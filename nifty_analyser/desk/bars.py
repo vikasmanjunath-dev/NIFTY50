@@ -18,7 +18,7 @@ WINDOW, FLOOR = 60, 20
 BREAK = 0.4           # a session-to-session move this large is a split or a change of feed, not trading
 CLOSING = 72          # the bar starting 15:15
 DAY = param("day", "Session", "", "date")
-AT = param("at", "As of time (HH:MM)", "", "text")
+AT = param("at", "As of time", "", "text")
 
 
 def clock(slots: int) -> str:
