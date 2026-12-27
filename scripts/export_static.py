@@ -200,6 +200,7 @@ def main():
     shutil.copy(WEB_DIR / "index.html", page)
     edit(page, '<script src="/static/app.js"', '<script src="/static/shim.js"></script>\n<script src="/static/app.js"')
     edit(page, "<title>", HEAD_TAGS + "<title>")
+    edit(page, '  <a href="#/desk" class="wide"><svg aria-hidden="true" focusable="false"><use href="#i-desk"/></svg><span>Intraday desk</span></a>\n', "")                          # the desk is local only
     public_extras(OUT)
     shutil.copy(ROOT / "scripts" / "static_shim.js", OUT / "static" / "shim.js")
     shutil.copy(WEB_DIR / "sw.js", OUT / "sw.js")

@@ -54,3 +54,10 @@ def test_routine_ticks_reset_on_the_next_indian_day(tmp_path):
     out = run(tmp_path, """const day = m.istDay(new Date("2026-12-27T20:00:00Z")), kept = { date: day, done: ["digest"] };
 console.log(JSON.stringify([day, m.doneToday(kept, day), m.doneToday(kept, "2026-12-29"), m.ROUTINE.map((r) => r[0])]));""")
     assert out[:3] == ["2026-12-28", ["digest"], []] and set(out[3]) <= set(desk.CARDS)
+
+
+def test_published_page_has_no_desk_entry():
+    """The export must find the nav line to remove it; the jump box gets desk names only from the local server."""
+    source = (WEB.parents[1] / "scripts" / "export_static.py").read_text()
+    line = next(x for x in (WEB / "index.html").read_text().splitlines() if 'href="#/desk"' in x)
+    assert line in source

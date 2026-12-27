@@ -188,7 +188,8 @@ async function switcher() {
   let wider = [], at = 0;
   const input = h("input", { type: "search", placeholder: "Stock or page", "aria-label": "Stock or page", autocomplete: "off" });
   const list = h("div", { class: "list" });
-  const matches = () => jumpMatches(input.value, rows, wider, JUMP_PAGES);
+  const pages = [...JUMP_PAGES];
+  const matches = () => jumpMatches(input.value, rows, wider, pages);
   const draw = () => list.replaceChildren(...matches().map(([label, to], i) => h("a", { class: "filing", href: to, "aria-current": i === at ? "true" : null, onclick: () => box.close() }, label)));
   const box = h("dialog", { "aria-label": "Go to stock or page" }, h("form", { onsubmit: (e) => { e.preventDefault(); const chosen = matches()[at];
     if (chosen) location.hash = chosen[1]; box.close(); } }, input), list);
@@ -200,6 +201,7 @@ async function switcher() {
     const n = matches().length;
     if (n) { at = (at + step + n) % n; draw(); }
   });
+  get("/api/desk").then((cards) => { pages.push(["Intraday desk", "desk"], ...cards.map((c) => [c.title, `desk/${c.key}`])); draw(); }).catch(() => { /* the published copy has no desk */ });
   get("/api/m500/symbols").then((s) => { wider = s; draw(); }).catch(() => { /* no 500 data: the rest still works */ });
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
@@ -319,7 +321,7 @@ async function route() {
   const page = !name ? today : Object.hasOwn(routes, name) ? routes[name] : notFound;
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
-    const on = a.hash === `#/${name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
+    const on = a.hash === `#/${name === "desk" && innerWidth > 760 ? "desk" : name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   }
   let content, offline = false;
