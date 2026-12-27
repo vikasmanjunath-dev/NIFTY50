@@ -42,3 +42,8 @@ def test_start_row_names_real_cards(tmp_path):
 @node
 def test_unknown_stored_keys_are_ignored(tmp_path):
     assert run(tmp_path, 'console.log(JSON.stringify([m.known(cards, ["gone", "cost"]).map((c) => c.key), m.known(cards, "junk")]));') == [["cost"], []]
+
+
+@node
+def test_recent_is_newest_first_without_repeats(tmp_path):
+    assert run(tmp_path, 'console.log(JSON.stringify(m.addRecent(["a", "b", "c", "d"], "c").concat(m.addRecent(["a", "b", "c", "d"], "e"))));') == list("cabdeabc")

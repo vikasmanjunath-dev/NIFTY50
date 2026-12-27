@@ -1,7 +1,7 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
-import { deskIndex } from "./deskindex.js";
+import { deskIndex, opened } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -117,6 +117,7 @@ export async function desk(arg) {
   if (!spec) {
     return [back, ...header("Intraday desk", "Tools over stored data. Nothing here is live, and nothing here says which way a price will go."), ...deskIndex(cards)];
   }
+  opened(spec.key);
   const out = h("div", { "aria-live": "polite" });
   const given = new URLSearchParams(query);
   given.delete("holdings"); // amounts are typed or read from this browser, never taken from an address

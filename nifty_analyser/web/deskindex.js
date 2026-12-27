@@ -35,6 +35,9 @@ const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong
 export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) => cards.find((c) => c.key === k)).filter(Boolean);
 
 // The five cards a new reader needs, until they hide the row.
+export const addRecent = (keys, key) => [key, ...(Array.isArray(keys) ? keys : []).filter((k) => k !== key)].slice(0, 4);
+export function opened(key) { write("recent", addRecent(read("recent", []), key)); }
+
 function grid(cards, redraw) {
   const pins = read("pins", []);
   return h("div", { class: "grid" }, cards.map((c) => {
@@ -72,7 +75,8 @@ export function deskIndex(cards) {
     const top = typed ? [] : startRow(cards, draw);
     const section = (name, inside) => h("section", { "data-name": name }, h("h2", { id: slug(name), tabindex: "-1" }, name), grid(inside, draw));
     const pinned = typed ? [] : known(cards, read("pins", []));
-    list.replaceChildren(...top, ...(pinned.length ? [section("Pinned", pinned)] : []), jump, ...groups.map(([name, inside]) => section(name, inside)));
+    const recent = typed ? [] : known(cards, read("recent", []));
+    list.replaceChildren(...top, ...(recent.length ? [section("Used recently", recent)] : []), ...(pinned.length ? [section("Pinned", pinned)] : []), jump, ...groups.map(([name, inside]) => section(name, inside)));
   }
   search.addEventListener("input", draw);
   draw();
