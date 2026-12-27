@@ -26,7 +26,7 @@ export const START = [["digest", "Before the open: what was filed since the last
 
 export function findCards(cards, typed) {
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
-  return cards.filter((c) => { const text = `${c.title} ${c.about} ${ALSO[c.key] || ""}`.toLowerCase(); return words.every((w) => text.includes(w)); });
+  return cards.filter((c) => { const text = `${c.title} ${c.about} ${c.use} ${ALSO[c.key] || ""}`.toLowerCase(); return words.every((w) => text.includes(w)); });
 }
 
 export const MOMENTS = ["Before the open", "During the session (replay)", "After the close", "My money", "Research and practice"];
@@ -40,7 +40,7 @@ function place() {
 }
 const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
-const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}`, onclick: () => leave() }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about));
+const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}`, onclick: () => leave() }, h("strong", {}, c.title), h("div", { class: "dim" }, c.use));
 // stored keys that no longer name a card are dropped; order is the reader's
 // An address that reopens a card with the same inputs. Holdings amounts and trade files never go into it.
 export function linkFor(origin, key, entries) {

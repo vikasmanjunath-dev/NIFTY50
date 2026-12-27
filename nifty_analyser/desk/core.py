@@ -14,6 +14,7 @@ from typing import Callable
 import pandas as pd
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
+from nifty_analyser.desk.help import USE, how
 from nifty_analyser.ops.routes.common import current_symbol
 
 IST = "Asia/Kolkata"
@@ -202,4 +203,4 @@ def run(store: Store, key: str, args: dict) -> dict:
 
 def listing() -> list[dict]:
     when = {key: moment for moment, keys in WHEN.items() for key in keys.split()}
-    return [{**{k: v for k, v in c.items() if k != "fn"}, "when": when.get(c["key"], "Research and practice")} for c in CARDS.values()]
+    return [{**{k: v for k, v in c.items() if k != "fn"}, "when": when.get(c["key"], "Research and practice"), "use": f"Use {USE.get(c['key'], '')}"} for c in CARDS.values()]

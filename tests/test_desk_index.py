@@ -89,3 +89,11 @@ def test_fields_are_checked_against_the_server_bounds(tmp_path):
     out = run(tmp_path, """const p = cards.find((c) => c.key === "cost").params[0];
 console.log(JSON.stringify(["", "abc", "-1", "100"].map((v) => m.complaint(p, v))));""")
     assert out == ["Needed.", "A plain number, without commas or signs.", "Between 0.01 and 10000000.", ""]
+
+
+def test_every_card_has_a_short_use_line():
+    from nifty_analyser.ops import wording
+
+    for c in desk.listing():
+        assert c["use"].startswith("Use ") and 10 < len(c["use"]) <= 90, c["key"]
+        assert wording.banned(c["use"]) == [], c["key"]
