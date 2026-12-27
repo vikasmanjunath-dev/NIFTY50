@@ -35,7 +35,7 @@ export function dataTable(columns, rows, { label, names = new Set(), cell }) {
     const th = h("th", { scope: "col" }, h("button", { type: "button", class: "desk-sort", onclick: () => { down = by === i ? !down : false; by = i; draw(); } }, name));
     return th;
   });
-  const more = h("button", { type: "button", class: "noprint", onclick: () => { all = !all; draw(); } });
+  const more = h("button", { type: "button", onclick: () => { all = !all; draw(); } });
   const some = rows.some((r) => ownRow(r, names));
   function draw() {
     const kept = (by < 0 ? rows : sorted(rows, by, down)).filter((r) => (!mine || ownRow(r, names)) && (!typed || r.some((c) => text(c).toLowerCase().includes(typed))));
@@ -53,5 +53,5 @@ export function dataTable(columns, rows, { label, names = new Set(), cell }) {
   draw();
   return [find || own ? h("div", { class: "desk-tools noprint" }, find, own, count) : null,
     h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": label }, h("table", { class: "stack desk-table" }, h("thead", {}, h("tr", {}, heads)), body)),
-    h("p", {}, more)];
+    h("p", { class: "noprint" }, more)];
 }
