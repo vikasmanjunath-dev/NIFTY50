@@ -36,7 +36,7 @@ def entailment_probs(premise: str, hypotheses: list[str]) -> np.ndarray:
 def split_claims(answer: str) -> list[str]:
     """Factual sentences of an answer: citation markers removed; pure hedges / refusals ('details are not stated', 'insufficient evidence') dropped."""
     a = re.sub(r"\[[^\]]*\]", " ", answer or "")
-    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", a) if len(s.strip()) > 12]
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", a) if len(s.split()) >= 2]     # "Profit fell." is a claim; a lone "Yes." is not
     hedge = re.compile(r"\b(not (specif|stated|provided|disclosed|mentioned|available)|no (specific )?(details|information)|insufficient evidence|cannot (answer|determine|confirm))", re.I)
     return [s for s in sents if not (hedge.search(s) and not re.search(r"\d", s))]
 

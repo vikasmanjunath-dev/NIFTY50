@@ -44,11 +44,12 @@ def _instrument(g: pd.DataFrame, horizon: int) -> pd.DataFrame:
 def _days_since_results(frame: pd.DataFrame, announcements: pd.DataFrame) -> pd.Series:
     hits = announcements[announcements["category"].str.contains(RESULT_CATEGORIES, case=False, na=False)]
     out = pd.Series(np.nan, index=frame.index)
+    ns = lambda s: pd.DatetimeIndex(s).as_unit("ns").asi8     # one unit: a file stored in microseconds must compare correctly
     for iid, rows in frame.groupby("instrument_id"):
-        times = np.sort(pd.DatetimeIndex(hits.loc[hits["instrument_id"] == iid, "available_time"]).asi8)
+        times = np.sort(ns(hits.loc[hits["instrument_id"] == iid, "available_time"]))
         if not len(times):
             continue
-        now = pd.DatetimeIndex(rows["available_time"]).asi8
+        now = ns(rows["available_time"])
         pos = np.searchsorted(times, now, side="right") - 1
         out.loc[rows.index] = np.where(pos >= 0, (now - times[np.maximum(pos, 0)]) / 86_400e9, np.nan)
     return out
