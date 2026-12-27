@@ -40,7 +40,7 @@ function place() {
 }
 const slug = (text) => `desk-${text.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
-const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}`, onclick: () => leave() }, h("strong", {}, c.title), h("div", { class: "dim" }, c.use));
+const tile = (c) => h("a", { class: "card", href: `#/desk/${c.key}`, onclick: () => leave() }, h("strong", {}, c.title), h("div", { class: "dim" }, c.use), c.data_to ? h("small", { class: "dim" }, `Data to ${c.data_to}${c.old ? ", older than 5 sessions" : ""}`) : null);
 // stored keys that no longer name a card are dropped; order is the reader's
 // An address that reopens a card with the same inputs. Holdings amounts and trade files never go into it.
 export function linkFor(origin, key, entries) {

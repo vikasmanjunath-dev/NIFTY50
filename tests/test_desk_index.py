@@ -196,3 +196,16 @@ def test_desk_words_are_each_defined_once():
     source = (WEB / "guide.js").read_text()
     for word in ("Range", "Usual", "Regime", "Breadth", "Delivery"):
         assert source.count(f'["{word}", ') == 1, word
+
+
+def test_the_list_dates_each_card_and_skips_weekends(tmp_path):
+    import pandas as pd
+    from desk_site import site
+    from nifty_analyser.desk.core import dated
+
+    store = site(tmp_path)          # now is Friday 2026-12-18
+    for day, old in (("2026-12-11", False), ("2026-12-10", True)):
+        pd.DataFrame({"event_time": pd.to_datetime([day]).tz_localize("Asia/Kolkata")}).to_parquet(store.raw / "NSE_NIFTY50_INDEX.parquet")
+        store._cache.clear()
+        specs = {c["key"]: c for c in dated(store)}
+        assert (specs["regime"]["data_to"], specs["regime"]["old"]) == (day, old) and "data_to" not in specs["cost"] and "data_to" not in specs["impact"]

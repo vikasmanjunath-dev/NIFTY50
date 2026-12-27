@@ -12,6 +12,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Callable
 
+import numpy as np
 import pandas as pd
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, REPORTS_DIR
@@ -138,6 +139,24 @@ class Store:
             names |= set(pd.read_parquet(path, columns=["symbol"]).symbol.unique())
         return sorted(names)
 
+    def data_to(self, kind: str) -> str | None:
+        """The last stored date of one kind of file, read without running any card."""
+        files = {"filings": ("raw/announcements_nifty50.parquet", "event_time"), "index": ("raw/NSE_NIFTY50_INDEX.parquet", "event_time"),
+                 "m500": ("processed/m500_days.parquet", "event_time")}
+        if kind == "bars":
+            months = sorted((self.raw / "intraday_bars" / "interval=5m").glob("*.parquet"))
+            path, column = (months[-1] if months else self.raw / "none"), "event_time"
+        else:
+            name, column = files[kind]
+            path = self.processed.parent / name
+        if not path.exists():
+            return None
+        key = ("data_to", kind, path.stat().st_mtime_ns)
+        if key not in self._cache:
+            last = pd.read_parquet(path, columns=[column])[column].max()
+            self._cache[key] = None if pd.isna(last) else str(pd.Timestamp(last).tz_convert(IST).date())
+        return self._cache[key]
+
     def parquet(self, name: str) -> pd.DataFrame | None:
         """A raw parquet file, re-read only when it changes; None when absent."""
         path = self.raw / name
@@ -208,6 +227,22 @@ def replay_of(store: Store, day: str, at: str) -> dict | None:
     except NoData:
         return None
     return {"day": used.day, "at": clock(used.n), "days": days, "times": [clock(n) for n in range(1, whole.n + 1)]}
+
+
+# what each card reads; cards over typed figures or your own file have no stored date
+READS = {"filings": "impact flags digest clarifications checklist", "index": "regime recap eventstudy",
+         "m500": "limits delivery", "bars": "inplay surprise quiet gap touch cone quiettime volume why tape spikes absorption analogs sympathy trainer"}
+
+
+def dated(store: Store) -> list[dict]:
+    """The card list with the last stored date behind each, and whether that is more than five weekdays old."""
+    kinds = {key: kind for kind, keys in READS.items() for key in keys.split()}
+    out = listing()
+    for spec in out:
+        day = store.data_to(kinds[spec["key"]]) if spec["key"] in kinds else None
+        if day:
+            spec["data_to"], spec["old"] = day, bool(np.busday_count(day, str(store.now.date())) > 5)
+    return out
 
 
 def run(store: Store, key: str, args: dict) -> dict:

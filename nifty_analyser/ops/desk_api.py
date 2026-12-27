@@ -6,6 +6,7 @@ from fastapi import Body, FastAPI, Header, HTTPException, Request
 
 from nifty_analyser import desk
 from nifty_analyser.desk import trades
+from nifty_analyser.desk.core import dated
 
 
 def attach_desk(app: FastAPI, store: desk.Store) -> None:
@@ -23,6 +24,6 @@ def attach_desk(app: FastAPI, store: desk.Store) -> None:
         return desk.run(store, key, {str(k): str(v) if k == "book" else str(v)[:2000] for k, v in args.items()})
 
     app.get("/api/desk-book")(lambda: {"help": trades.HELP, "sample": trades.SAMPLE})
-    app.get("/api/desk")(desk.listing)
+    app.get("/api/desk")(lambda: dated(store))
     app.get("/api/desk/{key}")(show)
     app.post("/api/desk/{key}")(post)
