@@ -144,3 +144,22 @@ def test_round4_an_answer_that_concludes_it_cannot_answer_is_an_abstention():
     from nifty_analyser.documents.guardrails import is_abstaining
     assert is_abstaining("Item [1] mentions results for the quarter ended June 30, 2026. The figure is not provided. Therefore, insufficient evidence to answer.")
     assert not is_abstaining("The company announced a dividend of Rs 5 on 2026-10-23. The filing did not provide a record date.")
+
+
+def test_another_site_cannot_drive_the_writing_routes(tmp_path):
+    """A page on another site can send only "simple" requests: a body typed as text, form or file, and no custom header. Each route that
+    stores or deletes something must refuse that. The refusal of a text body rests on how the framework reads content types, so it is pinned."""
+    ctx = halted_or_stale(tmp_path, False)
+    app = FastAPI()
+    attach_web(app, ctx, hosts=("testserver",))
+    client = TestClient(app)
+    evil = {"Origin": "http://evil.example"}
+    bodies = {"/api/limits": {"rules": []}, "/api/holdings/parse": {"text": "INFY, 100"}, "/api/tradebook": {"text": "x"}}
+    for path, body in bodies.items():
+        for kind in ("text/plain;charset=UTF-8", "application/x-www-form-urlencoded"):
+            assert client.post(path, content=json.dumps(body), headers=evil | {"Content-Type": kind}).status_code == 422, (path, kind)
+    for path in ("/api/wipe", "/api/refresh", "/api/opened"):
+        assert client.post(path, headers=evil).status_code == 403, path
+    for path in ("/api/wipe", "/api/refresh"):       # these delete or start work, so a foreign Origin is refused even with the header
+        assert client.post(path, headers=evil | {"X-Requested-With": "nifty-web"}).status_code == 403, path
+    assert client.get("/api/overview", headers={"Host": "evil.example"}).status_code == 400                      # DNS rebinding
