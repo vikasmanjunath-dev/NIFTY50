@@ -53,3 +53,8 @@ def test_events_chain_within_half_an_hour_and_types_match_the_measured_list(tmp_
     study = (Path(__file__).parents[1] / "scripts/study/run_catalogue_tables.py").read_text()
     mine = (Path(groups.__file__)).read_text()
     assert study[study.index("GROUPS = ["):study.index("BUCKETS =")] in mine
+
+
+def test_every_measured_table_file_reaches_the_cards(tmp_path):
+    tables = desk.Store(tmp_path / "processed").tables
+    assert {"impact", "cone", "sympathy"} <= set(tables)
