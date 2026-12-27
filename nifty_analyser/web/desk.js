@@ -32,6 +32,7 @@ export function cardNodes(d) {
 }
 
 function control(p) {
+  if (p.type === "file") return h("input", { name: p.name, type: "file", accept: ".csv,.tsv,.txt" });
   if (p.type === "select") return h("select", { name: p.name }, p.options.map((o) => h("option", { value: o, selected: o === p.default }, o)));
   return h("input", { name: p.name, type: p.type === "number" ? "text" : p.type, inputmode: p.type === "number" ? "decimal" : null, value: p.default || "", maxlength: "120" });
 }
@@ -85,11 +86,12 @@ export async function desk(arg) {
   let latest = 0;
   const run = async () => {
     const mine = ++latest;
-    const q = new URLSearchParams(fields.map(([p, el]) => [p.name, el.value]).filter(([, v]) => v !== ""));
+    const entries = await Promise.all(fields.map(async ([p, el]) => [p.name, p.type === "file" ? await el.files[0]?.text() ?? "" : el.value]));
+    const q = new URLSearchParams(entries.filter(([, v]) => v !== ""));
     if (button) button.disabled = true;
     out.replaceChildren(card("Loading…"));
     let nodes;
-    const body = q.has("holdings") ? Object.fromEntries(q) : null;
+    const body = q.has("holdings") || q.has("book") ? Object.fromEntries(q) : null;
     try { nodes = cardNodes(await api(body ? `/api/desk/${spec.key}` : `/api/desk/${spec.key}?${q}`, body)); } catch (e) { nodes = [card(e.message)]; }
     if (mine !== latest) return;
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
