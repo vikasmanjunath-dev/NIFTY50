@@ -832,3 +832,23 @@ def test_an_unreachable_server_reaches_the_router_from_every_page():
     for name in ("market500.js", "intraday.js"):
         source = (WEB_DIR / name).read_text()
         assert "pageError" in source and ".catch((e) => ({ error: e.message }))" not in source and "[{ error: e.message }]" not in source, name
+
+
+def test_the_scorecard_is_regraded_when_prices_arrive(tmp_path, monkeypatch):
+    """B-147: cached on the ledger alone, the scorecard kept old grades after a later price download."""
+    from nifty_analyser.ops.routes import today
+
+    calls = []
+    monkeypatch.setattr(today, "score", lambda ledger, bars: calls.append(1) or {})
+    monkeypatch.setattr(today, "load_universe_bars", lambda: None)
+    (tmp_path / "vol_ledger.jsonl").write_text("")
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    data = WebData(Ctx(tmp_path), processed=tmp_path, raw=raw)
+    data.scorecard()
+    data.scorecard()
+    assert len(calls) == 1
+    time.sleep(0.01)
+    (raw / "prices.parquet").write_text("new")
+    data.scorecard()
+    assert len(calls) == 2

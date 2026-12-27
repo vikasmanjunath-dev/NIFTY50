@@ -102,7 +102,8 @@ class TodayPages:
         path = self.processed / "vol_ledger.jsonl"
         if not path.exists():
             return {}
-        stamp = path.stat().st_mtime
+        # grades change when prices arrive too; price files are replaced whole, which touches their folder
+        stamp = (path.stat().st_mtime_ns, self.raw.stat().st_mtime_ns if self.raw.exists() else None)
         if self._cache.get("score", (None,))[0] != stamp:
             self._cache["score"] = (stamp, score(AuditLog(path), load_universe_bars()))
         return self._cache["score"][1]
