@@ -6,7 +6,7 @@ import { reviewNodes } from "./review.js";
 import { calendarNodes } from "./calendar.js";
 import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
 import { guidePage } from "./guide.js";
-import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, notice, get, strength, filingList } from "./common.js";
+import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
 import { compare, sector, preopen, meetings, shared } from "./lists.js";
 import { filings, ask } from "./filings.js";
@@ -53,6 +53,7 @@ const sorters = (key) => ({ prob: (a, b) => b[key].prob_above_usual - a[key].pro
 
 async function today() {
   const data = await get("/api/overview");
+  if (data.data_date) setFlag("lastData", JSON.stringify({ to: data.data_date, on: new Date().toLocaleDateString("en-CA") }));
   const list = h("div", { class: "list" });
   const count = h("p", { class: "dim", "aria-live": "polite" });
   const draw = () => {
@@ -273,7 +274,7 @@ async function route() {
   const stuck = setTimeout(() => { if (mine === visit) view.replaceChildren(h("p", { class: "empty", role: "status" }, "Still loading. The connection is slow."),
     h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again"))); }, 8000);
   try { content = await page(arg && safeDecode(arg)); }
-  catch (err) { offline = err instanceof TypeError; content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up." : err.message, h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
+  catch (err) { offline = err instanceof TypeError; content = [h("h1", {}, "Page not available"), card(h("strong", {}, "Could not load this page. "), navigator.onLine === false || err instanceof TypeError ? "The app's server on this computer is not running. Double-click Nifty Analyser.command in the project folder; this page reloads by itself once it is up." : err.message, offline && lastDataLine(flag("lastData")) ? h("p", { class: "dim" }, lastDataLine(flag("lastData"))) : "", h("p", {}, h("button", { type: "button", class: "primary", onclick: () => route() }, "Try again")))]; }
   clearTimeout(slow);
   clearTimeout(stuck);
   if (mine !== visit) return;

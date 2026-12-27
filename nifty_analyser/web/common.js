@@ -41,6 +41,14 @@ export function sinceLast(seen, dataDate, filings, events) {
     ...dated.slice(0, 6).map((e) => `${e.symbol}: ${String(e.kind).replaceAll("_", " ")} on ${e.date}.`),
   ].filter(Boolean) };
 }
+// What this device last saw, as dates only: no old figure is ever shown as if it were current.
+export const lastDataLine = (stored) => {
+  try {
+    const v = JSON.parse(stored);
+    return /^\d{4}-\d{2}-\d{2}$/.test(v.to) && /^\d{4}-\d{2}-\d{2}$/.test(v.on)
+      ? `The last figures this device showed were data to ${v.to}, seen on ${v.on}. They are not kept here, so they cannot go on looking current.` : "";
+  } catch { return ""; }
+};
 export function star(id, after) {
   const b = h("button", { class: "star", type: "button" });
   const paint = () => { b.textContent = watch.has(id) ? "★" : "☆"; b.setAttribute("aria-pressed", watch.has(id));
