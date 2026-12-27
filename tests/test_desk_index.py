@@ -176,3 +176,8 @@ def test_sample_trade_book_parses_into_round_trips(tmp_path):
     sample = run(tmp_path, "console.log(JSON.stringify(m.SAMPLE));")
     trips, _ = jp.pair(jp.parse(sample))
     assert len(trips) == 3
+
+
+def test_the_chosen_trade_book_is_never_stored():
+    source = (WEB / "desk.js").read_text()
+    assert not any("chosen" in line and "Storage" in line for line in source.splitlines())
