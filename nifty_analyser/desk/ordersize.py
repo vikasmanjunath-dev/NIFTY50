@@ -23,7 +23,8 @@ def amounts(text: str) -> list[float]:
 
 
 # money demanded from the company, not an order it won
-CHARGE = re.compile(r"(?i)\b(demand\w*|penalt\w*|tax\w*|gst|court|tribunal|authorit\w*|sebi)\b")
+CHARGE = re.compile(r"(?i)\b(demand (?:order|notice)|tax demand|demand of|penalt\w*|show[- ]cause|assessment order|"
+                    r"(?:gst|tax|sebi|court|tribunal) order|order (?:from|of|by|passed by) (?:the )?(?:[\w&.]+ ){0,3}(?:gst|tax|sebi|court|tribunal))\b")
 
 
 def crore(rupees: float) -> str:

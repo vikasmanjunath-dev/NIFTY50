@@ -66,9 +66,10 @@ def events(store: Store) -> dict:
 
 
 def column(d: pd.DataFrame, *names: str) -> str:
-    for c in d.columns:
-        if any(n in c for n in names):
-            return c
+    for n in names:          # most specific name first: "client" before "name", or "Security Name" wins
+        for c in d.columns:
+            if n in c:
+                return c
     raise NoData(f"The file needs a column like “{names[0]}”.")
 
 

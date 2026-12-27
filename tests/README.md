@@ -47,6 +47,7 @@
 | [test_desk_news2.py](test_desk_news2.py) | 6 |
 | [test_desk_r2.py](test_desk_r2.py) | 13 |
 | [test_desk_replay.py](test_desk_replay.py) | 5 |
+| [test_desk_review3.py](test_desk_review3.py) | 2 |
 | [test_desk_tools.py](test_desk_tools.py) | 8 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
 | [test_disk_report.py](test_disk_report.py) | 1 |
@@ -236,7 +237,7 @@
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
 | [test_watch_groups.py](test_watch_groups.py) | 1 |
-| [test_web.py](test_web.py) | 79 |
+| [test_web.py](test_web.py) | 80 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 4 |
 | [test_year_place.py](test_year_place.py) | 1 |

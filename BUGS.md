@@ -181,3 +181,5 @@
 | B-227 | Week in review linked Tata Motors to a company page that says Not Found | meeting notices carry the old ticker | today's ticker is used | `tests/test_desk_debug.py` | swarm/debug |
 | B-228 | The desktop notice could say a results meeting was "held" on the morning of the meeting | today's meetings were counted | only earlier days are told | `tests/test_result_notice.py` | swarm/debug |
 | B-229 | "Typical range still to come" was shown for a session that had already ended, with nothing saying so | the card takes the last measured time of a complete day | a first line says the session is over and when the figures stood | `tests/test_desk_debug.py` | swarm/debug |
+| B-230 | Order-wins card left out orders from any "authority" and orders quoted with GST | the filter for money demanded matched single words | it matches demand, penalty and ruling phrases | `tests/test_desk_review3.py` | main |
+| B-231 | Deals card showed the company name where the buyer or seller belongs | the first column containing "name" was taken | names are tried most specific first | `tests/test_desk_review3.py` | main |
