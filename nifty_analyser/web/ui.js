@@ -59,7 +59,13 @@ export function chart(series, labels, format) {
   });
   show(labels.length - 1);
   readout.setAttribute("role", "status");
-  return h("div", {}, readout, svg);
+  // The same figures as text, built when first opened: a chart alone gives a screen reader or a copy nothing to work with.
+  const table = h("div", { class: "figures", tabindex: 0 });
+  const figures = h("details", { ontoggle: () => { if (figures.open && !table.firstChild) table.append(h("table", {},
+    h("thead", {}, h("tr", {}, ["When", ...series.map((s) => s.name || "Value")].map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, labels.map((l, i) => h("tr", {}, [l, ...series.map((s) => format(s.values[i]))].map((c) => h("td", {}, c))))))); } },
+    h("summary", {}, "Show figures"), table);
+  return h("div", {}, readout, svg, figures);
 }
 
 export const legend = (a, b) => h("div", { class: "legend" }, h("span", {}, h("i", { style: "background:var(--accent)" }), a),
