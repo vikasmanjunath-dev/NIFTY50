@@ -40,6 +40,7 @@
 | [test_deadline.py](test_deadline.py) | 3 |
 | [test_decision_journal.py](test_decision_journal.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
+| [test_desk_debug.py](test_desk_debug.py) | 9 |
 | [test_desk_more.py](test_desk_more.py) | 9 |
 | [test_desk_news.py](test_desk_news.py) | 6 |
 | [test_desk_news2.py](test_desk_news2.py) | 6 |

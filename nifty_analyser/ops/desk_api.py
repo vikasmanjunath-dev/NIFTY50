@@ -19,7 +19,10 @@ def attach_desk(app: FastAPI, store: desk.Store) -> None:
             raise HTTPException(403, "only the app itself may post here")
         if key not in desk.CARDS:
             raise HTTPException(404, "no such card")
-        return desk.run(store, key, {str(k): str(v) if k == "book" else str(v)[:2000] for k, v in args.items()})
+        given = {str(k): str(v) for k, v in args.items()}
+        if any(len(v) > 20_000 for k, v in given.items() if k != "book"):     # cutting would change an amount without saying
+            raise HTTPException(413, "too long")
+        return desk.run(store, key, given)
 
     app.get("/api/desk")(desk.listing)
     app.get("/api/desk/{key}")(show)

@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, stock_link, symbol_of, table, times
+from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, stock_link, symbol_of, table, times, stored
 from nifty_analyser.desk.meetings import announced
 from nifty_analyser.desk.news import ranked
 from nifty_analyser.desk.session import regime
 
+MOST = 500
 HOLDINGS = param("holdings", "Holdings as SYMBOL:rupees, comma separated", "")
 
 
@@ -28,7 +29,7 @@ def checklist(store: Store, symbol: str = "INFY") -> dict:
                 soon.append(d)
         except NoData:
             break
-    b = store.base["symbols"].get(s, {})
+    b = store.base["symbols"].get(stored(s), {})
     try:
         d = store.daily(s).tail(60)
         usual = float(((d.high - d.low) / d.open).median()) if len(d) >= 20 else None
@@ -47,7 +48,10 @@ def checklist(store: Store, symbol: str = "INFY") -> dict:
 
 def parse(text: str) -> dict[str, float]:
     out: dict[str, float] = {}
-    for part in str(text).split(",")[:60]:
+    parts = str(text).split(",")
+    if len(parts) > MOST:
+        raise NoData(f"At most {MOST} holdings can be read at once.")
+    for part in parts:
         if not part.strip():
             continue
         sym, _, value = part.rpartition(":")

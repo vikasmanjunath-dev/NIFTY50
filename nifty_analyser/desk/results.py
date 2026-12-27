@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, param, signed, symbol_of, table
+from nifty_analyser.desk.core import NoData, Store, card, param, signed, symbol_of, table, stored
 
 
 def crore(v: float) -> str:
@@ -19,7 +19,7 @@ def quarters(store: Store, symbol: str) -> pd.DataFrame:
     f = store.parquet("fundamentals_nifty50.parquet")
     if f is None:
         raise NoData("No company results are stored on this computer.")
-    f = f[(f.instrument_id == f"NSE:{symbol}") & (f.available_time <= store.now)]
+    f = f[(f.instrument_id == f"NSE:{stored(symbol)}") & (f.available_time <= store.now)]
     if not len(f):
         raise NoData(f"No filed results are stored for {symbol}. Only Nifty 50 companies have them.")
     return f.sort_values("available_time").drop_duplicates("event_time", keep="last").sort_values("event_time").set_index("event_time")

@@ -9,6 +9,7 @@ import pandas as pd
 from fastapi import HTTPException
 
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
+from nifty_analyser.ops.routes.common import current_symbol
 from nifty_analyser.ops.routes.stock import unverified_moves
 
 PAGE = 50
@@ -137,7 +138,7 @@ class Market500:
             if path.exists():
                 m = pd.read_parquet(path, columns=["instrument_id", "meeting_date", "is_results"])
                 for r in m.assign(day=m.meeting_date.dt.strftime("%Y-%m-%d")).query("@first <= day <= @last").itertuples():
-                    key = (r.instrument_id.split(":")[-1], r.day)
+                    key = (current_symbol(r.instrument_id), r.day)
                     out[key] = out.get(key, False) or bool(r.is_results)
         return [{"symbol": s, "date": d, "results": v} for (s, d), v in sorted(out.items(), key=lambda kv: (kv[0][1], kv[0][0]))]
 

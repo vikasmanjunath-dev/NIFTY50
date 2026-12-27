@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from nifty_analyser.ops.routes.common import current_symbol
 from nifty_analyser.desk.core import NoData, Store, card, param, pct, signed, stock_link, table
 
 
@@ -86,7 +87,7 @@ def shock(store: Store, driver: str = "crude") -> dict:
             continue
         c = both.corr().iloc[0, 1]
         beta = c * both.iloc[:, 0].std() / both.iloc[:, 1].std()
-        rows.append((c, beta, len(both), str(d.instrument_id.iloc[-1]).split(":")[-1]))
+        rows.append((c, beta, len(both), current_symbol(str(d.instrument_id.iloc[-1]))))
     if not rows:
         raise NoData("Not enough shared history to compare.")
     rows.sort(key=lambda r: -abs(r[0]))

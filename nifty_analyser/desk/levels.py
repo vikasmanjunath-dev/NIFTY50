@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from nifty_analyser.desk.bars import AT, DAY, View, clock, view
-from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, signed, symbol_of, table, times
+from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, signed, symbol_of, table, times, stored
 from nifty_analyser.desk.session import regime
 
 SYMBOL = param("symbol", "Stock", "INFY")
@@ -97,6 +97,8 @@ def cone(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> dic
     notes = [f"On 2025 data this band held {b['check_inside_20_80']:.0%} of days (n={b['n_check']:,}).", "A width, not a level: it does not say where the range will sit."]
     if not b["pass"]:
         notes.insert(0, "At this time of day the band missed its pass mark in 2025; read it as rough.")
+    if v.n >= 75:          # the whole session is stored: say so before a "still to come" figure is read as current
+        notes.insert(0, f"The session of {v.day} is over. These are the figures as they stood after {b['bar_end']}.")
     return {"asof": v.asof, "tiles": tiles, "notes": notes}
 
 
@@ -104,7 +106,7 @@ def cone(store: Store, symbol: str = "INFY", day: str = "", at: str = "") -> dic
       "desk/baselines.json (58 large stocks, past 250 sessions to 2025-11-13)", (SYMBOL,))
 def quiet_time(store: Store, symbol: str = "INFY") -> dict:
     s = symbol_of(symbol)
-    half = store.base["symbols"].get(s, {}).get("half_hour")
+    half = store.base["symbols"].get(stored(s), {}).get("half_hour")
     if not half:
         raise NoData(f"No half-hour profile is stored for {s}. Only 58 large stocks have one.")
     mid = np.nanmedian([h[1] or np.nan for h in half[:-1]])

@@ -15,6 +15,7 @@ from nifty_analyser.desk.session import regime
 
 SLOTS, OPEN = 75, 9 * 60 + 15
 WINDOW, FLOOR = 60, 20
+BREAK = 0.4           # a session-to-session move this large is a split or a change of feed, not trading
 CLOSING = 72          # the bar starting 15:15
 DAY = param("day", "Session", "", "date")
 AT = param("at", "As of time (HH:MM)", "", "text")
@@ -41,6 +42,7 @@ class Cube:
             a = np.full((len(self.days), SLOTS, len(self.names)), np.nan, dtype="float32")
             a[ix] = frame[col].to_numpy("float32")
             setattr(self, col, a)
+        self.day_close = pd.DataFrame([pd.DataFrame(day).ffill().iloc[-1] for day in self.close]).ffill().to_numpy("float32")
 
 
 def cube(store: Store) -> Cube:
@@ -79,6 +81,15 @@ class View:
         self.past_days = i - past.start
         rng = (c.high[past] - c.low[past]) / c.open[past]
         vol = np.where(c.volume[past] > 0, c.volume[past], np.nan)
+        # sessions before a break in the price level are another share count (or another instrument): not this stock's usual
+        closes = c.day_close[past.start:i]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            now_first = pd.DataFrame(c.close[i, :n, :]).bfill().iloc[0].to_numpy("float32")
+            jump = np.abs(np.vstack([closes[1:], now_first]) / closes - 1) > BREAK
+        since = np.where(jump.any(axis=0), len(closes) - np.argmax(jump[::-1], axis=0), 0)
+        old = np.arange(len(closes))[:, None] < since
+        rng = np.where(old[:, None, :], np.nan, rng)
+        vol = np.where(old[:, None, :], np.nan, vol)
         thin = (~np.isnan(rng)).sum(axis=0) < FLOOR
         self.usual_range = np.where(thin, np.nan, quiet_median(rng))        # slot x name
         self.usual_volume = np.where((~np.isnan(vol)).sum(axis=0) < FLOOR, np.nan, quiet_median(vol))
