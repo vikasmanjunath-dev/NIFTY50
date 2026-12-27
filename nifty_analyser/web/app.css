@@ -71,6 +71,7 @@ input[type=number]{border:0;background:var(--fill);color:inherit;font:inherit;bo
 .list:empty{display:none}
 .ask input[type=search]{flex:1;min-width:220px}.answer{margin-top:10px;font-size:17px;white-space:pre-wrap}
 .primary:disabled{opacity:.5}
+main button:disabled{opacity:.5;cursor:default}
 .row.three,.row.head.three{grid-template-columns:2fr 1fr 1fr}.row.three>:nth-child(n){display:block}
 .skip{position:absolute;left:-999px;z-index:20;background:var(--button);color:#fff;padding:8px 14px;border-radius:0 0 10px 0}
 .skip:focus{left:0;top:0}
