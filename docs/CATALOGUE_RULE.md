@@ -32,3 +32,9 @@ Outside hours: the next session's first 15 minutes.
 Added after the first run (context, no pass mark): the same busy share for any moment, filing or not, printed beside the score.
 
 Intervals: day-block bootstrap, 1,000 resamples, seed 0. Failures are reported as they come.
+
+## Second batch (rule added before `run_catalogue_tables2.py` ran; same data, windows and "usual")
+
+8. Range cone: from bar k, (high-low of the bars after k) / open / usual day range (median of previous 60 sessions). Quantiles 20/50/80 per bar from fit. Pass: on check the 20-80 band holds 55% to 65% of days and the median has 45% to 55% below it, at every half hour.
+9. Level touch: at 10:15, 12:15 and 14:15, chance that the rest of the day makes a new day high (low), by distance of the last close from that high (low) in units of the usual day range: under 0.1, 0.1-0.25, 0.25-0.5, over 0.5. Pass for a cell: fit and check differ by 5 points or less; cells that fail are marked unstable. A statement about touching a level, not about direction of the next move.
+10. Regime: previous session's India VIX close as a percentile of the 250 closes up to it; calm under 33, stressed over 80. Day range multiple by regime. Pass: check median stressed/calm ratio above 1.1.
