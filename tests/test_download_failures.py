@@ -76,3 +76,27 @@ def test_a_new_copy_without_prices_says_what_to_run(monkeypatch, tmp_path):
     monkeypatch.setattr(ingest, "DATA_RAW_DIR", tmp_path)
     with pytest.raises(FileNotFoundError, match="first_run.py"):
         store.load_universe_bars()
+
+
+def test_empty_intraday_store_names_what_to_run(tmp_path):
+    from nifty_analyser.data.intraday_bars import load_stored
+
+    with pytest.raises(FileNotFoundError, match="fetch_intraday_yahoo.py --interval 5m"):
+        load_stored(tmp_path)
+
+
+def test_tick_with_too_little_history_says_so(monkeypatch, tmp_path):
+    import sys
+    from pathlib import Path
+
+    import pandas as pd
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import intraday_shakedown as sh
+    from nifty_analyser.ops.audit import AuditLog
+
+    today = pd.DataFrame({"symbol": ["TCS"], "event_time": [pd.Timestamp("2026-12-24 10:25", tz="Asia/Kolkata")], "open": [1.0], "high": [1.0],
+                          "low": [1.0], "close": [1.0], "volume": [1.0]})
+    said = sh.tick("10:30", AuditLog(tmp_path / "l.jsonl"), fetch=lambda: None, load=lambda: today, now="2026-12-24T10:35+05:30",
+                   actions=pd.DataFrame(columns=["symbol", "ex_date", "factor"]))
+    assert said.endswith("nothing recorded") and "history" in said
