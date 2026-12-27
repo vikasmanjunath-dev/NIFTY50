@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+from difflib import get_close_matches
 from functools import cached_property
 from pathlib import Path
 from typing import Callable
@@ -116,6 +117,14 @@ class Store:
                 out |= json.loads(path.read_text())
         return out
 
+    def symbols(self) -> list[str]:
+        """Every ticker with stored daily prices: the Nifty 50 files and the Nifty 500 store."""
+        names = {p.stem.removeprefix("NSE_") for p in self.raw.glob("NSE_*.parquet") if "INDEX" not in p.stem}
+        path = self.processed / "m500_days.parquet"
+        if path.exists():
+            names |= set(pd.read_parquet(path, columns=["symbol"]).symbol.unique())
+        return sorted(names)
+
     def parquet(self, name: str) -> pd.DataFrame | None:
         """A raw parquet file, re-read only when it changes; None when absent."""
         path = self.raw / name
@@ -182,6 +191,9 @@ def run(store: Store, key: str, args: dict) -> dict:
         out = spec["fn"](store, **given)
     except NoData as exc:
         out = {"empty": str(exc)}
+    asked = str(given.get("symbol", "")).strip().upper().removeprefix("NSE:")
+    if "empty" in out and asked and asked not in (known := store.symbols()) and (near := get_close_matches(asked, known, 3)):
+        out["empty"] += f" No stored symbol is {asked[:20]}. Close ones: {', '.join(near)}."
     return {"key": key, "title": spec["title"], "about": spec["about"], "source": spec["source"],
             "tiles": [], "tables": [], "notes": [], "widget": None, **out}
 

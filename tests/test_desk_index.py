@@ -61,3 +61,13 @@ def test_published_page_has_no_desk_entry():
     source = (WEB.parents[1] / "scripts" / "export_static.py").read_text()
     line = next(x for x in (WEB / "index.html").read_text().splitlines() if 'href="#/desk"' in x)
     assert line in source
+
+
+def test_an_unknown_symbol_gets_close_stored_ones(tmp_path):
+    import pandas as pd
+    from desk_site import site
+
+    store = site(tmp_path)
+    pd.DataFrame({"symbol": ["INFY", "TCS", "TECHM"], "event_time": pd.to_datetime(["2026-12-18"] * 3)}).to_parquet(store.processed / "m500_days.parquet")
+    said = desk.run(store, "memory", {"symbol": "nse:infi"})["empty"]
+    assert "Close ones: INFY" in said and store.symbols() == ["INFY", "TCS", "TECHM"]

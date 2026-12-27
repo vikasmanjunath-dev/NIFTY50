@@ -35,6 +35,8 @@ export function cardNodes(d) {
 function control(p) {
   if (p.type === "file") return h("input", { name: p.name, type: "file", accept: ".csv,.tsv,.txt" });
   if (p.type === "select") return h("select", { name: p.name }, p.options.map((o) => h("option", { value: o, selected: o === p.default }, o)));
+  if (p.name === "symbol") return h("input", { name: p.name, type: "text", value: p.default || "", maxlength: "24", list: "desk-symbols", autocapitalize: "characters", autocomplete: "off",
+    onchange: (e) => { e.target.value = e.target.value.trim().toUpperCase().replace(/^NSE:/, ""); } });
   return h("input", { name: p.name, type: p.type === "number" ? "text" : p.type, inputmode: p.type === "number" ? "decimal" : null, value: p.default || "", maxlength: "120" });
 }
 
@@ -142,7 +144,9 @@ export async function desk(arg) {
   };
   const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); run(); } },
     fields.map(([p, el]) => h("label", {}, h("small", {}, p.label), el)), button);
+  const names = fields.some(([p]) => p.name === "symbol") ? h("datalist", { id: "desk-symbols" }) : null;
+  if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
   run();
-  return [h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
+  return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
     h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
 }
