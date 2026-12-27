@@ -74,7 +74,7 @@ def mine(store: Store, book: str = "") -> dict:
                      f"{len(buckets)} windows being tried. See whether it repeats in your next file.")
     else:
         facts.append("No time of day is clearly worse than chance in this file.")
-    return {"tiles": [["Round trips", str(total["n"]), f"{total['days']} days"], ["After charges", money(total["net"]), f"before: {money(total['gross'])}"],
+    return {"asof": str(trips.day.max())[:10], "tiles": [["Round trips", str(total["n"]), f"{total['days']} days"], ["After charges", money(total["net"]), f"before: {money(total['gross'])}"],
                       ["Mean per trade", money(total["mean_net"]), "too few to judge" if total["thin"] else f"{money(total['low'])} to {money(total['high'])}"]],
             "tables": [table(["Entry window", "Trades", "Mean after charges", "Likely range of the mean", "Winners", "Note"], hours, "By time of day"),
                        table(["Trade of the day", "Trades", "After charges", "Losing days"], order, "First trades against later ones"),
@@ -105,7 +105,7 @@ def execution(store: Store, book: str = "") -> dict:
     if not rows:
         raise NoData(f"None of the fills fall on a stored session ({c.days[0]} to {c.days[-1]}).")
     avg = cost / value * 1e4
-    return {"tiles": [["Against the day's average", f"{avg:+.1f} bps".replace("-", "−"), "positive is a worse price"], ["Fills compared", str(len(rows)), "stock-days and sides"]],
+    return {"asof": str(fills.day.max())[:10], "tiles": [["Against the day's average", f"{avg:+.1f} bps".replace("-", "−"), "positive is a worse price"], ["Fills compared", str(len(rows)), "stock-days and sides"]],
             "tables": [table(["Day", "Stock", "Side", "Your average", "Day's average", "Worse by"], rows[-100:])],
             "notes": ["The day's average is estimated from 5-minute bars, without the opening bar (the feed gives it no volume).",
                       "Beating or missing it once means little; look for a steady gap."]}

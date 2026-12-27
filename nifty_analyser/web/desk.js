@@ -1,5 +1,5 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
-import { h, card, header, stat, download, reach, readJson } from "./ui.js";
+import { h, card, header, stat, download, csvHead, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
 import { dataTable } from "./table.js";
 import { watch } from "./common.js";
@@ -30,7 +30,7 @@ export function cardNodes(d) {
     d.tables.map((t) => [
       t.title ? h("h2", {}, t.title) : null,
       t.rows.length ? [dataTable(t.columns, t.rows, { label: t.title || d.title, names: myNames(), cell }),
-        h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))]) }, "Download as CSV"))]
+        h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))], csvHead(d.source, d.asof)) }, "Download as CSV"))]
         : card("Nothing to list."),
     ]),
     d.widget && widgets[d.widget.kind] ? widgets[d.widget.kind](d.widget, d) : null,

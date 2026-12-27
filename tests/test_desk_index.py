@@ -158,3 +158,12 @@ def test_day_and_month_cells_sort_by_date_across_the_new_year(tmp_path):
     out = table_run(tmp_path, """const rows = [["3 Jan 09:00"], ["26 Dec 19:46"], ["3 Dec 10:00"], ["26 Dec 08:00"]];
 console.log(JSON.stringify(t.sorted(rows, 0, false).map((r) => r[0])));""")
     assert out == ["3 Dec 10:00", "26 Dec 08:00", "26 Dec 19:46", "3 Jan 09:00"]
+
+
+def test_flags_and_cost_say_their_date(tmp_path):
+    from desk_site import filing, site
+
+    store = site(tmp_path, [filing(1, "AA", "2026-12-18 09:20", "Change in Auditors", "resignation of the auditor")])
+    assert desk.run(store, "clarifications", {}).get("asof") in (None, "2026-12-18")
+    assert desk.run(store, "cost", {"price": "100", "qty": "10"})["asof"] == "2026-12-18"
+    assert desk.run(store, "flags", {}).get("asof") == "2026-12-18"

@@ -45,7 +45,7 @@ def cost(store: Store, price="", qty="", good="", bad="", side="long", slip="0")
         else:
             tiles.append(["Win rate needed to break even", pct(-loss["net"] / (win["net"] - loss["net"])), "over many such trades"])
     rates = table_for(None, day)
-    return {"tiles": tiles, "tables": [table(["Case", "Exit price", "Charges", "After charges"], rows)] if rows else [],
+    return {"asof": day, "tiles": tiles, "tables": [table(["Case", "Exit price", "Charges", "After charges"], rows)] if rows else [],
             "notes": [f"Rates read on {rates.get('as_of', rates.get('from', 'an unknown date'))}; check your broker's contract note.",
                       "Slippage is " + (f"{float(slip):g} basis points a side." if s else "not included."),
                       "A wrong exit can fill far from the price typed when the market gaps."]}
@@ -94,4 +94,4 @@ def sizer(store: Store, risk="", price="", bad="", side="long", symbol="") -> di
                 notes.insert(0, "Your wrong exit is closer than one usual 5-minute bar, so ordinary movement can reach it.")
         else:
             notes.append(f"No usual range is stored for {s}.")
-    return {"tiles": tiles, "notes": notes}
+    return {"asof": day, "tiles": tiles, "notes": notes}

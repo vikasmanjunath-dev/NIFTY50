@@ -165,6 +165,6 @@ def red_flags(store: Store, days="14", symbol: str = "") -> dict:
     found.sort(key=lambda x: x["at"], reverse=True)
     if not found:
         raise NoData(f"No red-flag phrases in the stored filings of the past {n} days.")
-    return {"tables": [table(COLUMNS, [row(store, x) for x in found[:200]])],
+    return {"asof": str(store.filings()["at"].max().date()), "tables": [table(COLUMNS, [row(store, x) for x in found[:200]])],
             "notes": ["Found by fixed phrases in the category and headline, so some are routine once read. Open the filing before acting on it.",
                       "A release of a pledge is not flagged; anything inside the attached PDF is not read."]}

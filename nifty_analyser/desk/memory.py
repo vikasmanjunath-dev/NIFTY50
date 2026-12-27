@@ -40,5 +40,5 @@ def clarifications(store: Store, days="30") -> dict:
         reply = "reply" if any(w in f"{r.category} {r.text}".lower() for w in ("reply", "response", "submitted", "with respect to")) else "query or notice"
         url = r.url if str(r.url).startswith("https://") else None
         rows.append([r.at.strftime("%d %b %H:%M"), stock_link(r.symbol), reply, {"text": r.text[:240], "href": url} if url else r.text[:240]])
-    return {"tables": [table(["Filed", "Stock", "Kind", "Text"], rows)],
+    return {"asof": str(store.filings()["at"].max().date()), "tables": [table(["Filed", "Stock", "Kind", "Text"], rows)],
             "notes": ["Matched on the words clarification, news verification and rumour. Query or reply is read from the wording and can be wrong."]}
