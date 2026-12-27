@@ -169,12 +169,11 @@ def test_flags_and_cost_say_their_date(tmp_path):
     assert desk.run(store, "flags", {}).get("asof") == "2026-12-18"
 
 
-@node
-def test_sample_trade_book_parses_into_round_trips(tmp_path):
+def test_sample_trade_book_parses_into_round_trips():
+    from nifty_analyser.desk.trades import SAMPLE
     from nifty_analyser.features import journal_pairs as jp
 
-    sample = run(tmp_path, "console.log(JSON.stringify(m.SAMPLE));")
-    trips, _ = jp.pair(jp.parse(sample))
+    trips, _ = jp.pair(jp.parse(SAMPLE))
     assert len(trips) == 3
 
 

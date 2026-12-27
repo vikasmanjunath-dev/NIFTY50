@@ -193,7 +193,7 @@ export async function desk(arg) {
   };
   // on paper the form is hidden, so the inputs are listed; holdings and files are left out
   const printed = h("p", { class: "desk-print" });
-  const help = spec.params.some((p) => p.type === "file") ? [bookHelp(download)] : [];
+  const help = spec.params.some((p) => p.type === "file") ? [bookHelp(api, download)] : [];
   const held = h("p", { class: "dim noprint", role: "status" });
   const showHeld = () => held.replaceChildren(...(chosen ? [`Using ${chosen.name}, chosen a moment ago. `, h("button", { type: "button", onclick: () => { chosen = null; for (const [p, el] of fields) if (p.type === "file") el.value = ""; showHeld(); run(); } }, "Forget it")] : []));
   if (help.length) { showHeld(); fields.find(([p]) => p.type === "file")[1].addEventListener("change", (e) => { held.replaceChildren(e.target.files[0] ? "Press Show to read it." : ""); }); }

@@ -13,6 +13,19 @@ from nifty_analyser.ops.tradebook import MAX_BYTES
 BOOK = param("book", "Trade book CSV (symbol, trade_date, trade_type, quantity, price)", "", "file")
 
 
+HELP = ("A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. "
+        "order_execution_time, if present, adds time-of-day figures.")
+# made up, in the columns the reader accepts, so the upload can be tried
+SAMPLE = """symbol,trade_date,trade_type,quantity,price,order_execution_time
+INFY,2026-12-21,buy,10,1500.00,2026-12-21T09:32:00
+INFY,2026-12-21,sell,10,1506.50,2026-12-21T10:05:00
+TCS,2026-12-21,sell,5,3200.00,2026-12-21T11:10:00
+TCS,2026-12-21,buy,5,3212.00,2026-12-21T13:40:00
+INFY,2026-12-22,buy,20,1490.00,2026-12-22T09:20:00
+INFY,2026-12-22,sell,20,1481.00,2026-12-22T09:48:00
+"""
+
+
 def read(book: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     if not str(book).strip():
         raise NoData("Choose your trade book file. It is read on this computer and not saved.")
