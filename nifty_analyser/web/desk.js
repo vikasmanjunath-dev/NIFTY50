@@ -1,0 +1,67 @@
+// Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
+import { h, card, header, stat, download, reach, readJson } from "./ui.js";
+
+const api = async (path) => {
+  const r = await reach(path, { cache: "no-store" });
+  if (!r.ok) throw new Error(`The server returned ${r.status}. Restart it if this page was just added.`);
+  return readJson(r);
+};
+const cell = (c) => (c && typeof c === "object" ? h("a", { href: c.href, ...(c.href.startsWith("https://") ? { target: "_blank", rel: "noopener noreferrer" } : {}) }, c.text) : c);
+const plain = (c) => (c && typeof c === "object" ? c.text : c);
+
+export function cardNodes(d) {
+  if (d.empty) return [card(d.empty)];
+  return [
+    d.asof ? h("p", { class: "dim" }, `As of ${d.asof}`) : null,
+    d.tiles.length ? h("div", { class: "grid" }, d.tiles.map(([label, value, note]) => stat(label, value, note))) : null,
+    d.tables.map((t) => [
+      t.title ? h("h2", {}, t.title) : null,
+      t.rows.length ? [h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": t.title || d.title },
+        h("table", { class: "stack" }, h("thead", {}, h("tr", {}, t.columns.map((c) => h("th", { scope: "col" }, c)))),
+          h("tbody", {}, t.rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { "data-label": t.columns[i] }, cell(c)))))))),
+        h("p", {}, h("button", { type: "button", onclick: () => download(`${d.key}.csv`, [t.columns, ...t.rows.map((r) => r.map(plain))]) }, "Download as CSV"))]
+        : card("Nothing to list."),
+    ]),
+    d.notes.map((n) => h("p", { class: "dim" }, n)),
+  ];
+}
+
+function control(p) {
+  if (p.type === "select") return h("select", { name: p.name }, p.options.map((o) => h("option", { value: o, selected: o === p.default }, o)));
+  return h("input", { name: p.name, type: p.type === "number" ? "text" : p.type, inputmode: p.type === "number" ? "decimal" : null, value: p.default || "", maxlength: "120" });
+}
+
+export async function desk(arg) {
+  const [key, query = ""] = (arg || "").split("?");
+  let cards;
+  try { cards = await api("/api/desk"); } catch (e) { if (e instanceof TypeError) throw e; return [...header("Intraday desk", ""), card(e.message)]; }
+  const back = h("a", { href: "#/today" }, "‹ Today");
+  const spec = cards.find((c) => c.key === key);
+  if (!spec) {
+    const groups = [...new Set(cards.map((c) => c.group))];
+    return [back, ...header("Intraday desk", "Tools over stored data. Nothing here is live, and nothing here says which way a price will go."),
+      ...groups.map((g) => [h("h2", {}, g), h("div", { class: "grid" }, cards.filter((c) => c.group === g).map((c) =>
+        h("a", { class: "card", href: `#/desk/${c.key}` }, h("strong", {}, c.title), h("div", { class: "dim" }, c.about))))])];
+  }
+  const out = h("div", { "aria-live": "polite" });
+  const given = new URLSearchParams(query);
+  const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? p.default })]);
+  const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
+  let latest = 0;
+  const run = async () => {
+    const mine = ++latest;
+    const q = new URLSearchParams(fields.map(([p, el]) => [p.name, el.value]).filter(([, v]) => v !== ""));
+    if (button) button.disabled = true;
+    out.replaceChildren(card("Loading…"));
+    let nodes;
+    try { nodes = cardNodes(await api(`/api/desk/${spec.key}?${q}`)); } catch (e) { nodes = [card(e.message)]; }
+    if (mine !== latest) return;
+    out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
+    if (button) button.disabled = false;
+  };
+  const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); run(); } },
+    fields.map(([p, el]) => h("label", {}, h("small", {}, p.label), el)), button);
+  run();
+  return [h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
+    h("footer", {}, `Source: ${spec.source}. Stored data, not live. Not investment advice.`)];
+}

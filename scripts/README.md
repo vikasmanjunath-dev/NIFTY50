@@ -146,6 +146,8 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [check_research_continuity.py](check_research_continuity.py) | Bar continuity of the research set against Yahoo on the sessions both hold (T-207, B-84). |
 | [check_thresholds.py](check_thresholds.py) | Owner-set limits on risk and trading measures: notify on a new crossing (T-289). |
 | [oneoff/cross_check_results.py](oneoff/cross_check_results.py) | Compare stored quarterly profit with a second, independent provider (Yahoo). |
+| [study/desk_baselines.py](study/desk_baselines.py) | Base rates the desk shows (A1, A2, A11, A17, C5, B1, B4, D6). |
+| [desk_shot.py](desk_shot.py) | Open desk cards in Chrome against a running app and report errors and sideways scroll at 1280 and 375 px. python3 scripts/desk_shot.py http://127.0.0.1:8317 impact flags ... |
 | [disk_report.py](disk_report.py) | Print free disk space and the 15 largest paths under data/. |
 | [study/explore_next_candle.py](study/explore_next_candle.py) | Exploratory: what does a candle say about the next one? Fit 2022-2024, check 2025 up to 2025-11-13. |
 | [export_static.py](export_static.py) | Writes a static, read-only snapshot of the web app to dist/nifty-tremor/ for static hosting (Vercel). |

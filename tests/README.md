@@ -34,6 +34,7 @@
 | [test_deadline.py](test_deadline.py) | 3 |
 | [test_decision_journal.py](test_decision_journal.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
+| [test_desk_news.py](test_desk_news.py) | 4 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
 | [test_disk_report.py](test_disk_report.py) | 1 |
 | [test_docs.py](test_docs.py) | 2 |

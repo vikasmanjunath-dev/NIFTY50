@@ -12,6 +12,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [company.py](company.py) | Figures the pages show about a company and the market: quarterly results, delivery share, institution flows. |
 | [dashboard.py](dashboard.py) | Self-contained HTML monitoring dashboard (Blueprint §5.5): health, drift, model, audit. |
 | [decision_journal.py](decision_journal.py) | Your own decisions and what you expected, written once and compared later (T-295). |
+| [desk_api.py](desk_api.py) | Read-only routes for the desk cards: GET /api/desk (the list) and GET /api/desk/{key}?name=value. |
 | [disk.py](disk.py) | Free-space figures for the refresh guard and the reports (T-241, T-243, R-34). |
 | [evidence_service.py](evidence_service.py) | ``/v3/evidence`` - point-in-time document retrieval as a service (Blueprint §4 evidence packs, no LLM text generation). |
 | [filing_tags.py](filing_tags.py) | A guessed type for filings NSE labels only "Updates" (T-286), from the existing classifier, which may decline. |
