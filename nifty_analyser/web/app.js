@@ -109,7 +109,10 @@ async function today() {
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const scored = data.rows.filter((r) => r.h5), high = scored.filter((r) => r.h5.prob_above_usual >= BUSY).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
-    h("p", { class: "links" }, h("a", { href: "#/desk" }, "Intraday desk"), h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), h("a", { href: "#/guide" }, "What do these numbers mean?")), notice(data.status)];
+    h("div", { class: "today-links" }, [["The market", [["Before the open", "preopen"], ["Meetings calendar", "meetings"], ["Nifty 500", "markets"], ["Past week", "review"], ["Calendar", "calendar"]]],
+      ["Yours and help", [["My printable summary", "summary"], ["What do these numbers mean?", "guide"]]]].map(([title, list]) =>
+      h("nav-group", {}, h("h2", {}, title), h("p", { class: "links" }, list.map(([label, page]) => h("a", { href: `#/${page}` }, label)))))),
+    beforeTrade(), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const notes = readNotes();
@@ -165,6 +168,13 @@ function sinceCard(dataDate) {
     setFlag("lastVisit", JSON.stringify(now));
     if (lines.length) box.replaceChildren(h("section", { class: "card", "aria-label": "Since your last visit" }, h("h2", {}, "Since your last visit"), lines.map((t) => h("p", {}, t))));
   }).catch(() => { /* the public copy has no calendar; the board works without this */ });
+  return box;
+}
+
+// The desk's block on Today: filled when the local desk answers, absent otherwise (the published copy has none).
+function beforeTrade() {
+  const box = h("div", {});
+  import("./today_desk.js").then((m) => m.fill(box)).catch(() => { /* no desk here */ });
   return box;
 }
 

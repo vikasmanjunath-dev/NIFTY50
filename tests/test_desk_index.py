@@ -185,3 +185,8 @@ def test_the_chosen_trade_book_is_never_stored():
 def test_guide_questions_link_to_real_cards():
     keys = __import__("re").findall(r'\?", "([a-z-]+)"\]', (WEB / "desklinks.js").read_text().split("QUESTIONS = ")[1].split(";")[0])
     assert len(keys) >= 10 and set(keys) <= set(desk.CARDS)
+
+
+def test_today_links_point_at_real_cards():
+    keys = __import__("re").findall(r'\["[^"]+", "([a-z-]*)"\]', (WEB / "today_desk.js").read_text())
+    assert set(keys) - {""} <= set(desk.CARDS) and "digest" in keys
