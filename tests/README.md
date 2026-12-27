@@ -24,7 +24,7 @@
 | [test_chunking.py](test_chunking.py) | 6 |
 | [test_claims_and_units.py](test_claims_and_units.py) | 2 |
 | [test_company.py](test_company.py) | 5 |
-| [test_concurrency.py](test_concurrency.py) | 3 |
+| [test_concurrency.py](test_concurrency.py) | 4 |
 | [test_contracts.py](test_contracts.py) | 4 |
 | [test_core_layer.py](test_core_layer.py) | 23 |
 | [test_corrections.py](test_corrections.py) | 9 |
