@@ -862,3 +862,12 @@ def test_staleness_counts_weekdays_only(site, tmp_path):
     for now, behind, stale in (("2026-01-11 12:00", 0, False), ("2026-01-13 12:00", 1, False), ("2026-01-14 12:00", 2, True), ("2026-01-14 20:00", 3, True)):
         ctx.now = pd.Timestamp(now, tz="Asia/Kolkata")
         assert client.get("/api/freshness").json() == {"newest": "2026-01-09", "behind": behind, "stale": stale, "updated": "2026-01-09"}
+
+
+def test_stock_actions_cover_five_years_up_to_today(site, tmp_path):
+    ctx, client = site
+    rows = [{"symbol": "INFY", "exDate": d, "subject": "Interim Dividend - Rs 3 Per Share"} for d in ("05-Jan-2026", "20-Jan-2026", "05-Jan-2022", "05-Jan-2020")]
+    (tmp_path / "corporate_actions.json").write_text(json.dumps(rows))
+    web = WebData(ctx, tmp_path, tmp_path, tmp_path)
+    assert [n["date"] for n in web.price_notes_for("NSE:INFY")] == ["2026-01-05", "2022-01-05"]
+    assert web.price_notes_for("NSE:TCS") == []

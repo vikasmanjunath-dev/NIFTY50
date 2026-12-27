@@ -123,7 +123,7 @@ class StockPages:
         inst = get_instrument(iid)
         out = {"id": iid, "symbol": inst.symbol, "sector": getattr(inst, "sector", None), "status": status,
                "prices": [[str(t.date()), round(float(c), 2)] for t, c in zip(bars.event_time, bars.close)],
-               "overnight_gaps": overnight_gaps(bars), "price_notes": self.price_notes_for(iid, bars), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
+               "overnight_gaps": overnight_gaps(bars), "price_notes": self.price_notes_for(iid), "next_range": self.next_range(iid), "time_of_day": self.time_of_day(iid),
                "forecasts": {h: {**b["forecasts"][iid], "data_date": b["data_date"]} for h, b in blocks.items() if iid in b["forecasts"]},
                "meetings": [], "record": self.track_record(iid), "forward": self.forward(iid, self._bars(iid)), "results_moves": self.results_moves(iid, self._bars(iid)), "unusual": self.unusual(self._bars(iid)),
                "peers": self.peers(iid, blocks), "range_held": {h: r["coverage_90"] for h, r in (self.replay() or {}).items()}, "filings": filing_tags.tag(self.filings(instrument=iid, limit=8), self._classifier()), "disclaimer": DISCLAIMER}
@@ -148,12 +148,10 @@ class StockPages:
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
         return actions
 
-    def price_notes_for(self, iid: str, bars: pd.DataFrame) -> list[dict]:
-        actions = self.actions()
-        if not len(bars):
-            return []
-        stock = get_instrument(iid)
-        return price_notes(actions, (stock.symbol, *stock.aliases), str(bars.event_time.min().date()), str(bars.event_time.max().date()))
+    def price_notes_for(self, iid: str) -> list[dict]:
+        """The last five years of dividends, bonuses and splits, ex-date up to today (later ones are on the calendar)."""
+        stock, today = get_instrument(iid), self.ctx.now_fn().date()
+        return price_notes(self.actions(), (stock.symbol, *stock.aliases), str((pd.Timestamp(today) - pd.DateOffset(years=5)).date()), str(today))
 
 
 def overnight_gaps(bars: pd.DataFrame, sessions: int = 250) -> list[float]:
