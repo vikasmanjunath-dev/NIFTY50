@@ -42,6 +42,7 @@ Local server only; there is no login.
 | `GET /api/calendar` | company events ahead that are known today |
 | `GET /api/desk` | the intraday desk cards and the inputs each takes |
 | `GET /api/desk/{key}` | one card over stored data |
+| `GET /api/desk-book` | the trade-file layout the desk accepts, with a sample |
 | `POST /api/desk/{key}` | one card with holdings or a trade book in the body; not saved (app only) |
 | `GET /api/records/check` | verify every ledger chain and the age of the newest backup; read-only |
 | `GET /api/freshness` | newest price date and weekdays since it, for the stale-data banner |

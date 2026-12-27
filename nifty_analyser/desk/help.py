@@ -39,6 +39,17 @@ USE = {
     "mytrades": "to find your own habits in your trade book.",
     "execution": "to compare your fill prices with the day's average.",
     "trainer": "to practise on a stored day without money.",
+    "backtest": 'to test one rule of your own after costs on held-back data.',
+    "brake": 'to see what followed the days you crossed your own loss limit.',
+    "scan": 'to filter stored sessions by conditions you type.',
+    "indexchanges": 'to see which names joined or left an index.',
+    "orders": "to size a contract filing against the company's revenue.",
+    "changed": "to compare a filing with the company's last of that kind.",
+    "ban": 'to check names against the ban list you saved.',
+    "expiry": 'to see whether today is an expiry date in your file.',
+    "myevents": 'to count down to dates you keep yourself.',
+    "deals": 'to read large deals from the file you downloaded.',
+    "trackrecord": "to check how often the digest's names then moved widely.",
 }
 
 COLUMNS = {
@@ -101,6 +112,17 @@ HOW = {
     "mytrades": ("", "Few trades give unsteady patterns."),
     "execution": ("", "The day's average is one yardstick, not the best price you could get."),
     "trainer": ("", "Practice has no slippage or nerves."),
+    "backtest": ("", "A rule that passed on past data can still fail on new data."),
+    "brake": ("", "It reads only the trade file you load and cannot stop an order."),
+    "scan": ("", "It reads stored bars, not a live market, and takes only its fixed words."),
+    "indexchanges": ("", "It only compares lists stored on this computer."),
+    "orders": ("", "Amounts are read from filing text and can be missed or misread."),
+    "changed": ("", "It shows the two texts side by side, not what they mean."),
+    "ban": ("", "It knows only the file you saved, which may be old."),
+    "expiry": ("", "It knows only the dates in your file."),
+    "myevents": ("", "It knows only the dates you entered."),
+    "deals": ("", "It knows only the file you saved and says nothing about who will trade next."),
+    "trackrecord": ("", "Past rates on a small sample can change."),
 }
 
 

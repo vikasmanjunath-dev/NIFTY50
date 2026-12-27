@@ -9,7 +9,7 @@ import pandas as pd
 from desk_site import filing, site
 from nifty_analyser import desk
 from nifty_analyser.desk import grammar, ordersize
-from test_desk_replay import DAYS, write_bars
+from test_desk_replay import write_bars
 
 ROOT = Path(__file__).resolve().parents[1]
 

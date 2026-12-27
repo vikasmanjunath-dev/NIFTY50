@@ -29,11 +29,11 @@ _CURRENT = {old: new for new, old in RENAMED.items()}
 
 # The desk's groups, by the moment a reader would want the card. Every card is in exactly one.
 WHEN = {
-    "Before the open": "digest regime clock shock results-calendar memory checklist",
-    "During the session (replay)": "reminders inplay surprise quiet gap touch cone quiettime volume why tape spikes absorption",
-    "After the close": "recap impact flags limits delivery sympathy results clarifications",
-    "My money": "cost sizer exposure correlation factors mytrades execution",
-    "Research and practice": "eventstudy analogs trainer",
+    "Before the open": "digest regime clock shock results-calendar memory checklist ban expiry myevents",
+    "During the session (replay)": "reminders inplay surprise quiet gap touch cone quiettime volume why tape spikes absorption scan",
+    "After the close": "recap impact flags limits delivery sympathy results clarifications indexchanges orders changed deals",
+    "My money": "cost sizer exposure correlation factors mytrades execution brake",
+    "Research and practice": "eventstudy analogs trainer backtest trackrecord",
 }
 
 
