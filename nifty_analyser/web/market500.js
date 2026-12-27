@@ -70,11 +70,20 @@ function briefCard(b) {
     b.unverified.length ? h("p", { class: "dim" }, `Left out because the move is too large to trust yet (likely a split, bonus or demerger not in the data): ${b.unverified.map((u) => `${u.symbol} ${signed(u.ret)}`).join(", ")}.`) : null];
 }
 
+function sectorTable(s) {
+  if (!s?.rows?.length) return null;
+  const cell = (r, n) => (r[`median_${n}`] == null ? "–" : `${signed(r[`median_${n}`])}, ${pct(r[`up_${n}`], 0)} up`);
+  return [h("h2", {}, "By sector"), h("p", { class: "dim" }, `Median move and share of names up, to ${s.date}. A sector marked * has fewer than 5 names: read it as those names, not the sector.`),
+    h("div", { class: "card", tabindex: 0 }, h("table", {}, h("thead", {}, h("tr", {}, ["Sector", "Names", "1 session", "5 sessions", "20 sessions"].map((c) => h("th", { scope: "col" }, c)))),
+      h("tbody", {}, s.rows.map((r) => h("tr", {}, [`${r.sector}${r.few ? " *" : ""}`, r.names, cell(r, 1), cell(r, 5), cell(r, 20)].map((c) => h("td", {}, c)))))))];
+}
+
 const thinNote = (n) => (n > 0 ? ` ${n} left out because they trade too thinly (outside the 750 most traded stocks over the past six months).` : "");
 
 export async function markets() {
   const d = await api("/api/m500/day").catch(pageError);
   const brief = await api("/api/m500/brief").catch(() => null);
+  const sectors = await api("/api/m500/sectors").catch(() => null);
   if (d.error) return [back(), ...header("Nifty 500", "Every stock in the index"), card(d.error)];
   const tiles = breadthCard("How the day went", d.segments.map((s) => ({ label: LABEL[s.segment], up: s.up, down: s.down, total: s.stocks,
     facts: `of ${s.stocks} · median ${signed(s.median_ret)} · spread ${pct(s.dispersion)} · ${s.at_52w_high} at a 52-week high, ${s.at_52w_low} at a low` })), ["rose", "fell"]);
@@ -82,6 +91,7 @@ export async function markets() {
     tiles, h("p", { class: "links" }, h("a", { href: "#/history500" }, "Week by week"), longTerm() ? null : h("a", { href: "#/intraday" }, "Intraday: where stocks stand now")), ...(briefCard(brief) || []),
     d.counted < d.tracked ? h("p", { class: "dim" }, `Counts ${d.counted} of the ${d.tracked} stocks tracked.`, thinNote(d.tracked - d.counted - d.unverified),
       d.unverified ? ` ${d.unverified} left out because the price data for the day is not trusted.` : "") : "",
+    ...(sectorTable(sectors) || []),
     h("h2", {}, "Biggest rises"), listOf(d.gainers),
     h("h2", {}, "Biggest falls"), listOf(d.losers),
     h("h2", {}, "Unusually large moves"), d.unusual.length ? h("div", { class: "list" }, d.unusual.map((u) =>

@@ -89,6 +89,29 @@ class Market500:
                                                "median_ret": _num(r.median_ret), "dispersion": _num(r.dispersion), "highs": int(r.highs), "lows": int(r.lows)}
                                               for r in weeks.itertuples()]}
 
+    def sectors(self) -> dict:
+        """Per sector: median move and share of names up over 1, 5 and 20 sessions. A name needs a trusted price on every session of a window."""
+        d = self._days()
+        dates = sorted(d.event_time.unique())
+        today = d[d.event_time == dates[-1]]
+        names = today[today.in_universe.fillna(False).astype(bool) & today.sector.notna()][["symbol", "sector"]]
+        spans = {}
+        for n in (1, 5, 20):
+            if len(dates) < n:
+                continue
+            w = d[d.event_time.isin(dates[-n:]) & d.symbol.isin(names.symbol)]
+            w = w[w.ret.notna() & ~w.suspect.fillna(False).astype(bool)]
+            g = w.assign(up=1 + w.ret).groupby("symbol").up.agg(["prod", "size"])
+            spans[n] = g[g["size"] == n]["prod"] - 1
+        rows = []
+        for sector, group in names.groupby("sector"):
+            row = {"sector": sector, "names": int(len(group)), "few": bool(len(group) < 5)}
+            for n in (1, 5, 20):
+                v = spans.get(n, pd.Series(dtype=float)).reindex(group.symbol).dropna()
+                row.update({f"median_{n}": _num(v.median()) if len(v) else None, f"up_{n}": _num((v > 0).mean()) if len(v) else None, f"n_{n}": int(len(v))})
+            rows.append(row)
+        return {"date": str(pd.Timestamp(dates[-1]).date()), "rows": sorted(rows, key=lambda r: r["sector"])}
+
     def _filings(self, date: str) -> dict[str, list[str]]:
         """Filing categories published that day, by symbol (the Nifty 50 from its own file, the rest from the 500 file)."""
         out: dict[str, list[str]] = {}

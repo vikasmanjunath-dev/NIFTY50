@@ -146,3 +146,12 @@ def test_history_is_one_row_a_week(client):
     assert len(d["weeks"]) == 10 and sum(w["days"] for w in d["weeks"]) >= 44 and all(w["stocks"] == 1 and 0 <= w["share_up"] <= 1 for w in d["weeks"])
     assert d["weeks"][-1]["week_to"] == "2026-03-04" and d["weeks"][-1]["highs"] == 0   # 45 days: no 52-week figure yet
     assert client.get("/api/m500/history", params={"segment": "tiny"}).status_code == 400
+
+
+def test_sector_medians_match_a_hand_computation(client, tmp_path):
+    rows = {r["sector"]: r for r in client.get("/api/m500/sectors").json()["rows"]}
+    d = pd.read_parquet(tmp_path / "m500_days.parquet")
+    last5 = sorted(d.event_time.unique())[-5:]
+    by_hand = [(1 + d[(d.symbol == s) & d.event_time.isin(last5)].ret).prod() - 1 for s in ("AAA", "BBB")]
+    assert rows["IT"]["names"] == 2 and rows["IT"]["few"] and rows["IT"]["n_5"] == 2
+    assert abs(rows["IT"]["median_5"] - sum(by_hand) / 2) < 1e-12 and rows["Power"]["up_1"] == 1.0
