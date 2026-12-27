@@ -181,7 +181,7 @@ button.term{border:0;background:none;color:inherit;font:inherit;padding:0;min-he
 dialog a[aria-current]{background:var(--fill)}
 .desk-start{list-style:none;margin:0;padding:4px 16px}.desk-start li{padding:4px 0}.desk-start a{display:inline-block;min-height:44px;line-height:44px;font-weight:600;margin-right:8px}
 .desk-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.desk-tile>a{flex:1;align-self:stretch}.desk-tile>button{min-height:44px;min-width:44px}.desk-tile>button[aria-pressed=true]{color:var(--accent);font-weight:600}
-.desk-start .dim{white-space:nowrap}
+.desk-tick{white-space:nowrap}
 @media (max-width:760px){nav a.wide{display:none}}
 .desk-wrong{color:var(--text);font-weight:600;max-width:24ch}.desk [aria-invalid=true]{outline:2px solid var(--accent)}
 main details>summary{min-height:44px;cursor:pointer;padding-block:11px}main dt{font-weight:600}main dd{margin:0 0 8px}

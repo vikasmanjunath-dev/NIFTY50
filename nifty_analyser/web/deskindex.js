@@ -3,7 +3,7 @@ import { h, card } from "./ui.js";
 
 // words a reader might type that a card's title and description do not use
 const ALSO = {
-  cost: "charges fees brokerage stop loss breakeven", sizer: "stop loss quantity shares how many", checklist: "stock news risk",
+  cost: "charges fees brokerage stop, loss breakeven", sizer: "stop, loss quantity shares how many", checklist: "stock news risk",
   exposure: "portfolio holdings nifty beta", correlation: "portfolio diversification", factors: "portfolio style momentum size",
   mytrades: "trade book journal mistakes", execution: "trade book fill price slippage", trainer: "practice paper simulator",
   regime: "vix volatility", gap: "open fill", limits: "circuit", delivery: "accumulation volume", flags: "auditor pledge rating resign",
@@ -82,7 +82,7 @@ export const doneToday = (kept, today) => (kept?.date === today && Array.isArray
 function routine() {
   const done = doneToday(read("routine", null), istDay());
   return [h("h2", {}, "Morning routine"), h("ul", { class: "card desk-start" }, ROUTINE.map(([key, what]) => h("li", {},
-    h("a", { href: `#/desk/${key}`, onclick: () => leave() }, what), h("span", { class: "dim" }, done.includes(key) ? " Done today" : " Not yet today"))))];
+    h("a", { href: `#/desk/${key}`, onclick: () => leave() }, what), h("span", { class: "dim desk-tick" }, done.includes(key) ? " Done today" : " Not yet today"))))];
 }
 
 function grid(cards, redraw) {
