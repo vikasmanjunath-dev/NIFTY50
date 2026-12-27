@@ -9,7 +9,7 @@ from nifty_analyser.features.intraday_costs import round_trip
 
 
 @card("trainer", "Replay trainer", "Your trades", "Practise on a stored session, one bar at a time, with real charges.",
-      "Stored 5-minute bars; charges from features/intraday_costs.py", (param("symbol", "Stock", "INFY"), DAY, param("qty", "Shares per trade", "100", "number")))
+      "Stored 5-minute bars; charges from features/intraday_costs.py", (param("symbol", "Stock", "INFY"), DAY, param("qty", "Shares per trade", "100", "number", lo=1, hi=1000000.0)))
 def trainer(store: Store, symbol: str = "INFY", day: str = "", qty="100") -> dict:
     s = symbol_of(symbol)
     q = int(number(qty, "Shares", 1, 1e6))

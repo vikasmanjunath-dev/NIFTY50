@@ -1,7 +1,7 @@
 // Intraday desk: every card is data from /api/desk/{key}; this file only draws it. Server text goes in as text (ui.js h).
 import { h, card, header, stat, download, reach, readJson } from "./ui.js";
 import { holdings } from "./portfolio.js";
-import { deskIndex, opened, write, lastSymbol, copyLink } from "./deskindex.js";
+import { deskIndex, opened, write, lastSymbol, copyLink, complaint } from "./deskindex.js";
 
 const api = async (path, body) => {
   const r = await reach(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) } : { cache: "no-store" });
@@ -127,6 +127,15 @@ export async function desk(arg) {
   const kept = (name) => { if (!REMEMBER.includes(name)) return null; try { return localStorage.getItem(`desk.${name}`); } catch { return null; } };
   const fields = spec.params.map((p) => [p, control({ ...p, default: given.get(p.name) ?? (p.name === "holdings" ? mine : lastSymbol(spec.key, p.name) ?? kept(p.name) ?? p.default) })]);
   const button = spec.params.length ? h("button", { class: "primary" }, "Show") : null;
+  // each field carries its own message; nothing is sent while one is wrong
+  const messages = new Map(fields.map(([p]) => [p.name, h("small", { class: "desk-wrong", id: `wrong-${p.name}` })]));
+  const valid = () => fields.filter(([p, el]) => {
+    const said = complaint(p, el.value);
+    messages.get(p.name).textContent = said;
+    el.setAttribute("aria-invalid", String(!!said));
+    if (said) el.setAttribute("aria-describedby", `wrong-${p.name}`);
+    return said;
+  }).map(([, el]) => el);
   let latest = 0;
   const run = async () => {
     const mine = ++latest;
@@ -147,10 +156,11 @@ export async function desk(arg) {
     out.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
     if (button) button.disabled = false;
   };
-  const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); run(); } },
-    fields.map(([p, el]) => h("label", {}, h("small", {}, p.label), el)), button);
+  const form = h("form", { class: "controls desk", onsubmit: (e) => { e.preventDefault(); const wrong = valid(); if (wrong.length) wrong[0].focus(); else run(); } },
+    fields.map(([p, el]) => h("label", {}, h("small", {}, p.required ? `${p.label} (needed)` : p.label), el, messages.get(p.name))), button);
   const names = fields.some(([p]) => p.name === "symbol") ? h("datalist", { id: "desk-symbols" }) : null;
   if (names) reach("/api/m500/symbols").then((r) => (r.ok ? r.json() : [])).then((list) => names.append(...list.map((s) => h("option", { value: s })))).catch(() => { /* typing still works */ });
+  // an address or a remembered value may be incomplete: the server then says what is missing, as before
   run();
   return [names, h("a", { href: "#/desk" }, "‹ Intraday desk"), ...header(spec.title, spec.about), spec.params.length ? form : null, out,
     copyLink(spec.key, () => fields.filter(([p]) => p.type !== "file").map(([p, el]) => [p.name, el.value])),

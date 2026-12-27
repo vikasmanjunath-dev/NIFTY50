@@ -82,3 +82,10 @@ def test_links_from_other_pages_name_real_cards():
 def test_copied_link_never_carries_holdings_or_a_book(tmp_path):
     out = run(tmp_path, 'console.log(JSON.stringify(m.linkFor("http://x", "cost", [["price", "10"], ["holdings", "INFY:5"], ["book", "a,b"], ["qty", ""]])));')
     assert out == "http://x/#/desk/cost?price=10"
+
+
+@node
+def test_fields_are_checked_against_the_server_bounds(tmp_path):
+    out = run(tmp_path, """const p = cards.find((c) => c.key === "cost").params[0];
+console.log(JSON.stringify(["", "abc", "-1", "100"].map((v) => m.complaint(p, v))));""")
+    assert out == ["Needed.", "A plain number, without commas or signs.", "Between 0.01 and 10000000.", ""]

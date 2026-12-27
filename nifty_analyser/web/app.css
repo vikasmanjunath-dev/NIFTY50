@@ -183,3 +183,4 @@ dialog a[aria-current]{background:var(--fill)}
 .desk-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.desk-tile>a{flex:1;align-self:stretch}.desk-tile>button{min-height:44px;min-width:44px}.desk-tile>button[aria-pressed=true]{color:var(--accent);font-weight:600}
 .desk-start .dim{white-space:nowrap}
 @media (max-width:760px){nav a.wide{display:none}}
+.desk-wrong{color:var(--text);font-weight:600;max-width:24ch}.desk [aria-invalid=true]{outline:2px solid var(--accent)}

@@ -48,7 +48,7 @@ def luck(panel: pd.DataFrame, chosen: np.ndarray, column: str, draws: int = 1000
 
 @card("eventstudy", "What followed, and was it luck?", "Research", "Pick a condition and see how wide the next day and week were, against random picks.",
       "Nifty 50 daily bars, 2021 to 2025-11-13",
-      (param("when", "Sessions where the", "volume above (times usual)", "select", list(CONDITIONS)), param("than", "Value (2% is written 0.02)", "3", "number")))
+      (param("when", "Sessions where the", "volume above (times usual)", "select", list(CONDITIONS)), param("than", "Value (2% is written 0.02)", "3", "number", lo=0, hi=1000)))
 def event_study(store: Store, when: str = "volume above (times usual)", than="3") -> dict:
     if when not in CONDITIONS:
         raise NoData("Choose one of the conditions.")

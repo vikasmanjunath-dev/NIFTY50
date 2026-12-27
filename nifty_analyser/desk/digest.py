@@ -23,7 +23,7 @@ def worth(events: list[dict]) -> list[dict]:
 
 
 @card("digest", "Overnight digest", "News", "What was filed after the last close, the items that matter first.",
-      "NSE announcements and board-meeting notices (stored); reports/catalogue_tables.json", (param("day", "Morning of", "", "date"), param("most", "Show at most", "15", "number"), param("mute", "Mute types (comma separated)")))
+      "NSE announcements and board-meeting notices (stored); reports/catalogue_tables.json", (param("day", "Morning of", "", "date"), param("most", "Show at most", "15", "number", lo=1, hi=60), param("mute", "Mute types (comma separated)")))
 def digest(store: Store, day: str = "", most="15", mute: str = "") -> dict:
     day = day or str(store.now.date())
     start = previous_close(store, day)

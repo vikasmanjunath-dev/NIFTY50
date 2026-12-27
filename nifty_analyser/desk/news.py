@@ -152,7 +152,7 @@ def impact(store: Store, day: str = "", all: str = "no") -> dict:
 
 
 @card("flags", "Red flags", "News", "Auditor or finance chief leaving, pledges, rating cuts, penalties.",
-      "NSE announcements (stored), phrase rules in desk/news.py", (param("days", "Days back", "14", "number"), param("symbol", "Stock (optional)")))
+      "NSE announcements (stored), phrase rules in desk/news.py", (param("days", "Days back", "14", "number", lo=1, hi=400), param("symbol", "Stock (optional)")))
 def red_flags(store: Store, days="14", symbol: str = "") -> dict:
     from nifty_analyser.desk.core import number
 

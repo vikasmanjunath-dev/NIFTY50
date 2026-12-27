@@ -42,8 +42,10 @@ def card(key: str, title: str, group: str, about: str, source: str, params: tupl
     return register
 
 
-def param(name: str, label: str, default="", kind: str = "text", options: list | None = None) -> dict:
-    return {"name": name, "label": label, "type": kind, "default": default, **({"options": options} if options else {})}
+def param(name: str, label: str, default="", kind: str = "text", options: list | None = None, lo: float | None = None, hi: float | None = None,
+          required: bool = False) -> dict:
+    extra = {"options": options, "min": lo, "max": hi, "required": required or None}
+    return {"name": name, "label": label, "type": kind, "default": default, **{k: v for k, v in extra.items() if v is not None}}
 
 
 def number(value, name: str, lo: float = 0.0, hi: float = 1e12) -> float:

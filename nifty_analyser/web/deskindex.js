@@ -55,6 +55,16 @@ export function copyLink(key, inputs) {
   } }, "Copy link to this card"), said);
 }
 
+// What is wrong with a typed value, in the server's own terms; "" when it may be sent.
+export function complaint(p, value) {
+  const text = String(value).trim();
+  if (!text) return p.required ? "Needed." : "";
+  if (p.type !== "number") return "";
+  const n = Number(text);
+  if (!Number.isFinite(n)) return "A plain number, without commas or signs.";
+  return n < (p.min ?? -Infinity) || n > (p.max ?? Infinity) ? `Between ${p.min} and ${p.max}.` : "";
+}
+
 export const known = (cards, keys) => (Array.isArray(keys) ? keys : []).map((k) => cards.find((c) => c.key === k)).filter(Boolean);
 
 // The five cards a new reader needs, until they hide the row.

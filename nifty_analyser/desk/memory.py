@@ -28,7 +28,7 @@ QUERY = r"(?i)clarification|news verification|rumour"
 
 
 @card("clarifications", "Exchange queries and replies", "News", "When an exchange asks a company to explain news or a price move.",
-      "NSE announcements (stored)", (param("days", "Days back", "30", "number"),))
+      "NSE announcements (stored)", (param("days", "Days back", "30", "number", lo=1, hi=400),))
 def clarifications(store: Store, days="30") -> dict:
     n = int(number(days, "Days back", 1, 400))
     docs = store.filings()
