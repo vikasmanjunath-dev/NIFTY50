@@ -81,6 +81,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [study/run_longshort_models.py](study/run_longshort_models.py) | Market-neutral long/short on walk-forward OOS scores for EVERY model family (LightGBM, elastic-net logistic, CatBoost, stacked calibrated ensemble, rank-average) - closes the 'LightGBM-only portfolio test' caveat. |
 | [run_mixvar_study.py](run_mixvar_study.py) | Which multiple of mix volatility gives the 5-day loss passed 1 time in 20 (T-270). |
 | [study/run_nested_hpo.py](study/run_nested_hpo.py) | Nested random search for LightGBM on the real PIT dataset -> reports/nested_hpo.json. |
+| [study/run_next_range.py](study/run_next_range.py) | Next candle's range: LightGBM quantiles against two simple baselines, fit 2022-2024, confirm 2025 (rule: docs/NEXT_RANGE_RULE.md). |
 | [study/run_nli_probe.py](study/run_nli_probe.py) | Probe: lexical guardrail vs pretrained-NLI guardrail vs both, on 150 real evidence packs x 8 planted answers (3 faithful, 5 fabricated). |
 | [study/run_nli_replay.py](study/run_nli_replay.py) | Replay the cached REAL model answers (all judged faithful) through lexical + NLI-veto guardrails; shows what the NLI veto would withhold. |
 | [study/run_opening_study.py](study/run_opening_study.py) | T-175 opening range and gap study on the Yahoo 5m store. |

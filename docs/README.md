@@ -17,6 +17,7 @@
 | [INTRADAY_RULE.md](INTRADAY_RULE.md) | Intraday studies: rule written before any study (T-167, R-20, KR8.4, D-013) |
 | [INTRADAY_SOURCES.md](INTRADAY_SOURCES.md) | Intraday data sources (T-159, probed 2026-12-18) |
 | [M12_RULE.md](M12_RULE.md) | Accuracy candidates on the 500 track: rule written before any run (T-138 to T-143, KR7.2, KR7.3, R-16) |
+| [NEXT_RANGE_RULE.md](NEXT_RANGE_RULE.md) | Next-candle range: rule written before the run (2026-12-27) |
 | [NOT_MEASURED.md](NOT_MEASURED.md) | Claims register: what may be said, what may not |
 | [OPERATIONS.md](OPERATIONS.md) | Operations |
 | [PATTERNS.md](PATTERNS.md) | Candlestick definitions (T-183, IF-09). Fixed before any pattern study (`docs/INTRADAY_RULE.md`); code: `nifty_analyser/features/intraday_patterns.py` |
