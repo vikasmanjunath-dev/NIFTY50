@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from nifty_analyser.desk.bars import AT, DAY, View, clock, quiet_median, view
+from nifty_analyser.desk.bars import AT, DAY, View, clock, view
 from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, signed, symbol_of, table, times
 from nifty_analyser.desk.session import regime
 

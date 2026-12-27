@@ -4,7 +4,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.desk.bars import AT, DAY, clock, view
 from nifty_analyser.desk.core import NoData, Store, card, number, param, symbol_of, table, times
 

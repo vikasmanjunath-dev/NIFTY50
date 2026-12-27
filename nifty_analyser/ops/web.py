@@ -234,7 +234,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/i500/stock/{symbol}")(i500.stock)
     app.get("/api/i500/replay/{day}")(i500.replay_ends)
     app.get("/api/i500/replay/{day}/{end}")(i500.replay_frame)
-    attach_desk(app, desk_store or Store(data.processed, ctx.now_fn))
+    attach_desk(app, desk_store or Store(data.processed, lambda: ctx.now_fn()))
     app.get("/", include_in_schema=False)(lambda: FileResponse(WEB_DIR / "index.html"))
     for page in PAGES:
         app.get(f"/{page}", include_in_schema=False)(lambda page=page: RedirectResponse(f"/#/{page}"))

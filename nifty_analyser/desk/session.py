@@ -3,7 +3,7 @@
 The dates and times are from secondary sources (confirm against NSE circular CMTR/77355)."""
 from __future__ import annotations
 
-from nifty_analyser.desk.core import NoData, Store, card, table
+from nifty_analyser.desk.core import Store, card, table
 
 
 def regime(day: str, derivatives: bool = True) -> dict:

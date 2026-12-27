@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from desk_site import filing, site, stamp
+from desk_site import filing, site
 from nifty_analyser import desk
 from nifty_analyser.desk import money, session
 from nifty_analyser.features.intraday_costs import round_trip

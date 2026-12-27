@@ -1,7 +1,6 @@
 """E4-E7 and D8 from your own trade book: read in memory, never written to disk."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from nifty_analyser.desk.bars import cube
