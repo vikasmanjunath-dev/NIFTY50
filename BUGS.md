@@ -164,4 +164,4 @@
 | B-212 | Latent: days-since-results would be wrong if the filings file held times in microseconds (current files are nanoseconds, so no shown figure changed) | raw integers of two time units were compared | both converted to one unit, as the events features already do | `tests/test_claims_and_units.py` | swarm/debug |
 | B-213 | Two intraday fetches at once (scheduled tick and a manual or catch-up run) could lose bars or fail | each read the month file, merged and replaced it with no lock, through one scratch name | a lock per month file and the atomic writer | `tests/test_concurrency.py` | swarm/debug |
 | B-214 | A full disk during the first setup left a half state file, and every later run stopped on it | written in place | written aside and moved | `tests/test_download_failures.py` | swarm/debug |
-| B-215 | The filings backfill wrote its file, a forecast input, in place | no atomic write | uses the atomic writer | `tests/test_audit_findings.py` | swarm/debug |
+| B-215 | The filings backfill wrote its file, a forecast input, in place | no atomic write | uses the atomic writer | `tests/test_download_failures.py` | swarm/debug |

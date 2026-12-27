@@ -125,3 +125,10 @@ def test_setup_state_survives_a_write_cut_short(monkeypatch, tmp_path):
         first_run.setup(state, steps, run=ok)
     monkeypatch.setattr(Path, "write_text", real)
     assert first_run.setup(state, steps, run=ok) == []       # resumes; a half-written file used to stop every later run
+
+
+def test_filings_backfill_never_writes_its_files_in_place():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "scripts" / "backfill_announcements.py").read_text()
+    assert ".to_parquet(" not in source and source.count("write_parquet_atomic(") == 2
