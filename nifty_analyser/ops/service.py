@@ -7,6 +7,7 @@ signal, low confidence / stale data returns ABSTAIN, unknown or data-less instru
 any signal can be deterministically replayed (``replay``) from its audit entry."""
 from __future__ import annotations
 
+import copy
 import threading
 import time
 import uuid
@@ -106,7 +107,7 @@ class ServingContext:
     def adopt(self, features: pd.DataFrame, cols: list[str], model: object, meta: dict) -> None:
         """Take on a newer feature store and model in a running server."""
         fresh = {k: g.reset_index(drop=True) for k, g in features.sort_values(["instrument_id", "available_time"]).groupby("instrument_id")}
-        self.features, self.cols, self.model, self.meta, self._by_inst = features, cols, model, meta, fresh
+        self.__dict__.update(features=features, cols=cols, model=model, meta=meta, _by_inst=fresh)   # one step, so a request sees old or new, not a mix
 
     @property
     def version(self) -> str:
@@ -155,6 +156,7 @@ def analyse(req: AnalyseRequest, ctx: ServingContext) -> AnalyseResponse:
         raise FutureAsOfError("as_of is in the future; a decision can only use information available now")
     rid = req.request_id or uuid.uuid4().hex[:16]
     health = ctx.killswitch.effective(ctx.health_fn())
+    ctx = copy.copy(ctx)          # this answer keeps one model and its features even if a reload lands meanwhile
     if health.state == RED:
         core = {"status": "DEGRADED", "signal": None, "regime": {}, "in_universe": None, "data_as_of": None, "feature_hash": None,
                 "warnings": ["serving is halted by the kill switch / health checks; no signal produced", *health.reasons]}
@@ -181,6 +183,7 @@ def replay(entry: dict, ctx: ServingContext) -> dict:
     p = entry["payload"]
     if p["status"] == "DEGRADED":
         return {"match": None, "note": "no signal was computed (serving halted); nothing to replay"}
+    ctx = copy.copy(ctx)
     req = AnalyseRequest(instrument_id=p["instrument_id"])
     core = _compute(req, ctx, to_ist(pd.Timestamp(p["as_of"])))
     now_digest = _signal_digest(core, ctx.version)

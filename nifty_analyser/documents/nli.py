@@ -6,6 +6,8 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from typing import Callable
+
 import numpy as np
 
 MODEL = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
@@ -27,10 +29,33 @@ def entailment_probs(premise: str, hypotheses: list[str]) -> np.ndarray:
     tok, model, dev, lab = _load()
     if not hypotheses:
         return np.zeros((0, 3))
-    enc = tok([premise] * len(hypotheses), hypotheses, truncation="only_first", max_length=512, padding=True, return_tensors="pt").to(dev)
-    with torch.no_grad():
-        p = torch.softmax(model(**enc).logits, dim=-1).cpu().numpy()
-    return p[:, [lab["entailment"], lab["neutral"], lab["contradiction"]]]
+    room = 500 - max(len(tok.tokenize(h)) for h in hypotheses)
+    runs = []
+    for part in parts(premise, lambda t: len(tok.tokenize(t)), room):
+        enc = tok([part] * len(hypotheses), hypotheses, truncation="only_first", max_length=512, padding=True, return_tensors="pt").to(dev)
+        with torch.no_grad():
+            p = torch.softmax(model(**enc).logits, dim=-1).cpu().numpy()
+        runs.append(p[:, [lab["entailment"], lab["neutral"], lab["contradiction"]]])
+    return most_relevant(np.stack(runs))
+
+
+def parts(premise: str, count: Callable[[str], int], room: int) -> list[str]:
+    """The premise in pieces of at most `room` tokens, cut between sentences; a single longer sentence stays whole."""
+    out, held, used = [], [], 0
+    for sentence in re.split(r"(?<=[.!?)])\s+(?=On \d{4}|[A-Z])", premise):
+        n = count(sentence)
+        if held and used + n > room:
+            out.append(" ".join(held))
+            held, used = [], 0
+        held.append(sentence)
+        used += n
+    return [*out, " ".join(held)]
+
+
+def most_relevant(runs: np.ndarray) -> np.ndarray:
+    """(pieces, claims, 3) -> (claims, 3): for each claim, the piece that was least neutral about it."""
+    best = runs[:, :, 1].argmin(axis=0)
+    return runs[best, np.arange(runs.shape[1])]
 
 
 def split_claims(answer: str) -> list[str]:

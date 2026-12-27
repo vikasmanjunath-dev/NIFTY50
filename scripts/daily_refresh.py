@@ -4,7 +4,7 @@ since the last book) -> paper_trade -> forecasts.
 Run: python3 scripts/daily_refresh.py      Cron (weekdays 19:00 IST):  0 19 * * 1-5 cd /Users/vkm/Desktop/STM && python3 scripts/daily_refresh.py >> data/processed/refresh.log 2>&1"""
 import os, subprocess, sys, time
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 root = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(root))
@@ -131,14 +131,29 @@ def retry_failed() -> None:
         backup()
 
 
-def forecast_due(now: datetime, latest_forecast: str) -> bool:
+def holidays(path: Path | None = None) -> frozenset:
+    """Exchange holidays you keep in data/processed/holidays.txt, one YYYY-MM-DD a line; '#' starts a note. No file, no holidays."""
+    try:
+        lines = (path or DATA_PROCESSED_DIR / "holidays.txt").read_text().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return frozenset()
+    out = set()
+    for line in lines:
+        try:
+            out.add(date.fromisoformat(line.split("#")[0].strip()))
+        except ValueError:
+            continue
+    return frozenset(out)
+
+
+def forecast_due(now: datetime, latest_forecast: str, closed: frozenset = frozenset()) -> bool:
     """True when the last closed weekday has no forecast and the next weekday has not opened yet (T-245). `now` is IST wall time.
-    Exchange holidays are not known here; on one, the extra run adds nothing to the ledger."""
+    Exchange holidays are known only if you list them (`closed`); without that, one costs an extra run that adds nothing."""
     day = now.date()
-    while day.weekday() > 4 or (day == now.date() and now.hour < 16):
+    while day.weekday() > 4 or day in closed or (day == now.date() and now.hour < 16):
         day -= timedelta(days=1)
     following = day + timedelta(days=1)
-    while following.weekday() > 4:
+    while following.weekday() > 4 or following in closed:
         following += timedelta(days=1)
     return latest_forecast < str(day) and now < datetime(following.year, following.month, following.day, 9, 15)
 
@@ -216,7 +231,7 @@ def main():
 # --wait (used by the daily publish): queue behind a refresh that is already running instead of failing
 def cli() -> None:
     pyversion.require()
-    if "--catch-up" in sys.argv[1:] and not forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date()):
+    if "--catch-up" in sys.argv[1:] and not forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date(), holidays()):
         print("catch-up: nothing is due")
         return
     log = DATA_PROCESSED_DIR / "refresh_runs.jsonl"
@@ -242,7 +257,7 @@ def cli() -> None:
             except OSError as exc:       # a full disk must not also swallow the notification
                 failed.append("run log not written")
                 print(f"run log not written: {exc}")
-            if text := message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date())):
+            if text := message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date(), holidays())):
                 notify(text)
             print(budget_text(budget_report(log)))
 
