@@ -39,7 +39,7 @@ function control(p) {
 
 // E11: the reader's own square-off time and the session close, checked every 20 seconds while the page is open.
 const KEY = "deskReminders";
-const REMEMBER = ["most", "mute"];
+const REMEMBER = ["most", "mute", "scan", "limit"];
 export const dueReminders = (now, times, lead) => times.filter(([, at]) => {
   const [h_, m] = at.split(":").map(Number), [nh, nm] = now.split(":").map(Number), left = h_ * 60 + m - nh * 60 - nm;
   return left >= 0 && left <= lead;

@@ -43,6 +43,7 @@
 | [test_desk_more.py](test_desk_more.py) | 9 |
 | [test_desk_news.py](test_desk_news.py) | 6 |
 | [test_desk_news2.py](test_desk_news2.py) | 6 |
+| [test_desk_r2.py](test_desk_r2.py) | 12 |
 | [test_desk_replay.py](test_desk_replay.py) | 5 |
 | [test_desk_tools.py](test_desk_tools.py) | 8 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
