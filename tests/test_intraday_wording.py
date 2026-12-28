@@ -37,5 +37,5 @@ def test_intraday_page_is_routed_cached_and_uses_only_the_documented_endpoints()
     app, sw, page = app_source(), (WEB / "sw.js").read_text(), (WEB / "intraday.js").read_text()
     assert "intraday" in app.split("const routes")[1].split("}")[0] and "/static/intraday.js" in sw
     used = set(re.findall(r"/api/i500/([a-z.]+)", page))
-    assert used <= {"health", "breadth", "play", "scan"}, used                      # read-only routes only
+    assert used <= {"health", "breadth", "play", "scan", "scan.csv", "scans", "replay"}, used                      # read-only routes only
     assert not re.search(r"method\s*:\s*[\"'](POST|PUT|DELETE|PATCH)", page, re.I)
