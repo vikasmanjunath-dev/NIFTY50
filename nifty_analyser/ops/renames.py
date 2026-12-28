@@ -8,3 +8,9 @@ import pandas as pd
 
 def renames(raw: Path) -> dict[str, list[str]]:
     """{old symbol: [current symbol, date of the latest change]}; empty when the list is missing or unreadable."""
+    try:
+        t = pd.read_csv(raw / "symbol_changes.csv", skipinitialspace=True).rename(columns=str.strip)
+        t = pd.DataFrame({"old": t["OLD SYMBOL"].str.strip(), "new": t["NEW SYMBOL"].str.strip(),
+                          "on": pd.to_datetime(t["EFFECTIVE DATE"].str.strip(), format="%d-%b-%Y", errors="coerce")}).dropna()
+    except (OSError, KeyError, ValueError):
+        return {}
