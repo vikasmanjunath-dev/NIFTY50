@@ -8,3 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import backfill_global as job
 
 
+def frame(first, n):
+    days = pd.bdate_range(first, periods=n)
+    return pd.DataFrame({c: 100.0 for c in ("open", "high", "low", "close")}, index=days)
+
+
+def test_short_history_is_refused_and_the_rest_still_refresh(tmp_path, monkeypatch):
