@@ -97,7 +97,7 @@ def test_portfolio_risk_and_input_validation(site, monkeypatch, tmp_path):
     assert body["total"] == 4000 and body["volatility"] == pytest.approx(0.2) and body["parts"][0]["risk_share"] == pytest.approx(1.0)
     assert body["typical_move"] == pytest.approx(0.2 * (5 / 252) ** 0.5 * 4000)
     for bad in ("NSE:INFY:-5", "NSE:INFY:nan", "garbage", "NSE:ZZZ:10"):
-        assert client.get("/api/portfolio", params={"holdings": bad}).status_code == 422
+        assert mix(client, bad).status_code == 422
     assert body["large_move"] == pytest.approx(1.645 / 1.0 * body["typical_move"]) and body["large_move_held"] is None
     (tmp_path / "portfolio_backtest.json").write_text(json.dumps({"5": {"multiplier_for_90pct": 2.0, "second_half_within_calibrated": 0.89}}))
     again = client.get("/api/portfolio", params={"holdings": "NSE:INFY:4000"}).json()
