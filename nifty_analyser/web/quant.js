@@ -56,6 +56,11 @@ export function mix500Section(m) {
     h("p", { class: "dim" }, `From past price swings only, so it differs from the Nifty 50 model figures. In the 2025 check, falls past the 1-in-20 line came ${pct(m.breach_rate, 1)} of the time against 5% aimed for. It is not yet tested on held-back data and used today's index members, which is likely to flatter it.`),
     h("div", { class: "grid" },
       value("mix500_swing", `Typical ${m.horizon_days}-day swing`, "FORECAST", `±${inr(m.typical_move_rupees)}`, `${pct(m.typical_move)} of ${basis}`,
+        "One standard deviation of the mix over five sessions.", "Moves can be far larger."),
+      value("mix500_loss", `Loss passed 1 time in 20, ${m.horizon_days} days`, "FORECAST", `−${inr(m.loss_95_rupees)}`, `${pct(m.loss_95)} of ${basis}`,
+        "A fall larger than this has been expected about once in twenty such weeks.", "It is not the most that can be lost.")),
+    m.left_out.length ? h("p", { class: "dim" }, `Not included, for lack of price history: ${m.left_out.join(", ")}.`) : ""];
+}
 export const quantMix = (held) => fetch("/api/quant/mix", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
