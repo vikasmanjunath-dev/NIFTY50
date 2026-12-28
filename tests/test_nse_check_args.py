@@ -3,3 +3,9 @@ import pandas as pd
 import pytest
 
 from scripts import check_nse_daily as chk
+
+
+@pytest.mark.parametrize("day", ["2026-12-27", "abc"])
+def test_date_without_closes_writes_nothing(day, monkeypatch, tmp_path):
+    bars = pd.DataFrame({"event_time": pd.to_datetime(["2026-12-18"]), "instrument_id": ["NSE:TCS"], "close": [1.0]})
+    monkeypatch.setattr(chk, "load_universe_bars", lambda: bars)
