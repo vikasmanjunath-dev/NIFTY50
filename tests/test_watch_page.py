@@ -46,3 +46,9 @@ def test_latest_filing_comes_from_the_stock_itself():
     page = source[source.index("async function myWatch("):source.index("function orderRows(")]
     assert "d.filings?.[0]" in page and "/api/filings" not in page
 
+
+def test_stars_beyond_the_sixty_listed_are_said_to_be_left_out():
+    """B-329: Nifty 500 stars can take the list past 60, and the rest vanished without a word."""
+    source = app_source()
+    page = source[source.index("async function myWatch("):source.index("function orderRows(")]
+    assert "watch.size > ids.length" in page and "${watch.size - ids.length} more are not." in page
