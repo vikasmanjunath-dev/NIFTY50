@@ -333,7 +333,6 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))
     i500 = intraday or Intraday500()
     app.get("/api/i500/health")(i500.health)
-    app.get("/api/i500/states")(i500.states)
     app.get("/api/i500/scan")(i500.scan)
     app.get("/api/i500/scan.csv", response_class=PlainTextResponse)(i500.scan_csv)
     app.get("/api/i500/scans")(i500.saved)
