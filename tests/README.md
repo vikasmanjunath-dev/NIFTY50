@@ -220,7 +220,7 @@
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
 | [test_repo_layout.py](test_repo_layout.py) | 3 |
 | [test_report_figure.py](test_report_figure.py) | 1 |
-| [test_report_forward500.py](test_report_forward500.py) | 4 |
+| [test_report_forward500.py](test_report_forward500.py) | 5 |
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_restatement_report.py](test_restatement_report.py) | 2 |
