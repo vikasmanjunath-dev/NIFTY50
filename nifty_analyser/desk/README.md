@@ -15,3 +15,8 @@ Intraday desk cards over stored data.
 | [help.py](help.py) | Plain words for every card: when to use it (F-111), and what its columns mean and what it cannot say (F-112). |
 | [inplay.py](inplay.py) | B1 stocks in play at 09:30 and B9 the surprise board, B10 unusual quiet. |
 | [levels.py](levels.py) | C5 gap card, C6 level-touch odds, B4 range cone, D6 quiet half hours, B3 volume clock. |
+| [macro.py](macro.py) | C9 regime badge, B17 macro clock, A21 global shock map. |
+| [market.py](market.py) | A12 sympathy map, B11 circuit watch, B14 delivery footprint, from the stored Nifty 500 daily table and intraday state. |
+| [meetings.py](meetings.py) | A17 results calendar with size: today's announced results meetings and how wide each company's past results days were. |
+| [memory.py](memory.py) | A11 company memory: what the last results days did. |
+| [money.py](money.py) | E1 cost-to-win meter and E2 position sizer: arithmetic on the dated charges table. |
