@@ -21,3 +21,9 @@ const all = (n, tag) => (typeof n !== "object" || !n ? [] : [...(n.tag === tag ?
 """
 
 
+def _node(script: str):
+    out = subprocess.run(["node", "--input-type=module", "-e", STUBS + script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def _cut(start: str, end: str) -> str:
