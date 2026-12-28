@@ -40,3 +40,9 @@ console.log(JSON.stringify([runLength({started: "2026-11-28T18:45:15", finished:
     assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == [" · took 3 min", ""]
 
 
+def test_latest_filing_comes_from_the_stock_itself():
+    """B-308: one newest-100 list shared by every starred stock left quieter ones with no latest filing."""
+    source = app_source()
+    page = source[source.index("async function myWatch("):source.index("function orderRows(")]
+    assert "d.filings?.[0]" in page and "/api/filings" not in page
+
