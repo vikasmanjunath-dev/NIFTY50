@@ -99,7 +99,8 @@ def private_files(out: Path) -> list[str]:
 
 def public_system(system: dict) -> dict:
     """The hosted copy is public: leave out what the owner did and when."""
-    return {**system, "public": True, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
+    kept = {k: v for k, v in system.items() if k != "budget"}     # step times show the same
+    return {**kept, "public": True, "recent": [], "audit_entries": 0, "runs": []}  # run times show when the owner uses the Mac
 
 
 # Pages that need this computer's data or server: the hosted copy has nothing to show at their addresses.
