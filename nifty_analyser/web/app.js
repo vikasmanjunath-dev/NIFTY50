@@ -412,7 +412,7 @@ function pageDate(sub) {
 
 async function route() {
   const [, name = "today", arg] = location.hash.split("/");
-  const page = !name ? today : Object.hasOwn(routes, name) ? routes[name] : notFound;
+  const page = !name ? today : !arg && NEEDS_NAME.includes(name) ? notFound : Object.hasOwn(routes, name) ? routes[name] : notFound;   // "#/stock/" names nothing
   const mine = ++visit;
   for (const a of document.querySelectorAll("nav a")) {
     const on = a.hash === `#/${name === "desk" && innerWidth > 760 ? "desk" : name === "record" ? "model" : name === "report" ? "portfolio" : name === "trades" || name === "limits" || name === "journal" ? "system" : ["preopen", "stock", "markets", "history500", "week500", "sheet", "m500", "intraday", "shared", "meetings", "guide", "review", "calendar", "compare", "summary", "sector", "desk"].includes(name) ? "today" : name}`;
