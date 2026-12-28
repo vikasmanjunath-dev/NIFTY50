@@ -125,6 +125,12 @@ export async function sheet(id) {
 
 // The page's filings, narrowed by a button per category present. One category needs no buttons.
 function byCategory(filings) {
+  const names = [...new Set(filings.map((x) => x.category))].sort();
+  if (names.length < 2) return filingList(filings);
+  const holder = h("div", {}, filingList(filings));
+  const chips = h("div", { class: "jumps noprint", role: "group", "aria-label": "Filter filings by category" }, ["All", ...names].map((name, i) =>
+    h("button", { type: "button", "aria-pressed": !i, onclick: (e) => {
+      for (const b of chips.children) b.setAttribute("aria-pressed", b === e.currentTarget);
     h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"), h("div", { class: "report" }, sheetParts(d, calendar))];
 }
 
