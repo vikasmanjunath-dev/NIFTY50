@@ -42,3 +42,9 @@ console.log(JSON.stringify(["infosys", "state bank", "tate", "in"].map(to)));"""
     assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == [1, 1, 0, 1]
 
 
+def test_names_come_from_the_exchange_list(tmp_path):
+    assert names(tmp_path) == {}
+    (tmp_path / "equity_list.csv").write_text("SYMBOL,NAME OF COMPANY, SERIES\nSBIN,State Bank of India,EQ\n")
+    assert names(tmp_path) == {"SBIN": "State Bank of India"}
+
+
