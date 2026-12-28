@@ -268,6 +268,12 @@ function dividendCash() {
   if (holdings.size) fetch("/api/holdings/dividends", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
     body: JSON.stringify({ holdings: Object.fromEntries(holdings) }) }).then((res) => (res.ok ? res.json() : null)).then((d) => {
     if (!d || !(d.counted || d.not_counted.length || d.not_covered.length)) return;
+    box.replaceChildren(card([d.counted ? `About ${rupees(d.total)} in dividends from ${d.counted} ex-date${d.counted === 1 ? "" : "s"} on your holdings in the next ${d.days} days. An estimate from your amounts and the latest stored close, before tax.` : "",
+      d.not_counted.length ? ` Not counted (no rupee amount or price): ${d.not_counted.join(", ")}.` : "",
+      d.not_covered.length ? ` Ex-dates are known here for Nifty 50 companies only, so not checked: ${d.not_covered.join(", ")}.` : ""].join("").trim()));
+  }).catch(() => {});
+  return box;
+}
 async function calendar() {
   return calendarNodes(await get("/api/calendar"), new Set([...holdings.keys(), ...watch]));
 }
