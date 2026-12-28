@@ -122,6 +122,7 @@ class Market500:
         d = self._days()
         return sorted(d[d.event_time == d.event_time.max()].symbol.unique().tolist())
 
+    @cached
     def week(self) -> dict:
         """The seven days to the newest session: moves far outside a stock's usual size, results meetings held, and meetings
         announced for the seven days after. Descriptive only."""
