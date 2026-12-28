@@ -164,7 +164,7 @@ export async function stock(name) {
   const title = h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id));
   if (was?.line && was.symbol === d.symbol) title.append(h("small", { class: "dim" }, was.line));
   const repaint = () => title.querySelector("button").replaceWith(star(d.id));
-  const parts = [h("a", { href: "#/today" }, "‹ Today"), title, h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id), groupCard(d.id, repaint),
+  const parts = [h("a", { href: "#/today" }, "‹ Today"), title, ownLinks(d.id), company ? h("p", { class: "dim" }, company) : "", h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id), groupCard(d.id, repaint),
     h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
     d.next_range && [h("h2", {}, "Next trading day: how wide?"), h("div", { class: "grid" },
       stat("High-to-low spread, 8 days in 10", `${pct(d.next_range.low)} to ${pct(d.next_range.high)}`, `usual 14-day average: ${pct(d.next_range.atr)}`),
