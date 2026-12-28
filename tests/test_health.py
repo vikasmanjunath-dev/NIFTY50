@@ -47,3 +47,9 @@ def test_corporate_actions_file_missing_or_old_fails(tmp_path):
 
 
 def test_low_disk_warns_above_the_floor_and_fails_below_it(tmp_path):
+    from nifty_analyser.ops import disk
+    from scripts.health import disk_check
+    low = disk.warning(tmp_path, free=lambda _: disk.MIN_FREE_GB + 2)
+    assert disk_check(None, low)[1] is None and "will not start" in low
+    assert disk_check(None, disk.warning(tmp_path, free=lambda _: 100.0))[1] is True
+    assert disk_check("3.5 GB free, need 5 GB", low)[1] is False
