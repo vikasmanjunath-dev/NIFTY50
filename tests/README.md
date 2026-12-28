@@ -159,7 +159,10 @@
 | [test_local_screens.py](test_local_screens.py) | 4 |
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
-| [test_market500.py](test_market500.py) | 14 |
+| [test_m500_own_links.py](test_m500_own_links.py) | 1 |
+| [test_market500.py](test_market500.py) | 17 |
+| [test_meeting_fetch_failures.py](test_meeting_fetch_failures.py) | 2 |
+| [test_meetings_ahead.py](test_meetings_ahead.py) | 2 |
 | [test_mix.py](test_mix.py) | 3 |
 | [test_mix_ledger.py](test_mix_ledger.py) | 2 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
