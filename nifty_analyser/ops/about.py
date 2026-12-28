@@ -27,3 +27,8 @@ def data_check(raw: Path, processed: Path, now: datetime | None = None) -> dict:
     now = now or datetime.now()
     rows = []
     for name, folder, file, command in EXPECTED:
+        path = (raw if folder == "raw" else processed) / file
+        present = path.exists()
+        rows.append({"name": name, "file": f"data/{folder}/{file}", "present": present, "command": command,
+                     "age_days": max(0, (now - datetime.fromtimestamp(path.stat().st_mtime)).days) if present else None})
+    return {"files": rows}
