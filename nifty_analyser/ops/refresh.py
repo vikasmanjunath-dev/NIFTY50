@@ -36,8 +36,8 @@ def disk_problem(path, minimum_gb: float = MIN_FREE_GB, usage=shutil.disk_usage)
 
 
 class Refresher:
-    def __init__(self, command=None, timeout: float = 3600):
-        self.command, self.timeout = command or [sys.executable, str(SCRIPT)], timeout
+    def __init__(self, command=None, timeout: float = 6 * 3600):     # beyond any run: each step has its own limit, and the run its deadline
+        self.command, self.timeout = command or [sys.executable, str(SCRIPT), "--status"], timeout
         self._lock = threading.Lock()
         self.state = {"running": False, "ok": None, "message": ""}
 
