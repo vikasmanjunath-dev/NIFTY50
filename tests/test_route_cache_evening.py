@@ -8,3 +8,8 @@ class Page:
 
     @route_cache.cached
     def get(self):
+        self.calls += 1
+        return self.calls
+
+
+def test_the_answer_is_recomputed_once_19_00_passes(tmp_path, monkeypatch):
