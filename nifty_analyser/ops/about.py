@@ -21,3 +21,9 @@ EXPECTED = (("Nifty 50 forecasts", "processed", "volatility_latest.json", "pytho
             ("Symbol changes", "raw", "symbol_changes.csv", "python3 scripts/fetch_corporate_actions.py"),
             ("Listed companies", "raw", "equity_list.csv", "python3 scripts/fetch_index_lists.py"),
             ("Exchange-traded funds", "raw", "etf_list.csv", "python3 scripts/fetch_index_lists.py"))
+
+
+def data_check(raw: Path, processed: Path, now: datetime | None = None) -> dict:
+    now = now or datetime.now()
+    rows = []
+    for name, folder, file, command in EXPECTED:
