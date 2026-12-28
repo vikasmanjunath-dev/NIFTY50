@@ -22,6 +22,7 @@ from nifty_analyser.ops.audit import AuditLog
 
 ENV = "STM_LEDGER_PASS"
 MANIFEST = "SHA256.json"
+HAND_FILES = ("thresholds.json", "holidays.txt")  # typed by the owner: backed up when present, no hash chain
 
 
 def _openssl(data: bytes, passphrase: str, *flags: str) -> bytes:
