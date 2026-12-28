@@ -206,6 +206,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
             raise HTTPException(403, "limits can only be changed from the app itself")
         try:
+            saved = thresholds.save(rules, data.processed)
+            return {"rules": saved, "now": thresholds.current(saved, data.processed)}
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
             return {"rules": thresholds.save(rules, data.processed)}
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
