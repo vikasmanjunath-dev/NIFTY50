@@ -109,8 +109,8 @@ export async function filings(arg) {
     only.checked = false; // a saved search counts filings from all companies, so it opens that way
     return run(q).catch(() => null);
   });
-  const [, fresh] = await Promise.all([run(given.q || ""), sinceLastVisit()]);
-  return [...header("Filings", "Company announcements to the exchange, newest first"), fresh, h("div", { class: "controls" }, search, pick), kept, results];
+  const [, fresh] = await Promise.all([run(given.q || ""), sinceLastVisit(ids)]);
+  return [...header("Filings", "Company announcements to the exchange, newest first"), fresh, h("div", { class: "controls" }, search, pick, ids.length ? h("label", {}, only, " My stocks only") : ""), kept, results];
 }
 
 const outcomes = { OK: "Answer checked against the filings below", ABSTAIN: "The filings found do not answer this",
