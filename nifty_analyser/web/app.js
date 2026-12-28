@@ -217,7 +217,8 @@ const JUMP_PAGES = [["Today", "today"], ["Portfolio", "portfolio"], ["Filings", 
 export function jumpMatches(typed, rows, wider, pages, renames = {}, limit = 8, recent = [], names = {}) {
   const q = typed.trim().toLowerCase();
   const starts = (name) => name.toLowerCase().startsWith(q);
-  const near = rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some(starts));
+  const called = (symbol) => q.length >= 3 && ` ${(names[symbol] || "").toLowerCase()}`.includes(` ${q}`);
+  const near = rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some(starts) || called(r.symbol));
   const taken = new Set(rows.map((r) => r.symbol));
   return [...near.map((r) => [r.symbol, `#/stock/${encodeURIComponent(r.id)}`]),
     ...(q ? wider.filter((s) => !taken.has(s) && starts(s)).map((s) => [`${s} (Nifty 500)`, `#/m500/${encodeURIComponent(s)}`]) : []),
