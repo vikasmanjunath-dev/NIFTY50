@@ -151,6 +151,7 @@
 | [test_launcher.py](test_launcher.py) | 1 |
 | [test_leftovers.py](test_leftovers.py) | 3 |
 | [test_limits.py](test_limits.py) | 4 |
+| [test_limits_now.py](test_limits_now.py) | 1 |
 | [test_lint.py](test_lint.py) | 1 |
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_live_drift.py](test_live_drift.py) | 2 |
