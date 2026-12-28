@@ -29,6 +29,10 @@ export function holdingsNote(held, soon, all) {
 
 // Holdings' events dated while the market is shut, or on the first day back: the price cannot react until then.
 export function gapSection(gap, mine) {
+  if (!gap) return "";
+  const inside = mine.filter((e) => e.date >= gap.first && e.date <= gap.reopens);
+  return [h("h2", {}, "Events inside the gap"), h("p", { class: "dim" }, `Market closed ${gap.first} to ${gap.last}; reopens ${gap.reopens}. Your names with a date in between or on that day:`),
+    inside.length ? h("div", { class: "list" }, inside.map(line)) : card("None announced.")];
 }
 
 export function sessionDay(iso) {
