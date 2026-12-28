@@ -99,6 +99,11 @@ function stepNames(failed) {
 }
 
 // " · took 3 min" from a run's two stamps; nothing when either is missing or unreadable.
+function runLength(r) {
+  const s = (Date.parse(r.finished) - Date.parse(r.started)) / 1000;
+  return Number.isFinite(s) && s >= 0 ? ` · took ${s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`}` : "";
+}
+
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
