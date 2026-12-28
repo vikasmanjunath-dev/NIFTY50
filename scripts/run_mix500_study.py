@@ -26,3 +26,9 @@ def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CO
     days = {}
     for i, day in enumerate(r.index):
         if day < pd.Timestamp(start) or day > pd.Timestamp(window[1]):
+            continue
+        past = r.iloc[max(0, i + 1 - mix500.WINDOW): i + 1]
+        ok = ((past.notna().sum() >= mix500.NEEDED) & vol.loc[day].notna() & total.loc[day].notna()).to_numpy()
+        held = members[:, ok]
+        held = held[held.sum(axis=1) >= 3] if ok.sum() >= 20 else held[:0]
+        if not len(held):
