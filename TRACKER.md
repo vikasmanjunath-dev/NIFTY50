@@ -314,7 +314,7 @@ Goals [goals.md](goals.md) · order [PLAN.md](PLAN.md). Status: ⬜ todo · 🟦
 | T-087 | M9 | Full test, smoke, docs and tracker pass | quality | P1 | 1 | ✅ | — | full tests, smoke, docs | KR2.1 |
 | T-088 | M9 | Read a filing's figures by its period dates, not the context name (B-65) | bug | P0 | 1 | ✅ | — | Coal India reads the quarter | KR3.2 |
 | T-089 | M9 | Use the revised filing when the first lacks quarter figures (timestamp from creation date) | bug | P0 | 1 | ✅ | — | revision used, timed 10 Dec | KR3.2 |
-| T-090 | M9 | `scripts/verify_fundamentals.py`: re-check stored quarters against filings and correct them | quality | P0 | 1 | ✅ | — | 59 companies checked: 2 wrong quarters (Coal India, UPL) corrected | KR5.2 |
+| T-090 | M9 | `scripts/oneoff/verify_fundamentals.py`: re-check stored quarters against filings and correct them | quality | P0 | 1 | ✅ | — | 59 companies checked: 2 wrong quarters (Coal India, UPL) corrected | KR5.2 |
 | T-091 | M9 | Insurers read on the standalone basis, matching their PDF history | bug | P1 | 1 | ✅ | — | 7 HDFC Life quarters re-read standalone | KR5.2 |
 | T-092 | M9 | No year-on-year figure across different accounting bases | bug | P1 | 1 | ✅ | — | test | KR3.2 |
 | T-093 | M9 | Ignore empty-template rows (zero revenue and profit) | bug | P2 | 1 | ✅ | — | test | KR3.2 |
