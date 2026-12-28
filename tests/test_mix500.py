@@ -15,3 +15,9 @@ from scripts import run_mix500_study as study
 def _bars(names=30, days=320, end=None, seed=0):
     rng = np.random.default_rng(seed)
     dates = pd.bdate_range(end=end or pd.Timestamp.now().normalize(), periods=days, tz="Asia/Kolkata")
+    move = rng.normal(0, 0.01, (days, 1)) + rng.normal(0, 0.012, (days, names))
+    close = 100 * np.exp(move.cumsum(axis=0))
+    return pd.DataFrame([{"symbol": f"S{j}", "event_time": d, "close": close[i, j], "suspect": False}
+                         for i, d in enumerate(dates) for j in range(names)])
+
+
