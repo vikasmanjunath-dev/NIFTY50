@@ -32,3 +32,9 @@ def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CO
         held = members[:, ok]
         held = held[held.sum(axis=1) >= 3] if ok.sum() >= 20 else held[:0]
         if not len(held):
+            continue
+        move = (held / held.sum(axis=1, keepdims=True)) @ total.loc[day].to_numpy()[ok]
+        corr = correlation(past.loc[:, ok].fillna(0).to_numpy(), "ewma", np.arange(ok.sum()))
+        days[day] = (move, sigmas(held, vol.loc[day].to_numpy()[ok], corr))
+    dates = pd.DatetimeIndex(sorted(days))
+    mult = past_multiplier(pd.Series([float(np.mean((days[d][0] / days[d][1]) ** 2)) for d in dates], index=dates), mix500.HORIZON)
