@@ -15,8 +15,7 @@ function compared(arg, ids) {
 export async function compare(pair) {
   const data = await get("/api/overview");
   const ids = data.rows.map((r) => r.id);
-  const [first, second] = (pair || "").split(",");
-  const chosen = [ids.includes(first) ? first : ids[0], ids.includes(second) && second !== first ? second : ids.find((i) => i !== (first || ids[0]))];
+  const chosen = compared(pair, ids);
   const back = h("a", { href: "#/today" }, "‹ Today");
   if (ids.length < 2) return [back, ...header("Compare", "Two stocks side by side"), notice(data.status) || card("Not enough forecasts to compare.")];
   const picker = (i) => h("select", { "aria-label": i ? "Second stock" : "First stock", onchange: (e) => {
