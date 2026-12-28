@@ -48,3 +48,9 @@ def test_names_come_from_the_exchange_list(tmp_path):
     assert names(tmp_path) == {"SBIN": "State Bank of India"}
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_every_web_module_parses():
+    for path in WEB.glob("*.js"):
+        kind = [] if path.name == "sw.js" else ["--input-type=module"]
+        done = subprocess.run(["node", *kind, "--check"], input=path.read_text(), capture_output=True, text=True)
+        assert done.returncode == 0, f"{path.name}: {done.stderr[:300]}"
