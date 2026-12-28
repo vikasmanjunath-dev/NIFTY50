@@ -105,6 +105,8 @@ def main():
     if ids:
         sent = client.post("/api/portfolio", json={"holdings": ",".join(f"{i}:1000" for i in ids[:5])}, headers={"X-Requested-With": "nifty-web"})
     bad = [(p, r.status_code) for p in paths if (r := client.get(p)).status_code != 200]
+    if ids and sent.status_code != 200:
+        bad.append(("POST /api/portfolio", sent.status_code))
     print(f"forecast status {overview['status']}, {len(ids)} stocks, {len(paths)} routes checked, {len(bad)} failed")
     for path, code in bad[:10]:
         print("  ", code, path)
