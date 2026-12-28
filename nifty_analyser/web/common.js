@@ -102,3 +102,7 @@ export const strength = (p) => (p >= 0.7 ? "Strong call: busier than usual" : p 
 export const filingList = (items) => h("div", { class: "list" }, items.length ? items.map((x) => h("article", { class: "filing" },
   h("strong", {}, x.symbol), " ", h("span", { class: "badge" }, x.category), " ", x.guess ? h("span", { class: "dim" }, `guessed type: ${x.guess} · `) : "", h("span", { class: "dim" }, x.date),
   h("p", {}, x.text), x.url && h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, "Open document"))) : h("div", { class: "empty" }, "No filings found."));
+
+// Company names by symbol; the published copy has none, and then search and headings work as before.
+let namesAsked;
+export const companyNames = () => (namesAsked ||= get("/api/names").catch(() => ({})));
