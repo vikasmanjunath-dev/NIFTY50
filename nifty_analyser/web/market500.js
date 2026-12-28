@@ -1,7 +1,7 @@
 // Nifty 500 pages: descriptions of what happened, never a cause or a direction call. Server text goes in with textContent (ui.js h).
 import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, reach, readJson, pageError, csvHead, csvCell, regimeNote } from "./ui.js";
 import { quant500Screen, quant500Stock } from "./quant.js";
-import { longTerm, watch } from "./common.js";
+import { get, star, shortHistory, longTerm, watch, companyNames } from "./common.js";
 import { holdings } from "./portfolio.js";
 
 const api = async (path) => {
