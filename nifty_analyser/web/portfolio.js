@@ -123,7 +123,12 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   const size = (held) => {
     const w = weights(held, sectorOf);
     spread.replaceChildren(...(held.length ? [h("h2", {}, "How the money is spread"), h("p", { class: "dim" }, `Largest single holding: ${symbols.get(w.top[0])}, ${pct(w.top[1], 0)} of the money.`),
-  const omitted = h("p", { class: "dim" });
+      h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, ["Sector", "Rupees", "Share"].map((c) => h("th", { scope: "col" }, c)))),
+        h("tbody", {}, w.sectors.map(([name, v, share]) => h("tr", {}, [name, rupees(v), pct(share, 0)].map((c) => h("td", {}, c)))))))] : []));
+    const turn = ++asked;
+    trading.replaceChildren();
+    if (held.length) usualTrading(held).then((u) => { if (turn === asked) trading.replaceChildren(...tradingSection(u)); });
+  };
   const draw = () => {
     const held = [...holdings].filter(([id]) => symbols.has(id));
     jumps.hidden = !held.length;
