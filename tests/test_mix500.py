@@ -50,3 +50,9 @@ def test_route_answers_only_when_the_study_passed(tmp_path, monkeypatch):
         assert client.post("/api/quant/mix500", json=body).status_code == status
     out = client.post("/api/quant/mix500", json=body).json()
     assert out["used"] == ["S0", "S1"] and out["left_out"] == ["GONE"] and out["breach_rate"] == 0.068
+
+
+def test_the_page_asks_only_when_a_holding_is_outside_the_fifty():
+    page = (WEB_DIR / "portfolio.js").read_text()
+    assert "if (held.length < holdings.size) quantMix500([...holdings])" in page
+    assert "not yet tested on held-back data" in (WEB_DIR / "quant.js").read_text()
