@@ -52,6 +52,12 @@ function useAsHoldings(d) {
     for (const [id, value] of read) holdings.set(id, value);
     saveHoldings();
     said.textContent = `${read.length} stock${read.length === 1 ? "" : "s"} set on the Portfolio page, at the latest stored close.${unknown}`;
+  };
+  return [h("p", {}, h("button", { type: "button", onclick: use }, "Use shares still held as my holdings")), said];
+}
+
+function openLots(d) {
+  if (!d.open_lots.length) return [];
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
