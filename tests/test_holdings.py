@@ -63,3 +63,8 @@ def test_awkward_files_are_read_or_refused_never_crash():
 ])
 def test_more_broker_layouts(text):
     assert parse(text, {"INFY": "NSE:INFY"}, {})["holdings"] == {"NSE:INFY": 15000.0}
+
+
+def test_etf_rows_are_named_as_etfs_and_a_missing_list_changes_nothing(tmp_path):
+    from nifty_analyser.ops.holdings import etf_codes, parse
+
