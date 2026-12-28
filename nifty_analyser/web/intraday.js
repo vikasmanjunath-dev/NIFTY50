@@ -134,6 +134,7 @@ export async function intraday() {
   return [back, ...header("Intraday", `Completed 5-minute bars to ${time} on ${day} (India time)`),
     day !== today ? h("div", { class: "card notice", role: "status" }, `This is the last stored session, ${day}. It is not live.`) : null,
     health.stale_names ? h("div", { class: "card notice", role: "status" }, `${health.stale_names} names have no new bar for over 10 minutes.`) : null,
+    regimeNote(day, 60) ? h("div", { class: "card notice", role: "status" }, regimeNote(day, 60)) : null,
     tiles, h("div", { class: "duo" }, names("Leaders by own move", play.leaders.slice(0, 5)), names("Laggards by own move", play.laggards.slice(0, 5))),
     names("Names that stand out", play.in_play.slice(0, 10)), ...scanner(),
     h("footer", {}, "Describes where stocks stand on completed bars. It says nothing about what a price will do. Own move is what is left after the market and the stock's sector moves are taken out.")];
