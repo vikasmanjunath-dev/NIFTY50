@@ -10,3 +10,9 @@ from nifty_analyser.features.calendar import stored_holidays
 
 def load(path: Path) -> dict:
     return {"dates": sorted(stored_holidays(path))}
+
+
+def save(dates: list, path: Path) -> dict:
+    """Replace the dates, or ValueError naming the first one that is not a real YYYY-MM-DD date."""
+    wanted = set()
+    for d in dates:
