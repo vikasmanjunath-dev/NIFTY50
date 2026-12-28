@@ -148,7 +148,11 @@ async function today() {
     if (n) ready.replaceChildren(h("a", { class: "card notice", href: "#/journal" }, `${n} journal ${n === 1 ? "entry" : "entries"} ready to mark`));
   }).catch(() => {});
   const crossed = h("div");
-  if (watch.size) { // loaded after the page so it never delays the board
+  get("/api/limits").then((d) => { const hit = d.rules.filter((_, i) => d.now[i].crossed); // the published copy has no limits
+    if (hit.length) crossed.replaceChildren(h("a", { class: "card notice", href: "#/limits" }, "Past your limit: ",
+      hit.map((r) => `${r.id.replace("NSE:", "")} ${d.measures[r.measure]} ${"above" in r ? "above" : "below"} ${r.above ?? r.below}`).join("; ")));
+  }).catch(() => {});
+  const news = h("div"), dated = h("div"), names = new Set([...watch, ...holdings.keys()]);
     get(`/api/filings?limit=6&instrument=${encodeURIComponent([...watch].join(","))}`).then((items) => {
       if (items.length) news.replaceChildren(h("h2", {}, "Latest filings from your watchlist"), filingList(items));
     }).catch(() => { /* the board works without it */ });
