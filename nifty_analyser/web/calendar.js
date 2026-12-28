@@ -78,6 +78,7 @@ export function calendarNodes(d, held, outside = "") { // held: ids held or watc
   const soon = mine.filter((e) => (Date.parse(e.date) - Date.parse(d.as_of)) / 864e5 <= 7);
   return [...head,
     h("h2", {}, "Your holdings and watchlist"), card(holdingsNote(held.size, soon.length, mine.length)),
+    outside,
     mine.length ? h("div", { class: "list" }, mine.map(line)) : "",
     h("p", {}, h("button", { type: "button", disabled: !mine.length, onclick: () => saveIcs(mine, d.as_of) }, "Add these dates to my calendar (.ics)")),
     h("h2", {}, "All companies"), byDay(d.events).map(([day, list]) => [h("h3", {}, day), h("div", { class: "list" }, list.map(line))]),
