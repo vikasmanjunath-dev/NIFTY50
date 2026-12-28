@@ -273,6 +273,12 @@ def cli() -> None:
             failed.append(f"refresh crashed: {type(exc).__name__}: {str(exc)[:100]}")
             raise
         finally:
+            took = time.time() - wall_from
+            asleep = max(0.0, took - (time.monotonic() - awake_from))     # S8B-2
+            slept = {"asleep_s": round(asleep)} if asleep >= ASLEEP_WORTH_SAYING_S else {}
+            if slept:
+                print(f"the Mac was asleep for {asleep / 60:.0f} of the {took / 60:.0f} minutes of this run; step times include that sleep. "
+                      "A sleeping Mac runs the refresh only in short wakes: leave it open and on mains power at 19:00")
             try:
                 append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
             except OSError as exc:       # a full disk must not also swallow the notification
