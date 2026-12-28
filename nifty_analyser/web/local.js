@@ -46,6 +46,12 @@ function useAsHoldings(d) {
     const found = new Set(read.map(([id]) => id.split(":").pop()));
     const left = [...qty.keys()].filter((s) => !found.has(s));
     const unknown = left.length ? ` Not added (no price here or not covered): ${left.join(", ")}.` : "";
+    if (!read.length) { said.textContent = `Nothing to add.${unknown}`; return; }
+    if (holdings.size && !confirm(`Replace your ${holdings.size} holding amount${holdings.size === 1 ? "" : "s"} with ${read.length === 1 ? "this one" : `these ${read.length}`}?`)) return;
+    holdings.clear();
+    for (const [id, value] of read) holdings.set(id, value);
+    saveHoldings();
+    said.textContent = `${read.length} stock${read.length === 1 ? "" : "s"} set on the Portfolio page, at the latest stored close.${unknown}`;
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
