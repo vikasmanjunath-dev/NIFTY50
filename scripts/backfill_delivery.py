@@ -43,6 +43,7 @@ def run(recent: bool = False) -> int:
             text = fetch_bhavcopy_csv(day)
         except RuntimeError as exc:
             print("FAILED", day.date(), exc)
+            failed += 1
             continue
         try:
             df = parse_bhavcopy(text, day) if text else pd.DataFrame(columns=DELIVERY_COLUMNS)
