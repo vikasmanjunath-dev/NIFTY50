@@ -214,7 +214,7 @@ const JUMP_PAGES = [["Today", "today"], ["Portfolio", "portfolio"], ["Filings", 
   ["Calendar", "calendar"], ["Nifty 500", "markets"], ["Week in review", "week500"], ["Market history", "history500"], ["My summary", "summary"], ["My watchlist", "watch"],
   ["Guide", "guide"], ["Past week", "review"], ["Meetings", "meetings"], ["Before the open", "preopen"], ["Live record", "record"], ["Decision journal", "journal"]];
 // Nifty 50 first (by symbol or an old name), then the rest of the 500, then pages whose name contains the text.
-export function jumpMatches(typed, rows, wider, pages, limit = 8) {
+export function jumpMatches(typed, rows, wider, pages, renames = {}, limit = 8, recent = [], names = {}) {
   const q = typed.trim().toLowerCase();
   const starts = (name) => name.toLowerCase().startsWith(q);
   const near = rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some(starts));
