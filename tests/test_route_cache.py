@@ -24,3 +24,9 @@ def test_cache_follows_files_day_and_args(tmp_path, monkeypatch):
     (p.raw / "a").write_text("xy")
     assert p.get() == (4, 1)
 
+    class Tomorrow(date):
+        @classmethod
+        def today(cls):
+            return date(2099, 1, 1)
+    monkeypatch.setattr(route_cache, "date", Tomorrow)
+    assert p.get() == (5, 1)
