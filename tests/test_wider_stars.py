@@ -33,3 +33,9 @@ def _cut(start: str, end: str) -> str:
 
 
 def _summary(watch: list, routes: dict) -> dict:
+    helpers = _cut("const signed =", "return found.filter(Boolean);\n}\n")
+    page = _cut("async function summary()", "\n}\n")
+    return _node(f"""const routes = {json.dumps(routes)}, watch = new Set({json.dumps(watch)});
+{helpers}{page}
+const page = h("main", {{}}, ...(await summary()));
+console.log(JSON.stringify({{ text: text(page), tables: all(page, "table").length, print: all(page, "button").length, links: all(page, "a").map((a) => a.attrs.href) }}));""")
