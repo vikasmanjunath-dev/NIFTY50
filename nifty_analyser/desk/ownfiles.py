@@ -89,7 +89,9 @@ def deals(store: Store, book: str = "") -> dict:          # "book": sent by POST
     side, qty, price = column(d, "buy/sell", "buy /", "deal type", "buy"), column(d, "quantity", "qty"), column(d, "price")
     d["day"] = pd.to_datetime(d[when], dayfirst=True, format="mixed", errors="coerce").dt.strftime("%Y-%m-%d")
     d["value"] = pd.to_numeric(d[qty], errors="coerce") * pd.to_numeric(d[price], errors="coerce")
-    d = d.dropna(subset=["day", "value"]).sort_values("value", ascending=False).head(60)
+    d = d.dropna(subset=["day", "value"])
+    last = d.day.max()          # of the whole file, not only the largest shown
+    d = d.sort_values("value", ascending=False).head(60)
     if not len(d):
         raise NoData("No row has a date, quantity and price.")
     rows = []
