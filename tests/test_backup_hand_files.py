@@ -14,3 +14,9 @@ def source(tmp_path):
     folder.mkdir()
     (folder / "vol_ledger.jsonl").write_text("")
     (folder / "thresholds.json").write_text("[1]")
+    return folder
+
+
+def test_dated_and_encrypted_copies_hold_them_and_absent_is_fine(tmp_path):
+    folder = source(tmp_path)
+    assert backup(folder, tmp_path / "out", "1", project=tmp_path / "project") == ["vol_ledger.jsonl"]
