@@ -25,3 +25,8 @@ def test_a_failed_company_keeps_its_stored_meetings(tmp_path, monkeypatch):
     ids = fifty.ingestible_instrument_ids()
     broken = fifty.get_instrument(ids[0])
     old = fifty.normalise([RECORD], ids[0])
+    monkeypatch.setattr(fifty, "OUT", tmp_path / "m.parquet")
+    old.to_parquet(fifty.OUT, index=False)
+    real = ingest._http_get_json
+    no_network(monkeypatch)
+    bad = {broken.symbol, *broken.aliases}
