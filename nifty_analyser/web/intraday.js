@@ -73,6 +73,12 @@ function replayViewer(days) {
   bars();
   return [title, banner, h("div", { style: "display:flex;flex-wrap:wrap;gap:8px" }, day, end, load), count, out, pager];
 }
+
+// The server escapes the rows; the source and as-of rows every download carries go on top.
+async function exportScan(url, asOf) {
+  const r = await reach(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(`Export failed (${r.status}).`);
+  const head = csvHead("Intraday states from completed 5-minute bars (Yahoo, stored on this computer)", asOf).map((row) => row.map(csvCell).join(",")).join("\n");
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
