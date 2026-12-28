@@ -78,3 +78,9 @@ def test_delivery_share_is_hidden_once_it_is_old():
 def test_summary_numbers_equal_the_source_rows_and_say_what_is_missing():
     table = results_table([(_results(("2025-09-30", "2025-10-10", 100.0, -5.0), ("2026-09-30", "2026-10-15", 120.0, 8.0)), 1e7)], NOW)
     text = results_summary(quarter_history(table, "NSE:TCS"))
+    assert "Revenue for the quarter to 2026-09-30 was ₹120 cr, up 20.0% from ₹100 cr for the quarter to 2025-09-30." in text
+    assert "no percentage is given" in text and "−₹5 cr" in text
+    alone = results_table([(_results(("2026-09-30", "2026-10-15", 120.0, 8.0)), 1e7)], NOW)
+    assert "no comparable figure for the quarter to 2025-09-30" in results_summary(quarter_history(alone, "NSE:TCS"))
+    assert results_summary([]) is None
+
