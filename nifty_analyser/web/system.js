@@ -121,6 +121,12 @@ function computerCards() {
   });
   return box;
 }
+
+// Exchange holidays the calendar and the stale warnings skip. The published copy has no such route: the block stays away.
+function holidaysCard() {
+  const box = h("div"), said = h("p", { class: "dim", role: "status" });
+  const draw = (dates) => {
+    const save = async (next) => {
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
