@@ -105,7 +105,7 @@
 | [test_input_limits.py](test_input_limits.py) | 6 |
 | [test_insurance_fundamentals.py](test_insurance_fundamentals.py) | 10 |
 | [test_intraday_alerts_wired.py](test_intraday_alerts_wired.py) | 2 |
-| [test_intraday_api.py](test_intraday_api.py) | 15 |
+| [test_intraday_api.py](test_intraday_api.py) | 16 |
 | [test_intraday_bars.py](test_intraday_bars.py) | 10 |
 | [test_intraday_breadth.py](test_intraday_breadth.py) | 3 |
 | [test_intraday_context.py](test_intraday_context.py) | 6 |
