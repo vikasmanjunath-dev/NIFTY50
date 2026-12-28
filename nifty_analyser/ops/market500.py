@@ -182,6 +182,12 @@ class Market500:
         bars = pd.read_parquet(path, columns=["symbol", "event_time", "turnover_lacs"], filters=[("symbol", "in", list(amounts))])
         rows = []
         for symbol, rupees in amounts.items():
+            s = bars[bars.symbol == symbol].sort_values("event_time").tail(60)
+            usual = float(s.turnover_lacs.median()) * 1e5 if len(s) else 0.0
+            if usual > 0:
+                rows.append({"symbol": symbol, "rupees": rupees, "median_turnover": usual, "share": rupees / usual,
+                             "sessions": int(s.turnover_lacs.count()), "to": str(s.event_time.iloc[-1].date())})
+        return {"rows": rows}
 
     def stock(self, symbol: str) -> dict:
         d = self._days()
