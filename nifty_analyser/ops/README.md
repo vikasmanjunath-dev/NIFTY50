@@ -28,6 +28,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [journal_grade.py](journal_grade.py) | Mark your own expectations once their time has passed, and see how your stated chances held up (T-296). |
 | [kill_switch.py](kill_switch.py) | Kill switch + live health (Blueprint §5.5). |
 | [ledger_crypt.py](ledger_crypt.py) | An encrypted copy of the forward ledgers, safe to keep off this machine (T-330). |
+| [listing.py](listing.py) | A stock with less than a year of sessions makes every "usual" figure thin; say so, with its listing date (F-218). |
 | [market500.py](market500.py) | Read-only data for the Nifty 500 pages (T-146 to T-149). |
 | [mix_ledger.py](mix_ledger.py) | Forward record of the mix figures (T-279), on fixed reference mixes so that nobody's holdings are written down. |
 | [notify.py](notify.py) | A macOS notification when the evening run needs a person (T-216). |
