@@ -27,6 +27,7 @@ started_at = time.time()
 failed: list[str] = []
 failed_calls: dict[str, tuple] = {}     # script step -> how to call it again (T-246)
 RETRY_WAIT_S = 15 * 60
+ASLEEP_WORTH_SAYING_S = 10 * 60
 seconds: dict[str, float] = {}
 
 
