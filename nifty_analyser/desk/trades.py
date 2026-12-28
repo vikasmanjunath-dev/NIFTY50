@@ -9,6 +9,7 @@ from nifty_analyser.desk.core import NoData, Store, card, money, param, pct, tab
 from nifty_analyser.eval.intraday_stats import day_block_bootstrap_ci
 from nifty_analyser.features import journal_pairs as jp
 from nifty_analyser.features import journal_summary as js
+from nifty_analyser.ops.renames import renames
 from nifty_analyser.ops.tradebook import MAX_BYTES
 
 BOOK = param("book", "Trade book CSV (symbol, trade_date, trade_type, quantity, price)", "", "file")
