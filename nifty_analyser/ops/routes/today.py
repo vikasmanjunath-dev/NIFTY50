@@ -22,7 +22,9 @@ class TodayPages:
                 inst = get_instrument(iid)
                 rows.setdefault(iid, {"id": iid, "symbol": inst.symbol, "aliases": list(inst.aliases),
                                       "sector": getattr(inst, "sector", None)})[f"h{horizon}"] = f
-        return {"status": status, "data_date": max((b["data_date"] for b in blocks.values()), default=None),
+        newest = max((date.fromisoformat(b["data_date"]) for b in blocks.values()), default=None)
+        behind = sessions_behind(newest, self.ctx.now_fn(), stored_holidays(self.processed / "holidays.txt")) if newest else 0
+        return {"status": status, "data_date": str(newest) if newest else None, "stale": is_stale(behind),
                 "rows": list(rows.values()),
                 "age_days": (self.ctx.now_fn().date() - date.fromisoformat(max(b["data_date"] for b in blocks.values()))).days if blocks else None,
                 "upcoming": self.upcoming(set(rows)), "meetings_on_file": self._parquet("board_meetings.parquet") is not None, "market": self.market(), "flows": self.flows(),
