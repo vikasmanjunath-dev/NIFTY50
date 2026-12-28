@@ -28,3 +28,9 @@ def test_chains_are_followed_and_a_missing_file_is_empty(tmp_path):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_jump_box_and_page_name_the_old_symbol():
+    source = app_source()
+    def piece(start):
+        a = source.index(start)
+        return source[a:source.index("\n}\n", a) + 3]
+    script = "const oldName = (id) => id.split(':').pop();\n" + piece("function renamed(") + piece("function jumpMatches(") + """
+const rows = [{symbol: "ETERNAL", id: "NSE:ZOMATO"}], list = {ZOMATO: ["ETERNAL", "2025-04-09"], OLDCO: ["NEWCO", "2024-01-02"]};
