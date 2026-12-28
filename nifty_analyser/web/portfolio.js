@@ -15,7 +15,7 @@ async function portfolioRisk(held, horizon) {
   return readJson(res);
 }
 export const saveHoldings = () => { try { localStorage.setItem("holdings", JSON.stringify([...holdings])); } catch { /* this visit only */ } };
-export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
+export const rupees = (v) => `${Math.round(v) < 0 ? "−" : ""}₹${Math.abs(Math.round(v)).toLocaleString("en-IN")}`;
 
 // Lines like "INFY, 1,00,000" or "TCS 50000"; `bySymbol` maps SYMBOL -> id. Lines it cannot read are returned, not guessed.
 function parseHoldings(text, bySymbol) {
