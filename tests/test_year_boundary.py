@@ -36,3 +36,9 @@ def test_the_pre_open_list_builds_across_the_year_end():
 
 def test_calendar_and_gap_cross_the_year():
     meetings = pd.DataFrame({"instrument_id": ["NSE:INFY"], "meeting_date": [ist("2027-01-12")], "is_results": True, "available_time": [ist("2026-12-20")]})
+    changes = pd.DataFrame(columns=["instrument_id", "event_time", "available_time", "action", "reason"])
+    got = events(ist("2026-12-28"), meetings, [], ist("2026-12-27"), changes)
+    assert list(got.date.dt.year) == [2027]
+    assert next_gap("2026-12-31", {"2027-01-01"}) == {"first": "2027-01-01", "last": "2027-01-03", "reopens": "2027-01-04"}
+
+
