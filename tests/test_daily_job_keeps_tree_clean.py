@@ -19,3 +19,9 @@ def test_storage_report_is_written_under_data():
 def test_the_daily_forward500_step_writes_under_data(monkeypatch):
     got = []
     monkeypatch.setattr(report_forward500, "main", lambda out=None: got.append(out) or 0)
+    monkeypatch.setattr(sys, "argv", ["refresh_forward500.py"])
+    try:
+        runpy.run_path(str(ROOT / "scripts" / "refresh_forward500.py"), run_name="__main__")
+    except SystemExit:
+        pass
+    assert got == [DATA_PROCESSED_DIR / "forward500.md"]
