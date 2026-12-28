@@ -15,3 +15,9 @@ from nifty_analyser.eval.var_backtest import block_interval
 from nifty_analyser.features.quant import mix500
 
 HOLDOUT, START, CONFIRM, LEVEL = "2025-12-16", "2021-01-01", ("2025-01-01", "2025-12-15"), 0.05
+REPORT = ROOT / "reports" / "mix500_study.json"
+
+
+def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CONFIRM, start: str = START) -> dict:
+    """One group of names. `r` must already stop before the holdout."""
+    vol = mix500.volatility(r)
