@@ -42,3 +42,9 @@ def test_calendar_and_gap_cross_the_year():
     assert next_gap("2026-12-31", {"2027-01-01"}) == {"first": "2027-01-01", "last": "2027-01-03", "reopens": "2027-01-04"}
 
 
+def test_the_forward_report_lists_dates_from_both_years(tmp_path):
+    log = AuditLog(tmp_path / "l.jsonl")
+    for day in ("2026-12-31", "2027-01-04"):
+        log.append("vol_forecast", {"date": day, "horizon_days": 5, "forecasts": {}})
+    text = forward_report.render(log, {})
+    assert "| 2026-12-31 |" in text and "| 2027-01-04 |" in text and "2 data date(s)" in text
