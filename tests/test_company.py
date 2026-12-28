@@ -73,3 +73,8 @@ def test_delivery_share_is_hidden_once_it_is_old():
                           "quality_flag": "PASS", "delivery_pct": 50.0})
     assert delivery_summary(frame, "NSE:TCS", days[-1] + pd.Timedelta(days=3))["latest"] == 0.5
     assert delivery_summary(frame, "NSE:TCS", days[-1] + pd.Timedelta(days=11)) is None
+
+
+def test_summary_numbers_equal_the_source_rows_and_say_what_is_missing():
+    table = results_table([(_results(("2025-09-30", "2025-10-10", 100.0, -5.0), ("2026-09-30", "2026-10-15", 120.0, 8.0)), 1e7)], NOW)
+    text = results_summary(quarter_history(table, "NSE:TCS"))
