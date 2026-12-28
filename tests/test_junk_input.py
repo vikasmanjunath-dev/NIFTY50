@@ -52,3 +52,9 @@ def test_no_post_route_answers_500_to_junk(client):
 def test_usual_trading_with_no_holdings_and_stored_bars(tmp_path):
     import pandas as pd
 
+    from nifty_analyser.ops.market500 import Market500
+
+    pd.DataFrame({"symbol": ["AAA"], "event_time": pd.to_datetime(["2026-01-01"]), "turnover_lacs": [1.0]}).to_parquet(tmp_path / "bars500.parquet")
+    market = Market500.__new__(Market500)
+    market.processed = tmp_path
+    assert market.usual_trading({}) == {"rows": []}
