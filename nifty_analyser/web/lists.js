@@ -142,3 +142,9 @@ export async function myWatch() {
   const ids = [...watch].slice(0, 60);
   if (!ids.length) return [back, ...top, card("Star a stock on ", h("a", { href: "#/today" }, "Today"), " to see it here.")];
   // Ask for a stock page only where there is one: a Nifty 500 star drew a failed request on every visit. With no list, ask for all.
+  const known = new Set((await get("/api/overview").catch(() => null))?.rows?.map((r) => r.id));
+  const [stocks, calendar] = await Promise.all([Promise.all(ids.map((id) => (known.size && !known.has(id) ? null : get(`/api/stock/${encodeURIComponent(id)}`).catch(() => null)))),
+    get("/api/calendar?days=90").catch(() => null)]);
+  const columns = ["Stock", "1 session", "5 sessions", "20 sessions", "Place in year", "Results meeting", "Latest filing"];
+  const rows = stocks.filter(Boolean).map((d) => {
+    const place = yearPlace(d.prices)?.at ?? null;
