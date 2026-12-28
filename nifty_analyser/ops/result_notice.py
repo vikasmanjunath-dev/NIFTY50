@@ -1,7 +1,7 @@
 """A desktop notice when a company you hold or watch had its results meeting (F-022). Off unless you turn it on.
 
-Turn on:  save your list in the app ("Save my list to a file") and copy it to data/processed/result_notice.json
-Turn off: delete that file (the app's "Remove my holdings and journal" deletes it too)
+Turn on:  the "Results notices" button on the app's My summary page. It writes data/processed/result_notice.json: stock ids only, no amounts.
+Turn off: the same place, or delete that file (the app's "Remove my holdings and journal" deletes it too)
 
 Only the dates of results meetings announced to NSE are read, so a filing made later than the meeting day is not seen here."""
 from __future__ import annotations
