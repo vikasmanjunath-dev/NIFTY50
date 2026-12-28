@@ -38,3 +38,9 @@ def disk_use(data: Path) -> dict:
     """GB under each folder of the data directory, and what is free on that disk."""
     folders = [(child.name, sum(disk.sizes(child).values())) for child in (sorted(data.iterdir()) if data.exists() else []) if child.is_dir()]
     return {"free_gb": round(disk.free_gb(data if data.exists() else data.parent), 1), "min_gb": disk.MIN_FREE_GB, "warn_gb": disk.WARN_FREE_GB,
+            "folders": [[name, round(size / 1e9, 2)] for name, size in folders]}
+
+
+def version(web: Path, processed: Path) -> dict:
+    """Code, cached-page and data versions, for a bug report. Anything that cannot be read is "unknown"."""
+    try:
