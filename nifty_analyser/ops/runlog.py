@@ -17,7 +17,11 @@ def append_run(path, started: str, finished: str, ok: bool, failed: list[str], s
         if torn:
             f.write("\n")          # a run cut off mid-write must not take this one with it
         run = {"started": started, "finished": finished, "ok": ok, "failed": failed}
-        f.write(json.dumps(run if seconds is None else {**run, "seconds": seconds}) + "\n")
+        if seconds is not None:
+            run["seconds"] = seconds
+        if asleep_s is not None:
+            run["asleep_s"] = asleep_s
+        f.write(json.dumps(run) + "\n")
 
 
 def recent_runs(path, n: int = 7) -> list[dict]:
