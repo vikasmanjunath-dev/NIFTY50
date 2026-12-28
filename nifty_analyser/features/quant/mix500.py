@@ -8,3 +8,9 @@ from nifty_analyser.eval.mix_risk import correlation
 
 HORIZON, LOSS_K, WINDOW, NEEDED = 5, 1.561, 250, 200
 
+
+def returns(bars: pd.DataFrame) -> pd.DataFrame:
+    """Price returns by date and symbol; blank on quarantined days, on thin sessions and for moves of 40% or more."""
+    from nifty_analyser.eval.var_backtest import daily_returns
+
+    px = bars.pivot_table(index="event_time", columns="symbol", values="close", aggfunc="last").sort_index()
