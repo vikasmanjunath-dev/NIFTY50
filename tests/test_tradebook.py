@@ -30,3 +30,9 @@ def test_months_add_up_to_the_totals():
 def test_gains_are_split_by_financial_year_and_twelve_months():
     from nifty_analyser.ops.tradebook import financial_year, report
 
+    out = report("symbol,trade_date,trade_type,quantity,price\n"
+                 "AAA,2024-03-01,buy,10,100\nAAA,2024-06-03,buy,10,200\nAAA,2025-03-03,sell,10,150\nAAA,2025-06-03,sell,5,260\n"
+                 "AAA,2025-06-04,sell,2,210\nBBB,2025-06-04,sell,3,10\nCCC,2024-02-29,buy,1,10\n")
+    y = {row["year"]: row for row in out["years"]}
+    assert y["2024-25"]["over_12_months"] == 500 and y["2024-25"]["upto_12_months"] == 0      # 10 x (150-100), held a year and 2 days
+    assert y["2025-26"]["upto_12_months"] == 300 and y["2025-26"]["over_12_months"] == 20     # exactly 12 months is not over; a day later is
