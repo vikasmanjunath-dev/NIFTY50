@@ -6,7 +6,11 @@ import { watch, notice, get, strength, star } from "./common.js";
 import { yearPlace } from "./stock.js";
 
 // The stocks an address asks to compare: up to four known ones, never fewer than two when two exist.
-import { watch, notice, get, strength } from "./common.js";
+function compared(arg, ids) {
+  const chosen = [...new Set((arg || "").split(","))].filter((id) => ids.includes(id)).slice(0, 4);
+  for (const id of ids) if (chosen.length < 2 && !chosen.includes(id)) chosen.push(id);
+  return chosen;
+}
 
 export async function compare(pair) {
   const data = await get("/api/overview");
