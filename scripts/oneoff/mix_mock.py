@@ -19,3 +19,8 @@ def render(d: dict) -> str:
 def main(args: list[str]) -> int:
     from fastapi.testclient import TestClient
     from serve import build_context
+
+    from nifty_analyser.config import DATA_PROCESSED_DIR
+    from nifty_analyser.ops.api import create_app
+    from nifty_analyser.ops.web import attach_web
+
