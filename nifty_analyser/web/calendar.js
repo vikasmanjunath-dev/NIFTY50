@@ -7,6 +7,12 @@ const KIND = { results: "Results meeting", meeting: "Board meeting", ex_date: "E
 export function comingFor(events, names, today, days = 14) {
   const last = new Date(Date.parse(today) + days * 864e5).toISOString().slice(0, 10);
   return events.filter((e) => names.has(e.id) && e.date >= today && e.date <= last).sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+}
+// The calendar has Nifty 50 companies only: say how many starred names it could not check (F-903).
+export const outsideNote = (starred, covered) => {
+  const n = covered?.length ? [...starred].filter((id) => !covered.some((r) => r.id === id)).length : 0;
+  return n ? h("p", { class: "dim" }, `The calendar covers Nifty 50 companies only; ${n} of your starred stocks ${n === 1 ? "is" : "are"} outside it: not checked.`) : "";
+};
 
 // A Saturday or Sunday date is shown with the Monday that follows: that is the first session it can move.
 export function holdingsNote(held, soon, all) {
