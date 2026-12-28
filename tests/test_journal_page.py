@@ -36,3 +36,9 @@ def test_the_csv_lists_entries_oldest_first_with_percent():
     if not shutil.which("node"):
         pytest.skip("node not installed")
     page = (WEB_DIR / "local.js").read_text()
+    a = page.index("const journalRows")
+    rows = [{"number": 2, "written": "d", "decision": "b", "expectation": "e", "sessions": 5, "came_true": None, "due": True},
+            {"number": 1, "written": "c", "decision": "a", "expectation": "e", "sessions": 5, "chance": 0.7, "came_true": False, "due": True}]
+    code = page[a:page.index("export async function journal")] + f"console.log(JSON.stringify(journalRows({json.dumps(rows)}).slice(1)));"
+    out = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert out == [[1, "c", "a", "e", 5, 70, "did not come true"], [2, "d", "b", "e", 5, "", "ready to mark"]]
