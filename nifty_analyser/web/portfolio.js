@@ -60,6 +60,12 @@ const usualTrading = (held) => fetch("/api/holdings/usual-trading", { method: "P
   body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 function tradingSection(u) {
   if (!u?.rows.length) return [];
+  return [h("h2", {}, "Days of usual trading"), h("p", { class: "dim" }, "Your amount beside what normally changes hands in a day (median of the stored sessions). It is not a promise you can sell that much at any price or time."),
+    h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "Of a usual day", "Sessions"].map((c) => h("th", { scope: "col" }, c)))),
+      h("tbody", {}, u.rows.map((r) => h("tr", {}, [r.symbol, usualShare(r.share), `${r.sessions} to ${r.to}`].map((c) => h("td", {}, c)))))))];
+}
+const usualShare = (share) => (share < 0.0001 ? "under 0.01%" : pct(share, 2));
+
 function uncovered(held, symbols) {
   const gone = [...held.keys()].filter((id) => !symbols.has(id)).map((id) => id.split(":").pop());
   return gone.length ? `Not covered, so left out of every figure here: ${gone.join(", ")}.` : "";
