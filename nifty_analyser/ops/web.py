@@ -211,7 +211,12 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
-            return {"rules": thresholds.save(rules, data.processed)}
+    def save_result_notice(on: bool = Body(...), watch: list[str] = Body([]), holdings: list[str] = Body([]),
+                           x_requested_with: str | None = Header(None), origin: str | None = Header(None), host: str = Header("")):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "notices can only be changed from the app itself")
+        try:
+            return result_notice.save(data.processed, watch, holdings) if on else result_notice.off(data.processed)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
