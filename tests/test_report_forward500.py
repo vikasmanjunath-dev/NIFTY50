@@ -33,3 +33,6 @@ def test_sixty_dates_are_judged_and_no_skill_triggers_k5():
 
 def test_an_empty_record_is_reported_with_zero_counts():
     assert report.assess(rows(0))["dates"] == 0
+
+
+def test_the_daily_refresh_rewrites_the_report():
