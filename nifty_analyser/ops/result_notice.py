@@ -33,6 +33,12 @@ def state(processed: Path) -> dict:
         return {"on": False, "ids": [], "saved": None}
     try:
         saved = json.loads(path.read_text())
+        ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
+        ids = sorted({i for i in ids if isinstance(i, str) and i.startswith("NSE:")})
+    except (ValueError, AttributeError, TypeError):
+        ids = []          # a damaged hand-made copy: still on, so it can be saved again or turned off
+    return {"on": True, "ids": ids, "saved": str(date.fromtimestamp(path.stat().st_mtime))}
+
 def names(saved: dict) -> set[str]:
     ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
     return {i.split(":")[-1] for i in ids if isinstance(i, str) and i.startswith("NSE:")}
