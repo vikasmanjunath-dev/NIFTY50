@@ -117,6 +117,10 @@ export async function shared(arg) {
     try { localStorage.setItem("watch", JSON.stringify([...watch])); note.textContent = "Added to your watchlist."; }
     catch { note.textContent = "This browser would not save the list."; }
   } }, "Add all to my watchlist");
+  const tiles = [...rows.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
+    h("div", { class: "dim" }, `${pct(r.h5?.prob_above_usual, 0)} chance of a busy week`))),
+    ...wider.map(({ d }) => h("a", { class: "card", href: `#/m500/${encodeURIComponent(d.symbol)}` }, h("strong", {}, d.symbol),
+      h("div", { class: "dim" }, `${signed(d.latest.ret)} on ${d.date}`)))];
   return [h("a", { href: "#/today" }, "‹ Today"), ...header("Shared list", "A watchlist someone sent you"), notice(data.status),
     ...(rows.length ? [h("div", { class: "tiles" }, rows.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
       h("div", { class: "dim" }, `${pct(r.h5?.prob_above_usual, 0)} chance of a busy week`)))), add, note] : [card("No known stocks in this link.")]),
