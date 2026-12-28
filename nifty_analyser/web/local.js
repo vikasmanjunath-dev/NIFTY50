@@ -89,7 +89,10 @@ export async function trades() {
     h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them. One download covers about a year, so choose all your files together: a sale in one is then matched to a purchase in another."), out];
 }
 
-export async function limits() {
+const figure = (v) => Number(v.toPrecision(4)).toLocaleString("en-IN", { maximumFractionDigits: 4 });
+// A stock id handed over in the address (#/limits/NSE:TCS); anything else is ignored.
+const handed = (arg) => (/^[A-Z]+:[A-Z0-9&-]{1,30}$/.test(arg || "") ? arg : "");
+export async function limits(arg) {
   const d = await get("/api/limits");
   let rules = d.rules;
   const list = h("div", { class: "list" }), said = h("p", { class: "dim", role: "status" });
