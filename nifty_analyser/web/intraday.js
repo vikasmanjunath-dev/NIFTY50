@@ -130,6 +130,7 @@ export async function intraday() {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const time = health.as_of.slice(11, 16);
   const tiles = breadth(breadth_.breadth);
+  const saved = await api("/api/i500/scans").catch(() => ({ scans: [] }));
   return [back, ...header("Intraday", `Completed 5-minute bars to ${time} on ${day} (India time)`),
     day !== today ? h("div", { class: "card notice", role: "status" }, `This is the last stored session, ${day}. It is not live.`) : null,
     health.stale_names ? h("div", { class: "card notice", role: "status" }, `${health.stale_names} names have no new bar for over 10 minutes.`) : null,
