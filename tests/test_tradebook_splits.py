@@ -45,3 +45,9 @@ def test_a_fraction_of_a_bonus_share_is_not_a_share():
 
 def test_a_split_after_the_last_trade_restates_the_open_lots():
     """B-310: shares still held kept their old count and price when the split came after the file's last trade."""
+    book = "symbol,trade_date,trade_type,quantity,price\nABC,2025-01-10,buy,10,1000\n"
+    lot = tradebook.report(book, SPLIT, today="2025-06-01")["open_lots"][0]
+    assert (lot["qty"], lot["price"]) == (50, 200.0)
+    assert tradebook.report(book, SPLIT, today="2025-02-01")["open_lots"][0]["qty"] == 10   # an announced split not yet in effect
+
+
