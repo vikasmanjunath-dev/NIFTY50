@@ -45,6 +45,12 @@ def _leftover_value(fills: pd.DataFrame, symbol: str, day: str, open_qty: int) -
     return value
 
 
+def _share_events(actions: list, renames: dict) -> dict[str, list]:
+    """{symbol: [(ex-date, shares per share from a split, bonus shares per share held)]}, under today's symbol."""
+    now = lambda symbol, day: renames[symbol][0] if symbol in renames and day < renames[symbol][1] else symbol
+    priced = factors(actions)
+    bonus = factors([{**a, "subject": m[0]} for a in actions
+                     if (m := re.search(r"bonus\D*?\d+\s*:\s*\d+", a.get("subject") or "", re.I)) and factor(a["subject"]) is not None
 def report(csv_text: str) -> dict:
     fills = jp.parse(csv_text)
     trips, left = jp.pair(fills)
