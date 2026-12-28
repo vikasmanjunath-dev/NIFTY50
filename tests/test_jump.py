@@ -24,3 +24,9 @@ console.log(JSON.stringify([to("inf"), to("tatam"), to("calend"), to("")]));"""
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_recently_viewed_come_first_when_nothing_is_typed():
     source = app_source()
+    piece = lambda start: source[source.index(start):source.index("\n}\n", source.index(start)) + 3]
+    script = "const oldName = (id) => id.split(':').pop();\n" + piece("function renamed(") + piece("function jumpMatches(") + """
+const rows = ["A","B","C"].map((s) => ({symbol: s, id: "NSE:" + s}));
+console.log(JSON.stringify(jumpMatches("", rows, [], [], {}, 8, ["NSE:C","NSE:B"]).map((x) => x[0])));"""
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["C", "B", "A"]
+
