@@ -50,6 +50,12 @@ function replayViewer(days) {
   const banner = h("div", { class: "card notice", role: "status" }), count = h("p", { class: "dim", role: "status" }), out = h("div", { class: "list" }), pager = h("p", { class: "links" });
   const fail = (e) => { count.textContent = e.message; out.replaceChildren(); pager.replaceChildren(); };
   async function run(page) {
+    const d = await api(`/api/i500/replay/${day.value}/${end.value}?page=${page}`).catch((e) => { fail(e); });
+    if (!d) return;
+    banner.textContent = `Replay, not live: ${day.value} as it stood after the bar ending ${end.value}.`;
+    count.textContent = `${d.total} names (page ${page + 1} of ${Math.max(d.pages, 1)}).`;
+    out.replaceChildren(...stateRows(d.rows));
+    pager.replaceChildren(...pages(d, page, run));
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
