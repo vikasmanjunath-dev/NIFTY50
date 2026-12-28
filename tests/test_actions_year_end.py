@@ -19,3 +19,9 @@ def _fetch(monkeypatch, tmp_path, answer):
     monkeypatch.setattr(fca.pd, "Timestamp", type("T", (real,), {"now": classmethod(lambda cls, tz=None: real("2026-12-27 12:00", tz=tz))}))
     fca.main()
     return asked
+
+
+def test_december_fetch_reaches_into_next_year(monkeypatch, tmp_path):
+    asked = _fetch(monkeypatch, tmp_path, lambda url: b'[{"symbol": "ABC"}]')
+    assert any(u.endswith("from_date=01-01-2027&to_date=25-02-2027") for u in asked)
+
