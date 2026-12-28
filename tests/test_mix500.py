@@ -38,3 +38,9 @@ def test_the_study_judges_past_only_and_both_conditions():
     assert out["passes"] == (out["interval_90"][0] <= 0.05 <= out["interval_90"][1] and 0.9 <= out["std_z"] <= 1.1)
 
 
+def test_route_answers_only_when_the_study_passed(tmp_path, monkeypatch):
+    _bars(3).to_parquet(tmp_path / "bars500.parquet")
+    report = tmp_path / "mix500.json"
+    monkeypatch.setattr(quant_api, "MIX500_REPORT", report)
+    client = TestClient(quant_api.attach_quant(FastAPI(), tmp_path), raise_server_exceptions=False)
+    body = {"holdings": {"NSE:S0": 100, "NSE:S1": 50, "NSE:GONE": 5}}
