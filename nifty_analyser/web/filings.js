@@ -81,7 +81,7 @@ function savedSearches(now, open) {
 
 export async function filings(arg) {
   const results = h("div", { "aria-live": "polite" });
-  const given = readView(arg, ["q", "category"]);
+  const given = readView(arg, ["q", "category", "mine"]);
   let timer, latest = 0, query = "", category = "", limit = 30;
   const categories = await get("/api/filings/categories");
   const run = async (q, more = false) => {
