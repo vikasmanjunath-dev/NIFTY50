@@ -41,6 +41,8 @@
 | [test_cov_study.py](test_cov_study.py) | 4 |
 | [test_cross_check.py](test_cross_check.py) | 1 |
 | [test_daily_backup_and_disk.py](test_daily_backup_and_disk.py) | 6 |
+| [test_daily_download_failures.py](test_daily_download_failures.py) | 3 |
+| [test_daily_job_keeps_tree_clean.py](test_daily_job_keeps_tree_clean.py) | 2 |
 | [test_daily_move.py](test_daily_move.py) | 3 |
 | [test_day_range.py](test_day_range.py) | 3 |
 | [test_deadline.py](test_deadline.py) | 3 |
