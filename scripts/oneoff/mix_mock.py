@@ -8,3 +8,9 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 
 def render(d: dict) -> str:
+    lines = [f"# Mix report, prices to {d['data_date']}", "", "Read it once. In TRACKER.md note which lines you used and which you did not.", "",
+             f"- Money: Rs {d['total']:,.0f}", f"- Expected volatility (yearly): {d['volatility']:.1%} (usual for this mix {d['usual_volatility']:.1%})",
+             f"- Typical {d['horizon']}-day swing: Rs {d['typical_move']:,.0f}", f"- Rough 1-in-10 swing: Rs {d['large_move']:,.0f}",
+             "", "| Stock | Share of money | Share of risk |", "|---|---|---|"]
+    lines += [f"| {p['symbol']} | {p['weight']:.0%} | {p['risk_share']:.0%} |" for p in d["parts"]]
+    return "\n".join(lines) + "\n"
