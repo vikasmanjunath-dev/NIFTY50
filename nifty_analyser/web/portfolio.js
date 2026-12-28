@@ -214,7 +214,7 @@ export async function report({ get, state, notice }) {
   const held = [...holdings].filter(([id]) => known.has(id));
   if (!held.length) return [back, ...header("Monthly mix report", ""), card("Add holdings on the Portfolio page to print a report.")];
   const ids = encodeURIComponent(held.map(([i]) => i).join(","));
-  const [d, filed] = await Promise.all([get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`),
+  const [d, filed] = await Promise.all([portfolioRisk(held, state.horizon),
     get(`/api/filings?limit=100&instrument=${ids}`).catch(() => null)]);
   if (d.status !== "OK") return [back, ...header("Monthly mix report", ""), notice(d.status) || card("No forecast available.")];
   const from = new Date(Date.parse(d.data_date) - 31 * 864e5).toISOString().slice(0, 10);
