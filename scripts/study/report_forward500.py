@@ -103,7 +103,7 @@ def render(ledger, bars: pd.DataFrame, unseen: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> int:
+def main(out: Path | None = None) -> int:
     bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "event_time", "close", "segment"])
     bars["instrument_id"] = "NSE:" + bars.symbol
     unseen = json.loads((PROJECT_ROOT / "reports" / "vol_unseen.json").read_text())
