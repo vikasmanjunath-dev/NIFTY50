@@ -115,3 +115,9 @@ def test_execution_restates_a_fill_from_before_a_split(tmp_path):
     store = site(tmp_path)
     write_bars(tmp_path)
     (store.raw / "corporate_actions.json").write_text('[{"symbol": "HOT", "exDate": "01-Jan-2099", "subject": "Bonus 1:1"}]')
+    out = desk.run(store, "execution", {"book": HEAD + f"HOT,{DAYS[-1]},buy,10,202,{DAYS[-1]}T09:20:00"})
+    assert out["tiles"][0][1] == "+100.0 bps" and "restated" in out["notes"][-1]
+
+
+def test_execution_follows_a_rename_and_names_what_it_leaves_out(tmp_path):
+    store = site(tmp_path)                                   # B-321: these trades were skipped without a word
