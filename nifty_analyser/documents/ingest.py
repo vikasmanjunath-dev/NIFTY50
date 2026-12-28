@@ -96,6 +96,8 @@ def _http_get_json(url: str, max_retries: int = 3, required: bool = False) -> li
             last_exc = exc
             time.sleep(1.0 * attempt)
     logger.warning("giving up on %s after %d attempts: %s", url, max_retries, last_exc)
+    if required:
+        raise RuntimeError(f"no answer after {max_retries} tries: {last_exc}")
     return []
 
 
