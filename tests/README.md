@@ -90,7 +90,7 @@
 | [test_fundamentals_features.py](test_fundamentals_features.py) | 11 |
 | [test_guardrails.py](test_guardrails.py) | 25 |
 | [test_guide_questions.py](test_guide_questions.py) | 6 |
-| [test_health.py](test_health.py) | 3 |
+| [test_health.py](test_health.py) | 5 |
 | [test_health_power.py](test_health_power.py) | 2 |
 | [test_holdings.py](test_holdings.py) | 6 |
 | [test_holdout.py](test_holdout.py) | 2 |
