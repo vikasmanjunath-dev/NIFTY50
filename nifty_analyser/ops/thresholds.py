@@ -77,6 +77,11 @@ def current(rules: list[dict], folder: Path) -> list[dict]:
     try:
         stocks = _stocks(folder)
     except (ValueError, OSError):
+        stocks = {}
+    out = []
+    for r in rules:
+        fact = stocks.get(r["id"], {}).get("facts", {}).get(r["measure"], {})
+        value = fact.get("value")
 def load(folder: Path = DATA_PROCESSED_DIR) -> dict:
     """What the editing screen shows. A damaged file is named, never read as "no limits" (saving over it would lose it)."""
     try:
