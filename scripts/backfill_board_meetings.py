@@ -27,7 +27,7 @@ def main():
             try:
                 records += _http_get_json(URL.format(quote(symbol), until), required=True)
             except Exception as exc:  # noqa: BLE001
-                failed.append((symbol, str(exc)[:80]))
+                failed.append((symbol, iid, str(exc)[:80]))
             time.sleep(0.5)
         parts.append(normalise(records, iid))
     out = pd.concat(parts, ignore_index=True).drop_duplicates()
