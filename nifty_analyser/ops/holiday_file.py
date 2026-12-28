@@ -16,3 +16,9 @@ def save(dates: list, path: Path) -> dict:
     """Replace the dates, or ValueError naming the first one that is not a real YYYY-MM-DD date."""
     wanted = set()
     for d in dates:
+        try:
+            if not isinstance(d, str) or date.fromisoformat(d).isoformat() != d:
+                raise ValueError
+        except ValueError:
+            raise ValueError(f"not a date (YYYY-MM-DD): {str(d)[:40]}") from None
+        wanted.add(d)
