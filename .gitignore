@@ -12,3 +12,4 @@ dist/
 
 # macOS drag-and-drop snippets: not project work, and one would stop the daily publish
 *.textClipping
+data/desk_shots/
