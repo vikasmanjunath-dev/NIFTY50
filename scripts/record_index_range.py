@@ -20,3 +20,9 @@ KIND = "index_range"
 
 
 def next_weekday(day):
+    day += timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return day
+
+
