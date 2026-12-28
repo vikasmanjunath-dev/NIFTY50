@@ -26,3 +26,9 @@ def test_delivery_refresh_that_could_not_download_exits_nonzero(tmp_path, monkey
 
 
 def test_fii_dii_refresh_that_returned_nothing_exits_nonzero(tmp_path, monkeypatch):
+    import backfill_fii_dii as flows
+
+    monkeypatch.setattr(flows, "DATA_RAW_DIR", tmp_path)
+    monkeypatch.setattr(flows, "ingest_fii_flow", lambda a, b: pd.DataFrame(columns=["event_time", "quality_flag"]))
+    monkeypatch.setattr(flows, "ingest_dii_flow", lambda a, b: pd.DataFrame(columns=["event_time", "quality_flag"]))
+    assert flows.run() == 1 and not list(tmp_path.iterdir())
