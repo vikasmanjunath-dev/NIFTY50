@@ -5,6 +5,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+import pandas as pd
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 
