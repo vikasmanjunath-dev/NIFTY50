@@ -24,3 +24,9 @@ def returns(bars: pd.DataFrame) -> pd.DataFrame:
 
 
 def volatility(r: pd.DataFrame) -> pd.DataFrame:
+    """Each name's volatility over `HORIZON` sessions, known at the close of each date."""
+    return np.sqrt((r ** 2).ewm(alpha=0.06, min_periods=60).mean() * HORIZON)
+
+
+def mix_figures(holdings: dict[str, float], r: pd.DataFrame, multiplier: float) -> dict:
+    """`holdings`: rupees by symbol. A name without 200 of the last 250 returns, or a recent close, is listed in `left_out`."""
