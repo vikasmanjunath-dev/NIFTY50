@@ -20,6 +20,9 @@ def main() -> int:
     d = pd.to_datetime(bars.event_time).dt.tz_convert(IST).dt.strftime("%Y-%m-%d")
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     day = args[0] if args else d.max()
+    if day not in set(d):          # also a typing error: nothing to replay must not overwrite the stored report
+        print(f"No stored 5-minute bars for {day!r}. Write the date as YYYY-MM-DD; stored sessions run {d.min()} to {d.max()}.")
+        return 2
     daily = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "event_time", "turnover_lacs"])
     tags = tg.tags(DATA_RAW_DIR / "index_lists", daily, set(im.CURRENT_SYMBOLS))
     ctx = st.prepare(bars, day, tags)
