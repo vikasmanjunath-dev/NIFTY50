@@ -22,6 +22,11 @@ const COLUMNS = [["rvol", "Volume against usual pace (×)"], ["ret", "Move since
   ["above_vwap", "Above VWAP (true or false)"], ["stale", "Data is stale (true or false)"], ["bars_today", "Bars completed today"]];
 const OPS = [[">", "is above"], [">=", "is at least"], ["<", "is below"], ["<=", "is at most"], ["==", "equals"]];
 
+const stateRows = (rows) => (rows.length ? [h("div", { class: "row head", "aria-hidden": "true" }, h("span", {}, "Stock"), h("span", {}, "Group"), h("span", {}, "Move"), h("span", {}, "Pace and VWAP")),
+  ...rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
+    h("span", {}, signed(r.ret)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${vwap(r.above_vwap)}`)))] : []);
+const pages = (d, page, go) => [h("button", { type: "button", style: TAP, disabled: page === 0, onclick: () => go(page - 1) }, "Previous"),
+  h("button", { type: "button", style: TAP, disabled: page + 1 >= (d.pages || 1), onclick: () => go(page + 1) }, "Next")];
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
