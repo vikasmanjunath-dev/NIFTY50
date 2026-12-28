@@ -51,3 +51,9 @@ def test_a_split_after_the_last_trade_restates_the_open_lots():
     assert tradebook.report(book, SPLIT, today="2025-02-01")["open_lots"][0]["qty"] == 10   # an announced split not yet in effect
 
 
+def test_bought_under_the_old_symbol_and_sold_under_the_new_one():
+    """B-311: a renamed company's sale showed as unbought and the purchase as still held."""
+    book = "symbol,trade_date,trade_type,quantity,price\nOLD,2025-01-10,buy,10,1000\nNEW,2025-04-10,sell,50,220\n"
+    split = [{**SPLIT[0], "symbol": "OLD"}]
+    out = tradebook.report(book, split, renames={"OLD": ["NEW", "2025-03-20"]})
+    assert out["gross_realised"] == 1000.0 and out["open_lots"] == [] and out["unmatched_sales"] == []
