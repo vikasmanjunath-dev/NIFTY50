@@ -90,6 +90,12 @@ def parse(csv_text: str) -> pd.DataFrame:
 def parse_files(texts: list[str]) -> tuple[pd.DataFrame, bool]:
     """Several trade books as one. A trade_id already read from an earlier file is not counted again. The flag is True
     when files cover common dates and lack trade ids, so a fill held by two of them may have been counted twice."""
+    frames: list[pd.DataFrame] = []
+    seen: set = set()
+    spans: list[tuple[str, str, bool]] = []      # (first day, last day, every fill has an id)
+    for n, text in enumerate(texts):
+        try:
+            f = parse(text)
 
 
 def pair(fills: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
