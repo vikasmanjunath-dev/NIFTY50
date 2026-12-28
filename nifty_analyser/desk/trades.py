@@ -102,7 +102,10 @@ def mine(store: Store, book: str = "") -> dict:
 def execution(store: Store, book: str = "") -> dict:
     fills, _ = read(book)
     c = cube(store)
-    rows, cost, value = [], 0.0, 0.0
+    path = store.raw / "corporate_actions.json"
+    splits = action_factors(path) if path.exists() else None
+    rows, cost, value, restated = [], 0.0, 0.0, 0
+    moved, left = renames(store.raw), []
     for (sym, day, side), g in fills.groupby(["symbol", "day", "side"]):
         if sym not in c.names or day not in c.days:
             continue
