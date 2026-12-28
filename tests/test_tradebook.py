@@ -36,3 +36,9 @@ def test_gains_are_split_by_financial_year_and_twelve_months():
     y = {row["year"]: row for row in out["years"]}
     assert y["2024-25"]["over_12_months"] == 500 and y["2024-25"]["upto_12_months"] == 0      # 10 x (150-100), held a year and 2 days
     assert y["2025-26"]["upto_12_months"] == 300 and y["2025-26"]["over_12_months"] == 20     # exactly 12 months is not over; a day later is
+    assert out["unmatched_sales"] == [{"symbol": "BBB", "date": "2025-06-04", "qty": 3}]
+    assert [(l["symbol"], l["qty"], l["over_12_months_from"]) for l in out["open_lots"]] == [("AAA", 3, "2025-06-04"), ("CCC", 1, "2025-03-01")]
+    assert sum(r["charges"] for r in out["years"]) == pytest.approx(out["charges"], abs=0.02)
+    assert financial_year("2026-03-31") == "2025-26" and financial_year("2026-04-01") == "2026-27"
+
+
