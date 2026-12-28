@@ -57,8 +57,11 @@ class Refresher:
                                   start_new_session=True) as child:
                 try:
                     out, err = child.communicate(timeout=self.timeout)
-            lines = (done.stdout + done.stderr).strip().splitlines()
-            ok, message = done.returncode == 0, lines[-1][:300] if lines else ""
+                except BaseException:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    raise
+            lines = (out + err).strip().splitlines()
+            ok, message = child.returncode == 0, lines[-1][:300] if lines else ""
         except Exception as exc:  # noqa: BLE001
             ok, message = False, str(exc)[:300]
         self.state = {"running": False, "ok": ok, "message": message}
