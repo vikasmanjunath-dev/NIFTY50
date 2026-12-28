@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nifty_analyser.data.timestamps import write_text_atomic
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.data.adjust import adjust, events, factors, rename_dated
 from nifty_analyser.data.bhav500 import load
