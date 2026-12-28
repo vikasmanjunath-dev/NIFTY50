@@ -51,6 +51,12 @@ def _share_events(actions: list, renames: dict) -> dict[str, list]:
     priced = factors(actions)
     bonus = factors([{**a, "subject": m[0]} for a in actions
                      if (m := re.search(r"bonus\D*?\d+\s*:\s*\d+", a.get("subject") or "", re.I)) and factor(a["subject"]) is not None
+                     and not re.search("debenture|preference|ncrps", a["subject"], re.I)])
+    bonus = {(r.symbol, r.ex_date): r.factor for r in bonus.itertuples()}
+    out: dict[str, list] = {}
+    for r in priced.sort_values("ex_date").itertuples():
+        day, b = str(r.ex_date.date()), bonus.get((r.symbol, r.ex_date), 1.0)
+        out.setdefault(now(r.symbol, day), []).append((day, b / r.factor, 1.0 / b - 1.0))
 def report(csv_text: str) -> dict:
     fills = jp.parse(csv_text)
     trips, left = jp.pair(fills)
