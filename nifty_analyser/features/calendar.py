@@ -71,3 +71,9 @@ def next_gap(today, holidays: set, look: int = 10) -> dict | None:
     day = _ist(today).normalize()
     closed = lambda d: d.weekday() >= 5 or str(d.date()) in holidays
     for offset in range(look):
+        start = day + pd.Timedelta(days=offset)
+        if not closed(start) or (offset and closed(start - pd.Timedelta(days=1))):
+            continue
+        first, end = start, start
+        while closed(first - pd.Timedelta(days=1)):     # asked inside a closed run: judge the whole run
+            first -= pd.Timedelta(days=1)
