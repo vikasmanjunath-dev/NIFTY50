@@ -964,3 +964,8 @@ def test_holdings_are_accepted_only_in_a_body_from_the_app(site, tmp_path):
     for script in (Path(web.__file__).resolve().parents[1] / "web").glob("*.js"):
         assert "portfolio?" not in script.read_text(), script.name
 
+
+def test_system_reports_step_times_as_not_established_below_ten_runs(site):
+    client = site[1]
+    b = client.get("/api/system").json()["budget"]
+    assert b["established"] is False and b["within_budget"] is None and b["needed"] == 10
