@@ -3,3 +3,9 @@ At 19:00 a day without prices starts to count as missed (features/calendar.sessi
 import functools
 import os
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+
+def _evening() -> bool:
+    return datetime.now(ZoneInfo("Asia/Kolkata")).hour >= 19
+
