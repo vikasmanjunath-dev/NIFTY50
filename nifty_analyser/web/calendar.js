@@ -13,6 +13,12 @@ export const outsideNote = (starred, covered) => {
   const n = covered?.length ? [...starred].filter((id) => !covered.some((r) => r.id === id)).length : 0;
   return n ? h("p", { class: "dim" }, `The calendar covers Nifty 50 companies only; ${n} of your starred stocks ${n === 1 ? "is" : "are"} outside it: not checked.`) : "";
 };
+export function comingBlock(events, names, today, outside = "") {
+  const soon = comingFor(events, names, today);
+  return [h("h2", {}, "Coming for your names, next 14 days"), soon.length ? h("div", { class: "list" }, soon.map((e) => h("a", { class: "filing", href: `#/stock/${encodeURIComponent(e.id)}` },
+    h("strong", {}, e.symbol), " ", h("span", { class: "badge" }, KIND[e.kind] || e.kind), h("span", { class: "dim" }, ` ${e.date}${e.detail && e.kind === "ex_date" ? ` · ${e.detail}` : ""}`))))
+    : h("p", { class: "dim" }, "No ex-date, meeting or index change on file for your starred or held stocks."), outside];
+}
 
 // A Saturday or Sunday date is shown with the Monday that follows: that is the first session it can move.
 export function holdingsNote(held, soon, all) {
