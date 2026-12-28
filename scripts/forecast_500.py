@@ -97,7 +97,7 @@ def main() -> int:
     stocks = {r.instrument_id.split(":")[1]: {"prob_above_usual": round(float(r.prob_above_usual), 4), "move_low_90": round(float(r.move_low_90), 4),
                                               "move_high_90": round(float(r.move_high_90), 4)} for r in out.itertuples()}
     old = json.loads((DATA_PROCESSED_DIR / "volatility_latest.json").read_text())["5"]["forecasts"]
-    stocks |= {k.split(":")[1]: {x: v[x] for x in ("prob_above_usual", "move_low_90", "move_high_90") if x in v} for k, v in old.items()}
+    stocks |= fifty_forecasts(old)
     tmp = DATA_PROCESSED_DIR / "m500_forecast.tmp"
     tmp.write_text(json.dumps({"date": str(last.date()), "model": "v500-1", "stocks": stocks}))
     tmp.replace(DATA_PROCESSED_DIR / "m500_forecast.json")
