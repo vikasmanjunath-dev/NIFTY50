@@ -18,6 +18,8 @@ const state = { horizon: "5", query: "", sort: "prob", only: "all", group: "" };
 
 let alertAt = (() => { try { return Number(localStorage.getItem("alertAt")) || 0.7; } catch { return 0.7; } })();
 
+const KEPT = ["theme", "textSize", "alertAt", "longTerm", "view", "searches", "desk.pins", "recentStocks"];
+
 // A restored file is untrusted input: keep only well-formed ids and positive amounts.
 function readSaved(text) {
   const data = JSON.parse(text), ok = (id) => typeof id === "string" && /^NSE:[A-Z0-9&-]+$/.test(id);
