@@ -211,6 +211,7 @@
 | [test_refresh_failures.py](test_refresh_failures.py) | 3 |
 | [test_refresh_inputs.py](test_refresh_inputs.py) | 4 |
 | [test_refresh_lock.py](test_refresh_lock.py) | 1 |
+| [test_refresh_sleep.py](test_refresh_sleep.py) | 5 |
 | [test_reload.py](test_reload.py) | 2 |
 | [test_rename.py](test_rename.py) | 3 |
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
