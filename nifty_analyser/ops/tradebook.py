@@ -166,6 +166,10 @@ def main():
     if len(sys.argv) != 2:
         sys.exit("Run: python3 -m nifty_analyser.ops.tradebook <tradebook.csv>")
     try:
+        from nifty_analyser.config import DATA_RAW_DIR
+        from nifty_analyser.ops.renames import renames
+        try:
+            actions = json.loads((DATA_RAW_DIR / "corporate_actions.json").read_text())
         print(json.dumps(report(Path(sys.argv[1]).read_text(encoding="utf-8-sig")), indent=2))
     except (ValueError, OSError) as exc:
         sys.exit(f"could not read the trade book: {exc}")
