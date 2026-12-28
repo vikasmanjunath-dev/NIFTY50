@@ -272,8 +272,9 @@
 | [test_view_links.py](test_view_links.py) | 1 |
 | [test_volatility.py](test_volatility.py) | 20 |
 | [test_volume_clock.py](test_volume_clock.py) | 4 |
-| [test_watch_groups.py](test_watch_groups.py) | 1 |
-| [test_web.py](test_web.py) | 80 |
+| [test_watch_groups.py](test_watch_groups.py) | 2 |
+| [test_watch_page.py](test_watch_page.py) | 5 |
+| [test_web.py](test_web.py) | 82 |
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wipe.py](test_wipe.py) | 4 |
 | [test_year_place.py](test_year_place.py) | 1 |
