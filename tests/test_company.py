@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from nifty_analyser.ops.company import delivery_summary, flow_summary, quarter_history, reported_recently, results_table
+from nifty_analyser.ops.company import delivery_summary, flow_summary, quarter_history, reported_recently, results_summary, results_table
 
 
 def ist(day):
