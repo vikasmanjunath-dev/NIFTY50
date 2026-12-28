@@ -60,3 +60,9 @@ def test_the_daily_refresh_runs_it_and_a_refusal_never_fails_the_refresh(monkeyp
     monkeypatch.setattr(daily.subprocess, "run", refuse)
     daily.side_record("record_index_range.py", timeout=300)
     assert asked == ["record_index_range.py"] and daily.failed == [] and daily.failed_calls == {}
+    assert "did not log" in capsys.readouterr().out
+    monkeypatch.setattr(daily, "started_at", 0.0)
+    daily.side_record("record_index_range.py", timeout=300)
+    assert len(asked) == 1 and daily.failed == []                          # past the deadline: not started, not a failure
+    source = (Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py").read_text()
+    assert source.index('"backfill_global.py"') < source.index('side_record("record_index_range.py"')
