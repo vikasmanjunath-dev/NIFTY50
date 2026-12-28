@@ -130,6 +130,8 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
             take = min(qty, lot[0])
             gross += take * (price - lot[1])
             held.append((take, (date.fromisoformat(r.day) - date.fromisoformat(lot[2])).days))
+            long = date.fromisoformat(r.day) > twelve_months_after(date.fromisoformat(lot[2]))
+            year(r.day)["over_12_months" if long else "upto_12_months"] += take * (price - lot[1])
             lot[0], qty = lot[0] - take, qty - take
             if not lot[0]:
                 book.pop(0)
