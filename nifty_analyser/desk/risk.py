@@ -102,7 +102,7 @@ def exposure(store: Store, holdings: str = "") -> dict:
     notes = ["Beta over the past year. In a sharp fall stocks tend to move together more than this."]
     if missing:
         notes.insert(0, f"Left out for want of history: {', '.join(sorted(missing))}.")
-    return {"tiles": [["A 1% Nifty move", money(total), "typical change in these holdings"]],
+    return {"asof": last, "tiles": [["A 1% Nifty move", money(total), "typical change in these holdings"]],
             "tables": [table(["Stock", "Held", "Beta", "Per 1% market move", "Days"], rows)], "notes": notes}
 
 
