@@ -648,6 +648,7 @@ nifty_analyser/
     schemas.py, ingest.py, chunking.py, embeddings.py, retrieval.py, evidence.py,
     extraction.py, llm.py, guardrails.py, eval.py
 
+  desk/                   intraday desk: 49 cards over stored data, one `@card` function each
   ops/                    web app server, ledgers, audit, kill switch, intraday and Nifty 500 routes
   web/                    the app: plain HTML, CSS and JavaScript, no build step
 
