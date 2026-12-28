@@ -11,7 +11,7 @@ from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.data import intraday_storage as s
 
 
-def main(argv: list[str] | None = None, root: Path = DATA_RAW_DIR / "intraday_bars", out: Path = PROJECT_ROOT / "reports" / "intraday_storage.json",
+def main(argv: list[str] | None = None, root: Path = DATA_RAW_DIR / "intraday_bars", out: Path = DATA_PROCESSED_DIR / "intraday_storage.json",
          today=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     today = pd.Timestamp.today().normalize() if today is None else today
