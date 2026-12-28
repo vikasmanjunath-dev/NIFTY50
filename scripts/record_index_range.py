@@ -49,3 +49,9 @@ def record(bars: pd.DataFrame, vix: pd.Series, ledger: AuditLog, now: datetime, 
 def main() -> int:
     source = DATA_RAW_DIR / "global" / "nifty.parquet"
     bars = pd.read_parquet(source)
+    parts = [pd.read_parquet(DATA_RAW_DIR / "history" / "india_vix.parquet"), pd.read_parquet(DATA_RAW_DIR / "macro_india_vix.parquet")]
+    vix = pd.concat([p[p.quality_flag != "FAIL"] for p in parts])
+    ledger = AuditLog(DATA_PROCESSED_DIR / "index_range_ledger.jsonl")
+    entry = record(bars, vix.assign(date=study.day(vix.event_time)).groupby("date").close.last(), ledger, datetime.now(IST), datetime.fromtimestamp(source.stat().st_mtime, IST))
+    print("already logged for the newest session" if entry is None else entry["payload"])
+    return 0
