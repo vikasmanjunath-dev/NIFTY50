@@ -42,3 +42,8 @@ def events(as_of, meetings: pd.DataFrame, actions: list[dict], fetched, changes:
         return out
     out = out[(out.date >= first) & (out.date <= last) & (out.known_at <= now)]
     return out.drop_duplicates(["instrument_id", "date", "kind", "detail"]).sort_values(["date", "instrument_id"]).reset_index(drop=True)
+
+
+def stored_holidays(path) -> set:
+    """The owner's holidays.txt: one YYYY-MM-DD a line, '#' starts a note. No file, no holidays."""
+    try:
