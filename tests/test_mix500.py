@@ -32,3 +32,9 @@ def test_one_name_is_its_own_volatility_and_a_name_without_history_is_named():
 
 def test_the_study_judges_past_only_and_both_conditions():
     r = mix500.returns(_bars(30, 700, end=pd.Timestamp("2025-12-15")))
+    window = (str(r.index[-200].date()), str(r.index[-1].date()))
+    out = study.judge_group(r, mixes=100, window=window, start=str(r.index[300].date()))
+    assert out["dates"] == 195 and 0.8 < out["std_z"] < 1.2                # the last five dates have no outcome
+    assert out["passes"] == (out["interval_90"][0] <= 0.05 <= out["interval_90"][1] and 0.9 <= out["std_z"] <= 1.1)
+
+
