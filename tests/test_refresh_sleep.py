@@ -72,3 +72,9 @@ def test_sleep_is_logged_and_said(monkeypatch, tmp_path, capsys, slept):
 def test_run_log_keeps_sleep_beside_step_times(tmp_path):
     append_run(tmp_path / "r.jsonl", "a", "b", True, [], {"s": 1}, asleep_s=700)
     assert recent_runs(tmp_path / "r.jsonl")[0]["asleep_s"] == 700
+
+
+def test_a_timed_out_button_refresh_stops_its_running_step(tmp_path):
+    mark = tmp_path / "written_by_the_orphan"
+    step = f"import time, pathlib; time.sleep(2); pathlib.Path({str(mark)!r}).touch()"
+    parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {step!r}])"
