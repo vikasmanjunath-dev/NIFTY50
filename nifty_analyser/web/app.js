@@ -360,7 +360,10 @@ async function summary() {
     h("tbody", {}, wider.map(({ d }) => h("tr", {}, [h("a", { href: `#/m500/${encodeURIComponent(d.symbol)}` }, d.symbol), signed(d.latest.ret), d.date].map((c) => h("td", {}, c))))))) : "";
   const missing = asked.length - wider.length, unlisted = starred.length - asked.length;
   return [h("a", { href: "#/today", class: "noprint" }, "‹ Today"), ...header("My summary", data.data_date ? `Market data to ${data.data_date}` : ""), notice(data.status),
-    mine.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "", Object.assign(card(body), { tabIndex: 0 }), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
+    mine.length || wider.length ? h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF") : "",
+    body ? Object.assign(card(body), { tabIndex: 0 }) : "", outside && Object.assign(outside, { tabIndex: 0 }),
+    missing ? h("p", { class: "dim" }, `${missing} starred stock(s) outside the Nifty 50 have no figures here.`) : "",
+    unlisted ? h("p", { class: "dim" }, `Only the first ${asked.length} of those are listed; ${unlisted} more are not.`) : "", h("p", { class: "noprint" }, h("a", { href: "#/watch" }, "Watchlist side by side")), h("h2", { class: "noprint" }, "Settings and backup"), settingsCard(), h("footer", {}, data.disclaimer)];
 }
 
 const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)
