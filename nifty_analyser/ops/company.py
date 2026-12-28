@@ -26,6 +26,11 @@ def _growth(now, before):
     return round(now / before - 1.0, 4)
 
 
+def limit_count(frame: pd.DataFrame | None, symbol: str, now: pd.Timestamp) -> dict | None:
+    """Sessions in the Nifty 500 daily table where the stock closed stuck at a price limit (read from the day's bar, not an exchange list)."""
+    if frame is None or frame.empty:
+        return None
+    mine = frame[(frame.symbol == symbol) & (frame.event_time <= now)].sort_values("event_time").tail(250)
 def results_table(frames: list[tuple[pd.DataFrame | None, float]], now: pd.Timestamp) -> pd.DataFrame:
     """One row per company and quarter (the first filing of it), in rupees. ``frames`` is (rows, rupee multiplier).
     ``restated``: a later filing of that quarter, on the same basis, gave a different revenue or profit."""
