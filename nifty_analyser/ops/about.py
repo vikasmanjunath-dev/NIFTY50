@@ -15,3 +15,9 @@ EXPECTED = (("Nifty 50 forecasts", "processed", "volatility_latest.json", "pytho
             ("Nifty 500 daily bars", "processed", "bars500.parquet", "python3 scripts/build_bars500.py"),
             ("Nifty 500 pages", "processed", "m500_days.parquet", "python3 scripts/build_m500.py"),
             ("Nifty 500 forecasts", "processed", "m500_forecast.json", "python3 scripts/forecast_500.py"),
+            ("Numbers on a mix", "processed", "quant.json", "python3 scripts/build_quant.py"),
+            ("Company announcements", "raw", "announcements_nifty50.parquet", "python3 scripts/refresh_announcements.py"),
+            ("Corporate actions", "raw", "corporate_actions.json", "python3 scripts/fetch_corporate_actions.py"),
+            ("Symbol changes", "raw", "symbol_changes.csv", "python3 scripts/fetch_corporate_actions.py"),
+            ("Listed companies", "raw", "equity_list.csv", "python3 scripts/fetch_index_lists.py"),
+            ("Exchange-traded funds", "raw", "etf_list.csv", "python3 scripts/fetch_index_lists.py"))
