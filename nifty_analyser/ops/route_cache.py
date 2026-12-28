@@ -9,3 +9,8 @@ from zoneinfo import ZoneInfo
 def _evening() -> bool:
     return datetime.now(ZoneInfo("Asia/Kolkata")).hour >= 19
 
+
+def _signature(dirs) -> tuple:
+    out, todo = [], [str(d) for d in dirs]
+    while todo:
+        try:
