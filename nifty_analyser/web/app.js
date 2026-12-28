@@ -27,6 +27,11 @@ function readSaved(text) {
     .filter(([id, text]) => ok(id) && typeof text === "string" && text.trim()).map(([id, text]) => [id, text.slice(0, 500)]));
   const groups = Object.fromEntries(Object.entries(data.groups && typeof data.groups === "object" ? data.groups : {}).slice(0, 8)
     .map(([name, ids]) => [name.slice(0, 30), (Array.isArray(ids) ? ids : []).filter(ok)]).filter(([name, ids]) => name && ids.length));
+  // Choices and saved searches: only these keys, each only in a shape the app itself writes.
+  const json = (v) => { try { return JSON.parse(v); } catch { return null; } };
+  const rules = { theme: (v) => ["auto", "light", "dark"].includes(v), textSize: (v) => ["normal", "large", "larger"].includes(v),
+    alertAt: (v) => ["0.6", "0.7", "0.8"].includes(v), longTerm: (v) => v === "0" || v === "1",
+    view: (v) => Object.values(json(v) || [0]).every((x) => typeof x === "string" && x.length <= 30),
   return {
     ...(Object.keys(groups).length ? { groups } : {}),
     ...(Object.keys(notes).length ? { notes } : {}),
