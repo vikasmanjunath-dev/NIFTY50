@@ -67,7 +67,7 @@ def orders(store: Store, days="30") -> dict:
                      "–" if not base else f"four quarters to {base[1]}", {"text": r.text[:220], "href": url} if url else r.text[:220]])
     if not rows:
         raise NoData(f"No order filing of the past {n} days states one rupee amount in its headline.")
-    return {"tables": [table(["Filed", "Stock", "Amount stated", "Of a year's revenue", "Revenue period", "Filing"], rows[:200])],
+    return {"asof": str(docs["at"].max().date()), "tables": [table(["Filed", "Stock", "Amount stated", "Of a year's revenue", "Revenue period", "Filing"], rows[:200])],
             "notes": [f"{unstated} order filings state no rupee amount, or several, in the headline; the attached document is not read.",
                       "The amount is as the company worded it. It may run over several years, include taxes or be a group figure.",
                       "Revenue is stored for Nifty 50 companies only."]}
