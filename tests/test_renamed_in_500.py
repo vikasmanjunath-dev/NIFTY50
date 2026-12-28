@@ -25,3 +25,8 @@ def test_the_500_pages_find_its_meeting_and_filing(tmp_path):
     assert page._filings("2026-12-18") == {NOW: ["Press release"]}
 
 
+def test_the_notice_matches_either_symbol(tmp_path):
+    meetings(tmp_path)
+    for saved in (f"NSE:{NOW}", ID):
+        assert result_notice.held_meetings(tmp_path, result_notice.names({"watch": [saved]}), date(2026, 12, 20)) == [f"{NOW}|2026-12-18"]
+
