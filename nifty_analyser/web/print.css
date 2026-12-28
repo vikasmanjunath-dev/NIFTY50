@@ -1,4 +1,4 @@
 /* The monthly mix report (T-294): compact enough for one or two pages. */
 .report table{width:100%;border-collapse:collapse}
 .report th,.report td{text-align:left;padding:3px 8px 3px 0;border-bottom:.5px solid var(--line)}
-@media print{@page{margin:14mm}.report{font-size:11px}.report h1{font-size:20px}.report h2{font-size:13px;margin:10px 0 4px;break-after:avoid}.report tr{break-inside:avoid}.report .card:has(>table){overflow:visible;box-shadow:none;padding:0}}
+@media print{@page{margin:10mm}.report{font-size:10px;line-height:1.25}.report h1{font-size:18px;margin:0}.report header,.report p,.report footer{margin:4px 0}.report h2{font-size:12px;margin:8px 0 2px;break-after:avoid}.report th,.report td{padding:1px 8px 1px 0}.report tr{break-inside:avoid}.report .card{margin:0}.report .card:has(>table){overflow:visible;box-shadow:none;padding:0}}
