@@ -42,7 +42,7 @@ def encrypted_copy(source: Path, target: Path, passphrase: str, stamp: str, proj
     ledgers = sorted(Path(source).glob("*ledger*.jsonl"))
     if not ledgers:
         raise ValueError(f"no ledgers in {source}")
-    files = {p.name: p.read_bytes() for p in ledgers}
+    files = {p.name: p.read_bytes() for p in ledgers + [Path(source) / n for n in HAND_FILES] if p.is_file()}
     files[MANIFEST] = json.dumps({n: hashlib.sha256(b).hexdigest() for n, b in files.items()}).encode()
     packed = io.BytesIO()
     with tarfile.open(fileobj=packed, mode="w:gz") as tar:
