@@ -181,3 +181,9 @@ def test_short_history_is_said_only_under_a_year(tmp_path):
     days = pd.date_range("2025-01-01", periods=260, tz="Asia/Kolkata")
     pd.concat([pd.DataFrame({"symbol": "NEW", "event_time": days[:40]}), pd.DataFrame({"symbol": "OLD", "event_time": days})]).to_parquet(tmp_path / "bars500.parquet")
     assert short_history(tmp_path, tmp_path, "NEW") is None          # no listing file
+    (tmp_path / "equity_list.csv").write_text("SYMBOL, DATE OF LISTING\nNEW,06-OCT-2025\nOLD,06-OCT-2008\n")
+    assert short_history(tmp_path, tmp_path, "NEW") == {"listed": "2025-10-06", "sessions": 40}
+    assert short_history(tmp_path, tmp_path, "OLD") is None and short_history(tmp_path, tmp_path, "NOPE") is None
+
+
+def test_brief_reports_meetings_up_to_the_next_session_past_weekends_and_listed_holidays(tmp_path):
