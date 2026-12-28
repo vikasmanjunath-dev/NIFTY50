@@ -237,9 +237,11 @@ def main():
                   ("fetch_intraday_yahoo.py", ["--interval", "15m", "--period", "60d"], 600),
                   ("snapshot_states.py", [], 600),          # the table behind #/intraday; after the 5m bars, or the page stays on an old day
                   ("check_intraday_storage.py", [], 300)),  # report only: rotation deletes bars, so --apply stays the owner's
-                                ("fetch_intraday_yahoo.py", ["--interval", "1m", "--period", "7d"], 600), ("fetch_intraday_yahoo.py", ["--interval", "5m", "--period", "60d"], 600),
-                                ("fetch_intraday_yahoo.py", ["--interval", "15m", "--period", "60d"], 600),
-                                ("snapshot_states.py", [], 600)):          # the table behind #/intraday; after the 5m bars, or the page stays on an old day
+                 optional=True)
+
+
+def five_hundred(steps, *, optional: bool) -> None:
+    for script, args, limit in steps:
         try:
             run(script, *args, timeout=limit, optional=True)
         except subprocess.CalledProcessError as exc:
