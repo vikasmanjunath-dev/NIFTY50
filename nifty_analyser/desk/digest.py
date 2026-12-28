@@ -38,7 +38,7 @@ def digest(store: Store, day: str = "", most="15", mute: str = "") -> dict:
     top = [x for x in useful if x["flags"] or x["group"] not in muted][: int(number(most, "Show at most", 1, 60))]
     notes = [f"Window: {day_label(start, store.now)} to {day_label(end, store.now)} India time.", score_note(store)]
     if newest is not None and end - newest > pd.Timedelta(hours=12):
-        notes.insert(0, f"Filings were last received {newest:%d %b %H:%M}. This digest may be missing some: run the daily update.")
+        notes.insert(0, f"Filings were last received {day_label(newest, store.now)}. This digest may be missing some: run the daily update.")
     over = store.tables.get("size", {}).get("results / board outcome", {}).get("overnight_first15", {})
     if over.get("median"):
         notes.insert(1, f"Results filed outside hours were followed by a first 15 minutes of {over['median']:.1f}× the usual range (median, n={over['n']}).")
