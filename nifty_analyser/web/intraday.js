@@ -1,5 +1,5 @@
 // Intraday page for the Nifty 500: where stocks stand on completed 5-minute bars. Descriptive only; server text goes in with textContent (ui.js h).
-import { h, card, header, download, breadthCard, reach, readJson, pageError } from "./ui.js";
+import { h, card, header, breadthCard, reach, readJson, pageError, csvHead, csvCell, regimeNote } from "./ui.js";
 
 const api = async (path) => {
   const r = await reach(path, { cache: "no-store" });
