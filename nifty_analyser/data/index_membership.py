@@ -93,6 +93,10 @@ def history(symbol: str, today, aliases: tuple = ()) -> list[dict]:
     """Past Nifty 50 additions and removals of one stock, oldest first. Only changes already effective on ``today``."""
     today, names = pd.Timestamp(today).tz_localize(None).normalize(), {symbol, *aliases}   # an event keeps the ticker of its day
     return [{"effective": str(e.effective_date.date()), "action": "added" if e.symbol_in in names else "removed",
+             "announced": str(e.announced_date.date()), "announced_is_estimate": e.announced_is_estimate}
+            for e in reversed(_EVENTS_DESC) if names & {e.symbol_in, e.symbol_out} and e.effective_date <= today]
+
+
 MEMBERSHIP_COLUMNS = ["instrument_id", "event_time", "available_time", "action", "reason"]
 
 
