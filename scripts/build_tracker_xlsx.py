@@ -21,6 +21,12 @@ def rows(text: str) -> tuple[list[tuple], list[tuple]]:
 
 if __name__ == "__main__":
     import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
+    wb = openpyxl.load_workbook(root / "TRACKER.xlsx"); ws1, ws2 = wb.worksheets
+    items, simp = rows((root / "TRACKER.md").read_text())
     def rewrite(ws, rows):
         sty = [copy(c._style) for c in ws[2]]; ws.delete_rows(2, ws.max_row)
         for r in rows:
