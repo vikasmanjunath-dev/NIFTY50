@@ -22,3 +22,9 @@ def bodies():
         yield json.dumps({k: value for k in KEYS}).encode()
 
 
+@pytest.fixture
+def client(site, tmp_path):  # noqa: F811
+    ctx, first = site
+    app = attach_quant(first.app, tmp_path, ctx=ctx)
+    attach_desk(app, Store(tmp_path, ctx.now_fn))
+    return TestClient(app, base_url="http://127.0.0.1", raise_server_exceptions=False)
