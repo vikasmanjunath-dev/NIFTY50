@@ -15,3 +15,8 @@ def _data(n=400):
     days = pd.bdate_range("2025-01-01", periods=n)
     close = 100 * np.exp(rng.normal(0, 0.01, n).cumsum())
     half = rng.uniform(0.002, 0.01, n)
+    bars = pd.DataFrame({"available_time": days.tz_localize("Asia/Kolkata") + pd.Timedelta(hours=16), "open": close * (1 + rng.normal(0, 0.002, n)),
+                         "high": close * (1 + half), "low": close * (1 - half), "close": close})
+    return bars, pd.Series(rng.uniform(10, 20, n), index=days)
+
+
