@@ -18,7 +18,7 @@ def main(argv: list[str] | None = None, root: Path = DATA_RAW_DIR / "intraday_ba
     report = s.size_report(root)
     steps = s.plan(root, today)
     report["retention_would"] = steps
-    out.write_text(json.dumps(report, indent=1))
+    write_text_atomic(out, json.dumps(report, indent=1))
     print(json.dumps({k: v for k, v in report.items() if k != "retention_would"}, indent=1), f"\n{len(steps)} files would be trimmed or dropped, {sum(x['rows_expired'] for x in steps)} bars removed")
     for x in steps:
         print(f"  {x['action']} {x['interval']} {Path(x['file']).name}: {x['rows_expired']} of {x['rows']} bars")
