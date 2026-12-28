@@ -32,3 +32,9 @@ def data_check(raw: Path, processed: Path, now: datetime | None = None) -> dict:
         rows.append({"name": name, "file": f"data/{folder}/{file}", "present": present, "command": command,
                      "age_days": max(0, (now - datetime.fromtimestamp(path.stat().st_mtime)).days) if present else None})
     return {"files": rows}
+
+
+def disk_use(data: Path) -> dict:
+    """GB under each folder of the data directory, and what is free on that disk."""
+    folders = [(child.name, sum(disk.sizes(child).values())) for child in (sorted(data.iterdir()) if data.exists() else []) if child.is_dir()]
+    return {"free_gb": round(disk.free_gb(data if data.exists() else data.parent), 1), "min_gb": disk.MIN_FREE_GB, "warn_gb": disk.WARN_FREE_GB,
