@@ -8,6 +8,7 @@ import csv
 import io
 import math
 import re
+from pathlib import Path
 
 SYMBOL = ("instrument", "symbol", "tradingsymbol", "trading symbol", "scrip")
 ISIN = ("isin",)
