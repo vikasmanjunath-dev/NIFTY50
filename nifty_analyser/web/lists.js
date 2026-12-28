@@ -34,10 +34,12 @@ export async function compare(pair) {
     ["usual volatility (yearly)", "usual_vol_annualised"]].map(([label, key]) => [`${n}-day ${label}`, ...stocks.map((s) => pct(s.forecasts[n]?.[key]))])
     .concat([[`${n}-day 9-in-10 price move`, ...stocks.map((s) => (s.forecasts[n] ? range(s.forecasts[n]) : "–"))],
       [`${n}-day call`, ...stocks.map((s) => (s.forecasts[n] ? strength(s.forecasts[n].prob_above_usual) : "–"))]]));
-  return [back, ...header("Compare", "Two stocks side by side"), h("div", { class: "controls" }, picker(0), picker(1)),
-    h("div", { class: "list" }, h("div", { class: "row head three" }, h("span", {}, ""), stocks.map((s) => h("span", {}, s.symbol))),
-      rows.map(([label, a, b]) => h("div", { class: "row three" }, h("span", {}, label), h("strong", {}, a), h("strong", {}, b)))),
-    dates.length > 1 ? [h("h2", {}, "Price, past year (both start at 100)"), card(legend(stocks[0].symbol, stocks[1].symbol), chart(series, dates, (v) => v.toFixed(0)))] : [],
+  const columns = `grid-template-columns:2fr ${"1fr ".repeat(stocks.length)};min-width:${120 + 90 * stocks.length}px`;
+  return [back, ...header("Compare", "Stocks side by side"), h("div", { class: "controls" }, chosen.map((_, i) => picker(i)), more, fewer),
+    h("div", { class: "list scroller", tabindex: "0", role: "region", "aria-label": "Figures side by side" }, h("div", { class: "row head three", style: columns }, h("span", {}, ""), stocks.map((s) => h("span", {}, s.symbol))),
+      rows.map(([label, ...values]) => h("div", { class: "row three", style: columns }, h("span", {}, label), values.map((v) => h("strong", {}, v))))),
+    dates.length > 1 ? [h("h2", {}, `Price, past year (${stocks.length === 2 ? "both start" : "each starts"} at 100)`), stocks.length === 2 ? card(legend(stocks[0].symbol, stocks[1].symbol), chart(series, dates, (v) => v.toFixed(0)))
+      : series.map((one) => card(h("h3", {}, one.name), chart([one], dates, (v) => v.toFixed(0))))] : [],
     ...[screenSection(table)].flat(Infinity).filter(Boolean),
     h("footer", {}, data.disclaimer)];
 }
