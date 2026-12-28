@@ -77,3 +77,9 @@ def next_gap(today, holidays: set, look: int = 10) -> dict | None:
         first, end = start, start
         while closed(first - pd.Timedelta(days=1)):     # asked inside a closed run: judge the whole run
             first -= pd.Timedelta(days=1)
+        while closed(end + pd.Timedelta(days=1)):
+            end += pd.Timedelta(days=1)
+        run = pd.date_range(first, end)
+        if any(d.weekday() < 5 for d in run):
+            return {"first": str(start.date()), "last": str(end.date()), "reopens": str((end + pd.Timedelta(days=1)).date())}
+    return None
