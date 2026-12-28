@@ -119,6 +119,7 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
         fee = delivery_charges(value, side, first_sale=True)
         charges += fee
         month_charges[r.day[:7]] = month_charges.get(r.day[:7], 0.0) + fee
+        year(r.day)["charges"] += fee
         book = lots.setdefault(r.symbol, [])
         if side > 0:
             book.append([qty, price, r.day])
