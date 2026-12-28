@@ -61,3 +61,8 @@ def test_sleep_is_logged_and_said(monkeypatch, tmp_path, capsys, slept):
     script.cli()
     (run,) = recent_runs(tmp_path / "refresh_runs.jsonl")
     assert run.get("asleep_s") == (slept or None)
+    assert ("Mac slept 267 min" in told[0]) == bool(slept)
+    assert ("was asleep" in capsys.readouterr().out) == bool(slept)
+    script.failed.clear()
+    monkeypatch.setattr(script.sys, "argv", ["daily_refresh.py", "--status"])
+    with pytest.raises(SystemExit, match="1 failed step"):
