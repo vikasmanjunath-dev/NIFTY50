@@ -61,3 +61,8 @@ today's, so names that fell out of the index are missing; this is likely to flat
 - A cell that fails either shows no loss figure (K-9). No second run, no other method tried.
 - The interval condition fails a correct method about 1 time in 10, so with six cells one false failure would not be surprising. It is kept:
   withholding a figure is the safer error.
+
+## Mix figures for holdings from the Nifty 500 (F-604; written 2026-12-28 before this study was run)
+The Portfolio page's figures use the Nifty 50 model's volatility forecasts, which have no tested counterpart for the other 500-panel names, and
+the T-302 loss figures are per stock: they say nothing about a mix. This tests one method for a mix that includes such names. No method is chosen.
+
