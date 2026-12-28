@@ -39,6 +39,11 @@ def state(processed: Path) -> dict:
         ids = []          # a damaged hand-made copy: still on, so it can be saved again or turned off
     return {"on": True, "ids": ids, "saved": str(date.fromtimestamp(path.stat().st_mtime))}
 
+
+def save(processed: Path, watch: list, holdings: list) -> dict:
+    if len(watch) > MOST or len(holdings) > MOST or not all(isinstance(i, str) and ID.fullmatch(i) for i in [*watch, *holdings]):
+        raise ValueError("the list must hold NSE stock ids only")
+    if not watch and not holdings:
 def names(saved: dict) -> set[str]:
     ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
     return {i.split(":")[-1] for i in ids if isinstance(i, str) and i.startswith("NSE:")}
