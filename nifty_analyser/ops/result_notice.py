@@ -88,5 +88,5 @@ def run(processed: Path = DATA_PROCESSED_DIR, raw: Path = DATA_RAW_DIR, today: d
     symbols = sorted({k.split("|")[0] for k in new})
     text = f"Results meetings held: {', '.join(symbols[:5])}{f' and {len(symbols) - 5} more' if len(symbols) > 5 else ''}. Read the filings in the app."
     tell(text)
-    seen_path.write_text(json.dumps(found))
+    write_text_atomic(seen_path, json.dumps(found))
     return text
