@@ -170,3 +170,8 @@ export async function myWatch() {
       h("tbody", {}, others.map(({ id, d }) => h("tr", {}, [h("a", { href: `#/m500/${encodeURIComponent(d.symbol)}` }, d.symbol), signed(d.latest.ret), d.date, star(id)].map((c) => h("td", {}, c))))))) : "";
   const missing = ids.length - rows.length - others.length;
   return [back, ...top, rows.length ? h("div", { class: "card scroller", tabindex: "0", role: "region", "aria-label": "My watchlist" }, h("table", { class: "stack" }, h("thead", {}, h("tr", {}, heads)), body)) : "", wider,
+    h("p", { class: "dim" }, `Moves are changes in the closing price. Place in year: 0% is the lowest close of the past year, 100% the highest.${missing ? ` ${missing} starred stock(s) have no figures here.` : ""}${watch.size > ids.length ? ` Only the first ${ids.length} starred stocks are listed; ${watch.size - ids.length} more are not.` : ""}`)];
+}
+
+// Ascending or descending by one column; rows without a value always go last.
+function orderRows(rows, by, down) {
