@@ -209,3 +209,8 @@ def test_the_list_dates_each_card_and_skips_weekends(tmp_path):
         store._cache.clear()
         specs = {c["key"]: c for c in dated(store)}
         assert (specs["regime"]["data_to"], specs["regime"]["old"]) == (day, old) and "data_to" not in specs["cost"] and "data_to" not in specs["impact"]
+
+
+def test_day_labels_carry_the_year_only_when_it_is_not_this_one():
+    import pandas as pd
+
