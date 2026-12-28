@@ -6,7 +6,7 @@ import re
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, number, param, stock_link, symbol_of, table
+from nifty_analyser.desk.core import NoData, Store, card, day_label, number, param, stock_link, symbol_of, table
 from nifty_analyser.desk.groups import group
 
 # only rupee amounts with an explicit unit; dollar and unitless figures are left alone rather than converted or guessed
