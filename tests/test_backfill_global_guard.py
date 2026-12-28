@@ -14,3 +14,8 @@ def frame(first, n):
 
 
 def test_short_history_is_refused_and_the_rest_still_refresh(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, "OUT", tmp_path)
+    monkeypatch.setattr(job, "fetch", lambda ticker: frame("2024-01-01", 100))
+    assert job.main() == 0
+    monkeypatch.setattr(job, "fetch", lambda ticker: frame("2024-01-01", 10) if ticker == "^GSPC" else frame("2024-01-01", 101))
+    assert job.main() == 1
