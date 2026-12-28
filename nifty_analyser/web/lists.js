@@ -126,3 +126,8 @@ export async function shared(arg) {
     hidden ? h("p", { class: "dim" }, `${hidden} name(s) in this link are not shown: unknown here, or past the first 50.`) : "",
     h("footer", {}, data.disclaimer)];
 }
+
+// The change in the close over the last n sessions; null without enough history.
+export const moveOver = (prices, n) => (prices.length > n ? prices.at(-1)[1] / prices.at(-1 - n)[1] - 1 : null);
+
+export const signed = (v) => (v == null ? "–" : `${v > 0 ? "+" : ""}${pct(v)}`);
