@@ -262,6 +262,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
             raise HTTPException(403, "holidays can only be changed from the app itself")
         try:
             return holiday_file.save(dates, data.processed / "holidays.txt")
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    app.get("/api/holidays")(lambda: holiday_file.load(data.processed / "holidays.txt"))
+    app.post("/api/holidays")(save_holidays)
     app.get("/api/limits")(lambda: thresholds.load(data.processed))
     app.post("/api/limits")(save_limits)
     app.get("/api/review")(data.review)
