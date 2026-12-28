@@ -54,3 +54,9 @@ def test_the_daily_refresh_runs_it_and_a_refusal_never_fails_the_refresh(monkeyp
     asked = []
 
     def refuse(cmd, **kw):
+        asked.append(Path(cmd[1]).name)
+        raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(daily.subprocess, "run", refuse)
+    daily.side_record("record_index_range.py", timeout=300)
+    assert asked == ["record_index_range.py"] and daily.failed == [] and daily.failed_calls == {}
