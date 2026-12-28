@@ -109,3 +109,9 @@ def test_trainer_carries_filing_times_and_wipe_clears_desk_settings(tmp_path):
 def test_one_bad_window_among_several_needs_a_stricter_range(tmp_path):
     out = desk.run(site(tmp_path), "mytrades", {"book": book(DAYS[-3:])})
     assert not any("skip" in n for n in out["notes"])
+
+
+def test_execution_restates_a_fill_from_before_a_split(tmp_path):
+    store = site(tmp_path)
+    write_bars(tmp_path)
+    (store.raw / "corporate_actions.json").write_text('[{"symbol": "HOT", "exDate": "01-Jan-2099", "subject": "Bonus 1:1"}]')
