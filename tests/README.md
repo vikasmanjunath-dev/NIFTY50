@@ -204,6 +204,7 @@
 | [test_quant_screen.py](test_quant_screen.py) | 2 |
 | [test_quant_screen500.py](test_quant_screen500.py) | 5 |
 | [test_range_clock.py](test_range_clock.py) | 4 |
+| [test_recompute_differences.py](test_recompute_differences.py) | 1 |
 | [test_records_check.py](test_records_check.py) | 1 |
 | [test_red_team.py](test_red_team.py) | 12 |
 | [test_refresh_budget_500.py](test_refresh_budget_500.py) | 1 |
