@@ -112,6 +112,7 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
     month_charges: dict[str, float] = {}
     for t in trips.itertuples():
         month_charges[t.day[:7]] = month_charges.get(t.day[:7], 0.0) + t.charges
+        year(t.day)["same_day"] += t.gross
     for r in left.sort_values(["day", "symbol"]).itertuples():
         qty, value = abs(r.open_qty), _leftover_value(fills, r.symbol, r.day, r.open_qty)
         side, price = 1 if r.open_qty > 0 else -1, value / abs(r.open_qty)
