@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import IST, NoData, Store, card, number, param, table, day_text
+from nifty_analyser.desk.core import IST, NoData, Store, card, day_label, day_text, number, param, table
 from nifty_analyser.desk.news import COLUMNS, FOLDED, ranked, row, score_note
 from nifty_analyser.desk.session import regime
 
