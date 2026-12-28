@@ -143,3 +143,8 @@ def test_bad_values_and_bad_saved_scans_are_4xx(client):
     for cond in ("ret|>|nan", "ret|>|-inf", "ret|>|", "ret|>|abc", "ret||1"):
         r = client.get("/api/i500/scan", params={"cond": cond})
         assert r.status_code == 400, (cond, r.status_code, r.text[:200])
+
+
+def test_export_button_uses_the_formula_safe_route():
+    from pathlib import Path
+
