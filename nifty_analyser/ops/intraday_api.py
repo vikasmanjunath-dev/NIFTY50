@@ -22,7 +22,6 @@ NOTE = "Describes where each stock stands on completed 5-minute bars. It does no
 SYMBOL = re.compile(r"^[A-Z0-9&-]{1,20}\Z")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}\Z")
 END = re.compile(r"^\d{2}:\d{2}\Z")
-SEGMENTS = ("large", "mid", "small")
 
 
 def _clean(df: pd.DataFrame) -> list[dict]:
