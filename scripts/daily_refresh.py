@@ -243,7 +243,7 @@ def main():
 def five_hundred(steps, *, optional: bool) -> None:
     for script, args, limit in steps:
         try:
-            run(script, *args, timeout=limit, optional=True)
+            run(script, *args, timeout=limit, optional=optional)
         except subprocess.CalledProcessError as exc:
             print(f"Nifty 500 step {script} failed: {exc}")
 
