@@ -22,6 +22,11 @@ LIST, SEEN = "result_notice.json", "result_notice_seen.json"
 LOOK_BACK = 3     # days: a meeting on Friday is still told on Monday
 
 
+ID = re.compile(r"NSE:[A-Z0-9&-]{1,30}")
+MOST = 600        # the Nifty 500 and some room
+
+
+def state(processed: Path) -> dict:
 def names(saved: dict) -> set[str]:
     ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
     return {i.split(":")[-1] for i in ids if isinstance(i, str) and i.startswith("NSE:")}
