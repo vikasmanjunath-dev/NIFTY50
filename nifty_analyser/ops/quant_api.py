@@ -127,6 +127,11 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -
             symbol = current_symbol(iid)
             by_symbol[symbol] = by_symbol.get(symbol, 0.0) + rupees
         as_of = str(bars.event_time.max().date())
+        if held(as_of):
+            raise HTTPException(404, "figures are withheld: the data is out of date or the kill switch is on")
+        return {"as_of": as_of, "breach_rate": report["groups"]["all"]["breach_rate"],
+                **mix500.mix_figures(by_symbol, mix500.returns(bars), report["groups"]["all"]["multiplier"])}
+
     def screen() -> dict:
         return screen_table(quant_values("quant.json"))
 
