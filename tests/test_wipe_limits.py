@@ -2,3 +2,7 @@
 from nifty_analyser.ops import wipe as w
 
 
+def test_limits_and_their_copies_go_holidays_stay(tmp_path):
+    processed, copy = tmp_path / "processed", tmp_path / "backups" / "nifty-ledgers-1"
+    for folder in (processed, copy):
+        folder.mkdir(parents=True)
