@@ -46,3 +46,7 @@ def test_public_copy_has_neither_screen(tmp_path):
     for old, new in APP_EDITS:
         system = system.replace(old, new)
     assert "#/trades" not in system and "#/limits" not in system
+
+
+def test_trade_book_takes_several_files_within_limits(tmp_path):
+    c = client(tmp_path)
