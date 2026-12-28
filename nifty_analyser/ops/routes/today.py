@@ -26,7 +26,7 @@ class TodayPages:
         behind = sessions_behind(newest, self.ctx.now_fn(), stored_holidays(self.processed / "holidays.txt")) if newest else 0
         return {"status": status, "data_date": str(newest) if newest else None, "stale": is_stale(behind),
                 "rows": list(rows.values()),
-                "age_days": (self.ctx.now_fn().date() - date.fromisoformat(max(b["data_date"] for b in blocks.values()))).days if blocks else None,
+                "age_days": (self.ctx.now_fn().date() - newest).days if newest else None,
                 "upcoming": self.upcoming(set(rows)), "meetings_on_file": self._parquet("board_meetings.parquet") is not None, "market": self.market(), "flows": self.flows(),
                 "reported": [{**r, "symbol": get_instrument(r["id"]).symbol}
                              for r in company.reported_recently(self.results(), set(rows), self.ctx.now_fn())], "changes": self.changes(blocks), "disclaimer": DISCLAIMER}
