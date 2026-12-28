@@ -25,3 +25,9 @@ def test_the_refresh_is_due_for_the_last_2026_session_until_the_next_open():
     assert due(datetime(2027, 1, 4, 17), "2026-12-31", NEW_YEAR)
 
 
+def test_the_pre_open_list_builds_across_the_year_end():
+    days = pd.bdate_range("2026-09-01", "2027-01-04", tz="Asia/Kolkata")
+    spx = pd.DataFrame({"available_time": days + pd.Timedelta("1 day 02:30:00"), "close": [100.0 + i % 2 for i in range(len(days))]})
+    bars = pd.DataFrame({"instrument_id": "NSE:INFY", "event_time": days, "open": 100.0, "close": 100.0})
+    meetings = pd.DataFrame({"instrument_id": ["NSE:INFY"], "meeting_date": [ist("2027-01-04")], "is_results": True, "available_time": [ist("2026-12-20")]})
+    out = build(gap_history(bars, spx), spx, meetings, {}, ["NSE:INFY"], ist("2027-01-04 08:30"), min_days=10)
