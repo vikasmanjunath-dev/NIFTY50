@@ -323,6 +323,12 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
             raise HTTPException(403, "only the app itself may send holdings")
         if len(holdings) > 60 or not all(0 < v < 1e12 for v in holdings.values()):
+            raise HTTPException(422, "up to 60 holdings with positive amounts")
+        closes = tradebook.latest_closes(data.processed / "bars500.parquet", {current_symbol(i) for i in holdings})
+        covered = {current_symbol(i) for i in NIFTY50}
+        return {"days": 45, **dividends.for_holdings(data.calendar(45)["events"], holdings, closes, current_symbol, covered)}
+
+    app.post("/api/holdings/dividends")(dividends_due)
     app.get("/api/m500/screen")(m500.screen)
     app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))
     i500 = intraday or Intraday500()
