@@ -25,3 +25,9 @@ def test_dated_and_encrypted_copies_hold_them_and_absent_is_fine(tmp_path):
     (folder / "holidays.txt").write_text("2026-01-26\n")
     copy = encrypted_copy(folder, tmp_path / "enc", "correct horse battery", "1", project=tmp_path / "project")
     assert restore(copy, tmp_path / "back", "correct horse battery") == ["holidays.txt", "thresholds.json", "vol_ledger.jsonl"]
+
+
+def test_download_zip_holds_them(tmp_path):
+    pages = SimpleNamespace(processed=source(tmp_path), ctx=SimpleNamespace(now_fn=lambda: datetime(2026, 1, 2)))
+    names = zipfile.ZipFile(io.BytesIO(RecordPages.backup(pages).body)).namelist()
+    assert names == ["vol_ledger.jsonl", "thresholds.json", "chain_status.json"]
