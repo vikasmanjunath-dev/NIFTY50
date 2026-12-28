@@ -18,6 +18,11 @@ function monthly(d) {
     h("p", { class: "dim" }, "Not tax advice. Turnover here is bought plus sold, which is not the figure every tax rule means by turnover."));
 }
 
+const sheet = (head, rows) => h("div", { class: "card", tabindex: "0", role: "region", "aria-label": `Table: ${head[0]}` },
+  h("table", { class: "stack" }, h("thead", {}, h("tr", {}, head.map((c) => h("th", { scope: "col" }, c)))),
+    h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { "data-label": head[i] }, c)))))));
+const CAVEAT = "Splits, bonuses (nil cost, held from the ex-date) and renames are applied from the stored exchange lists; demergers, mergers and rights are not, and shares bought outside this file are unknown. Not tax advice; check with your broker's statement.";
+
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
