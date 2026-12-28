@@ -179,6 +179,12 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     if (!gone.length) return stale.replaceChildren();
     const names = gone.map((id) => symbols.get(id)).join(", ");
     stale.replaceChildren(h("p", {}, `Saved but not in this file: ${names}.${unread ? " Some lines of the file were not read, so check that these are not among them." : ""}`),
+      h("button", { type: "button", onclick: () => {
+        for (const id of gone) holdings.delete(id);
+        saveHoldings(); draw(); pick.focus();
+        report.textContent = `Removed ${names}.`;
+      } }, "Remove these"));
+  };
   const upload = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker holdings file (CSV)", onchange: async (e) => {
     const file = e.target.files[0];
     if (!file) return;
