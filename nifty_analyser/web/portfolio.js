@@ -111,7 +111,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
   const change = (id, input) => {
     const v = Number(input.value);
     if (!(v > 0 && v < 1e12)) { input.value = holdings.get(id); return; }
-    holdings.set(id, v); saveHoldings(); refresh();
+    holdings.set(id, v); saveHoldings(); size([...holdings].filter(([i]) => symbols.has(i))); refresh();
   };
   const remove = (id, at) => {
     holdings.delete(id); saveHoldings(); draw();
