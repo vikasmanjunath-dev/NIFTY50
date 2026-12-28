@@ -59,3 +59,9 @@ def sessions_behind(newest, now, holidays: set) -> int:
     days = (newest + timedelta(days=i) for i in range(1, (upto - newest).days))
     return sum(d.weekday() < 5 and str(d) not in holidays for d in days)
 
+
+def is_stale(behind: int) -> bool:
+    """The one rule for every page: a single missing weekday may be a holiday nobody entered."""
+    return behind >= 2
+
+
