@@ -110,6 +110,12 @@ function computerCards() {
   const add = (title, ...body) => box.append(h("h2", {}, title), ...body);
   Promise.all(["/api/disk", "/api/datacheck", "/api/version"].map((u) => get(u).catch(() => null))).then(([space, check, v]) => {
     if (space?.folders) add("Disk", space.free_gb < space.warn_gb ? h("div", { class: "card notice" }, `Only ${space.free_gb} GB free. The evening refresh will not start under ${space.min_gb} GB.`) : "",
+      h("div", { class: "card" }, h("p", {}, `${space.free_gb} GB free`), space.folders.map(([name, gb]) => h("div", { class: "dim" }, `data/${name}: ${gb} GB`))));
+    if (check?.files) {
+      const gone = check.files.filter((f) => !f.present);
+      add("Data folder check", h("details", { class: "card", open: gone.length > 0 }, h("summary", {}, gone.length ? `${gone.length} of ${check.files.length} files missing` : `All ${check.files.length} expected files are there`),
+        check.files.map((f) => h("div", { class: "filing" }, h("strong", {}, f.name), " ", h("span", { class: `badge ${f.present ? "OK" : "STALE"}` }, f.present ? "present" : "missing"),
+          h("div", { class: "dim" }, f.present ? `${f.file}, ${f.age_days} day${f.age_days === 1 ? "" : "s"} old` : `${f.file}. Make it with: ${f.command}`)))));
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
