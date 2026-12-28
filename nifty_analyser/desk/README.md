@@ -20,3 +20,9 @@ Intraday desk cards over stored data.
 | [meetings.py](meetings.py) | A17 results calendar with size: today's announced results meetings and how wide each company's past results days were. |
 | [memory.py](memory.py) | A11 company memory: what the last results days did. |
 | [money.py](money.py) | E1 cost-to-win meter and E2 position sizer: arithmetic on the dated charges table. |
+| [moves.py](moves.py) | B5 busy-soon after a volume spike, D5 heavy trade with little movement. |
+| [news.py](news.py) | A: filings intelligence. |
+| [ordersize.py](ordersize.py) | A8 order-win sizing and A7 what changed against the company's previous filing of the same kind. |
+| [ownfiles.py](ownfiles.py) | B11, B13, B16, B17 from files you supply. |
+| [results.py](results.py) | A3, A4, A5: the latest filed results against a year ago, the quarter before and the company's own trend, and one plain sentence. |
+| [risk.py](risk.py) | E8 pre-trade checklist, E12 exposure to a 1% market move, C12 correlation alarm, C11 factor lens. |
