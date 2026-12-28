@@ -127,6 +127,12 @@ function holidaysCard() {
   const box = h("div"), said = h("p", { class: "dim", role: "status" });
   const draw = (dates) => {
     const save = async (next) => {
+      const res = await fetch("/api/holidays", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify({ dates: next }) }).catch(() => null);
+      if (!res?.ok) { said.textContent = (res && (await res.json().catch(() => null))?.detail) || "The app's server did not accept it."; return; }
+      said.textContent = "Saved.";
+      draw((await res.json()).dates);
+    };
+    const day = h("input", { type: "date", required: true, "aria-label": "Holiday date" });
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
