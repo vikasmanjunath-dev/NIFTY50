@@ -96,8 +96,7 @@ function scanner(asOf) {
       onclick: () => { state.conds.splice(i, 1); state.page = 0; run(); } }, `${c[0]} ${c[1]} ${c[2]} ×`)));
     const d = await api(`/api/i500/scan?${params()}`).catch((e) => ({ rows: [], total: 0, pages: 0, error: e.message }));
     count.textContent = d.error ? d.error : `${d.total === 1 ? "1 name matches" : `${d.total} names match`} (page ${state.page + 1} of ${Math.max(d.pages, 1)}).`;
-    out.replaceChildren(...(d.rows.length ? [h("div", { class: "row head", "aria-hidden": "true" }, h("span", {}, "Stock"), h("span", {}, "Group"), h("span", {}, "Move"), h("span", {}, "Pace and VWAP"))] : []), ...d.rows.map((r) => h("a", { class: "row", href: link(r.symbol) }, h("strong", {}, r.symbol), h("span", { class: "dim" }, `${LABEL[r.segment] || ""}${r.stale ? " · stale" : ""}`),
-      h("span", {}, signed(r.ret)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${vwap(r.above_vwap)}`))));
+    out.replaceChildren(...stateRows(d.rows));
     pager.replaceChildren(h("button", { type: "button", style: TAP, disabled: state.page === 0, onclick: () => { state.page--; run(); } }, "Previous"),
       h("button", { type: "button", style: TAP, disabled: state.page + 1 >= (d.pages || 1), onclick: () => { state.page++; run(); } }, "Next"),
       h("button", { type: "button", style: TAP, onclick: async () => {
