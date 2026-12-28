@@ -77,6 +77,11 @@ def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str], etfs: f
 def etf_codes(path: Path) -> frozenset[str]:
     """Symbols and ISINs on the exchange's ETF list; empty when the list is missing, so rows keep the general reason."""
     try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            return frozenset(v.strip().upper() for row in csv.DictReader(f, skipinitialspace=True)
+                             for k, v in row.items() if k and k.strip() in ("Symbol", "ISINNumber") and v and v.strip())
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return frozenset()
 
 
 def lookup_tables(instruments: dict, actions: list[dict]) -> tuple[dict[str, str], dict[str, str]]:
