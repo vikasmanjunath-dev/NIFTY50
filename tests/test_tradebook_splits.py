@@ -39,3 +39,9 @@ def test_bonus_shares_are_held_from_the_ex_date_at_nil_cost():
 def test_a_fraction_of_a_bonus_share_is_not_a_share():
     """B-309: 5 shares with a 1:2 bonus became 8; the exchange gives 2 and pays cash for the half."""
     book = "symbol,trade_date,trade_type,quantity,price\nABC,2025-01-10,buy,5,900\n"
+    lots = tradebook.report(book, bonus("1:2"), today="2025-06-01")["open_lots"]
+    assert [(x["bought"], x["qty"], x["price"]) for x in lots] == [("2025-01-10", 5, 900.0), ("2025-03-01", 2, 0.0)]
+
+
+def test_a_split_after_the_last_trade_restates_the_open_lots():
+    """B-310: shares still held kept their old count and price when the split came after the file's last trade."""
