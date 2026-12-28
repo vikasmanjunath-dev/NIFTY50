@@ -228,7 +228,10 @@ class Market500:
         closed = stored_holidays(self.processed / "holidays.txt")
         day_after = pd.Timestamp(last.date()) + pd.Timedelta(days=1)
         session = day_after
-        meet = self._meetings(next_day)
+        while session.weekday() >= 5 or str(session.date()) in closed:
+            session += pd.Timedelta(days=1)
+        next_day = session.strftime("%Y-%m-%d")
+        meet = {m["symbol"]: m["date"] for m in reversed(self._meetings_between(day_after.strftime("%Y-%m-%d"), next_day))}
         seg = today.set_index("symbol")
 
         def rows(items):
