@@ -17,3 +17,9 @@ def test_only_filings_not_shown_before_are_new():
     code += f"const one = newSince({json.dumps(old)}, null); const two = newSince({json.dumps(new)}, one.seen);"
     code += "console.log(JSON.stringify([one.fresh.length, two.fresh.map((x) => x.text), newSince(" + json.dumps(new) + ", two.seen).fresh.length]));"
     assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [0, ["c", "b"], 0]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_a_newly_starred_stock_brings_no_backlog_and_only_covered_ids_are_sent():
+    code = SOURCE[SOURCE.index("const filingKey"):SOURCE.index("async function sinceLastVisit")].replace("export ", "")
+    item = lambda iid, date: {"id": iid, "symbol": iid, "date": date, "text": date}
