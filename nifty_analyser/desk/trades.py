@@ -119,11 +119,7 @@ def execution(store: Store, book: str = "") -> dict:
         if found is None:
             left.append(f"{sym} {day}")
             continue
-        i, j = c.days.index(day), c.names.index(sym)
-        h, low, cl, vol = (x[i, :, j] for x in (c.high, c.low, c.close, c.volume))
-        ok = vol > 0
-        if ok.sum() < 30:
-            continue
+        ok = found
         vwap = float(((h + low + cl)[ok] / 3 * vol[ok]).sum() / vol[ok].sum())
         mine = float((g.qty * g.price).sum() / g.qty.sum())
         worse = (mine / vwap - 1) * side          # paying more, or receiving less, than the day's average
