@@ -38,3 +38,9 @@ def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CO
         days[day] = (move, sigmas(held, vol.loc[day].to_numpy()[ok], corr))
     dates = pd.DatetimeIndex(sorted(days))
     mult = past_multiplier(pd.Series([float(np.mean((days[d][0] / days[d][1]) ** 2)) for d in dates], index=dates), mix500.HORIZON)
+    judged = [d for d in dates if d >= pd.Timestamp(window[0]) and np.isfinite(mult[d])]
+    z = [days[d][0] / (days[d][1] * mult[d]) for d in judged]
+    rate = np.array([float(np.mean(x < -mix500.LOSS_K)) for x in z])
+    low, high = block_interval(rate, level=0.90)
+    std = float(np.sqrt(np.mean([np.mean(x ** 2) for x in z])))
+    return {"breach_rate": round(float(rate.mean()), 4), "interval_90": [round(low, 4), round(high, 4)], "std_z": round(std, 4),
