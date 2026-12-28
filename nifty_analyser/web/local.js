@@ -73,7 +73,8 @@ export async function trades() {
     e.target.value = "";
     if (!res?.ok) return out.replaceChildren(card(`Could not read the trade book: ${await why(res)}`));
     const d = await res.json(), held = (v, unit) => (v == null ? "–" : `average held ${v.toFixed(1)} ${unit}`);
-    out.replaceChildren(h("p", { class: "dim" }, `${d.fills} fills, ${d.first_day ?? "–"} to ${d.last_day ?? "–"}`),
+    out.replaceChildren(h("p", { class: "dim" }, `${d.fills} fills, ${d.first_day ?? "–"} to ${d.last_day ?? "–"}${d.files > 1 ? `, from ${d.files} files` : ""}`),
+      d.overlap_unchecked ? card("These files cover some of the same dates and not every row has a trade_id, so a trade present in two files is counted twice. Choose files whose dates do not overlap.") : "",
       h("div", { class: "grid" }, stat("Turnover", rupees(d.turnover), "bought plus sold"),
         stat("Charges", rupees(d.charges), d.charges_share_of_turnover == null ? "" : `${pct(d.charges_share_of_turnover, 3)} of turnover`),
         stat("Realised before charges", rupees(d.gross_realised), ""), stat("Realised after charges", rupees(d.net_realised), "before tax"),
