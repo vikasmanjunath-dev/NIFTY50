@@ -18,6 +18,7 @@ JOBS = ("com.stm.daily-refresh", "com.stm.preopen")
 LEDGERS = ("vol_ledger.jsonl", "range_ledger.jsonl", "paper_ledger.jsonl")
 MAX_DATA_AGE_DAYS = 4      # a long weekend with a holiday
 MAX_RUN_MINUTES = 45       # KR10.3
+MAX_ACTIONS_AGE_DAYS = 7   # splits and bonuses file; the refresh rewrites it every run
 
 
 def data_check(newest: date, today: date):
