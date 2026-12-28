@@ -15,3 +15,9 @@ def test_watchlist_asks_for_stock_pages_only_where_there_is_one():
     a = source.index("  // Ask for a stock page only where there is one")
     body = source[a:source.index("  const columns =", a)]
     out = subprocess.run(["node", "--input-type=module", "-e", """
+async function run(rows) {
+  const asked = [], ids = ["NSE:TCS", "NSE:ABB"];
+  const get = async (path) => { asked.push(path); if (path === "/api/overview") { if (!rows) throw new Error("down"); return { rows }; } return {}; };
+""" + body + """
+  return asked.filter((p) => p.startsWith("/api/stock/"));
+}
