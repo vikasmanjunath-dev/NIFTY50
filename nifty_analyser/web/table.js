@@ -30,6 +30,7 @@ export function sorted(rows, column, down) {
 // a cell names one of the reader's stocks when it is, or is a pair containing, one of their symbols
 export const ownRow = (row, names) => row.some((c) => text(c).split(/[\s,/]+/).some((word) => names.has(word)));
 
+const isDense = () => { try { return localStorage.getItem("denseTables") === "1"; } catch { return false; } };
 export function dataTable(columns, rows, { label, names = new Set(), cell }) {
   let by = -1, down = false, all = false, mine = false, typed = "";
   const body = h("tbody", {}), count = h("span", { class: "dim", role: "status" });
