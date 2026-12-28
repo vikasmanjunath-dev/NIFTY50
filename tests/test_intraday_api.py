@@ -84,7 +84,7 @@ def test_no_response_text_uses_advice_words(client):
 
 
 def test_a_foreign_host_is_refused(client):
-    assert client.get("/api/i500/states", headers={"host": "evil.example"}).status_code in (400, 403, 421)
+    assert client.get("/api/i500/scan", headers={"host": "evil.example"}).status_code in (400, 403, 421)
 
 
 def test_missing_state_file_is_a_503_not_a_crash(tmp_path):
