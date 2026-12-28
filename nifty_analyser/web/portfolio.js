@@ -1,6 +1,6 @@
 // The portfolio workbench (T-277): holdings, their risk, and trying a change. Holdings stay in this browser.
-import { pct, h, card, stat, header, meter, download, storedList, csvHead } from "./ui.js";
-import { quantMix, mixSection, whatIfSection, quantChanges, changesSection } from "./quant.js";
+import { pct, h, card, stat, header, meter, download, storedList, csvHead, reach, readJson } from "./ui.js";
+import { quantMix, quantMix500, mix500Section, mixSection, whatIfSection, quantChanges, changesSection } from "./quant.js";
 
 // They are sent only to this local server to compute risk.
 // KR9.3, holdout: this method's standardised 5-day moves were 1.23 against 1.00, so say so wherever its figure is shown.
