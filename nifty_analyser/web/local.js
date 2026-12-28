@@ -149,7 +149,10 @@ export async function journal(arg) {
     csv.hidden = !d.entries.length;
     // Calibration: stated against observed, by bucket. Below 20 marked entries only the count is shown.
     top.replaceChildren(...(!s?.marked ? [] : s.too_few ? [h("p", { class: "dim" }, `${s.marked} marked. Figures appear at 20.`)]
-      stat("Brier score", s.brier == null ? "–" : s.brier.toFixed(3), `over ${s.with_chance} with a chance; 0 is perfect, always 50% gives 0.250`))] : []));
+      : [h("div", { class: "grid" }, stat("Came true", pct(s.share_true, 0), `${s.marked} marked`),
+        stat("Brier score", s.brier == null ? "–" : s.brier.toFixed(3), `over ${s.with_chance} with a chance; 0 is perfect, always 50% gives 0.250`)),
+      s.buckets.length ? h("div", { class: "list" }, s.buckets.map((b) => h("div", { class: "filing" }, h("strong", {}, `You said ${b.said}`),
+        ` · ${b.n} entries · average stated ${pct(b.mean_chance, 0)} · came true ${pct(b.came_true, 0)}`))) : ""]));
     list.replaceChildren(...(d.entries.length ? d.entries.map(entry) : [h("div", { class: "empty" }, "Nothing written yet.")]));
   };
   const field = (label, control) => h("label", { style: "display:flex;flex-direction:column;flex:1 1 260px;min-width:0" }, label, control);
