@@ -50,3 +50,9 @@ def version(web: Path, processed: Path) -> dict:
     try:
         cache = re.search(r'CACHE = "([^"]+)"', (web / "sw.js").read_text())[1]
     except (OSError, TypeError):
+        cache = ""
+    try:
+        data = max(block["data_date"] for block in json.loads((processed / "volatility_latest.json").read_text()).values())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        data = ""
+    return {"code": code or "unknown", "pages": cache or "unknown", "data_date": data or "unknown"}
