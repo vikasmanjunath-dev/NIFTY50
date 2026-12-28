@@ -257,6 +257,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.post("/api/journal")(journal_add)
     app.post("/api/journal/mark")(journal_mark)
     app.post("/api/tradebook")(trade_book)
+    def save_holidays(dates: list = Body(..., embed=True), x_requested_with: str | None = Header(None), origin: str | None = Header(None), host: str = Header("")):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "holidays can only be changed from the app itself")
+        try:
+            return holiday_file.save(dates, data.processed / "holidays.txt")
     app.get("/api/limits")(lambda: thresholds.load(data.processed))
     app.post("/api/limits")(save_limits)
     app.get("/api/review")(data.review)
