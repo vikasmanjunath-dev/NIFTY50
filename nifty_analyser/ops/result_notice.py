@@ -50,6 +50,12 @@ def save(processed: Path, watch: list, holdings: list) -> dict:
     return state(processed)
 
 
+def off(processed: Path) -> dict:
+    for name in (LIST, SEEN):
+        (processed / name).unlink(missing_ok=True)
+    return state(processed)
+
+
 def names(saved: dict) -> set[str]:
     ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
     return {i.split(":")[-1] for i in ids if isinstance(i, str) and i.startswith("NSE:")}
