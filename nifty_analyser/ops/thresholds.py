@@ -100,6 +100,7 @@ def save(rules, folder: Path = DATA_PROCESSED_DIR) -> list[dict]:
     """Replace the limits. Every id must be one the quant files know, so that a typing error cannot sit there silently never firing."""
     folder = Path(folder)
     rules = [{"id": r["id"].strip().upper(), "measure": r["measure"], **{k: r[k] for k in ("above", "below") if k in r}} for r in check_rules(rules)]
+    rules = [r for i, r in enumerate(rules) if r not in rules[:i]]      # the same limit added twice would be listed and notified twice
     known = set(_stocks(folder))
     if unknown := sorted({r["id"] for r in rules} - known) if known else []:
         raise ValueError(f"no measures are held for: {', '.join(unknown)}")
