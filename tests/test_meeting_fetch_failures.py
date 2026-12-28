@@ -19,3 +19,9 @@ def no_network(monkeypatch):
         raise OSError("refused")
     monkeypatch.setattr(ingest.urllib.request, "urlopen", refuse)
     monkeypatch.setattr(ingest.time, "sleep", lambda s: None)
+
+
+def test_a_failed_company_keeps_its_stored_meetings(tmp_path, monkeypatch):
+    ids = fifty.ingestible_instrument_ids()
+    broken = fifty.get_instrument(ids[0])
+    old = fifty.normalise([RECORD], ids[0])
