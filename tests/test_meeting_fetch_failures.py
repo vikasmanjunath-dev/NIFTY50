@@ -36,3 +36,8 @@ def test_a_failed_company_keeps_its_stored_meetings(tmp_path, monkeypatch):
         fifty.main()
     assert ids[0] in set(pd.read_parquet(fifty.OUT).instrument_id)
 
+
+def test_a_failed_company_is_asked_again(tmp_path, monkeypatch):
+    pd.DataFrame({"symbol": ["ZZZ"], "in_universe": [True], "segment": ["small"]}).to_parquet(tmp_path / "bars500.parquet")
+    monkeypatch.setattr(rest, "DATA_PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(rest, "OUT", tmp_path / "m.parquet")
