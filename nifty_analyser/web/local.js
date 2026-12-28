@@ -99,7 +99,7 @@ export async function limits(arg) {
   const save = async (next) => {
     const res = await post("/api/limits", { rules: next });
     if (!res?.ok) { said.textContent = await why(res); return false; }
-    rules = (await res.json()).rules;
+    ({ rules, now } = await res.json());
     said.textContent = "Saved. Checked after the next evening refresh.";
     draw();
     return true;
