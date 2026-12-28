@@ -120,6 +120,11 @@ export function sheetParts(d, calendar) {
 export async function sheet(id) {
   const [d, calendar] = await Promise.all([get(`/api/stock/${encodeURIComponent(id)}`), get("/api/calendar?days=90").catch(() => null)]);
   return [h("a", { href: `#/stock/${encodeURIComponent(d.id)}`, class: "noprint" }, `‹ ${d.symbol}`),
+    h("p", { class: "noprint" }, h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF")), h("div", { class: "report" }, sheetParts(d, calendar))];
+}
+
+// The page's filings, narrowed by a button per category present. One category needs no buttons.
+function byCategory(filings) {
     h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"), h("div", { class: "report" }, sheetParts(d, calendar))];
 }
 
