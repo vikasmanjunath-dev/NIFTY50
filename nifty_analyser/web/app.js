@@ -171,7 +171,7 @@ async function today() {
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))], csvHead("Model forecasts from NSE prices", data.data_date)) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
-      coming, flowsSection(data.flows), mood(data.market));
+      dated, coming, flowsSection(data.flows), mood(data.market));
     draw();
   }
   parts.push(h("footer", {}, data.disclaimer));
