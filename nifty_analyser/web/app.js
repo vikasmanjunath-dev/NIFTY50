@@ -6,7 +6,7 @@ import { reviewNodes } from "./review.js";
 import { calendarNodes, comingBlock, outsideNote } from "./calendar.js";
 import { portfolio as workbench, report as mixReport, holdings, saveHoldings, rupees } from "./portfolio.js";
 import { guidePage } from "./guide.js";
-import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, readGroups, saveGroups, moveToGroup, notice, get, strength, filingList } from "./common.js";
+import { recentStocks, oldName, renamed, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, readGroups, saveGroups, moveToGroup, notice, get, strength, filingList, companyNames } from "./common.js";
 import { stock } from "./stock.js";
 import { compare, sector, preopen, meetings, shared } from "./lists.js";
 import { filings, ask } from "./filings.js";
