@@ -22,3 +22,9 @@ def test_the_500_fetch_asks_well_past_today(monkeypatch, tmp_path):
     monkeypatch.setattr(wide, "DATA_PROCESSED_DIR", tmp_path)
     monkeypatch.setattr(wide, "OUT", tmp_path / "m.parquet")
     monkeypatch.setattr(wide, "DONE", tmp_path / "done.json")
+    monkeypatch.setattr(wide, "_http_get_json", lambda url, **kw: asked.append(url) or [])
+    monkeypatch.setattr(wide.time, "sleep", lambda _: None)
+    monkeypatch.setattr(wide.sys, "argv", ["x"])
+    assert wide.main() == 0
+    until = pd.to_datetime(asked[0].rsplit("=", 1)[1], format="%d-%m-%Y")
+    assert until > pd.Timestamp.now() + pd.Timedelta(days=90)
