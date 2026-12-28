@@ -36,3 +36,9 @@ def test_sector_weights_and_the_largest_holding():
     assert out == {"sectors": [["IT", 500, 0.5], ["Sector not known", 500, 0.5]], "top": ["b", 0.5]}
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_stocks_missing_from_a_holdings_file_are_named_not_removed():
+    a = PAGE.index("const notInFile = ")
+    script = PAGE[a:PAGE.index("\n", a)] + 'console.log(JSON.stringify(notInFile(new Map([["a",1],["b",2],["gone",3]]), {a: 5}, new Set(["a","b"]))));'
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["b"]
+    assert '"Remove these"' in PAGE
