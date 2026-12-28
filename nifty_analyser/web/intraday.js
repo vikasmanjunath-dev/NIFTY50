@@ -62,6 +62,11 @@ function replayViewer(days) {
     end.replaceChildren(); out.replaceChildren(); pager.replaceChildren(); count.textContent = ""; banner.textContent = "Replay, not live.";
     const d = await api(`/api/i500/replay/${day.value}`).catch((e) => { fail(e); });
     if (!d) return;
+    end.replaceChildren(...d.bars.map((b) => h("option", { value: b }, b)));
+    end.value = d.bars[d.bars.length - 1];
+    load.disabled = false;
+  }
+  banner.textContent = "Replay, not live.";
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
