@@ -83,6 +83,8 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const held = [...holdings].filter(([id]) => symbols.has(id));
     lens.replaceChildren();
     news.replaceChildren();
+    wide.replaceChildren();
+    if (held.length < holdings.size) quantMix500([...holdings]).then((m) => { if (mine === latest) wide.replaceChildren(...[mix500Section(m)].flat(Infinity).filter(Boolean)); });
     if (!held.length) return result.replaceChildren(card("Add a stock and the amount you hold to see its risk."));
     quantChanges(held).then((c) => { if (mine === latest) news.replaceChildren(...[changesSection(c, (id) => symbols.get(id) || id)].flat(Infinity).filter(Boolean)); });
     quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id), m?.used?.length ? whatIfSection(held, symbols) : ""].flat(Infinity).filter(Boolean)); });
