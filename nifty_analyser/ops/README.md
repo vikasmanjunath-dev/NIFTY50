@@ -5,6 +5,7 @@ Serving, audit, kill switch, ledgers and web data.
 
 | Module | What it does |
 |---|---|
+| [about.py](about.py) | What the System page says about this computer: disk use, which data files are there, and which version is running (F-213 to F-215). |
 | [anomalies.py](anomalies.py) | Oddities in recent price bars, counted for the System page (T-251). |
 | [api.py](api.py) | FastAPI app for the v3 contract. |
 | [audit.py](audit.py) | Append-only, hash-chained audit log (Blueprint §5.6). |
