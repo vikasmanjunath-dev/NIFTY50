@@ -1,5 +1,5 @@
 // Screens for this computer only, never published: the trade book (T-297), your own limits (T-289) and your decision journal.
-import { pct, h, card, stat, header, download } from "./ui.js";
+import { pct, h, card, stat, header, download, csvHead } from "./ui.js";
 import { get } from "./common.js";
 import { rupees } from "./portfolio.js";
 
