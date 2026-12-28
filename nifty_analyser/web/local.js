@@ -58,6 +58,12 @@ function useAsHoldings(d) {
 
 function openLots(d) {
   if (!d.open_lots.length) return [];
+  const today = new Date().toLocaleDateString("en-CA");
+  return [h("h2", {}, "Shares still held, by purchase"), h("p", { class: "dim" }, `The date from which each purchase counts as held for more than 12 months. ${CAVEAT}`),
+    sheet(["Stock", "Bought on", "Shares", "Price", "Over 12 months"], d.open_lots.map((l) => [l.symbol, l.bought, l.qty, `₹${l.price.toLocaleString("en-IN")}`,
+      `${l.over_12_months_from <= today ? "since" : "from"} ${l.over_12_months_from}`])), ...useAsHoldings(d)];
+}
+
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
