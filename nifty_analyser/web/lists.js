@@ -137,3 +137,8 @@ export async function widerStocks(ids) {
   return found.filter(Boolean);
 }
 
+export async function myWatch() {
+  const back = h("a", { href: "#/summary" }, "‹ My summary"), top = header("My watchlist", "The stocks you starred, side by side. Past moves and dates, no forecast of direction.");
+  const ids = [...watch].slice(0, 60);
+  if (!ids.length) return [back, ...top, card("Star a stock on ", h("a", { href: "#/today" }, "Today"), " to see it here.")];
+  // Ask for a stock page only where there is one: a Nifty 500 star drew a failed request on every visit. With no list, ask for all.
