@@ -52,7 +52,7 @@ def test_scan_filters_sorts_and_exports(client):
 
 
 def test_bad_input_gets_a_4xx_with_a_short_message(client):
-    for url, code in [("/api/i500/states?segment=huge", 400), ("/api/i500/states?page=-1", 400), ("/api/i500/states?sort=nope", 400),
+    for url, code in [("/api/i500/scan?page=-1", 400), ("/api/i500/scan?sort=nope", 400),
                       ("/api/i500/scan?cond=onlyone", 400), ("/api/i500/scan?cond=nope|>|1", 400), ("/api/i500/scan?cond=segment|~|1", 400),
                       ("/api/i500/play?top=0", 400), ("/api/i500/stock/..%2Fetc", 404), ("/api/i500/stock/ZZZ", 404), ("/api/i500/replay/not-a-day", 400),
                       ("/api/i500/replay/2020-01-01", 404), (f"/api/i500/replay/{'2026-12-14'}/25:99x", 400), ("/api/i500/scans/nope", 404)]:
