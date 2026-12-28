@@ -28,3 +28,7 @@ console.log(JSON.stringify([g, moveToGroup(g, "a", ""), Object.keys(moveToGroup(
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_settings_travel_with_the_backup_and_bad_ones_are_dropped():
+    source = app_source()
+    script = piece(source, "function readSaved") + """
+const good = {theme: "dark", textSize: "large", alertAt: "0.8", longTerm: "1", view: '{"horizon":"20"}', searches: '[{"name":"a","q":"b"}]', "desk.pins": '["cost"]'};
+const bad = {theme: "<x>", alertAt: "9", view: "nonsense", searches: "{}", "desk.pins": "[1]", other: "1"};
