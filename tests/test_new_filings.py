@@ -29,3 +29,9 @@ def test_a_newly_starred_stock_brings_no_backlog_and_only_covered_ids_are_sent()
     code += "console.log(JSON.stringify([two.fresh.map((x) => x.id), three.fresh.map((x) => x.id), myIds(['B'], new Set(['A','B','Z']), new Set(['A','B']))]));"
     assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [["A"], ["B"], ["B", "A"]]
 
+
+def test_a_nifty_500_stock_can_be_starred_and_is_listed():
+    web = Path(__file__).resolve().parents[1] / "nifty_analyser" / "web"
+    assert 'd.symbol, " ", star(id))' in (web / "market500.js").read_text()
+    lists = (web / "lists.js").read_text()
+    assert "/api/m500/stock/" in lists and "Outside the Nifty 50" in lists and " star }" in lists.split("\n")[4]
