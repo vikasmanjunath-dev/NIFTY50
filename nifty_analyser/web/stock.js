@@ -204,7 +204,7 @@ export async function stock(name) {
       h("div", { class: "filing" }, h("strong", {}, m.date), " ", m.results && h("span", { class: "badge" }, "Results"))) : h("div", { class: "empty" }, "None on record.")),
     others.length ? [h("h2", {}, `Other ${d.sector} stocks`), h("div", { class: "tiles" }, others.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` },
       h("strong", {}, r.symbol), h("div", { class: "dim" }, `${pct(r.h5.prob_above_usual, 0)} chance of a busy week`))))] : "",
-    h("h2", {}, "Latest filings"), filingList(d.filings), h("footer", {}, d.disclaimer)];
+    h("h2", {}, "Latest filings"), byCategory(d.filings), h("footer", {}, d.disclaimer)];
   const tools = await import("./desklinks.js").then((m) => m.stockTools(d.symbol)).catch(() => []); // not in the published copy
   parts.splice(-1, 0, tools);
   return withJumps(parts.flat(Infinity).filter(Boolean));
