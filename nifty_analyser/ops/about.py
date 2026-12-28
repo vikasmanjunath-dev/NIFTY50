@@ -9,3 +9,9 @@ from datetime import datetime
 from pathlib import Path
 
 from nifty_analyser.ops import disk
+
+# (what it is, which folder, path, the command that makes it)
+EXPECTED = (("Nifty 50 forecasts", "processed", "volatility_latest.json", "python3 scripts/forecast_volatility.py"),
+            ("Nifty 500 daily bars", "processed", "bars500.parquet", "python3 scripts/build_bars500.py"),
+            ("Nifty 500 pages", "processed", "m500_days.parquet", "python3 scripts/build_m500.py"),
+            ("Nifty 500 forecasts", "processed", "m500_forecast.json", "python3 scripts/forecast_500.py"),
