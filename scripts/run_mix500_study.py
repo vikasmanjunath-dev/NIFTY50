@@ -3,3 +3,9 @@ Reads nothing on or after the holdout start (2025-12-16). Run: python3 scripts/r
 import hashlib
 import json
 import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
