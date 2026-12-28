@@ -262,6 +262,12 @@ async function review() {
   return reviewNodes(await get("/api/review"));
 }
 
+// Holdings go in the body of a POST; the published copy has no such route and shows nothing.
+function dividendCash() {
+  const box = h("div");
+  if (holdings.size) fetch("/api/holdings/dividends", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
+    body: JSON.stringify({ holdings: Object.fromEntries(holdings) }) }).then((res) => (res.ok ? res.json() : null)).then((d) => {
+    if (!d || !(d.counted || d.not_counted.length || d.not_covered.length)) return;
 async function calendar() {
   return calendarNodes(await get("/api/calendar"), new Set([...holdings.keys(), ...watch]));
 }
