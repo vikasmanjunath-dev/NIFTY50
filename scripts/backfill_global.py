@@ -35,6 +35,11 @@ def main() -> int:
         except RuntimeError as exc:      # no data, or a truncated history: the stored file stays
             failed.append(name)
             print(f"{name} not refreshed: {exc}")
+            continue
+        print(name, len(frame), frame.available_time.min().date(), frame.available_time.max().date())
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
     from nifty_analyser.cli import help_only
     help_only(__doc__)
