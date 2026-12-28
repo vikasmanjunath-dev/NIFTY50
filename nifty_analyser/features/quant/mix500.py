@@ -35,3 +35,9 @@ def mix_figures(holdings: dict[str, float], r: pd.DataFrame, multiplier: float) 
     out = {"used": used, "left_out": sorted(set(holdings) - set(used))}
     if not used:
         return out
+    money = np.array([holdings[s] for s in used], float)
+    x = money / money.sum() * volatility(r[used]).iloc[-1].to_numpy() * multiplier
+    corr = correlation(window[used].fillna(0).to_numpy(), "ewma", np.array(used))
+    sigma = float(np.sqrt(x @ corr @ x))
+    return out | {"amount": float(money.sum()), "typical_move": sigma, "typical_move_rupees": sigma * float(money.sum()),
+                  "loss_95": LOSS_K * sigma, "loss_95_rupees": LOSS_K * sigma * float(money.sum()), "horizon_days": HORIZON}
