@@ -117,6 +117,11 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -
         _check(holdings)
         report, path = _read(MIX500_REPORT) if MIX500_REPORT.exists() else {}, processed / "bars500.parquet"
         if not report.get("show") or not path.exists():
+            raise HTTPException(404, "no tested mix figure for these stocks")
+        since = pd.Timestamp.now(tz="Asia/Kolkata").normalize() - pd.Timedelta(days=500)
+        bars = pd.read_parquet(path, columns=["symbol", "event_time", "close", "suspect"], filters=[("event_time", ">=", since)])
+        if bars.empty:
+            raise HTTPException(404, "no recent prices")
     def screen() -> dict:
         return screen_table(quant_values("quant.json"))
 
