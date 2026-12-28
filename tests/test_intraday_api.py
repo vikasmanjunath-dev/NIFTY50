@@ -37,7 +37,7 @@ def test_health_and_scan_have_the_documented_shape(client):
     assert h["names"] == 2 and h["segments"] == {"large": 1, "mid": 1} and h["replay_days"] == [client.day] and "recommend" in h["note"]
     s = client.get("/api/i500/scan?sort=symbol").json()
     assert s["total"] == 2 and {"symbol", "last_close", "vwap", "rvol", "segment", "stale", "patterns"} <= set(s["rows"][0])
-    assert [r["symbol"] for r in client.get("/api/i500/states?segment=mid").json()["rows"]] == ["BBB"]
+    assert [r["symbol"] for r in client.get("/api/i500/scan", params={"cond": ["segment|==|mid"]}).json()["rows"]] == ["BBB"]
 
 
 def test_scan_filters_sorts_and_exports(client):
