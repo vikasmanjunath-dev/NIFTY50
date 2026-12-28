@@ -116,7 +116,7 @@ def correlation(store: Store, holdings: str = "") -> dict:
     now, year = rets.tail(21).corr(min_periods=15), rets.corr(min_periods=60)
     rows = [(now.loc[a, b], year.loc[a, b], a, b) for i, a in enumerate(rets.columns) for b in rets.columns[i + 1:]]
     rows = sorted((r for r in rows if pd.notna(r[0]) and r[0] >= 0.6), reverse=True)
-    return {"tiles": [["Pairs at 0.6 or more", str(len(rows)), "past 21 sessions"]],
+    return {"asof": str(rets.dropna(how="all").index.max()), "tiles": [["Pairs at 0.6 or more", str(len(rows)), "past 21 sessions"]],
             "tables": [table(["Pair", "Past month", "Past year"], [[f"{a} and {b}", f"{n:.2f}", "–" if pd.isna(y) else f"{y:.2f}"] for n, y, a, b in rows[:30]])],
             "notes": ["A month is only 21 sessions, so a pair can cross the line by chance. Names that move together are closer to one position than two."]
             + ([f"Left out for want of history: {', '.join(missing)}."] if missing else [])}
