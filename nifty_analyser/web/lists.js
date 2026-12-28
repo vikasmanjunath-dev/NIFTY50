@@ -113,7 +113,7 @@ export async function shared(arg) {
   const hidden = rest.asked - rows.length - wider.length;
   const note = h("p", { class: "dim", role: "status" });
   const add = h("button", { type: "button", class: "primary", onclick: () => {
-    ids.forEach((id) => watch.add(id));
+    [...ids, ...wider.map((x) => x.id)].forEach((id) => watch.add(id));
     try { localStorage.setItem("watch", JSON.stringify([...watch])); note.textContent = "Added to your watchlist."; }
     catch { note.textContent = "This browser would not save the list."; }
   } }, "Add all to my watchlist");
