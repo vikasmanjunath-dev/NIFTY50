@@ -38,3 +38,8 @@ def record(bars: pd.DataFrame, vix: pd.Series, ledger: AuditLog, now: datetime, 
     closed = pd.to_datetime(bars.available_time, utc=True).max()
     if min(now, fetched or now) < closed:
         raise ValueError(f"the {data_day} bar was not complete when fetched or has not closed yet; nothing logged")
+    target = next_weekday(data_day)     # exchange holidays are not known ahead; on one, the row is graded against the next session
+    train = rows[rows.outcome < pd.Timestamp(year=target.year, month=1, day=1)]
+    bands = study.bands_for_year(train, last)
+    payload = {"data_date": str(data_day), "late": now.astimezone(IST) >= datetime.combine(target, time(9, 15), IST), "train_rows": len(train),
+               **{name: [round(float(v), 6) for v in bands[name][0]] for name in ("linear", "ewma")}}
