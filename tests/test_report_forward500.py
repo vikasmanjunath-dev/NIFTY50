@@ -36,3 +36,7 @@ def test_an_empty_record_is_reported_with_zero_counts():
 
 
 def test_the_daily_refresh_rewrites_the_report():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    assert '("refresh_forward500.py", [], 600)' in (root / "scripts" / "daily_refresh.py").read_text()
+    assert (root / "scripts" / "refresh_forward500.py").exists()
