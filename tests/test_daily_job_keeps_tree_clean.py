@@ -14,3 +14,8 @@ from nifty_analyser.config import DATA_PROCESSED_DIR
 
 def test_storage_report_is_written_under_data():
     assert inspect.signature(check_intraday_storage.main).parameters["out"].default.parent == DATA_PROCESSED_DIR
+
+
+def test_the_daily_forward500_step_writes_under_data(monkeypatch):
+    got = []
+    monkeypatch.setattr(report_forward500, "main", lambda out=None: got.append(out) or 0)
