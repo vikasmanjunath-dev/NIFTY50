@@ -38,7 +38,12 @@ def run() -> int:
     for label, name, fetch, first in (("FII", "fii_flow_nifty50.parquet", ingest_fii_flow, "2021-01-01"),
                                       ("DII", "dii_flow_nifty50.parquet", ingest_dii_flow, "2026-05-01")):
         path = DATA_RAW_DIR / name
-        out = merge(path, fetch(since(path, first), today))
+        new = fetch(since(path, first), today)
+        if new.empty:
+            silent.append(label)
+            print(f"{label}: nothing returned, keeping the stored file", flush=True)
+            continue
+        out = merge(path, new)
         tmp = path.with_suffix(".tmp")          # moved into place: never half a file
         out.to_parquet(tmp, index=False)
         tmp.replace(path)
