@@ -51,3 +51,9 @@ def test_losses_steps_and_stamps_read_as_meant():
     out = subprocess.run(["node", "-e", "\n".join([money, stamp, system[a:system.index("\n}\n", a) + 3]]) + """
 console.log(JSON.stringify([rupees(-7775), rupees(-0.2), rupees(100000), localStamp("2026-12-11T09:33:00"),
   stepNames(["macro", "skipped after deadline: a", "skipped after deadline: b", "skipped after deadline: a"])]));"""],
+        capture_output=True, text=True, check=True, env={"TZ": "Asia/Kolkata", "PATH": "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"})
+    assert json.loads(out.stdout) == ["−₹7,775", "₹0", "₹1,00,000", "2026-12-11 15:03", "macro, skipped after deadline: a, b"]
+
+
+def test_wording_for_more_than_two_charts_and_for_one_holding():
+    assert '"each starts"' in app_source()
