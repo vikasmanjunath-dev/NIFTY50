@@ -156,7 +156,7 @@ export async function journal(arg) {
     list.replaceChildren(...(d.entries.length ? d.entries.map(entry) : [h("div", { class: "empty" }, "Nothing written yet.")]));
   };
   const field = (label, control) => h("label", { style: "display:flex;flex-direction:column;flex:1 1 260px;min-width:0" }, label, control);
-  const decision = h("input", { required: true, maxlength: 500 }), expectation = h("input", { required: true, maxlength: 500 });
+  const decision = h("input", { required: true, maxlength: 500, value: handed(arg) && `${handed(arg)}: ` }), expectation = h("input", { required: true, maxlength: 500 });
   const sessions = h("input", { type: "number", min: 1, max: 750, value: 20, required: true }), chance = h("input", { type: "number", min: 0, max: 100, placeholder: "optional" });
   const form = h("form", { class: "controls", onsubmit: async (e) => { e.preventDefault();
     const body = { decision: decision.value, expectation: expectation.value, sessions: Number(sessions.value), chance: chance.value === "" ? null : Number(chance.value) };
