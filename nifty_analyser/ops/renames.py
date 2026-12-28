@@ -14,3 +14,8 @@ def renames(raw: Path) -> dict[str, list[str]]:
                           "on": pd.to_datetime(t["EFFECTIVE DATE"].str.strip(), format="%d-%b-%Y", errors="coerce")}).dropna()
     except (OSError, KeyError, ValueError):
         return {}
+    step = {r.old: (r.new, r.on) for r in t.sort_values("on").itertuples(index=False, name="Change")}
+    out = {}
+    for old in step:
+        at, on, seen = old, None, {old}
+        # Follow a chain of renames forward in time; a symbol handed back or reused stops it.
