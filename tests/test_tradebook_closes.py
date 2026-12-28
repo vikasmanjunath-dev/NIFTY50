@@ -13,3 +13,9 @@ def test_latest_close_per_symbol(tmp_path):
     assert latest_closes(path, {"TCS", "NOPE"}) == {"TCS": 110.0}
     assert latest_closes(tmp_path / "absent.parquet", {"TCS"}) == {} and latest_closes(path, set()) == {}
 
+
+def test_the_header_the_page_sends_is_read_by_the_holdings_parser():
+    page = (WEB / "local.js").read_text()
+    header = "symbol,quantity,closing price"
+    assert f'"{header}"' in page
+    assert holdings.parse(f"{header}\nTCS,10,3000", {"TCS": "NSE:TCS"}, {})["holdings"] == {"NSE:TCS": 30000.0}
