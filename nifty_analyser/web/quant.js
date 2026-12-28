@@ -192,7 +192,9 @@ export function whatIfSection(held, symbols) {
     const res = Object.keys(changes).length ? await fetch("/api/quant/whatif", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ holdings: Object.fromEntries(held), changes }) }).catch(() => null) : null;
     const d = res?.ok ? await res.json() : null;
-    out.replaceChildren(...(d?.before && d.after ? [h("div", { class: "list" }, figures.map(([k, label, show]) =>
+    const diff = (k, show) => { const a = d.before[k], b = d.after[k];
+      if (a == null || b == null) return "–";
+      const size = show(Math.abs(b - a));      // no sign on a difference that prints as zero
       h("div", { class: "filing" }, h("strong", {}, label), ` · ${show(d.before[k])} → ${show(d.after[k])}`))),
       d.after.left_out?.length ? h("p", { class: "dim" }, `Not included, for lack of data: ${d.after.left_out.map((id) => symbols.get(id) || id).join(", ")}.`) : ""]
       : [h("p", {}, "Enter an amount that leaves something in the mix.")]));
