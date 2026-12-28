@@ -99,10 +99,7 @@ function scanner(asOf) {
     out.replaceChildren(...stateRows(d.rows));
     pager.replaceChildren(h("button", { type: "button", style: TAP, disabled: state.page === 0, onclick: () => { state.page--; run(); } }, "Previous"),
       h("button", { type: "button", style: TAP, disabled: state.page + 1 >= (d.pages || 1), onclick: () => { state.page++; run(); } }, "Next"),
-      h("button", { type: "button", style: TAP, onclick: async () => {
-        const all = await api(`/api/i500/scan?${params({ size: 500, page: 0 })}`).catch(() => null);
-        if (all) download("intraday-scan.csv", [["symbol", "segment", "ret", "rvol", "vwap_dist", "above_vwap"], ...all.rows.map((r) => [r.symbol, r.segment, r.ret, r.rvol, r.vwap_dist, r.above_vwap])]);
-      } }, "Export CSV"));
+      h("button", { type: "button", style: TAP, onclick: () => exportScan(`/api/i500/scan.csv?${params()}`, asOf).catch((e) => { count.textContent = e.message; }) }, "Export CSV"));
   }
   const add = () => {
     const raw = val.value.trim().toLowerCase();
