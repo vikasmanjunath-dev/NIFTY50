@@ -44,3 +44,9 @@ def disk_use(data: Path) -> dict:
 def version(web: Path, processed: Path) -> dict:
     """Code, cached-page and data versions, for a bug report. Anything that cannot be read is "unknown"."""
     try:
+        code = subprocess.run(["git", "-C", str(web), "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        code = ""
+    try:
+        cache = re.search(r'CACHE = "([^"]+)"', (web / "sw.js").read_text())[1]
+    except (OSError, TypeError):
