@@ -173,6 +173,7 @@
 | [test_new_filings.py](test_new_filings.py) | 3 |
 | [test_notes.py](test_notes.py) | 2 |
 | [test_notify.py](test_notify.py) | 2 |
+| [test_nse_check_args.py](test_nse_check_args.py) | 1 |
 | [test_offline_line.py](test_offline_line.py) | 1 |
 | [test_ops.py](test_ops.py) | 26 |
 | [test_overnight.py](test_overnight.py) | 2 |
