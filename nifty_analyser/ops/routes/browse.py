@@ -36,7 +36,7 @@ class BrowsePages:
         if category:
             docs = docs[docs.category == category]
         if instrument:  # one id, or several separated by commas
-            docs = docs[docs.instrument_id.isin(instrument.split(",")[:60])]
+            docs = docs[docs.instrument_id.isin(instrument.split(",")[:600])]   # stars on Nifty 500 names must not crowd out the covered ones
         for word in q.split()[:6]:
             hit = docs.text.str.contains(word, case=False, regex=False, na=False) | docs.category.str.contains(word, case=False, regex=False, na=False)
             current = docs.instrument_id.map(current_symbol)   # a renamed company is found under either name
