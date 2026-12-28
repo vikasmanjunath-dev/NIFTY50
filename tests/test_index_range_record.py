@@ -37,3 +37,9 @@ def test_a_bar_from_before_the_close_is_not_logged(tmp_path):
     import pytest
     bars, vix = _data()
     log = AuditLog(tmp_path / "l.jsonl")
+    day = bars.available_time.iloc[-1].date()
+    at = lambda h: datetime(day.year, day.month, day.day, h, tzinfo=r.IST)
+    for now, fetched in ((at(11), None), (at(20), at(11))):
+        with pytest.raises(ValueError):
+            r.record(bars, vix, log, now, fetched)
+    assert log.read() == []
