@@ -3,8 +3,8 @@ import { pct, h, card, chart, meter, range, download, BUSY, header, csvHead, rep
 import { markets, m500 } from "./market500.js";
 import { flowsSection, reportedSection, shortcutHelp } from "./company.js";
 import { reviewNodes } from "./review.js";
-import { calendarNodes } from "./calendar.js";
-import { portfolio as workbench, report as mixReport, holdings, saveHoldings } from "./portfolio.js";
+import { calendarNodes, comingBlock, outsideNote } from "./calendar.js";
+import { portfolio as workbench, report as mixReport, holdings, saveHoldings, rupees } from "./portfolio.js";
 import { guidePage } from "./guide.js";
 import { oldName, watch, star, readNotes, writeNote, flag, setFlag, firstSteps, sinceLast, lastDataLine, readGroups, saveGroups, moveToGroup, notice, get, strength, filingList } from "./common.js";
 import { stock } from "./stock.js";
