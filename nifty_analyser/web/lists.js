@@ -98,6 +98,12 @@ export async function meetings() {
 // A watchlist sent as a link: only stocks the app knows are shown, and nothing is saved until asked.
 const sharedIds = (arg, known) => [...new Set((arg || "").split(","))].map((x) => `NSE:${x}`).filter((id) => known.includes(id)).slice(0, 50);
 
+// The rest of the link: how many names it asks for, and which of the first 50 may be Nifty 500 stocks to look up.
+function sharedRest(arg, known) {
+  const names = [...new Set((arg || "").split(","))].filter(Boolean);
+  return { asked: names.length, first: names.slice(0, 50).join(","), others: names.slice(0, 50).filter((x) => /^[A-Z0-9&-]+$/.test(x) && !known.includes(`NSE:${x}`)) };
+}
+
 export async function shared(arg) {
   const data = await get("/api/overview");
   const ids = sharedIds(arg, data.rows.map((r) => r.id));
