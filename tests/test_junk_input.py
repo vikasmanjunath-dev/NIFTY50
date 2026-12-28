@@ -10,3 +10,9 @@ from nifty_analyser.ops.quant_api import attach_quant
 from tests.test_web import site  # noqa: F401  (fixture)
 
 LONG = "x" * 100_000
+VALUES = [None, "", "-1", -1, 0, 1e308, -1e308, LONG, [], {}, [None], {"NSE:INFY": -1}, {"NSE:INFY": 1e308}, [1e308], True, "1e308", "\u0000", "[" * 2000]
+KEYS = ["holdings", "changes", "text", "rules", "decision", "expectation", "sessions", "chance", "number", "came_true", "premise", "question", "instrument_id", "symbol", "amount", "book", "reason"]
+RAW = [b"", b"null", b"[]", b"1e308", b'"a"', b"{", b'{"a": NaN}', b'{"holdings": {"NSE:INFY": Infinity}}', b"[" * 100_000, b"\xff\xfe"]
+HEADERS = {"x-requested-with": "nifty-web", "content-type": "application/json"}
+
+
