@@ -9,3 +9,9 @@ from nifty_analyser.ops.runlog import append_run, recent_runs
 from tests.refresh_script import load
 from tests.test_deadline import _run_with_clock
 
+
+def test_500_forecast_still_runs_when_prices_took_five_hours(monkeypatch, tmp_path):
+    """2026-12-28: the Mac slept, backfill_bars spanned 17393 s of wall clock and the deadline skipped forecast_500."""
+    script, now, ran = load(), [0.0], []
+
+    def fake(cmd, **_):
