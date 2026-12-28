@@ -2,6 +2,10 @@
 import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
 import { sectorResults } from "./company.js";
 import { screenSection } from "./quant.js";
+import { watch, notice, get, strength, star } from "./common.js";
+import { yearPlace } from "./stock.js";
+
+// The stocks an address asks to compare: up to four known ones, never fewer than two when two exist.
 import { watch, notice, get, strength } from "./common.js";
 
 export async function compare(pair) {
