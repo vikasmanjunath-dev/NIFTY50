@@ -48,6 +48,7 @@ ROUTES = {
     "GET /api/quant/screen": "the Nifty 50 side by side",
     "GET /api/quant/charges": "yearly cost of trading an amount (`amount`, `round_trips`)",
     "POST /api/quant/mix": "figures on your holdings, naming any left out; nothing is stored",
+    "POST /api/quant/mix500": "5-day swing and 1-in-20 loss of holdings across the Nifty 500, from price returns; 404 unless its study passed",
     "POST /api/quant/whatif": "the mix before and after adding or removing rupees; nothing is stored",
     "POST /api/quant/changes": "what changed for your holdings on the latest day",
     "GET /api/quant/500": "figures for all Nifty 500 names (`segment`, `sort`, `down`, `page`)",
