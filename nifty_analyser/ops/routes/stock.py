@@ -136,6 +136,7 @@ class StockPages:
         out["index_history"] = index_membership.history(inst.symbol, self.ctx.now_fn(), inst.aliases)
         out["actions_missing"] = self.actions() is None
         out["promises"] = _json(self.processed / "kept_promises.json")
+        out["short_history"] = short_history(self.raw, self.processed, inst.symbol)
         out["quality"] = self.quality(iid, bars)
         table = self.results()
         out["results"] = company.quarter_history(table, iid)
