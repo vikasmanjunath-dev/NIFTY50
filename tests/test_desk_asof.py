@@ -19,3 +19,9 @@ def test_cards_carry_the_date_of_the_data_they_read(tmp_path):
         close = [100 + step * (i % 7) for i in range(len(days))]
         pd.DataFrame({"event_time": days, "close": close}).to_parquet(tmp_path / "raw" / f"{name}.parquet")
     deals = "Date,Symbol,Client Name,Buy/Sell,Quantity,Price\n14-12-2026,HOT,A,BUY,1000,100\n17-12-2026,HOT,B,SELL,1,1\n"
+    holdings = "HOT:100000, CALM:100000"
+    for key, args, day in (("brake", {"book": BOOK}, "2026-12-11"), ("orders", {}, "2026-12-16"), ("changed", {"symbol": "HOT"}, "2026-12-16"),
+                           ("deals", {"book": deals}, "2026-12-17"), ("exposure", {"holdings": holdings}, "2026-12-17"),
+                           ("correlation", {"holdings": holdings}, "2026-12-17")):
+        out = desk.run(store, key, args)
+        assert out.get("asof") == day, (key, out)
