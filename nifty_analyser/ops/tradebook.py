@@ -170,7 +170,11 @@ def main():
         from nifty_analyser.ops.renames import renames
         try:
             actions = json.loads((DATA_RAW_DIR / "corporate_actions.json").read_text())
-        print(json.dumps(report(Path(sys.argv[1]).read_text(encoding="utf-8-sig")), indent=2))
+        except (OSError, ValueError):
+            actions = None
+        if isinstance(actions, dict):
+            actions = next((v for v in actions.values() if isinstance(v, list)), [])
+        print(json.dumps(report(Path(sys.argv[1]).read_text(encoding="utf-8-sig"), actions, renames(DATA_RAW_DIR)), indent=2))
     except (ValueError, OSError) as exc:
         sys.exit(f"could not read the trade book: {exc}")
 
