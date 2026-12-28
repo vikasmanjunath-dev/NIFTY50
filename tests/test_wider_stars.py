@@ -51,3 +51,9 @@ def test_summary_lists_stars_outside_the_nifty_50():
     assert "Outside the Nifty 50" in only["text"] and "+1.2%" in only["text"] and "#/m500/IDEA" in only["links"]
     assert _summary(["NSE:IDEA", "NSE:INFY"], ROUTES)["tables"] == 2
     none = _summary([], ROUTES)
+    assert "Star a stock" in none["text"] and none["print"] == 0 and "Outside" not in none["text"]
+
+
+def test_summary_counts_a_wider_star_it_cannot_fetch():
+    page = _summary(["NSE:IDEA"], {"/api/overview": OVERVIEW})
+    assert page["tables"] == 0 and "1 starred stock(s) outside the Nifty 50 have no figures here." in page["text"]
