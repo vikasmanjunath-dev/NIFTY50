@@ -23,8 +23,9 @@ def main() -> None:
     get = lambda url: opener.open(urllib.request.Request(url, headers=headers), timeout=60).read()  # noqa: E731
     today = pd.Timestamp.now(tz="Asia/Kolkata")
     records = []
-    for year in range(2020, today.year + 1):
-        end = min(pd.Timestamp(f"{year}-12-31"), (today + pd.Timedelta(days=60)).tz_localize(None))
+    ahead = (today + pd.Timedelta(days=60)).tz_localize(None)      # late in the year the announced ex-dates are next year's
+    for year in range(2020, ahead.year + 1):
+        end = min(pd.Timestamp(f"{year}-12-31"), ahead)
         part = json.loads(get(URL.format(f"01-01-{year}", end.strftime("%d-%m-%Y"))))
         if not part:
             sys.exit(f"{year}: empty answer, keeping the old file")
