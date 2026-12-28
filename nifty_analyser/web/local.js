@@ -35,6 +35,12 @@ function yearly(d) {
 }
 
 // Open lots at their last stored close, read by the same parser as a holdings file; the list stays in this browser.
+function useAsHoldings(d) {
+  const said = h("p", { class: "dim", role: "status" }), qty = new Map();
+  for (const l of d.open_lots) qty.set(l.symbol, (qty.get(l.symbol) || 0) + l.qty);
+  const use = async () => {
+    const priced = [...qty].filter(([s]) => d.closes[s]);
+    const res = priced.length ? await post("/api/holdings/parse", { text: ["symbol,quantity,closing price", ...priced.map(([s, n]) => `${s},${n},${d.closes[s]}`)].join("\n") }) : null;
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
