@@ -86,6 +86,11 @@ def quarter_history(table: pd.DataFrame, instrument_id: str, quarters: int = 6) 
     return out
 
 
+def results_summary(history: list[dict]) -> str | None:
+    """The newest quarter in two plain sentences, each figure with its period. A missing comparison is said, never filled in."""
+    if not history:
+
+
 def behind_on_results(table: pd.DataFrame, now: pd.Timestamp) -> dict[str, str]:
     """Companies whose newest quarter on file is old enough that a later one should have been filed."""
     newest = table.groupby("instrument_id").event_time.max()
