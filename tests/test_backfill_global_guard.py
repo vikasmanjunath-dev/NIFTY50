@@ -24,3 +24,9 @@ def test_short_history_is_refused_and_the_rest_still_refresh(tmp_path, monkeypat
 
 
 def test_a_session_that_has_not_closed_is_not_stored(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, "OUT", tmp_path)
+    tomorrow = pd.Timestamp.now().normalize() + pd.Timedelta(days=1)
+    days = pd.DatetimeIndex([pd.Timestamp("2024-01-01"), tomorrow])
+    monkeypatch.setattr(job, "fetch", lambda ticker: pd.DataFrame({c: 100.0 for c in ("open", "high", "low", "close")}, index=days))
+    job.main()
+    assert len(pd.read_parquet(tmp_path / "nifty.parquet")) == 1
