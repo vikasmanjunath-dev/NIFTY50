@@ -3,3 +3,8 @@ Not docs/reports/: a daily write to a tracked file makes daily_publish.sh refuse
 Run: python3 scripts/refresh_forward500.py"""
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts" / "study")]
+
+if __name__ == "__main__":
