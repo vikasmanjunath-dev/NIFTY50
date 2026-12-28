@@ -32,3 +32,9 @@ def test_500_forecast_still_runs_when_prices_took_five_hours(monkeypatch, tmp_pa
     assert "skipped after deadline: forecast_500.py" not in script.failed
     assert "skipped after deadline: backfill_delivery.py" in script.failed
 
+
+def test_500_forecast_comes_before_the_side_studies(monkeypatch, tmp_path):
+    _, ran = _run_with_clock(monkeypatch, tmp_path, {})
+    order = [n for n, _ in ran]
+    assert order.index("forecast_volatility.py") < order.index("forecast_500.py") < order.index("backfill_delivery.py")
+
