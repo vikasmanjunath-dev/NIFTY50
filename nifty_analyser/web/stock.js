@@ -131,6 +131,11 @@ function byCategory(filings) {
   const chips = h("div", { class: "jumps noprint", role: "group", "aria-label": "Filter filings by category" }, ["All", ...names].map((name, i) =>
     h("button", { type: "button", "aria-pressed": !i, onclick: (e) => {
       for (const b of chips.children) b.setAttribute("aria-pressed", b === e.currentTarget);
+      holder.replaceChildren(filingList(i ? filings.filter((x) => x.category === name) : filings));
+    } }, name)));
+  return [chips, holder];
+}
+
     h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"), h("div", { class: "report" }, sheetParts(d, calendar))];
 }
 
