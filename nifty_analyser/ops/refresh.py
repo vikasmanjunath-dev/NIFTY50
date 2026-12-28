@@ -52,7 +52,11 @@ class Refresher:
 
     def _run(self):
         try:
-            done = subprocess.run(self.command, capture_output=True, text=True, timeout=self.timeout, cwd=SCRIPT.parents[1])
+            # its own process group, so that a time-out also stops the step it is running: an orphan would write on with the lock released
+            with subprocess.Popen(self.command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=SCRIPT.parents[1],
+                                  start_new_session=True) as child:
+                try:
+                    out, err = child.communicate(timeout=self.timeout)
             lines = (done.stdout + done.stderr).strip().splitlines()
             ok, message = done.returncode == 0, lines[-1][:300] if lines else ""
         except Exception as exc:  # noqa: BLE001
