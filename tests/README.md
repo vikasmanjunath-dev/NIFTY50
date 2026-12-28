@@ -92,7 +92,7 @@
 | [test_guide_questions.py](test_guide_questions.py) | 6 |
 | [test_health.py](test_health.py) | 5 |
 | [test_health_power.py](test_health_power.py) | 2 |
-| [test_holdings.py](test_holdings.py) | 6 |
+| [test_holdings.py](test_holdings.py) | 7 |
 | [test_holdout.py](test_holdout.py) | 2 |
 | [test_human_labels.py](test_human_labels.py) | 3 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
