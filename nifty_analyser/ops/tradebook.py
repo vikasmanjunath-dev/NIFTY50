@@ -87,6 +87,12 @@ def financial_year(day: str) -> str:
     start = int(day[:4]) - (int(day[5:7]) < 4)
     return f"{start}-{(start + 1) % 100:02d}"
 
+
+def report(csv_text: str | list[str], actions: list | None = None, renames: dict | None = None, today: str | None = None) -> dict:
+    """`csv_text`: one trade book, or a list of them read as one.
+    `actions`: NSE's corporate-action records; None means they could not be read, and the answer says so.
+    `renames`: {old symbol: [current symbol, date]}; trades dated before the change count under the current one."""
+    texts = [csv_text] if isinstance(csv_text, str) else csv_text
     fills = jp.parse(csv_text)
     trips, left = jp.pair(fills)
     turnover = float((fills.qty * fills.price).sum())
