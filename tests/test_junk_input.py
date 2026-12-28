@@ -28,3 +28,9 @@ def client(site, tmp_path):  # noqa: F811
     app = attach_quant(first.app, tmp_path, ctx=ctx)
     attach_desk(app, Store(tmp_path, ctx.now_fn))
     return TestClient(app, base_url="http://127.0.0.1", raise_server_exceptions=False)
+
+
+def test_no_post_route_answers_500_to_junk(client):
+    paths = sorted({r.path for r in client.app.routes if "POST" in getattr(r, "methods", ())})
+    assert len(paths) >= 14
+    urls = []
