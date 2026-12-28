@@ -34,7 +34,7 @@ def _amount(x: float) -> bool:
     return math.isfinite(x) and 0 < x < 1e13
 
 
-def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str]) -> dict:
+def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str], etfs: frozenset[str] = frozenset()) -> dict:
     """`by_symbol` and `by_isin` map to instrument ids. Returns {holdings: {id: rupees}, unread: [{line, text, why}]}."""
     # old Mac exports end lines with a bare carriage return, which the reader rejects
     text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
