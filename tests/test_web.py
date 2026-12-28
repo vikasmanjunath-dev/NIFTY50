@@ -950,3 +950,7 @@ def test_every_app_csv_says_source_and_date():
 
 def test_the_500_stock_page_without_a_name_shows_the_list():
     assert "if (!symbol) return markets();" in (WEB_DIR / "market500.js").read_text()
+
+
+def test_holdings_are_accepted_only_in_a_body_from_the_app(site, tmp_path):
+    from nifty_analyser.ops import web
