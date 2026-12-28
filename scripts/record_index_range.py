@@ -15,3 +15,8 @@ import run_index_range as study  # noqa: E402
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR  # noqa: E402
 from nifty_analyser.ops.audit import AuditLog  # noqa: E402
 
+IST = ZoneInfo("Asia/Kolkata")
+KIND = "index_range"
+
+
+def next_weekday(day):
