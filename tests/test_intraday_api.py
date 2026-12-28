@@ -109,7 +109,7 @@ def test_times_keep_the_india_offset_not_utc(client):
 
 def test_every_intraday_route_is_read_only(client):
     routes = [r for r in client.app.routes if getattr(r, "path", "").startswith("/api/i500")]
-    assert len(routes) == 11 and all(r.methods == {"GET"} for r in routes)               # no write, no order: R-18
+    assert len(routes) == 10 and all(r.methods == {"GET"} for r in routes)               # no write, no order: R-18
     for r in routes:
         assert client.request("POST", r.path.replace("{", "").replace("}", "x")).status_code in (404, 405, 422)
 
