@@ -211,7 +211,7 @@ function beforeTrade() {
 
 // Cmd-K / Ctrl-K: jump to a stock or a page from anywhere. Arrows choose, Enter opens.
 const JUMP_PAGES = [["Today", "today"], ["Portfolio", "portfolio"], ["Filings", "filings"], ["Ask", "ask"], ["Model", "model"], ["System", "system"],
-  ["Calendar", "calendar"], ["Nifty 500", "markets"], ["Week in review", "week500"], ["Market history", "history500"], ["My summary", "summary"],
+  ["Calendar", "calendar"], ["Nifty 500", "markets"], ["Week in review", "week500"], ["Market history", "history500"], ["My summary", "summary"], ["My watchlist", "watch"],
   ["Guide", "guide"], ["Past week", "review"], ["Meetings", "meetings"], ["Before the open", "preopen"], ["Live record", "record"], ["Decision journal", "journal"]];
 // Nifty 50 first (by symbol or an old name), then the rest of the 500, then pages whose name contains the text.
 export function jumpMatches(typed, rows, wider, pages, limit = 8) {
