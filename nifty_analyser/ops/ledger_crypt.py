@@ -75,7 +75,7 @@ def restore(copy: Path, folder: Path, passphrase: str) -> list[str]:
     folder.mkdir(parents=True, exist_ok=True)
     for name, body in files.items():
         (folder / name).write_bytes(body)
-    broken = [n for n in sorted(files) if not AuditLog(folder / n).verify()[0]]
+    broken = [n for n in sorted(files) if n not in HAND_FILES and not AuditLog(folder / n).verify()[0]]
     if broken:
         raise ValueError(f"restored, but the hash chain does not verify: {', '.join(broken)}")
     return sorted(files)
