@@ -14,3 +14,8 @@ ID, NOW = "NSE:TATAMOTORS", "TMPV"
 def meetings(raw):
     pd.DataFrame({"instrument_id": [ID], "meeting_date": [pd.Timestamp("2026-12-18", tz="Asia/Kolkata")], "is_results": [True]}
                  ).to_parquet(raw / "board_meetings.parquet")
+
+
+def test_the_500_pages_find_its_meeting_and_filing(tmp_path):
+    meetings(tmp_path)
+    pd.DataFrame({"instrument_id": [ID], "available_time": [pd.Timestamp("2026-12-18 17:00", tz="Asia/Kolkata")], "category": ["Press release"]}
