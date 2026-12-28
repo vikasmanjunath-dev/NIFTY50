@@ -81,6 +81,7 @@ export function calendarNodes(d, held, outside = "") { // held: ids held or watc
     outside,
     mine.length ? h("div", { class: "list" }, mine.map(line)) : "",
     h("p", {}, h("button", { type: "button", disabled: !mine.length, onclick: () => saveIcs(mine, d.as_of) }, "Add these dates to my calendar (.ics)")),
+    gapSection(d.gap, mine),
     h("h2", {}, "All companies"), byDay(d.events).map(([day, list]) => [h("h3", {}, day), h("div", { class: "list" }, list.map(line))]),
     h("p", { class: "dim" }, "Meetings are as announced to NSE and can move. Ex-dates are as listed on the day the list was last fetched. On an ex-date the price adjusts for the dividend, split or bonus, so a lower price that day may be only that.")].flat(Infinity);
 }
