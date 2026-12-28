@@ -177,6 +177,7 @@ export async function stock(name) {
     d.time_of_day && [h("h2", {}, "When in the day does it usually move?"), h("div", { class: "list" }, d.time_of_day.buckets.map(([time, share]) =>
       h("div", { class: "filing bar" }, h("strong", {}, time), meter(Math.min(1, share / Math.max(...d.time_of_day.buckets.map((b) => b[1])))), h("span", { class: "dim" }, pct(share))))),
       h("p", { class: "dim" }, `Average over ${d.time_of_day.days} past sessions, figures are each half hour's share of the day's movement, starting at the time shown (the last is 15 minutes). Describes the past; not live, no direction.`)],
+    d.short_history && h("div", { class: "card notice" }, shortHistory(d.short_history)),
     h("h2", {}, "Price"), yearCard(d.prices), priceCard(d.prices, d.actions_missing ? null : d.price_notes), qualityCard(d.quality),
     d.actions_missing && h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: dividends, splits and bonuses are not marked here."),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${d.symbol}-prices.csv`, [["date", "close"], ...d.prices], csvHead("Daily closing prices as stored (price source may adjust past prices)", d.prices.at(-1)?.[0])) }, "Prices as CSV"), " ",
