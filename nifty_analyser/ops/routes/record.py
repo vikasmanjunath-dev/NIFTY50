@@ -66,6 +66,9 @@ class RecordPages:
             for path in sorted(self.processed.glob("*ledger*.jsonl")):
                 z.writestr(path.name, path.read_bytes())
                 status[path.name] = AuditLog(path).verify()[0]
+            for name in HAND_FILES:
+                if (self.processed / name).is_file():
+                    z.writestr(name, (self.processed / name).read_bytes())
             z.writestr("chain_status.json", json.dumps(status))
         name = f"nifty-forward-records-{self.ctx.now_fn():%Y-%m-%d}.zip"
         return Response(buffer.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})
