@@ -23,6 +23,7 @@ from nifty_analyser.features.quant.registry import MEASURES
 from nifty_analyser.features.quant.whatif import compare
 
 MAX_HOLDINGS = 100
+MIX500_REPORT = PROJECT_ROOT / "reports" / "mix500_study.json"
 PAGE_500 = 50
 COLUMNS_500 = ("var95_1d", "var95_5d", "vol_66d", "return_12m", "from_high")       # the price-only columns of COLUMNS
 
