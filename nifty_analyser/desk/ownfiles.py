@@ -105,6 +105,6 @@ def deals(store: Store, book: str = "") -> dict:          # "book": sent by POST
         except (NoData, KeyError):
             pass
         rows.append([r.day, stock_link(s), str(r[who])[:60], str(r[side])[:6], money(float(r.value)), after])
-    return {"tables": [table(["Day", "Stock", "Name in the file", "Side", "Value", "Price 5 sessions after that close"], rows, "Largest 60 by value")],
+    return {"asof": last, "tables": [table(["Day", "Stock", "Name in the file", "Side", "Value", "Price 5 sessions after that close"], rows, "Largest 60 by value")],
             "notes": ["One deal's later price is mostly the market and chance; this is context, not evidence that a name is worth following.",
                       "Splits or bonuses inside the five sessions are not adjusted."]}
