@@ -48,9 +48,10 @@
 | [test_deadline.py](test_deadline.py) | 3 |
 | [test_decision_journal.py](test_decision_journal.py) | 3 |
 | [test_delivery.py](test_delivery.py) | 6 |
-| [test_desk_debug.py](test_desk_debug.py) | 9 |
-| [test_desk_index.py](test_desk_index.py) | 25 |
-| [test_desk_more.py](test_desk_more.py) | 9 |
+| [test_desk_asof.py](test_desk_asof.py) | 1 |
+| [test_desk_debug.py](test_desk_debug.py) | 10 |
+| [test_desk_index.py](test_desk_index.py) | 26 |
+| [test_desk_more.py](test_desk_more.py) | 11 |
 | [test_desk_news.py](test_desk_news.py) | 6 |
 | [test_desk_news2.py](test_desk_news2.py) | 6 |
 | [test_desk_r2.py](test_desk_r2.py) | 13 |
