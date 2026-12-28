@@ -43,3 +43,9 @@ def test_500_forecast_comes_before_the_side_studies(monkeypatch, tmp_path):
 def test_sleep_is_logged_and_said(monkeypatch, tmp_path, capsys, slept):
     script, told = load(), []
     wall, awake = [1000.0], [0.0]
+
+    def main():
+        wall[0] += slept + 60            # wall clock moves through sleep, the monotonic one does not
+        awake[0] += 60
+        script.failed.append("skipped after deadline: x.py")
+
