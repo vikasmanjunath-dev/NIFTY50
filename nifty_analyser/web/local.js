@@ -29,6 +29,12 @@ function yearly(d) {
   const keys = ["year", "same_day", "upto_12_months", "over_12_months", "charges"];
   return [h("h2", {}, "Realised by financial year"), h("p", { class: "dim" }, `Rupees before charges, matched first in, first out. ${CAVEAT}`),
     sheet(head, d.years.map((y) => keys.map((k, i) => (i ? rupees(y[k]) : y[k])))),
+    h("p", {}, h("button", { type: "button", onclick: () => download("realised-by-financial-year.csv", [keys, ...d.years.map((y) => keys.map((k) => y[k])), [], ["note", CAVEAT]]) }, "Download by year (CSV)")),
+    d.unmatched_sales.length ? [h("h3", {}, "Sales with no purchase in the file"), h("p", { class: "dim" }, "No gain is worked out for these."),
+      sheet(["Stock", "Sold on", "Shares"], d.unmatched_sales.map((u) => [u.symbol, u.date, u.qty]))] : []];
+}
+
+// Open lots at their last stored close, read by the same parser as a holdings file; the list stays in this browser.
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
