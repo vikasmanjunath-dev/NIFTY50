@@ -22,3 +22,9 @@ def test_chains_are_followed_and_a_missing_file_is_empty(tmp_path):
     assert renames(tmp_path) == {}
     (tmp_path / "symbol_changes.csv").write_text(CSV)
     got = renames(tmp_path)
+    assert got["ZOMATO"] == ["ETERNAL", "2025-04-09"] and got["AAA"] == ["CCC", "2022-01-01"]
+    assert got["XXX"] == ["YYY", "2020-01-01"] and "SAME" not in got      # handed back: the chain stops instead of looping
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_jump_box_and_page_name_the_old_symbol():
