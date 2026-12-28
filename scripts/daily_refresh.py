@@ -87,6 +87,12 @@ def side_record(script: str, *, timeout: int) -> None:
     """A side record no page reads: it is not started past the deadline, and its failure is only printed, never a failed refresh."""
     if time.time() - started_at > DEADLINE_S:
         print(f"{script} skipped: the run is past its deadline")
+        return
+    try:
+        with timed(script.removesuffix(".py")):
+            subprocess.run([sys.executable, str(root / "scripts" / script)], cwd=root, check=True, timeout=timeout)
+    except (subprocess.SubprocessError, OSError) as exc:     # incomplete data is refused by the script itself; the next run tries again
+        print(f"{script} did not log: {exc}")
 
 
 def check_sources() -> None:
