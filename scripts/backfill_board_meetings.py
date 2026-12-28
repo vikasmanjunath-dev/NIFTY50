@@ -40,6 +40,8 @@ def main():
     write_parquet_atomic(out, OUT)
     print(f"rows {len(out)} instruments {out.instrument_id.nunique()} {out.available_time.min().date()}..{out.available_time.max().date()} "
           f"results meetings {int(out.is_results.sum())} failed {failed[:5]}")
+    if failed:   # the daily run lists and retries it
+        sys.exit(f"meeting dates not refreshed for {len(failed)} symbol(s); their stored dates are kept")
 
 
 if __name__ == "__main__":
