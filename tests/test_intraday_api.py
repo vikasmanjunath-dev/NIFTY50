@@ -32,7 +32,7 @@ def client(tmp_path):
     return c
 
 
-def test_health_and_states_have_the_documented_shape(client):
+def test_health_and_scan_have_the_documented_shape(client):
     h = client.get("/api/i500/health").json()
     assert h["names"] == 2 and h["segments"] == {"large": 1, "mid": 1} and h["replay_days"] == [client.day] and "recommend" in h["note"]
     s = client.get("/api/i500/states").json()
