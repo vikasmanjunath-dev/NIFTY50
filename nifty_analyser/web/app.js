@@ -231,7 +231,7 @@ export function jumpMatches(typed, rows, wider, pages, renames = {}, limit = 8, 
 async function switcher() {
   if (document.querySelector("dialog[open]")) return;
   const rows = (await get("/api/overview")).rows.slice().sort((a, b) => a.symbol.localeCompare(b.symbol));
-  let wider = [], at = 0;
+  let wider = [], renames = {}, names = {}, at = 0;
   const input = h("input", { type: "search", placeholder: "Stock or page", "aria-label": "Stock or page", autocomplete: "off" });
   const list = h("div", { class: "list" });
   const pages = [...JUMP_PAGES];
