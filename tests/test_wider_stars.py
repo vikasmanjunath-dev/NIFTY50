@@ -69,3 +69,9 @@ all(view, "button")[0].attrs.onclick();
 console.log(JSON.stringify({{ text: text(view), links: all(view, "a").map((a) => a.attrs.href), watch: [...watch], asked }}));""")
     assert out["watch"] == ["NSE:INFY", "NSE:IDEA"] and "#/m500/IDEA" in out["links"]
     assert "2 name(s) in this link are not shown" in out["text"] and "+1.2% on 2026-12-28" in out["text"]
+    assert out["asked"] == ["/api/overview", "/api/m500/stock/IDEA", "/api/m500/stock/ZZZ"]
+
+
+def test_calendar_says_which_stars_it_did_not_check():
+    source = (WEB / "calendar.js").read_text().replace("export ", "")
+    fn = lambda start, end: source[source.index(start):source.index(end, source.index(start)) + len(end)]
