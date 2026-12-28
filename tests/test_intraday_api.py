@@ -47,6 +47,8 @@ def test_scan_filters_sorts_and_exports(client):
     assert [x["symbol"] for x in both["rows"]] == ["AAA", "BBB"]
     csv = client.get("/api/i500/scan.csv", params={"cond": ["symbol|in|AAA,BBB"]})
     assert csv.status_code == 200 and "symbol" in csv.text.splitlines()[0]
+    none = client.get("/api/i500/scan.csv", params={"cond": ["symbol|in|ZZZ"]}).text.splitlines()
+    assert none == csv.text.splitlines()[:1]
 
 
 def test_bad_input_gets_a_4xx_with_a_short_message(client):
