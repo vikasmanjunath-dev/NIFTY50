@@ -112,6 +112,11 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -
         _check(holdings)
         return mix_risk(holdings, quant_values("quant.json"), forecasts())
 
+    def mix_500(holdings: dict[str, float] = Body(..., embed=True)) -> dict:
+        """The whole mix from price returns, for holdings outside the Nifty 50 (F-604). Only the method the study passed."""
+        _check(holdings)
+        report, path = _read(MIX500_REPORT) if MIX500_REPORT.exists() else {}, processed / "bars500.parquet"
+        if not report.get("show") or not path.exists():
     def screen() -> dict:
         return screen_table(quant_values("quant.json"))
 
