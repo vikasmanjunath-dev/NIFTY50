@@ -148,3 +148,8 @@ export async function myWatch() {
   const columns = ["Stock", "1 session", "5 sessions", "20 sessions", "Place in year", "Results meeting", "Latest filing"];
   const rows = stocks.filter(Boolean).map((d) => {
     const place = yearPlace(d.prices)?.at ?? null;
+    const meeting = calendar?.events.find((e) => e.id === d.id && e.kind === "results")?.date || null;
+    const last = d.filings?.[0];   // each stock's own newest: a shared newest-100 list left quieter names blank
+    const moves = [1, 5, 20].map((n) => moveOver(d.prices, n));
+    return { id: d.id, sort: [d.symbol, ...moves, place, meeting, last?.date || null],
+      show: [h("a", { href: `#/stock/${encodeURIComponent(d.id)}` }, d.symbol), ...moves.map(signed), pct(place, 0), meeting || (calendar ? "none on file" : "not available"),
