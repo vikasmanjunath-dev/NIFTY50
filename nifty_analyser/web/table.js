@@ -59,6 +59,10 @@ export function dataTable(columns, rows, { label, names = new Set(), cell }) {
   const dense = long ? h("button", { type: "button", class: "dense-toggle", "aria-pressed": String(isDense()), onclick: (e) => {
     const on = !isDense();
     try { localStorage.setItem("denseTables", on ? "1" : "0"); } catch { return; }
-    h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": label }, h("table", { class: "stack desk-table" }, h("thead", {}, h("tr", {}, heads)), body)),
+    for (const t of document.querySelectorAll("table.desk-table")) t.classList.toggle("dense", on);
+    for (const b of document.querySelectorAll(".dense-toggle")) b.setAttribute("aria-pressed", String(on));
+  } }, "Dense rows") : null;
+  return [find || own ? h("div", { class: "desk-tools noprint" }, find, own, dense, count) : null,
+    h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": label }, table),
     h("p", { class: "noprint" }, more)];
 }
