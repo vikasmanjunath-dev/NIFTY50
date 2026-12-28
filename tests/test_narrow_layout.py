@@ -39,3 +39,9 @@ def test_limits_wrap_and_larger_text_keeps_figures_in_the_row():
     css = (WEB / "app.css").read_text()
     assert ".list>.filing.holding.limit{flex-wrap:wrap}" in css and ":root[data-text] :not(.names)>.row{grid-template-columns:minmax(max-content" in css
     assert 'class: "filing holding limit"' in (WEB / "local.js").read_text()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_losses_steps_and_stamps_read_as_meant():
+    """A trade-book loss showed as "₹-7,775"; a late refresh repeated "skipped after deadline:" 25 times; 11/12 read as November."""
+    money = next(line for line in (WEB / "portfolio.js").read_text().splitlines() if line.startswith("export const rupees")).replace("export ", "")
