@@ -73,6 +73,7 @@ class RecordPages:
         name = f"nifty-forward-records-{self.ctx.now_fn():%Y-%m-%d}.zip"
         return Response(buffer.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
+    @cached
     def review(self):
         """Forecasts saved in time whose window ended in the seven days up to the newest stored session."""
         path = self.processed / "vol_ledger.jsonl"
