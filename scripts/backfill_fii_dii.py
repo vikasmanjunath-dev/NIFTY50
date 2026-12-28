@@ -31,7 +31,9 @@ def since(path, default: str) -> str:
     return (newest - pd.Timedelta(days=40)).strftime("%Y-%m-%d")
 
 
-def run() -> None:
+def run() -> int:
+    """1 when a series returned nothing: the 40 days asked for always hold sessions, so the download failed."""
+    silent = []
     today = pd.Timestamp.today().normalize().strftime("%Y-%m-%d")
     for label, name, fetch, first in (("FII", "fii_flow_nifty50.parquet", ingest_fii_flow, "2021-01-01"),
                                       ("DII", "dii_flow_nifty50.parquet", ingest_dii_flow, "2026-05-01")):
