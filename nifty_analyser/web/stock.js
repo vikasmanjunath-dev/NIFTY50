@@ -1,6 +1,6 @@
 // One stock's page.
 import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
-import { resultsSection, deliverySection } from "./company.js";
+import { resultsSection, indexHistorySection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
 import { star, readGroups, moveToGroup, saveGroups, watchAlso, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
 import { meetings } from "./lists.js";
