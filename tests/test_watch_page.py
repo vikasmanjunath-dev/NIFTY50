@@ -34,3 +34,9 @@ console.log(JSON.stringify([compared("C,B", ids), compared("C", ids), compared("
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_a_refresh_run_says_how_long_it_took():
     source = app_source()
+    a = source.index("function runLength(")
+    script = source[a:source.index("\n}\n", a) + 3] + """
+console.log(JSON.stringify([runLength({started: "2026-11-28T18:45:15", finished: "2026-11-28T18:48:18"}), runLength({started: "x"})]));"""
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == [" · took 3 min", ""]
+
+
