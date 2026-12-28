@@ -341,7 +341,7 @@ function settingsCard() {
     try { await navigator.clipboard.writeText(link); note.textContent = "Link copied. It contains your watched stocks, not your holdings."; }
     catch { note.textContent = link; }
   } }, "Copy watchlist link");
-  return h("div", { class: "card noprint" }, h("div", { class: "controls" }, level, save, share, h("label", {}, "Restore: ", file)), note);
+  return h("div", { class: "card noprint" }, h("div", { class: "controls" }, level, save, share, h("label", {}, "Restore: ", file)), note, resultNotices());
 }
 
 async function summary() {
