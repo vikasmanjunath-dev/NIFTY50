@@ -16,3 +16,9 @@ def test_the_fetch_asks_well_past_today(monkeypatch):
     assert until > pd.Timestamp.now() + pd.Timedelta(days=90)
 
 
+def test_the_500_fetch_asks_well_past_today(monkeypatch, tmp_path):
+    asked = []
+    pd.DataFrame({"symbol": ["ZZZCO"], "segment": ["small"], "in_universe": [True]}).to_parquet(tmp_path / "bars500.parquet")
+    monkeypatch.setattr(wide, "DATA_PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(wide, "OUT", tmp_path / "m.parquet")
+    monkeypatch.setattr(wide, "DONE", tmp_path / "done.json")
