@@ -43,6 +43,7 @@ Serving, audit, kill switch, ledgers and web data.
 | [reload.py](reload.py) | Re-reading what the daily job replaces under a long-running server. |
 | [renames.py](renames.py) | Old NSE symbols and what each is called now, from the exchange's symbol-change list (F-202). |
 | [result_notice.py](result_notice.py) | A desktop notice when a company you hold or watch had its results meeting (F-022). |
+| [route_cache.py](route_cache.py) | Keep a route's answer until a data file changes, the day turns over, or 19:00 IST passes (F-501). |
 | [runlog.py](runlog.py) | What each daily refresh did (data/processed/refresh_runs.jsonl) and which trading days the forward record is missing. |
 | [service.py](service.py) | ``/v3/analyse`` contract and serving core (Blueprint §5.4). |
 | [snapshot_inputs.py](snapshot_inputs.py) | Keep the exact inputs of each forecast date so it can be replayed (T-259). |
