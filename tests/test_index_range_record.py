@@ -32,3 +32,8 @@ def test_one_row_per_data_date_and_late_rows_are_flagged(tmp_path):
     log2 = AuditLog(tmp_path / "m.jsonl")
     assert r.record(bars, vix, log2, datetime(later.year, later.month, later.day, 9, 15, tzinfo=r.IST))["payload"]["late"] is True
 
+
+def test_a_bar_from_before_the_close_is_not_logged(tmp_path):
+    import pytest
+    bars, vix = _data()
+    log = AuditLog(tmp_path / "l.jsonl")
