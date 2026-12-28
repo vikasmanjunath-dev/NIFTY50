@@ -8,3 +8,8 @@ GONE = {"scripts/backfill_bars_intraday.py", "scripts/run_challengers.py", "scri
 
 
 def test_every_script_path_in_the_docs_exists():
+    docs = [p for p in ROOT.rglob("*.md") if not {".claude", "data", "node_modules"} & set(p.relative_to(ROOT).parts)]
+    missing = {f"{doc.relative_to(ROOT)}: {path}" for doc in docs
+               for path in re.findall(r"(?<![\w/.-])scripts/(?:[\w-]+/)*[\w-]+\.py", doc.read_text(errors="replace"))
+               if path not in GONE and not (ROOT / path).exists()}
+    assert not missing, sorted(missing)
