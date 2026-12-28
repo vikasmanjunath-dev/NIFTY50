@@ -33,3 +33,9 @@ def test_bonus_shares_are_held_from_the_ex_date_at_nil_cost():
     out = tradebook.report(book, bonus("1:1"))
     year = out["years"][-1]
     assert (year["over_12_months"], year["upto_12_months"]) == (-5000.0, 5000.0)
+    assert out["gross_realised"] == 0.0
+
+
+def test_a_fraction_of_a_bonus_share_is_not_a_share():
+    """B-309: 5 shares with a 1:2 bonus became 8; the exchange gives 2 and pays cash for the half."""
+    book = "symbol,trade_date,trade_type,quantity,price\nABC,2025-01-10,buy,5,900\n"
