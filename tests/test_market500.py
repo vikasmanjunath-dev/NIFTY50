@@ -175,3 +175,9 @@ def test_an_amount_is_set_against_the_median_of_the_last_60_sessions(tmp_path):
     assert len(rows) == 1 and rows[0]["sessions"] == 60 and rows[0]["median_turnover"] == 1e6 and rows[0]["share"] == 0.01
 
 
+def test_short_history_is_said_only_under_a_year(tmp_path):
+    from nifty_analyser.ops.listing import short_history
+
+    days = pd.date_range("2025-01-01", periods=260, tz="Asia/Kolkata")
+    pd.concat([pd.DataFrame({"symbol": "NEW", "event_time": days[:40]}), pd.DataFrame({"symbol": "OLD", "event_time": days})]).to_parquet(tmp_path / "bars500.parquet")
+    assert short_history(tmp_path, tmp_path, "NEW") is None          # no listing file
