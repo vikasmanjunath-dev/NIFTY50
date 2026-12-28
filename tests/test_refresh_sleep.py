@@ -66,3 +66,9 @@ def test_sleep_is_logged_and_said(monkeypatch, tmp_path, capsys, slept):
     script.failed.clear()
     monkeypatch.setattr(script.sys, "argv", ["daily_refresh.py", "--status"])
     with pytest.raises(SystemExit, match="1 failed step"):
+        script.cli()
+
+
+def test_run_log_keeps_sleep_beside_step_times(tmp_path):
+    append_run(tmp_path / "r.jsonl", "a", "b", True, [], {"s": 1}, asleep_s=700)
+    assert recent_runs(tmp_path / "r.jsonl")[0]["asleep_s"] == 700
