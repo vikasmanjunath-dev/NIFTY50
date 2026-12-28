@@ -35,3 +35,9 @@ def main(args: list[str]) -> int:
     out.write_text(render(r.json()))
     print(out)
     return 0
+
+
+if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
+    sys.exit(main(sys.argv[1:]) if sys.argv[1:] else (print(__doc__) or 2))
