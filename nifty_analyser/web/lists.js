@@ -28,7 +28,7 @@ export async function compare(pair) {
   const table = await get("/api/quant/screen").catch(() => null);
   // line the two price histories up by date and start both at 100
   const maps = stocks.map((s) => new Map(s.prices));
-  const dates = stocks[0].prices.map((p) => p[0]).filter((d) => maps[1].has(d));
+  const dates = stocks[0].prices.map((p) => p[0]).filter((d) => maps.every((m) => m.has(d)));
   const series = stocks.map((s, i) => ({ name: s.symbol, values: dates.map((d) => (100 * maps[i].get(d)) / maps[i].get(dates[0])) }));
   const rows = ["5", "20"].flatMap((n) => [["chance of above-usual volatility", "prob_above_usual"], ["forecast volatility (yearly)", "forecast_vol_annualised"],
     ["usual volatility (yearly)", "usual_vol_annualised"]].map(([label, key]) => [`${n}-day ${label}`, ...stocks.map((s) => pct(s.forecasts[n]?.[key]))])
