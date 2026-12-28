@@ -30,3 +30,9 @@ const rows = ["A","B","C"].map((s) => ({symbol: s, id: "NSE:" + s}));
 console.log(JSON.stringify(jumpMatches("", rows, [], [], {}, 8, ["NSE:C","NSE:B"]).map((x) => x[0])));"""
     assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["C", "B", "A"]
 
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_company_names_match_by_word_prefix():
+    source = app_source()
+    piece = lambda start: source[source.index(start):source.index("\n}\n", source.index(start)) + 3]
+    script = "const oldName = (id) => id.split(':').pop();\n" + piece("function renamed(") + piece("function jumpMatches(") + """
