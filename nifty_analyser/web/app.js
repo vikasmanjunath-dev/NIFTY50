@@ -248,6 +248,7 @@ async function switcher() {
     if (n) { at = (at + step + n) % n; draw(); }
   });
   get("/api/desk").then((cards) => { pages.push(["Intraday desk", "desk"], ...cards.map((c) => [c.title, `desk/${c.key}`])); draw(); }).catch(() => { /* the published copy has no desk */ });
+  get("/api/renames").then((r) => { renames = r; draw(); }).catch(() => { /* the published copy has no list */ });
   get("/api/m500/symbols").then((s) => { wider = s; draw(); }).catch(() => { /* no 500 data: the rest still works */ });
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
