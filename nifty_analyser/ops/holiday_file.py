@@ -22,3 +22,9 @@ def save(dates: list, path: Path) -> dict:
         except ValueError:
             raise ValueError(f"not a date (YYYY-MM-DD): {str(d)[:40]}") from None
         wanted.add(d)
+    if len(wanted) > 500:
+        raise ValueError("at most 500 dates")
+    try:
+        old = path.read_text().splitlines()
+    except FileNotFoundError:
+        old = []
