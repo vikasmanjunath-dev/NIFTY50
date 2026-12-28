@@ -167,7 +167,7 @@ User asked to remove the stray line (done first) and start Phase 3. Built the en
 5. **Still open**: broker fills; a human label pass; calendar time. 302 tests passing.
 
 ### 2026-11-25 — Session 7 (continued): selection-aware statistics
-1. Built `eval/stat_rigor.py` + `scripts/run_stat_rigor.py` (deflated Sharpe, effective N, bootstrap CI, sector-neutral variant). 306 tests passing.
+1. Built `eval/stat_rigor.py` + `scripts/study/run_stat_rigor.py` (deflated Sharpe, effective N, bootstrap CI, sector-neutral variant). 306 tests passing.
 2. **Finding (tightens the earlier conclusion)**: seed-averaged gross long/short Sharpe is 0.45–0.57 (not ≈1.0); hold-20 net +0.14 with CI [−0.76, +0.89]; deflated Sharpe ≈ 0.03 at 100 trials; sector-neutral gross ≈ 0 → the faint signal is mostly sector rotation. Earlier optimistic single-seed figures are annotated as such above.
 3. **Still open**: broker fills (cost calibration), human label pass, forward accrual (paper arms are unchanged; interpret them as sector-rotation tests).
 
