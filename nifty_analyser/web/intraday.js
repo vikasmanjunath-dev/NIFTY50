@@ -67,6 +67,12 @@ function replayViewer(days) {
     load.disabled = false;
   }
   banner.textContent = "Replay, not live.";
+  const load = h("button", { type: "button", class: "primary", style: TAP, onclick: () => run(0) }, "Show replay");
+  day.addEventListener("change", bars);
+  end.addEventListener("change", () => run(0));
+  bars();
+  return [title, banner, h("div", { style: "display:flex;flex-wrap:wrap;gap:8px" }, day, end, load), count, out, pager];
+}
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
