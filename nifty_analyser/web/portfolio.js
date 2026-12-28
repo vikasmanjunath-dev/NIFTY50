@@ -169,6 +169,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const { found, skipped, unclear } = parseHoldings(box.value, new Map([...data.rows.flatMap((r) => (r.aliases || []).map((a) => [a, r.id])),
       ...[...symbols].flatMap(([id, s]) => [[oldName(id), id], [s, id]])]));
     for (const [id, amount] of found) holdings.set(id, amount); // replaces that stock's amount
+    stale.replaceChildren();
     if (found.size) { saveHoldings(); draw(); }
     report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`
       + (unclear.length ? ` Not added, it could be a quantity and a price or one amount: ${unclear.slice(0, 5).join("; ")}. For an amount, put a space after the stock: "INFY, 10,150".` : "");
