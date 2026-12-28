@@ -148,3 +148,8 @@ def test_bad_values_and_bad_saved_scans_are_4xx(client):
 def test_export_button_uses_the_formula_safe_route():
     from pathlib import Path
 
+    from nifty_analyser.ops.intraday_scanner import to_csv
+
+    js = (Path(__file__).resolve().parents[1] / "nifty_analyser" / "web" / "intraday.js").read_text()
+    assert "/api/i500/scan.csv?${params()}" in js
+    assert to_csv([{"symbol": "=1+1", "ret": -0.5}]).splitlines()[1] == "'=1+1,-0.5"
