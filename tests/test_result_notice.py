@@ -22,3 +22,8 @@ def test_off_by_default_then_told_once(tmp_path):
 def test_the_app_turns_notices_on_and_off_with_ids_only(tmp_path):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
+
+    from nifty_analyser.ops.web import WebData, attach_web
+
+    c = TestClient(attach_web(FastAPI(), None, WebData(None, processed=tmp_path, raw=tmp_path), hosts=["testserver"]))
+    app = {"X-Requested-With": "nifty-web"}
