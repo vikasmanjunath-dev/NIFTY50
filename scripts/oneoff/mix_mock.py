@@ -3,3 +3,8 @@ Run: python3 scripts/oneoff/mix_mock.py INFY:100000 TCS:50000   (writes data/pro
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+
+def render(d: dict) -> str:
