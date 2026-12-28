@@ -205,7 +205,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     h("p", {}, h("a", { href: "#/report" }, "Printable monthly report")), h("h2", {}, "Holdings"), rows, omitted, wide, spread, trading, news, result, lens, ...tools, h("footer", {}, `${data.disclaimer} Amounts are saved only in this browser.`)];
 }
 
-// A one to two page record of the mix, for printing (T-294). Figures are those of the Portfolio page; filings are the last 31 days.
+// A one page record of the mix, for printing (T-294). Figures are those of the Portfolio page; filings are the last 31 days.
 export async function report({ get, state, notice }) {
   const data = await get("/api/overview");
   const back = h("a", { href: "#/portfolio", class: "noprint" }, "‹ Portfolio");
