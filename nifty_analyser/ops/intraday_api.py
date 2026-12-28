@@ -105,7 +105,10 @@ class Intraday500:
             r = self._scan(states, conds, sort, desc, page, 500)
             rows, page = rows + r["rows"], page + 1
             if page >= r["pages"]:
-                return _scanner().to_csv(rows)
+                if rows:
+                    return _scanner().to_csv(rows)
+                head = self._scan(states, [], None, True, 0, 1)["rows"]      # nothing matched: still name the columns
+                return ",".join(head[0]) + "\n" if head else "\n"
 
     def saved(self) -> dict:
         names = sorted(p.stem for p in self.scans_dir.glob("*.json")) if self.scans_dir.exists() else []
