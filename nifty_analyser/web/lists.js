@@ -175,3 +175,9 @@ export async function myWatch() {
 
 // Ascending or descending by one column; rows without a value always go last.
 function orderRows(rows, by, down) {
+  return [...rows].sort((a, b) => {
+    const x = a.sort[by], y = b.sort[by];
+    if (x === null || y === null) return (x === null) - (y === null);
+    return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * (down ? -1 : 1);
+  });
+}
