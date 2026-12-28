@@ -91,7 +91,7 @@ def test_missing_state_file_is_a_503_not_a_crash(tmp_path):
     app_ctx = Ctx(tmp_path)
     app = attach_web(create_app(app_ctx), app_ctx, WebData(app_ctx, tmp_path, tmp_path, tmp_path), Refresher([sys.executable, "-c", "print(1)"]),
                      market500=Market500(tmp_path, tmp_path), intraday=Intraday500(tmp_path))
-    r = TestClient(app, base_url="http://127.0.0.1").get("/api/i500/states")
+    r = TestClient(app, base_url="http://127.0.0.1").get("/api/i500/scan")
     assert r.status_code == 503 and "snapshot_states" in r.text
 
 
