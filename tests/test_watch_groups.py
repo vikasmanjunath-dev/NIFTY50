@@ -32,3 +32,8 @@ def test_settings_travel_with_the_backup_and_bad_ones_are_dropped():
     script = piece(source, "function readSaved") + """
 const good = {theme: "dark", textSize: "large", alertAt: "0.8", longTerm: "1", view: '{"horizon":"20"}', searches: '[{"name":"a","q":"b"}]', "desk.pins": '["cost"]'};
 const bad = {theme: "<x>", alertAt: "9", view: "nonsense", searches: "{}", "desk.pins": "[1]", other: "1"};
+console.log(JSON.stringify([readSaved(JSON.stringify({settings: good})).settings, readSaved(JSON.stringify({settings: bad})).settings ?? null, good]));"""
+    kept, dropped, good = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert kept == good and dropped is None
+    kept_keys = source[source.index("const KEPT"):source.index("]", source.index("const KEPT"))]
+    assert all(f'"{k}"' in kept_keys for k in good)
