@@ -121,3 +121,9 @@ def test_execution_restates_a_fill_from_before_a_split(tmp_path):
 
 def test_execution_follows_a_rename_and_names_what_it_leaves_out(tmp_path):
     store = site(tmp_path)                                   # B-321: these trades were skipped without a word
+    write_bars(tmp_path)
+    (tmp_path / "raw" / "symbol_changes.csv").write_text("SYMBOL,OLD SYMBOL,NEW SYMBOL,EFFECTIVE DATE\nx,OLDHOT,HOT,01-JAN-2099\n")
+    lines = [f"OLDHOT,{DAYS[-1]},buy,10,101,{DAYS[-1]}T09:20:00", f"NOBARS,{DAYS[-1]},buy,1,10,{DAYS[-1]}T09:20:00"]
+    out = desk.run(store, "execution", {"book": HEAD + "\n".join(lines)})
+    assert out["tiles"][0][1] == "+100.0 bps"
+    assert out["notes"][-1] == f"Left out, no stored bars for that stock and day (1): NOBARS {DAYS[-1]}."
