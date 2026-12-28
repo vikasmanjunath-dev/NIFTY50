@@ -96,6 +96,12 @@ def parse_files(texts: list[str]) -> tuple[pd.DataFrame, bool]:
     for n, text in enumerate(texts):
         try:
             f = parse(text)
+        except ValueError as exc:
+            raise ValueError(f"file {n + 1}: {exc}" if len(texts) > 1 else str(exc)) from exc
+        own = f.order.str.fullmatch(r"fill\d+")
+        f.loc[own, "order"] = f"{n}:" + f.order[own]      # stand-in order numbers must not join fills of two files
+        keys = [(i, s, d, side) if isinstance(i, str) and i else None for i, s, d, side in zip(f.trade_id, f.symbol, f.day, f.side)]
+        if len(f):
 
 
 def pair(fills: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
