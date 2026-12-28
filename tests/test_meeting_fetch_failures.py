@@ -30,3 +30,9 @@ def test_a_failed_company_keeps_its_stored_meetings(tmp_path, monkeypatch):
     real = ingest._http_get_json
     no_network(monkeypatch)
     bad = {broken.symbol, *broken.aliases}
+    monkeypatch.setattr(fifty, "_http_get_json", lambda url, **kw: real(url, **kw) if any(f"symbol={fifty.quote(s)}&" in url for s in bad) else [RECORD])
+    monkeypatch.setattr(fifty.time, "sleep", lambda s: None)
+    with pytest.raises(SystemExit, match="stored dates are kept"):
+        fifty.main()
+    assert ids[0] in set(pd.read_parquet(fifty.OUT).instrument_id)
+
