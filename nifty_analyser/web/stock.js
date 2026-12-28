@@ -162,6 +162,7 @@ export async function stock(name) {
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   const title = h("div", { class: "title" }, h("h1", {}, d.symbol), star(d.id));
+  if (was?.line && was.symbol === d.symbol) title.append(h("small", { class: "dim" }, was.line));
   const repaint = () => title.querySelector("button").replaceWith(star(d.id));
   const parts = [h("a", { href: "#/today" }, "‹ Today"), title, h("p", { class: "sub" }, d.sector ? h("a", { href: `#/sector/${encodeURIComponent(d.sector)}` }, d.sector) : "", " · ", h("a", { href: `#/compare/${encodeURIComponent(d.id)}` }, "Compare with another"), " · ", h("a", { href: `#/sheet/${encodeURIComponent(d.id)}` }, "One-page sheet")), notice(d.status), noteCard(d.id), groupCard(d.id, repaint),
     h("div", { class: "grid forecasts" }, f.map(([n, v]) => forecastCard(d, n, v))),
