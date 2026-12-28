@@ -122,6 +122,11 @@ def execution(store: Store, book: str = "") -> dict:
         ok = found
         vwap = float(((h + low + cl)[ok] / 3 * vol[ok]).sum() / vol[ok].sum())
         mine = float((g.qty * g.price).sum() / g.qty.sum())
+        if splits is not None:      # bars fetched after a split are restated: use whichever basis matches them
+            later = splits[(splits.symbol.astype(str).str.split(":").str[-1].isin(names)) & (pd.to_datetime(splits.ex_date).dt.strftime("%Y-%m-%d") > str(day)[:10])]
+            f = float(later.factor.prod())
+            if abs(mine * f / vwap - 1) < abs(mine / vwap - 1):
+                mine, restated = mine * f, restated + 1
         worse = (mine / vwap - 1) * side          # paying more, or receiving less, than the day's average
         amount = float((g.qty * g.price).sum())
         cost, value = cost + worse * amount, value + amount
