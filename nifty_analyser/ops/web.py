@@ -281,7 +281,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.get("/api/stock/{iid}")(data.stock)
     app.get("/api/filings")(data.filings)
     app.get("/api/filings/categories")(data.categories)
-    app.get("/api/portfolio")(data.portfolio)
+    app.post("/api/portfolio")(portfolio_risk)   # POST only: amounts in a URL would be written to the access log
     app.get("/api/record")(data.record)
     app.get("/api/preopen")(data.preopen)
     app.get("/api/sector/{name}")(data.sector)
