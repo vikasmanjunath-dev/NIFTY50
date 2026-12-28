@@ -49,3 +49,8 @@ def test_the_daily_refresh_runs_it_and_a_refusal_never_fails_the_refresh(monkeyp
     import subprocess
 
     from tests.refresh_script import load
+
+    daily = load()
+    asked = []
+
+    def refuse(cmd, **kw):
