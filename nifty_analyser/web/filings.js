@@ -19,8 +19,12 @@ export const myIds = (held, starred, covered) => [...new Set([...held, ...starre
 // A stock followed only since the last visit brings no backlog: its filings on file are not counted as new.
 export const sinceMine = (items, before, ids) => {
   const { fresh, seen } = newSince(items, before), known = new Set(before?.ids || ids);
-  if (!holdings.size) return "";
-  const items = await get(`/api/filings?limit=100&instrument=${encodeURIComponent([...holdings.keys()].join(","))}`).catch(() => null);
+  return { fresh: fresh.filter((x) => known.has(x.id)), seen: { ...seen, ids } };
+};
+
+async function sinceLastVisit(ids) {
+  if (!ids.length) return "";
+  const items = await get(`/api/filings?limit=100&instrument=${encodeURIComponent(ids.join(","))}`).catch(() => null);
   if (!items?.length) return "";
   let before = null;
   try { const v = JSON.parse(localStorage.getItem("filingsSeen")); if (typeof v?.since === "string" && Array.isArray(v.keys)) before = v; } catch { /* first visit */ }
