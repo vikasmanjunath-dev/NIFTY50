@@ -83,7 +83,9 @@ export async function filings(arg) {
   const results = h("div", { "aria-live": "polite" });
   const given = readView(arg, ["q", "category", "mine"]);
   let timer, latest = 0, query = "", category = "", limit = 30;
-  const categories = await get("/api/filings/categories");
+  const [categories, overview] = await Promise.all([get("/api/filings/categories"), watch.size || holdings.size ? get("/api/overview").catch(() => null) : null]);
+  const ids = myIds(holdings.keys(), watch, new Set((overview?.rows || []).map((r) => r.id)));
+  const only = h("input", { type: "checkbox", checked: given.mine === "1" && ids.length > 0, onchange: () => run(query) });
   const run = async (q, more = false) => {
     limit = more ? Math.min(100, limit + 35) : 30;
     query = q;
