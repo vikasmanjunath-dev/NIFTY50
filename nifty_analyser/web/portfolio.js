@@ -54,6 +54,12 @@ function weights(held, sectorOf) {
   for (const [id, v] of held) { const name = sectorOf.get(id) || "Sector not known"; by.set(name, (by.get(name) || 0) + v); }
   const top = held.reduce((a, b) => (b[1] > a[1] ? b : a), held[0]);
   return { sectors: [...by].sort((a, b) => b[1] - a[1]).map(([name, v]) => [name, v, v / total]), top: top && [top[0], top[1] / total] };
+}
+
+const usualTrading = (held) => fetch("/api/holdings/usual-trading", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
+  body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+function tradingSection(u) {
+  if (!u?.rows.length) return [];
 function uncovered(held, symbols) {
   const gone = [...held.keys()].filter((id) => !symbols.has(id)).map((id) => id.split(":").pop());
   return gone.length ? `Not covered, so left out of every figure here: ${gone.join(", ")}.` : "";
