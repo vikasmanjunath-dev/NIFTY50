@@ -58,7 +58,7 @@ def off(processed: Path) -> dict:
 
 def names(saved: dict) -> set[str]:
     ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
-    return {i.split(":")[-1] for i in ids if isinstance(i, str) and i.startswith("NSE:")}
+    return {current_symbol(i) for i in ids if isinstance(i, str) and i.startswith("NSE:")}
 
 
 def held_meetings(raw: Path, mine: set[str], today: date) -> list[str]:
