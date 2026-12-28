@@ -44,7 +44,8 @@ export function readSearches(text) {
       && typeof s.seen?.since === "string" && Array.isArray(s.seen.keys)).slice(0, MAX_SAVED);
   } catch { return []; }
 }
-const searchUrl = (q, category, limit) => `/api/filings?limit=${limit}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`;
+const searchUrl = (q, category, limit, ids) => `/api/filings?limit=${limit}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`
+  + (ids ? `&instrument=${encodeURIComponent(ids.join(","))}` : "");
 
 // Saved searches with the count of filings newer than the last time each was opened. `now` gives the search on screen.
 function savedSearches(now, open) {
