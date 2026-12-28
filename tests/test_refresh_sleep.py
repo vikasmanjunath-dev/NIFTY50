@@ -26,3 +26,9 @@ def test_500_forecast_still_runs_when_prices_took_five_hours(monkeypatch, tmp_pa
     monkeypatch.setattr(script, "refresh_macro", lambda *a: [])
     monkeypatch.setattr(script, "load_universe_bars", lambda: (_ for _ in ()).throw(RuntimeError("no store in tests")))
     monkeypatch.setattr(script, "DATA_PROCESSED_DIR", tmp_path)
+    script.main()
+    chain = ["backfill_bhav500.py", "fetch_index_lists.py", "fetch_corporate_actions.py", "build_bars500.py", "backfill_meetings500.py", "forecast_500.py"]
+    assert [n for n in ran if n in chain] == chain
+    assert "skipped after deadline: forecast_500.py" not in script.failed
+    assert "skipped after deadline: backfill_delivery.py" in script.failed
+
