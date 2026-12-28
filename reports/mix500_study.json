@@ -3,3 +3,9 @@
  "data_end": "2025-12-15",
  "names": 490,
  "groups": {
+  "all": {
+   "breach_rate": 0.0679,
+   "interval_90": [
+    0.037,
+    0.1043
+   ],
