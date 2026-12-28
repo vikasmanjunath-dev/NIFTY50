@@ -88,7 +88,7 @@ def exposure(store: Store, holdings: str = "") -> dict:
     mine = parse(holdings)
     rets, missing = returns(store, list(mine))
     index = store.daily_index().close.pct_change()
-    rows, total = [], 0.0
+    rows, total, last = [], 0.0, ""
     for s in rets:
         both = pd.concat([rets[s], index], axis=1, join="inner").dropna()
         if len(both) < 60:
