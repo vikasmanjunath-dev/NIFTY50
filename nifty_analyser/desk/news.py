@@ -120,7 +120,7 @@ def row(store: Store, x: dict) -> list:
     text = x["text"][:220] + ("…" if len(x["text"]) > 220 else "")
     what = x["group"] + (f" ({x['copies']} filings)" if x["copies"] > 1 else "") + (f", that one filed {x['head']:%H:%M}" if x["head"] != x["at"] else "") + (f" · {', '.join(x['flags'])}" if x["flags"] else "")
     url = x["url"] if str(x["url"]).startswith("https://") else None
-    return [x["at"].strftime("%d %b %H:%M"), stock_link(x["symbol"]), band(x), what, expected(store, x["group"], x["at"]),
+    return [day_label(x["at"], store.now), stock_link(x["symbol"]), band(x), what, expected(store, x["group"], x["at"]),
             {"text": text, "href": url} if url else text]
 
 
