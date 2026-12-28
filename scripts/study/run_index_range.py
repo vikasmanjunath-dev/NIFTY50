@@ -26,7 +26,7 @@ def day(times: pd.Series) -> pd.Series:
 
 def build(bars: pd.DataFrame, vix: pd.Series, keep_open: bool = False) -> pd.DataFrame:
     """One row per session with inputs known at its close; `next_range` and `outcome` belong to the following session.
-    `vix` is indexed by date."""
+    `vix` is indexed by date. `keep_open` keeps the newest row, whose next session has not happened (the forward record)."""
     d = bars.assign(date=day(bars.available_time)).sort_values("date").drop_duplicates("date")
     d = d[d.high > d.low].reset_index(drop=True)
     rng = np.log(d.high / d.low)
