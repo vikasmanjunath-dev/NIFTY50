@@ -89,6 +89,11 @@ def quarter_history(table: pd.DataFrame, instrument_id: str, quarters: int = 6) 
 def results_summary(history: list[dict]) -> str | None:
     """The newest quarter in two plain sentences, each figure with its period. A missing comparison is said, never filled in."""
     if not history:
+        return None
+    r = history[0]
+    before = _date(pd.Timestamp(r["quarter"]) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0))
+    out = []
+    for key, label in (("revenue", "Revenue"), ("profit", "Profit after tax")):
 
 
 def behind_on_results(table: pd.DataFrame, now: pd.Timestamp) -> dict[str, str]:
