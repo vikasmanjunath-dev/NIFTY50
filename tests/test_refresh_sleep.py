@@ -20,3 +20,9 @@ def test_500_forecast_still_runs_when_prices_took_five_hours(monkeypatch, tmp_pa
         now[0] += 17393 if name == "backfill_bars.py" else 1
 
     monkeypatch.setattr(script.subprocess, "run", fake)
+    monkeypatch.setattr(script.time, "time", lambda: now[0])
+    monkeypatch.setattr(script, "started_at", 0.0)
+    monkeypatch.setattr(script, "newest_day_coverage", lambda: 1.0)
+    monkeypatch.setattr(script, "refresh_macro", lambda *a: [])
+    monkeypatch.setattr(script, "load_universe_bars", lambda: (_ for _ in ()).throw(RuntimeError("no store in tests")))
+    monkeypatch.setattr(script, "DATA_PROCESSED_DIR", tmp_path)
