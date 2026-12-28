@@ -88,6 +88,11 @@ function checkCard() {
   return h("div", { class: "card" }, button, said);
 }
 
+// A UTC stamp as this computer's own time, written year first like every other date in the app.
+const localStamp = (t) => new Date(`${t}Z`).toLocaleString("sv-SE").slice(0, 16);
+
+// The failed steps of a run, each named once; the ones a deadline stopped are said once for all, not once each.
+function stepNames(failed) {
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
