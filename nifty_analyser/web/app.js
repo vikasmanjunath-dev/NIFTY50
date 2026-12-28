@@ -382,7 +382,7 @@ const routes = { desk, week500, sheet, history500, markets, m500, intraday, preo
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
 // "#/stock/TCS" means the same as "#/stock/NSE:TCS": people type the symbol.
-const SYMBOL_PAGES = ["stock", "sheet"];
+const SYMBOL_PAGES = ["stock", "sheet"], NEEDS_NAME = ["stock", "sheet", "sector"];
 const fullId = (v) => (v && !v.includes(":") ? `NSE:${v.toUpperCase()}` : v);
 const notFound = () => [h("h1", {}, "Page not found"), card("There is no page at this address. ", h("a", { href: "#/today" }, "Go to Today"), ".")];
 // An unreachable server is usually just not started yet: look again every 5 seconds while the error is showing.
