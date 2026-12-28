@@ -36,3 +36,9 @@ def test_broken_and_missing_ledgers_fail(tmp_path):
 def test_corporate_actions_file_missing_or_old_fails(tmp_path):
     import os
     from datetime import date
+
+    from scripts.health import actions_check
+    f = tmp_path / "corporate_actions.json"
+    assert actions_check(f, date.today())[1] is False
+    f.write_text("{}")
+    assert actions_check(f, date.today())[1] is True
