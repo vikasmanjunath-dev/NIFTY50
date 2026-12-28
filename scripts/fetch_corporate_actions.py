@@ -27,7 +27,7 @@ def main() -> None:
     for year in range(2020, ahead.year + 1):
         end = min(pd.Timestamp(f"{year}-12-31"), ahead)
         part = json.loads(get(URL.format(f"01-01-{year}", end.strftime("%d-%m-%Y"))))
-        if not part:
+        if not part and year <= today.year:      # early on, next year may have nothing announced
             sys.exit(f"{year}: empty answer, keeping the old file")
         records += part
         time.sleep(1)
