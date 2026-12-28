@@ -174,6 +174,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [record_index_range.py](record_index_range.py) | F-308: log tomorrow's Nifty 50 index range bands (linear model and EWMA) before the open. |
 | [refresh_announcements.py](refresh_announcements.py) | Add company filings published since the newest one on disk (NSE, whole-exchange feed filtered to the pool), and embed them into the search index if it exists and the local embedder is running. |
 | [refresh_filings500.py](refresh_filings500.py) | Keep the last 120 days of exchange filings for index stocks outside the Nifty 50 (category and headline only), for the same-day filings line on the Nifty 500 unusual-moves list. |
+| [refresh_forward500.py](refresh_forward500.py) | F-334: rewrite data/processed/forward500.md in the daily refresh (the report itself is scripts/study/report_forward500.py, rule unchanged). |
 | [refresh_fundamentals.py](refresh_fundamentals.py) | Add quarterly results published since the last run (NSE integrated filings). |
 | [replay_day.py](replay_day.py) | Store and verify bar-by-bar states for one stored session (T-193). `python3 scripts/replay_day.py [YYYY-MM-DD]` (default: the last session). |
 | [study/replay_forecast.py](study/replay_forecast.py) | Recompute one recorded forecast date from its saved inputs and compare with the ledger (T-259). |
