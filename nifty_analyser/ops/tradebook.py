@@ -149,7 +149,8 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
     minutes = trips.dropna(subset=["hold_min"])
     month_turnover = (fills.qty * fills.price).groupby(fills.day.astype(str).str[:7]).sum()
     months = [{"month": m, "turnover": round(float(v), 2), "charges": round(month_charges.get(m, 0.0), 2)} for m, v in month_turnover.sort_index().items()]
-    return {"months": months, "fills": len(fills), "first_day": min(fills.day, default=None), "last_day": max(fills.day, default=None),
+    return {"actions_missing": actions is None, "files": len(texts), "overlap_unchecked": overlap_unchecked, "years": [{"year": y, **{k: round(float(v), 2) for k, v in years[y].items()}} for y in sorted(years)],
+            "open_lots": open_lots, "unmatched_sales": sold_unbought, "months": months, "fills": len(fills), "first_day": min(fills.day, default=None), "last_day": max(fills.day, default=None),
             "turnover": round(turnover, 2), "charges": round(charges, 2), "gross_realised": round(gross, 2), "net_realised": round(gross - charges, 2),
             "charges_share_of_turnover": charges / turnover if turnover else None,
             "intraday": {"round_trips": len(trips), "avg_hold_min": float((minutes.hold_min * minutes.qty).sum() / minutes.qty.sum()) if len(minutes) else None},
