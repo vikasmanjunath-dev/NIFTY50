@@ -32,3 +32,8 @@ def test_the_app_turns_notices_on_and_off_with_ids_only(tmp_path):
     assert c.post("/api/result-notice", json=body).status_code == 403
     assert c.post("/api/result-notice", json=body, headers={**app, "Origin": "http://evil.test"}).status_code == 403
     assert c.post("/api/result-notice", json={"on": True, "watch": ["x"]}, headers=app).status_code == 422
+    assert c.post("/api/result-notice", json={"on": True}, headers=app).status_code == 422
+    assert c.post("/api/result-notice", json=body, headers=app).json()["ids"] == ["NSE:INFY", "NSE:TCS"]
+    assert json.loads((tmp_path / rn.LIST).read_text()) == {"watch": ["NSE:INFY"], "holdings": [["NSE:TCS"]]}
+    (tmp_path / rn.SEEN).write_text("[]")
+    assert c.post("/api/result-notice", json={"on": False}, headers=app).json()["on"] is False and not list(tmp_path.glob("result_notice*"))
