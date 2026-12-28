@@ -9,7 +9,7 @@ RUNS_NEEDED = 10           # weekday runs before a p95 is called established (KR
 BUDGET_MIN = 45            # KR10.3
 
 
-def append_run(path, started: str, finished: str, ok: bool, failed: list[str], seconds: dict | None = None) -> None:
+def append_run(path, started: str, finished: str, ok: bool, failed: list[str], seconds: dict | None = None, asleep_s: int | None = None) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     torn = path.exists() and path.stat().st_size and not path.read_bytes().endswith(b"\n")
