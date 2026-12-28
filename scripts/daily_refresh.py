@@ -229,9 +229,10 @@ def main():
             failed.append("paper trading")
         print(f"paper trading failed: {exc}")
     backup()   # the paper ledger may have grown since the first backup
-    # the 500-stock track runs after the Nifty 50 forecast and its ledger backup are safe; each step has its own time limit, and one failing never stops the next
-    for script, args, limit in (("backfill_bhav500.py", ["--start", str((datetime.now() - timedelta(days=14)).date())], 1200), ("fetch_index_lists.py", [], 300),
-                                ("fetch_corporate_actions.py", [], 600),   # a split or bonus missing here shows as a false 50% crash on the page (B-81)
+    # the rest of the 500-stock track; each step has its own time limit, and one failing never stops the next
+    five_hundred((("build_quant.py", ["--500"], 120), ("check_thresholds.py", [], 60), ("refresh_filings500.py", [], 600), ("notify_results.py", [], 60),
+                  ("build_m500.py", [], 600), ("refresh_forward500.py", [], 600),   # T-306: data/processed/forward500.md stays current
+                  # minute bars from Yahoo (no 3-minute interval exists; 1m keeps only 7 sessions, so a missed day is the one that cannot be refilled)
                                 ("build_bars500.py", [], 900), ("build_quant.py", ["--500"], 120), ("check_thresholds.py", [], 60), ("backfill_meetings500.py", ["--members"], 900), ("refresh_filings500.py", [], 600), ("notify_results.py", [], 60), ("build_m500.py", [], 600),
                                 ("forecast_500.py", [], 1500),
                                 # minute bars from Yahoo (no 3-minute interval exists; 1m keeps only 7 sessions, so a missed day is the one that cannot be refilled)
