@@ -193,3 +193,9 @@ def test_brief_reports_meetings_up_to_the_next_session_past_weekends_and_listed_
     first_weekday = next(d for d in after if d.weekday() < 5)
     (tmp_path / "holidays.txt").write_text(f"{first_weekday.date()}\n")
     session = next(d for d in after if d.weekday() < 5 and d > first_weekday)
+    pd.DataFrame({"instrument_id": ["NSE:AAA"], "meeting_date": [first_weekday.tz_localize("Asia/Kolkata")], "is_results": [True]}
+                 ).to_parquet(tmp_path / "board_meetings500.parquet")
+    b = _brief_frame(tmp_path).brief()
+    a = next(r for r in b["in_play"] if r["symbol"] == "AAA")
+    assert b["next_weekday"] == str(session.date())
+    assert a["meeting_next_day"] and a["meeting_on"] == str(first_weekday.date())
