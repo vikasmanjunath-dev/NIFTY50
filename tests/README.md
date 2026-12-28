@@ -98,6 +98,7 @@
 | [test_human_labels.py](test_human_labels.py) | 3 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_import_safety.py](test_import_safety.py) | 1 |
+| [test_index_history_rename.py](test_index_history_rename.py) | 1 |
 | [test_index_membership.py](test_index_membership.py) | 8 |
 | [test_index_range.py](test_index_range.py) | 3 |
 | [test_input_limits.py](test_input_limits.py) | 6 |
