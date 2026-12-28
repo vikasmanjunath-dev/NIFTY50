@@ -20,3 +20,9 @@ def test_delivery_refresh_that_could_not_download_exits_nonzero(tmp_path, monkey
         raise RuntimeError("refused")
     monkeypatch.setattr(delivery, "PATH", tmp_path / "d.parquet")
     monkeypatch.setattr(delivery, "fetch_bhavcopy_csv", refuse)
+    monkeypatch.setattr(delivery, "pending_days", lambda *a: [pd.Timestamp("2026-12-24")])
+    assert delivery.run(recent=True) == 1
+    assert not delivery.PATH.exists()
+
+
+def test_fii_dii_refresh_that_returned_nothing_exits_nonzero(tmp_path, monkeypatch):
