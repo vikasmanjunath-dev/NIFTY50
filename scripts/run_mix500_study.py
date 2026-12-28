@@ -9,3 +9,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from nifty_analyser.eval.mix_risk import correlation, past_multiplier, random_mixes, sigmas
+from nifty_analyser.eval.var_backtest import block_interval
+from nifty_analyser.features.quant import mix500
+
+HOLDOUT, START, CONFIRM, LEVEL = "2025-12-16", "2021-01-01", ("2025-01-01", "2025-12-15"), 0.05
