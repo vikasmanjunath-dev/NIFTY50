@@ -137,4 +137,6 @@ def execution(store: Store, book: str = "") -> dict:
     return {"asof": str(fills.day.max())[:10], "tiles": [["Against the day's average", f"{avg:+.1f} bps".replace("-", "−"), "positive is a worse price"], ["Fills compared", str(len(rows)), "stock-days and sides"]],
             "tables": [table(["Day", "Stock", "Side", "Your average", "Day's average", "Worse by"], rows[-100:])],
             "notes": ["The day's average is estimated from 5-minute bars, without the opening bar (the feed gives it no volume).",
-                      "Beating or missing it once means little; look for a steady gap."]}
+                      "Beating or missing it once means little; look for a steady gap."]
+            + ([f"{restated} averages of yours are restated for a later split or bonus, to match the stored bars."] if restated else [])
+            + ([f"Left out, no stored bars for that stock and day ({len(left)}): {', '.join(left[:5])}{' and more' if len(left) > 5 else ''}."] if left else [])}
