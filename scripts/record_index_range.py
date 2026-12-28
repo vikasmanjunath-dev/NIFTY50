@@ -55,3 +55,9 @@ def main() -> int:
     entry = record(bars, vix.assign(date=study.day(vix.event_time)).groupby("date").close.last(), ledger, datetime.now(IST), datetime.fromtimestamp(source.stat().st_mtime, IST))
     print("already logged for the newest session" if entry is None else entry["payload"])
     return 0
+
+
+if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
+    sys.exit(main())
