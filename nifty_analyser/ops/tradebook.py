@@ -105,6 +105,10 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
     lots: dict[str, list] = {}       # open delivery purchases [qty, price, day]
     held: list[tuple[int, int]] = []  # (shares, calendar days)
     unmatched = 0
+    years: dict[str, dict] = {}       # financial year -> realised rupees by how long the shares were held
+    sold_unbought: list[dict] = []
+    def year(day):
+        return years.setdefault(financial_year(day), {"same_day": 0.0, "upto_12_months": 0.0, "over_12_months": 0.0, "charges": 0.0})
     month_charges: dict[str, float] = {}
     for t in trips.itertuples():
         month_charges[t.day[:7]] = month_charges.get(t.day[:7], 0.0) + t.charges
