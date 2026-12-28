@@ -197,7 +197,8 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         if not files:
             raise HTTPException(422, "no file was sent")
         try:
-            return tradebook.report(text)
+            out = tradebook.report(files, data.actions(), renames.renames(data.raw))
+            return {**out, "closes": tradebook.latest_closes(data.processed / "bars500.parquet", {lot["symbol"] for lot in out["open_lots"]})}
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
