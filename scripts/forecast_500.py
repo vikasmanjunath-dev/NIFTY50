@@ -32,6 +32,11 @@ def allowed_segments() -> set[str]:
     return {s for s, e in report.items() if s in ("large", "mid", "small") and e.get("decision", "").startswith("forecast")}
 
 
+def fifty_forecasts(saved: dict) -> dict:
+    """The Nifty 50 forecasts under the symbol each company trades as now, which is what the 500 pages look up (B-324)."""
+    return {current_symbol(k): {x: v[x] for x in ("prob_above_usual", "move_low_90", "move_high_90") if x in v} for k, v in saved.items()}
+
+
 def main() -> int:
     bars, vix, _ = load_inputs()
     n50, n50m, men = n50_symbols(), load_meetings(), pd.read_parquet(DATA_RAW_DIR / "board_meetings500.parquet")
