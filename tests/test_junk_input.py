@@ -34,3 +34,9 @@ def test_no_post_route_answers_500_to_junk(client):
     paths = sorted({r.path for r in client.app.routes if "POST" in getattr(r, "methods", ())})
     assert len(paths) >= 14
     urls = []
+    for p in paths:
+        if p == "/api/desk/{key}":
+            urls += [f"/api/desk/{k}" for k in CARDS]
+        else:
+            urls.append(p.replace("{seq}", "1"))
+    bad = []
