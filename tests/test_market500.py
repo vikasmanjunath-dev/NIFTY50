@@ -187,3 +187,9 @@ def test_short_history_is_said_only_under_a_year(tmp_path):
 
 
 def test_brief_reports_meetings_up_to_the_next_session_past_weekends_and_listed_holidays(tmp_path):
+    page = _brief_frame(tmp_path)                              # B-325: a meeting on a closed day was never mentioned
+    last = pd.Timestamp(page.brief()["date"])
+    after = pd.date_range(last + pd.Timedelta(days=1), periods=10)
+    first_weekday = next(d for d in after if d.weekday() < 5)
+    (tmp_path / "holidays.txt").write_text(f"{first_weekday.date()}\n")
+    session = next(d for d in after if d.weekday() < 5 and d > first_weekday)
