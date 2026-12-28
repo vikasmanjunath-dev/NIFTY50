@@ -247,7 +247,7 @@
 | [test_spike_balance_sheet.py](test_spike_balance_sheet.py) | 1 |
 | [test_spread_estimators.py](test_spread_estimators.py) | 2 |
 | [test_stat_rigor.py](test_stat_rigor.py) | 4 |
-| [test_static_shim.py](test_static_shim.py) | 5 |
+| [test_static_shim.py](test_static_shim.py) | 6 |
 | [test_step_budget.py](test_step_budget.py) | 5 |
 | [test_stock_sheet.py](test_stock_sheet.py) | 1 |
 | [test_stress_corr.py](test_stress_corr.py) | 2 |
