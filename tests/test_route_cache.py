@@ -19,3 +19,8 @@ def test_cache_follows_files_day_and_args(tmp_path, monkeypatch):
     p = Page(tmp_path)
     assert p.get() == p.get() == (1, 1)
     assert p.get(top=2) == (2, 2)
+    (p.raw / "a").write_text("x")
+    assert p.get() == (3, 1)
+    (p.raw / "a").write_text("xy")
+    assert p.get() == (4, 1)
+
