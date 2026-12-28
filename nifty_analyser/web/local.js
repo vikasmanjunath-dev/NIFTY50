@@ -104,7 +104,7 @@ export async function limits(arg) {
     draw();
     return true;
   };
-  const draw = () => list.replaceChildren(...(rules.length ? rules.map((r, at) => h("div", { class: "filing holding" },
+  const draw = () => list.replaceChildren(...(rules.length ? rules.map((r, at) => h("div", { class: "filing holding limit" },
     h("strong", {}, r.id), h("span", {}, ` ${d.measures[r.measure]} ${"above" in r ? "above" : "below"} ${r.above ?? r.below}`),
     h("button", { type: "button", class: "plain", "aria-label": `Remove limit ${at + 1}, ${r.id}`, onclick: () => save(rules.filter((_, i) => i !== at)) }, "Remove")))
     : [h("div", { class: "empty" }, "No limits set.")]));
