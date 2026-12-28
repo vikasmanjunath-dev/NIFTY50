@@ -9,3 +9,9 @@ SPLIT = [{"symbol": "ABC", "exDate": "01-Mar-2025", "subject": "Face Value Split
 
 def test_split_between_buy_and_sell():
     out = tradebook.report(BOOK, SPLIT)
+    assert out["gross_realised"] == 0.0
+    assert out["delivery"] == {"shares_closed": 50, "avg_hold_days": 59, "shares_still_held": 0, "shares_sold_without_purchase": 0}
+    assert out["actions_missing"] is False
+
+
+def test_still_held_counts_the_new_shares_and_purchases_on_the_ex_date_are_left_alone():
