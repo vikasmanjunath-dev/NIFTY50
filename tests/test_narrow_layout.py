@@ -63,3 +63,9 @@ def test_wording_for_more_than_two_charts_and_for_one_holding():
 def test_the_same_limit_is_kept_once(tmp_path):
     rule = {"id": "NSE:TCS", "measure": "vol_20d", "above": 0.3}
     other = {**rule, "above": 0.4}
+    assert thresholds.save([rule, other, {**rule, "id": "nse:tcs "}], tmp_path) == [rule, other]
+
+
+def test_today_notices_do_not_overlap_and_the_summary_wraps_the_filing():
+    css = (WEB / "app.css").read_text()
+    assert "a.notice{display:block}" in css and "table.wraps th,td.wrap{white-space:normal}" in css and '{ class: "wrap" }' in app_source()
