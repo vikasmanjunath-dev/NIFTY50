@@ -42,6 +42,10 @@ Local server only; there is no login.
 | `GET /api/preopen` | today's pre-open risk list, if it was generated today |
 | `GET /api/record` | saved forecasts by date, graded as they mature; `late` marks a date saved after the next session opened (not counted, D-015) |
 | `GET /api/backup` | zip of the forward ledgers |
+| `GET /api/version` | code, cached-page and data versions, for a bug report |
+| `GET /api/disk` | size of each data folder and free disk |
+| `GET /api/datacheck` | which expected data files are there, their age and the command that makes each |
+| `GET /api/renames` | old symbols and what each is called now, from the exchange symbol-change list |
 | `GET /api/model` | progress, reliability, rejected ideas |
 | `GET /api/system` | health, audit, ledgers, forward scorecard |
 | `POST /api/holdings/parse` | read a broker holdings file into amounts; nothing is stored |
