@@ -278,5 +278,7 @@
 | [test_whatif.py](test_whatif.py) | 2 |
 | [test_wider_stars.py](test_wider_stars.py) | 4 |
 | [test_wipe.py](test_wipe.py) | 4 |
+| [test_wipe_limits.py](test_wipe_limits.py) | 1 |
+| [test_year_boundary.py](test_year_boundary.py) | 4 |
 | [test_year_place.py](test_year_place.py) | 1 |
 | [test_yoy_table.py](test_yoy_table.py) | 2 |
