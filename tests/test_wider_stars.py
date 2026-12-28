@@ -57,3 +57,9 @@ def test_summary_lists_stars_outside_the_nifty_50():
 def test_summary_counts_a_wider_star_it_cannot_fetch():
     page = _summary(["NSE:IDEA"], {"/api/overview": OVERVIEW})
     assert page["tables"] == 0 and "1 starred stock(s) outside the Nifty 50 have no figures here." in page["text"]
+
+
+def test_shared_link_keeps_wider_stocks_and_says_what_it_left_out():
+    helpers = _cut("const signed =", "return found.filter(Boolean);\n}\n")
+    page = _cut("const sharedIds =", "\n") + _cut("function sharedRest(", "\n}\n") + _cut("async function shared(arg)", "\n}\n")
+    out = _node(f"""const routes = {json.dumps(ROUTES)}, watch = new Set(); const localStorage = {{ setItem() {{}} }};
