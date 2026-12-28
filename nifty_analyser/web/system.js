@@ -93,6 +93,12 @@ const localStamp = (t) => new Date(`${t}Z`).toLocaleString("sv-SE").slice(0, 16)
 
 // The failed steps of a run, each named once; the ones a deadline stopped are said once for all, not once each.
 function stepNames(failed) {
+  const late = "skipped after deadline: ", names = [...new Set(failed)];
+  const skipped = names.filter((x) => x.startsWith(late)).map((x) => x.slice(late.length));
+  return [...names.filter((x) => !x.startsWith(late)), ...(skipped.length ? [`${late}${skipped.join(", ")}`] : [])].join(", ");
+}
+
+// " · took 3 min" from a run's two stamps; nothing when either is missing or unreadable.
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
