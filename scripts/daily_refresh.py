@@ -204,6 +204,10 @@ def main():
     except subprocess.CalledProcessError as exc:   # records already written must still be backed up
         print(f"forecast step failed: {exc}")
     backup()
+    # the 500-stock forecast and what it reads come next and are not optional: a slow or sleeping earlier step must not drop it (S8B-1)
+    five_hundred((("backfill_bhav500.py", ["--start", str((datetime.now() - timedelta(days=14)).date())], 1200), ("fetch_index_lists.py", [], 300),
+                  ("fetch_corporate_actions.py", [], 600),   # a split or bonus missing here shows as a false 50% crash on the page (B-81)
+                  ("build_bars500.py", [], 900), ("backfill_meetings500.py", ["--members"], 900), ("forecast_500.py", [], 1500)), optional=False)
     for script, args, what in (("backfill_delivery.py", ["--recent"], "delivery refresh"), ("backfill_fii_dii.py", [], "FII/DII refresh"),
                                 ("refresh_fundamentals.py", [], "quarterly results refresh")):
         optional_step(what, script, *args, timeout=1800)         # inputs of the direction study, not of the forecast
