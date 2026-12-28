@@ -5,6 +5,8 @@
 
 | File | Tests |
 |---|---|
+| [test_about.py](test_about.py) | 1 |
+| [test_actions_year_end.py](test_actions_year_end.py) | 3 |
 | [test_adjust.py](test_adjust.py) | 8 |
 | [test_anomalies.py](test_anomalies.py) | 2 |
 | [test_attribution.py](test_attribution.py) | 2 |
