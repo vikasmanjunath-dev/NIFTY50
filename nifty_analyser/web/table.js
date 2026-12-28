@@ -18,7 +18,9 @@ export function sortValue(c) {
 export function sorted(rows, column, down) {
   const keys = rows.map((r) => sortValue(r[column]));
   const wraps = keys.some((k) => k?.month >= 9) && keys.some((k) => k && k.month <= 2);
-  const key = (k) => (k && typeof k === "object" ? (k.month + (wraps && k.month <= 2 ? 12 : 0)) * 100000 + k.rest : k);
+  // a cell from another year prints it; the others are then this year's
+  const years = keys.some((k) => k?.year), now = new Date().getFullYear();
+  const key = (k) => (k && typeof k === "object" ? (years ? (k.year || now) * 12 + k.month : k.month + (wraps && k.month <= 2 ? 12 : 0)) * 100000 + k.rest : k);
   return rows.map((r, i) => [r, key(keys[i])]).sort(([, x], [, y]) => {
     if (x === null || y === null) return (x === null) - (y === null);
     const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
