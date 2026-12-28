@@ -107,6 +107,7 @@ Restore one with `python3 -m nifty_analyser.ops.ledger_crypt restore <file> <new
 
 Restore the forward ledgers: copy the `*.jsonl` files from the newest `nifty-ledgers-*` folder in the backup location into
 `data/processed/`, then check the System page says the record is intact. Never overwrite a live ledger that has more entries.
+The same folder (and the download zip) holds `thresholds.json` (your limits) and `holidays.txt` when you have them; copy those back too.
 
 ## Health and recovery
 
