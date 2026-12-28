@@ -9,3 +9,9 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts" / "study")]
+import run_index_range as study  # noqa: E402
+
+from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR  # noqa: E402
+from nifty_analyser.ops.audit import AuditLog  # noqa: E402
+
