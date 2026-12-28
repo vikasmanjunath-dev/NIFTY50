@@ -112,6 +112,7 @@ def main() -> int:
               jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched")),
               power_check(command("pmset", "-g", "batt")), duration_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
               contract_check(check_all(date.today())),
+              actions_check(DATA_RAW_DIR / "corporate_actions.json", date.today()),
               health_line(levels(graded_rows(AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl"), bars)))]
     for name, ok, detail in checks:
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {detail}")
