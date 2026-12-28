@@ -34,3 +34,9 @@ def test_jump_box_and_page_name_the_old_symbol():
         return source[a:source.index("\n}\n", a) + 3]
     script = "const oldName = (id) => id.split(':').pop();\n" + piece("function renamed(") + piece("function jumpMatches(") + """
 const rows = [{symbol: "ETERNAL", id: "NSE:ZOMATO"}], list = {ZOMATO: ["ETERNAL", "2025-04-09"], OLDCO: ["NEWCO", "2024-01-02"]};
+console.log(JSON.stringify([renamed("zomato", list, rows, []), renamed("OLDCO", list, rows, ["NEWCO"]), renamed("ETERNAL", list, rows, []).to,
+  renamed("NOPE", list, rows, []), jumpMatches("oldc", rows, ["NEWCO"], [], list), jumpMatches("zom", [{...rows[0], aliases: ["zomato"]}], [], [], list).length]));"""
+    a, b, c, d, jump, n = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert a == {"to": "#/stock/NSE%3AZOMATO", "symbol": "ETERNAL", "line": "renamed from ZOMATO on 2025-04-09"}
+    assert b["to"] == "#/m500/NEWCO" and c == "#/stock/NSE%3AZOMATO" and d is None
+    assert jump == [["NEWCO (renamed from OLDCO on 2024-01-02)", "#/m500/NEWCO"]] and n == 1
