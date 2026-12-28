@@ -28,3 +28,9 @@ def test_compare_takes_up_to_four_and_old_pairs_still_work():
 const ids = [..."ABCDE"];
 console.log(JSON.stringify([compared("C,B", ids), compared("C", ids), compared("", ids), compared("E,E,x,D,C,B,A", ids)]));"""
     out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert out == [["C", "B"], ["C", "A"], ["A", "B"], ["E", "D", "C", "B"]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_a_refresh_run_says_how_long_it_took():
+    source = app_source()
