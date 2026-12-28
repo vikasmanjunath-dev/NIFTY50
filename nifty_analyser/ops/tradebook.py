@@ -123,7 +123,7 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
         book = lots.setdefault(r.symbol, [])
         _restate(book, events.get(r.symbol, []), r.day)
         if side > 0:
-            book.append([qty, price, r.day])
+            book.append([qty, price, r.day, r.day])
             continue
         while qty and book:
             lot = book[0]
