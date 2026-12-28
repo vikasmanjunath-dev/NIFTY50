@@ -106,7 +106,8 @@ function sharedRest(arg, known) {
 
 export async function shared(arg) {
   const data = await get("/api/overview");
-  const ids = sharedIds(arg, data.rows.map((r) => r.id));
+  const known = data.rows.map((r) => r.id), rest = sharedRest(arg, known);
+  const ids = sharedIds(rest.first, known);
   const rows = data.rows.filter((r) => ids.includes(r.id));
   const note = h("p", { class: "dim", role: "status" });
   const add = h("button", { type: "button", class: "primary", onclick: () => {
