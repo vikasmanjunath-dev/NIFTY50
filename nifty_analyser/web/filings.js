@@ -106,6 +106,7 @@ export async function filings(arg) {
   const kept = savedSearches(() => ({ q: search.value, category }), (q, c) => {
     clearTimeout(timer);
     search.value = q; pick.value = c; category = c;
+    only.checked = false; // a saved search counts filings from all companies, so it opens that way
     return run(q).catch(() => null);
   });
   const [, fresh] = await Promise.all([run(given.q || ""), sinceLastVisit()]);
