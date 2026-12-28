@@ -77,6 +77,11 @@ def contract_check(problems: dict[str, list[str]]):
 def actions_check(path: Path, today: date):
     """Without this file, splits and bonuses are not applied to prices."""
     if not path.exists():
+        return "corporate actions", False, f"{path.name} is missing; run: python3 scripts/fetch_corporate_actions.py"
+    age = (today - date.fromtimestamp(path.stat().st_mtime)).days
+    return "corporate actions", age <= MAX_ACTIONS_AGE_DAYS, f"file written {age} days ago (limit {MAX_ACTIONS_AGE_DAYS})"
+
+
 
 
 def command(*args) -> str:
