@@ -280,7 +280,7 @@ def cli() -> None:
                 print(f"the Mac was asleep for {asleep / 60:.0f} of the {took / 60:.0f} minutes of this run; step times include that sleep. "
                       "A sleeping Mac runs the refresh only in short wakes: leave it open and on mains power at 19:00")
             try:
-                append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds)
+                append_run(log, started, datetime.now().isoformat(timespec="seconds"), ok, failed, seconds, **slept)
             except OSError as exc:       # a full disk must not also swallow the notification
                 failed.append("run log not written")
                 print(f"run log not written: {exc}")
