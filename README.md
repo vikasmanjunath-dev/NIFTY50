@@ -75,7 +75,7 @@ Run: `python3 scripts/backfill_bars.py && python3 scripts/study/run_survivorship
 
 ## Screens and commands
 
-Screens (local app, `python3 scripts/serve.py --quant`, then `http://127.0.0.1:8310/#/<name>`): Today `today`, Intraday desk `desk` and `desk/KEY` (38 cards over stored data), Nifty 500 `markets`, Week in review `week500`, Market history `history500`, Decision journal `journal`, Stock sheet `sheet/SYMBOL`, Intraday `intraday`, Before the open `preopen`, Meetings `meetings`, Calendar `calendar`, Past week `review`, Portfolio `portfolio`, Monthly mix report `report`, My summary `summary`, Trade book `trades`, Your limits `limits`, Filings `filings`, Ask `ask`, System `system`, Model `model`, Saved forecasts `record`, Guide `guide`, Compare `compare/SYMBOL,SYMBOL`, Sector `sector/NAME`, Shared list `shared/…`, one stock `stock/NSE:SYMBOL` or `m500/SYMBOL`.
+Screens (local app, `python3 scripts/serve.py --quant`, then `http://127.0.0.1:8310/#/<name>`): Today `today`, Intraday desk `desk` and `desk/KEY` (49 cards over stored data), Nifty 500 `markets`, Week in review `week500`, Market history `history500`, Decision journal `journal`, Stock sheet `sheet/SYMBOL`, Intraday `intraday`, Before the open `preopen`, Meetings `meetings`, Calendar `calendar`, Past week `review`, Portfolio `portfolio`, Monthly mix report `report`, My summary `summary`, Trade book `trades`, Your limits `limits`, Filings `filings`, Ask `ask`, System `system`, Model `model`, Saved forecasts `record`, Guide `guide`, Compare `compare/SYMBOL,SYMBOL`, Sector `sector/NAME`, Shared list `shared/…`, one stock `stock/NSE:SYMBOL` or `m500/SYMBOL`.
 What each number and term means: the in-app guide and glossary, `#/guide` ([source](nifty_analyser/web/guide.js)).
 
 | Command | Does |
