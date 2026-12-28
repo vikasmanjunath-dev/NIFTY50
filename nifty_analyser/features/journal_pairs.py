@@ -87,6 +87,11 @@ def parse(csv_text: str) -> pd.DataFrame:
     return out.sort_values(["day", "symbol", "time"], kind="stable").reset_index(drop=True)
 
 
+def parse_files(texts: list[str]) -> tuple[pd.DataFrame, bool]:
+    """Several trade books as one. A trade_id already read from an earlier file is not counted again. The flag is True
+    when files cover common dates and lack trade ids, so a fill held by two of them may have been counted twice."""
+
+
 def pair(fills: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """FIFO pairing. Returns (trips, open_positions). trips: TRIP_COLS (also when empty)."""
     trips, left = [], []
