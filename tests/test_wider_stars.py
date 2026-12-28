@@ -45,3 +45,9 @@ OVERVIEW = {"rows": [{"id": "NSE:INFY", "symbol": "INFY"}], "upcoming": [], "dat
 ROUTES = {"/api/overview": OVERVIEW, "/api/m500/stock/IDEA": {"symbol": "IDEA", "date": "2026-12-28", "latest": {"ret": 0.012}}}
 
 
+def test_summary_lists_stars_outside_the_nifty_50():
+    only = _summary(["NSE:IDEA"], ROUTES)
+    assert only["tables"] == 1 and only["print"] == 1 and "Star a stock" not in only["text"]
+    assert "Outside the Nifty 50" in only["text"] and "+1.2%" in only["text"] and "#/m500/IDEA" in only["links"]
+    assert _summary(["NSE:IDEA", "NSE:INFY"], ROUTES)["tables"] == 2
+    none = _summary([], ROUTES)
