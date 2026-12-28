@@ -36,7 +36,7 @@ def run(recent: bool = False) -> int:
     done = set(pd.to_datetime(parts[0]["event_time"], utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")) if parts else set()
     days = pending_days(done, pd.Timestamp.today().normalize(), recent)
     print(f"{len(days)} weekdays to fetch ({len(done)} dates already cached)")
-    got = skipped = 0
+    got = skipped = failed = 0
     bad: list[str] = []
     for i, day in enumerate(days, 1):
         try:
