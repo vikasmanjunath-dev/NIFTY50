@@ -89,7 +89,7 @@ export async function meetings() {
   const data = await get("/api/overview");
   const days = byDate(data.upcoming, new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }));
   return [h("a", { href: "#/today" }, "‹ Today"), ...header("Meetings", "Announced board meetings, next 30 days"), notice(data.status),
-    ...(days.length ? days.flatMap(([date, list]) => [h("h2", {}, new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })),
+    ...(days.length ? days.flatMap(([date, list]) => [h("h2", {}, new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: date.slice(0, 4) === new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 4) ? undefined : "numeric" })),
       h("div", { class: "tiles" }, list.map((u) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(u.id)}` }, h("strong", {}, u.symbol),
         h("div", { class: "dim" }, u.results ? "Results" : "Board meeting"))))]) : [card(data.meetings_on_file === false ? "The meetings file is missing or cannot be read, so meetings are not known. Run the daily refresh." : "No announced meetings.")]),
     h("footer", {}, "Only meetings the companies have already announced.")];
