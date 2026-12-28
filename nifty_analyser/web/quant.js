@@ -47,6 +47,10 @@ export function quantSection(q, measures) {
 }
 
 // Mix panel (T-234). Holdings go to this computer's server in the request body.
+export const quantMix500 = (held) => fetch("/api/quant/mix500", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+export function mix500Section(m) {
+  if (!m?.used?.length) return "";
 export const quantMix = (held) => fetch("/api/quant/mix", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
