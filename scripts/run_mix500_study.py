@@ -67,3 +67,9 @@ def main() -> None:
               "show": all(c["passes"] for c in cells.values())}
     REPORT.write_text(json.dumps(report, indent=1) + "\n")
     print("show", report["show"])
+
+
+if __name__ == "__main__":
+    from nifty_analyser.cli import help_only
+    help_only(__doc__)
+    main()
