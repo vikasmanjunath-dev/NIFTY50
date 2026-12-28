@@ -322,7 +322,8 @@ function settingsCard() {
       saveGroups(groups);
       const mine = readNotes();   // a note already here wins over the one in the file
       for (const [id, text] of Object.entries(saved.notes || {})) if (!mine[id]) writeNote(id, text);
-      note.textContent = `Restored ${saved.watch.length} watched and ${saved.holdings.length} holdings. Reload to see them.`;
+      for (const [key, value] of Object.entries(saved.settings || {})) if (flag(key) == null) setFlag(key, value);   // a choice already made here wins
+      note.textContent = `Restored ${saved.watch.length} watched and ${saved.holdings.length} holdings, with the settings not already chosen here. Reload to see them.`;
     } catch { note.textContent = "That file could not be read."; }
   } });
   const save = h("button", { type: "button", class: "primary", onclick: () => {
