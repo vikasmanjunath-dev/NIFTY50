@@ -14,3 +14,8 @@ def _fetch(monkeypatch, tmp_path, answer):
 
     monkeypatch.setattr(fca.urllib.request, "build_opener", lambda *_: Opener())
     monkeypatch.setattr(fca.time, "sleep", lambda _: None)
+    monkeypatch.setattr(fca, "DATA_RAW_DIR", tmp_path)
+    real = pd.Timestamp
+    monkeypatch.setattr(fca.pd, "Timestamp", type("T", (real,), {"now": classmethod(lambda cls, tz=None: real("2026-12-27 12:00", tz=tz))}))
+    fca.main()
+    return asked
