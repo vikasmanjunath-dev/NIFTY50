@@ -8,6 +8,12 @@ export function renamed(typed, renames, rows, wider) {
   const old = String(typed).toUpperCase(), [now, on] = renames?.[old] || [];
   const row = rows.find((r) => r.symbol === (now || old) || oldName(r.id) === now);
   const to = row ? `#/stock/${encodeURIComponent(row.id)}` : wider.includes(now || old) ? `#/m500/${encodeURIComponent(now || old)}` : null;
+  return to && { to, symbol: row?.symbol || now || old, line: now ? `renamed from ${old} on ${on}` : "" };
+}
+export const shortHistory = (x) => `Listed ${x.listed}, ${x.sessions} sessions on file. "Usual" figures rest on less than a year of trading, so treat them as weak.`;
+// The last six stock pages opened in this browser, newest first.
+export const recentStocks = () => storedList("recentStocks").filter((id) => typeof id === "string").slice(0, 6);
+export const sawStock = (id) => setFlag("recentStocks", JSON.stringify([id, ...recentStocks().filter((x) => x !== id)].slice(0, 6)));
 // The watchlist is a per-browser convenience; storage can be unavailable (private windows).
 // Damaged browser storage must not leave the whole app blank.
 export const watch = new Set(storedList("watch"));
