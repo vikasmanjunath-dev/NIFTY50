@@ -24,3 +24,9 @@ def short_history(raw: Path, processed: Path, symbol: str) -> dict | None:
 
 def names(raw: Path) -> dict[str, str]:
     """Symbol to company name from the exchange's list; empty when the file is missing or unreadable (F-402)."""
+    try:
+        listed = pd.read_csv(raw / "equity_list.csv", skipinitialspace=True, dtype=str).rename(columns=str.strip)
+        pairs = listed[["SYMBOL", "NAME OF COMPANY"]].dropna()
+        return {s.strip(): n.strip() for s, n in pairs.itertuples(index=False)}
+    except (OSError, KeyError, ValueError):
+        return {}
