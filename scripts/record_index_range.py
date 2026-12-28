@@ -32,3 +32,9 @@ def record(bars: pd.DataFrame, vix: pd.Series, ledger: AuditLog, now: datetime, 
     last = rows.iloc[[-1]]
     newest_bar = study.day(bars.available_time).max()
     if last.date.iloc[0] != newest_bar:
+        raise ValueError(f"the newest session ({newest_bar:%Y-%m-%d}) is missing an input, such as India VIX; nothing logged")
+    data_day = last.date.iloc[0].date()
+    # a bar fetched before the close is stamped 15:30 all the same, and a logged date can never be corrected
+    closed = pd.to_datetime(bars.available_time, utc=True).max()
+    if min(now, fetched or now) < closed:
+        raise ValueError(f"the {data_day} bar was not complete when fetched or has not closed yet; nothing logged")
