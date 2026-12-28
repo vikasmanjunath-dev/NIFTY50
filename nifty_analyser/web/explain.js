@@ -26,6 +26,8 @@ export const TRACK = {
   event_move: "A count of past moves: nothing to grade.",
   replay: "Past prices applied to today's amounts: nothing to grade.",
   mix_loss: "Passed 4.4% of the time on 2025 data against 5% aimed. Not yet tested on held-back data.",
+  mix500_swing: "One check on 2025 data passed for all, large, mid and small-cap mixes. Not yet tested on held-back data or scored forward.",
+  mix500_loss: "Passed 6.8% of the time on 2025 data against 5% aimed (7.5% for small-cap mixes). Not yet tested on held-back data.",
   day_parts: "An after-the-fact split, not a forecast: nothing to grade.",
   overlap: "A count of past days: nothing to grade.",
   sector_shock: "Not graded. It assumes the past year's co-movement holds.",
