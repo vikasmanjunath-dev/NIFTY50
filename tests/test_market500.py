@@ -169,3 +169,9 @@ def test_week_lists_usual_size_breaks_and_meetings_either_side(client, tmp_path)
 def test_an_amount_is_set_against_the_median_of_the_last_60_sessions(tmp_path):
     from nifty_analyser.ops.market500 import Market500
 
+    days = pd.date_range("2026-01-01", periods=70, tz="Asia/Kolkata")
+    pd.DataFrame({"symbol": "AAA", "event_time": days, "turnover_lacs": [1000.0] * 10 + [10.0] * 60}).to_parquet(tmp_path / "bars500.parquet")
+    rows = Market500(tmp_path, tmp_path).usual_trading({"AAA": 10_000.0, "ZZZ": 5.0})["rows"]
+    assert len(rows) == 1 and rows[0]["sessions"] == 60 and rows[0]["median_turnover"] == 1e6 and rows[0]["share"] == 0.01
+
+
