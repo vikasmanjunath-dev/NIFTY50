@@ -164,6 +164,7 @@
 | [test_meeting_fetch_failures.py](test_meeting_fetch_failures.py) | 2 |
 | [test_meetings_ahead.py](test_meetings_ahead.py) | 2 |
 | [test_mix.py](test_mix.py) | 3 |
+| [test_mix500.py](test_mix500.py) | 4 |
 | [test_mix_ledger.py](test_mix_ledger.py) | 2 |
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
 | [test_moved_scripts.py](test_moved_scripts.py) | 1 |
