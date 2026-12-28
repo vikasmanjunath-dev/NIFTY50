@@ -248,8 +248,6 @@ def five_hundred(steps, *, optional: bool) -> None:
             print(f"Nifty 500 step {script} failed: {exc}")
 
 
-
-
 # --wait (used by the daily publish): queue behind a refresh that is already running instead of failing
 def cli() -> None:
     pyversion.require()
