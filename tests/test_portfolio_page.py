@@ -30,3 +30,9 @@ def test_report_tables_scroll_inside_their_own_focusable_box():
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_sector_weights_and_the_largest_holding():
     source = PAGE
+    a = source.index("function weights(")
+    script = source[a:source.index("\n}\n", a) + 3] + 'console.log(JSON.stringify(weights([["a",300],["b",500],["c",200]], new Map([["a","IT"],["c","IT"]]))));'
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert out == {"sectors": [["IT", 500, 0.5], ["Sector not known", 500, 0.5]], "top": ["b", 0.5]}
+
+
