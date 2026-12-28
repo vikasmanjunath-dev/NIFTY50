@@ -61,3 +61,9 @@ def main() -> None:
     cells = {}
     for name, g in groups.items():
         cells[name] = judge_group(mix500.returns(g))
+        print(name, json.dumps(cells[name]))
+    report = {"rule_sha256": hashlib.sha256((ROOT / "docs" / "QUANT_RULE.md").read_bytes()).hexdigest(),
+              "data_end": str(bars.event_time.max().date()), "names": int(bars.symbol.nunique()), "groups": cells,
+              "show": all(c["passes"] for c in cells.values())}
+    REPORT.write_text(json.dumps(report, indent=1) + "\n")
+    print("show", report["show"])
