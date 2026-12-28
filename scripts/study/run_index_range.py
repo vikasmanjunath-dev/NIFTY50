@@ -24,7 +24,7 @@ def day(times: pd.Series) -> pd.Series:
     return pd.to_datetime(times, utc=True).dt.tz_convert("Asia/Kolkata").dt.tz_localize(None).dt.normalize()
 
 
-def build(bars: pd.DataFrame, vix: pd.Series) -> pd.DataFrame:
+def build(bars: pd.DataFrame, vix: pd.Series, keep_open: bool = False) -> pd.DataFrame:
     """One row per session with inputs known at its close; `next_range` and `outcome` belong to the following session.
     `vix` is indexed by date."""
     d = bars.assign(date=day(bars.available_time)).sort_values("date").drop_duplicates("date")
