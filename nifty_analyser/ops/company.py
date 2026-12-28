@@ -99,6 +99,11 @@ def results_summary(history: list[dict]) -> str | None:
             out.append(f"{label} for the quarter to {r['quarter']} is not on file.")
             continue
         text = f"{label} for the quarter to {r['quarter']} was {_crore(now)}"
+        if then is None:
+            out.append(f"{text}; no comparable figure for the quarter to {before} is on file.")
+        elif growth is None:
+            out.append(f"{text}, against {_crore(then)} for the quarter to {before}; no percentage is given from a zero or loss-making base.")
+        else:
 
 
 def behind_on_results(table: pd.DataFrame, now: pd.Timestamp) -> dict[str, str]:
