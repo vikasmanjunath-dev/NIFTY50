@@ -10,3 +10,9 @@ from appsource import app_source
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_moves_and_ordering():
+    source = app_source()
+    a = source.index("const moveOver")
+    b = source.index("function orderRows(")
+    script = source[a:source.index("\n", a)] + "\n" + source[b:source.index("\n}\n", b) + 3] + """
+const p = [["a",100],["b",110],["c",99]], rows = [{sort:["B",null]},{sort:["A",2]},{sort:["C",1]}];
+console.log(JSON.stringify([moveOver(p,1), moveOver(p,3), orderRows(rows,1,false).map(r=>r.sort[0]), orderRows(rows,1,true).map(r=>r.sort[0])]));"""
