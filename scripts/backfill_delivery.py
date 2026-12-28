@@ -60,8 +60,9 @@ def run(recent: bool = False) -> int:
             save(pd.concat(parts, ignore_index=True))
             print(f"{i}/{len(days)} fetched={got} non-trading={skipped}", flush=True)
         time.sleep(0.25)
-    out = pd.concat(parts, ignore_index=True)
-    save(out)
+    out = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=DELIVERY_COLUMNS)
+    if parts:
+        save(out)
     print("Unparseable dates:", bad)
     print(f"Wrote {len(out)} rows, {out['event_time'].nunique()} dates, quality: {out['quality_flag'].value_counts().to_dict()}")
 
