@@ -136,7 +136,12 @@ function byCategory(filings) {
   return [chips, holder];
 }
 
-    h("button", { type: "button", class: "primary noprint", onclick: () => print() }, "Print or save as PDF"), h("div", { class: "report" }, sheetParts(d, calendar))];
+// Shown only where those pages exist: the published copy has no limits or journal.
+export function ownLinks(id) {
+  const row = h("p", { class: "links" });
+  get("/api/limits").then(() => row.replaceChildren(h("a", { href: `#/limits/${encodeURIComponent(id)}` }, "Set a limit"),
+    h("a", { href: `#/journal/${encodeURIComponent(id)}` }, "Write a decision"))).catch(() => {});
+  return row;
 }
 
 export async function stock(name) {
