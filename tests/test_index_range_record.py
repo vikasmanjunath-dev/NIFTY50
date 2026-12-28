@@ -20,3 +20,9 @@ def _data(n=400):
     return bars, pd.Series(rng.uniform(10, 20, n), index=days)
 
 
+def test_one_row_per_data_date_and_late_rows_are_flagged(tmp_path):
+    bars, vix = _data()
+    log = AuditLog(tmp_path / "l.jsonl")
+    day = bars.available_time.iloc[-1].date()
+    early = datetime(day.year, day.month, day.day, 20, tzinfo=r.IST)
+    first = r.record(bars, vix, log, early)["payload"]
