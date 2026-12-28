@@ -21,3 +21,9 @@ async function run(rows) {
 """ + body + """
   return asked.filter((p) => p.startsWith("/api/stock/"));
 }
+console.log(JSON.stringify([await run([{ id: "NSE:TCS" }]), await run(null), await run([])]));"""], capture_output=True, text=True, check=True)
+    both = ["/api/stock/NSE%3ATCS", "/api/stock/NSE%3AABB"]
+    assert json.loads(out.stdout) == [both[:1], both, both]
+
+
+def test_narrow_screen_rules():
