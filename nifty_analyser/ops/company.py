@@ -31,6 +31,12 @@ def limit_count(frame: pd.DataFrame | None, symbol: str, now: pd.Timestamp) -> d
     if frame is None or frame.empty:
         return None
     mine = frame[(frame.symbol == symbol) & (frame.event_time <= now)].sort_values("event_time").tail(250)
+    if mine.empty:
+        return None
+    return {"days": int(mine.limit_day.fillna(False).astype(bool).sum()), "sessions": int(len(mine)),
+            "from": _date(mine.event_time.iloc[0]), "to": _date(mine.event_time.iloc[-1])}
+
+
 def results_table(frames: list[tuple[pd.DataFrame | None, float]], now: pd.Timestamp) -> pd.DataFrame:
     """One row per company and quarter (the first filing of it), in rupees. ``frames`` is (rows, rupee multiplier).
     ``restated``: a later filing of that quarter, on the same basis, gave a different revenue or profit."""
