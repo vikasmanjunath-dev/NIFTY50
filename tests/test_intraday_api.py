@@ -78,7 +78,7 @@ def test_replay_frame_equals_the_stored_state(client):
 
 
 def test_no_response_text_uses_advice_words(client):
-    for url in ("/api/i500/health", "/api/i500/states", "/api/i500/play", "/api/i500/breadth"):
+    for url in ("/api/i500/health", "/api/i500/scan", "/api/i500/play", "/api/i500/breadth"):
         note = client.get(url).json()["note"]
         assert banned(note.replace("recommend", "")) == []     # the note says it does not recommend; nothing else may
 
