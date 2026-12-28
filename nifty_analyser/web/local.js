@@ -165,5 +165,5 @@ export async function journal(arg) {
     h("button", { class: "primary" }, "Write it down"));
   draw();
   return [back(), ...header("Decision journal", "Write what you decided and what you expect. Entries cannot be edited; you mark each one yourself when its time has passed. Kept only on this computer."),
-    d.problem ? card(`${d.problem}. Nothing can be added until the file is restored from a backup.`) : [form, said, top, list]].flat();
+    d.problem ? card(`${d.problem}. Nothing can be added until the file is restored from a backup.`) : [form, said, top, csv, list]].flat();
 }
