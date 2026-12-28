@@ -9,3 +9,8 @@ from nifty_analyser.ops.routes.record import RecordPages
 from scripts.backup_ledgers import backup
 
 
+def source(tmp_path):
+    folder = tmp_path / "processed"
+    folder.mkdir()
+    (folder / "vol_ledger.jsonl").write_text("")
+    (folder / "thresholds.json").write_text("[1]")
