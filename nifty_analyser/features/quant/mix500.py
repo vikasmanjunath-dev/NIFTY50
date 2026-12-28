@@ -14,3 +14,8 @@ def returns(bars: pd.DataFrame) -> pd.DataFrame:
     from nifty_analyser.eval.var_backtest import daily_returns
 
     px = bars.pivot_table(index="event_time", columns="symbol", values="close", aggfunc="last").sort_index()
+    px.index = px.index.tz_localize(None)
+    r = daily_returns(px)
+    bad = bars[bars.suspect.fillna(False).astype(bool)]
+    for day, symbol in zip(bad.event_time.dt.tz_localize(None), bad.symbol):
+        if day in r.index:
