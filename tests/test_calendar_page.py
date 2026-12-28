@@ -54,3 +54,9 @@ const e = (id, date) => ({id, symbol: id, date});
 console.log(JSON.stringify(comingFor([e("A","2026-01-20"), e("A","2026-01-05"), e("B","2026-01-06"), e("A","2026-01-21"), e("A","2026-01-04")], new Set(["A"]), "2026-01-05").map((x) => x.date)));"""
     assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["2026-01-05"]
 
+
+def test_a_holiday_gap_is_found_and_a_plain_weekend_is_not():
+    from nifty_analyser.features.calendar import next_gap
+    assert next_gap("2026-10-01", set()) is None
+    assert next_gap("2026-09-30", {"2026-10-02"}) == {"first": "2026-10-02", "last": "2026-10-04", "reopens": "2026-10-05"}
+    assert next_gap("2026-10-03", {"2026-10-02"})["first"] == "2026-10-03"      # asked inside it: what is left of it
