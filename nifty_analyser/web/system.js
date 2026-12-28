@@ -104,6 +104,12 @@ function runLength(r) {
   return Number.isFinite(s) && s >= 0 ? ` · took ${s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`}` : "";
 }
 
+// Facts about this computer, added after the page. The published copy has none of these routes, so nothing shows there.
+function computerCards() {
+  const box = h("div", {});
+  const add = (title, ...body) => box.append(h("h2", {}, title), ...body);
+  Promise.all(["/api/disk", "/api/datacheck", "/api/version"].map((u) => get(u).catch(() => null))).then(([space, check, v]) => {
+    if (space?.folders) add("Disk", space.free_gb < space.warn_gb ? h("div", { class: "card notice" }, `Only ${space.free_gb} GB free. The evening refresh will not start under ${space.min_gb} GB.`) : "",
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
