@@ -41,6 +41,11 @@ function useAsHoldings(d) {
   const use = async () => {
     const priced = [...qty].filter(([s]) => d.closes[s]);
     const res = priced.length ? await post("/api/holdings/parse", { text: ["symbol,quantity,closing price", ...priced.map(([s, n]) => `${s},${n},${d.closes[s]}`)].join("\n") }) : null;
+    if (priced.length && !res?.ok) { said.textContent = await why(res); return; }
+    const read = res ? Object.entries((await res.json()).holdings) : [];
+    const found = new Set(read.map(([id]) => id.split(":").pop()));
+    const left = [...qty.keys()].filter((s) => !found.has(s));
+    const unknown = left.length ? ` Not added (no price here or not covered): ${left.join(", ")}.` : "";
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
