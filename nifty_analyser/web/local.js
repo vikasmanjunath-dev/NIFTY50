@@ -94,7 +94,7 @@ const figure = (v) => Number(v.toPrecision(4)).toLocaleString("en-IN", { maximum
 const handed = (arg) => (/^[A-Z]+:[A-Z0-9&-]{1,30}$/.test(arg || "") ? arg : "");
 export async function limits(arg) {
   const d = await get("/api/limits");
-  let rules = d.rules;
+  let rules = d.rules, now = d.now;
   const list = h("div", { class: "list" }), said = h("p", { class: "dim", role: "status" });
   const save = async (next) => {
     const res = await post("/api/limits", { rules: next });
