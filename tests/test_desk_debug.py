@@ -88,3 +88,9 @@ def test_range_to_come_says_when_the_session_is_already_over(tmp_path):
     store.__dict__["tables"] = {"cone": [{"bar_end": "09:45", "q20": .5, "q50": .6, "q80": .7, "check_inside_20_80": .6, "n_check": 10, "pass": True}]}
     out = desk.run(store, "cone", {"symbol": "AA"})
     assert "is over" in out["notes"][0], out
+
+
+def test_b79_the_current_list_calls_the_company_tmpv_and_keeps_its_id():
+    from nifty_analyser.data.instrument_master import NIFTY50
+    found = [i for i in NIFTY50.values() if i.symbol == "TMPV"]
+    assert len(found) == 1 and found[0].instrument_id == "NSE:TATAMOTORS" and "TATAMOTORS" in found[0].aliases
