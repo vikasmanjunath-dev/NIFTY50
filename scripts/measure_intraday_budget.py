@@ -69,7 +69,7 @@ def main() -> int:
                      market500=Market500(DATA_PROCESSED_DIR, DATA_PROCESSED_DIR), intraday=Intraday500(DATA_PROCESSED_DIR))
     c = TestClient(app, base_url="http://127.0.0.1")
     api = {name: timed(lambda u=u: c.get(u).raise_for_status(), 40) for name, u in
-           {"states": "/api/i500/states?size=50", "scan": "/api/i500/scan?cond=rvol%7C%3E%7C2&sort=rvol&size=50", "breadth": "/api/i500/breadth", "play": "/api/i500/play",
+           {"scan": "/api/i500/scan?cond=rvol%7C%3E%7C2&sort=rvol&size=50", "breadth": "/api/i500/breadth", "play": "/api/i500/play",
             "stock": "/api/i500/stock/RELIANCE", "replay_frame": f"/api/i500/replay/{day}/11:00"}.items()}
     rep = {"day": day, "names": int(len(states)), "prepare_s_once_per_session": prepare_s, "snapshot": snap, "scanner": scan, "api": api,
            "peak_memory_mb": rss_mb(), "memory_before_prepare_mb": base_mb,
