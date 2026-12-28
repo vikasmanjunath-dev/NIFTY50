@@ -25,3 +25,8 @@ def test_december_fetch_reaches_into_next_year(monkeypatch, tmp_path):
     asked = _fetch(monkeypatch, tmp_path, lambda url: b'[{"symbol": "ABC"}]')
     assert any(u.endswith("from_date=01-01-2027&to_date=25-02-2027") for u in asked)
 
+
+def test_nothing_announced_for_next_year_yet_keeps_the_fetch(monkeypatch, tmp_path):
+    _fetch(monkeypatch, tmp_path, lambda url: b"[]" if "01-01-2027" in url else b'[{"symbol": "ABC"}]')
+    assert (tmp_path / "corporate_actions.json").exists()
+
