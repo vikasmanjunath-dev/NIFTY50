@@ -281,6 +281,11 @@ async function calendar() {
 }
 
 // One printable page: the stocks you watch or hold, with the numbers that matter.
+// Results notices (F-804): a list of ids, never amounts, saved on this computer. The published copy has no such route.
+function resultNotices() {
+  const box = h("div"), said = h("p", { class: "dim", role: "status" });
+  const send = async (on) => {
+    const res = await fetch("/api/result-notice", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
 function settingsCard() {
   const note = h("p", { class: "dim", role: "status" }, "Your watchlist and holdings are kept only in this browser.");
   const level = h("select", { "aria-label": "Watchlist alert level", onchange: (e) => { alertAt = Number(e.target.value);
