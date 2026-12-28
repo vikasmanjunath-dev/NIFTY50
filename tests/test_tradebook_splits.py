@@ -57,3 +57,9 @@ def test_bought_under_the_old_symbol_and_sold_under_the_new_one():
     split = [{**SPLIT[0], "symbol": "OLD"}]
     out = tradebook.report(book, split, renames={"OLD": ["NEW", "2025-03-20"]})
     assert out["gross_realised"] == 1000.0 and out["open_lots"] == [] and out["unmatched_sales"] == []
+
+
+def test_the_page_does_not_deny_what_the_report_applies():
+    """B-312: under the yearly table the page still said splits and bonuses are not applied."""
+    page = (Path(__file__).resolve().parents[1] / "nifty_analyser/web/local.js").read_text()
+    assert "Splits, bonuses, mergers and renames are not applied" not in page
