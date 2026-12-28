@@ -27,3 +27,9 @@ console.log(JSON.stringify([await run([{ id: "NSE:TCS" }]), await run(null), awa
 
 
 def test_narrow_screen_rules():
+    css = (WEB / "app.css").read_text()
+    assert ".report th,.report td{white-space:normal}" in css       # "in tests ..." was cut off in the monthly report
+    assert ".report td.date{white-space:nowrap}" in css and all('{ class: "date" }' in (WEB / n).read_text() for n in ("stock.js", "portfolio.js"))   # nor broken mid-date
+    assert ".facts{align-items:center}" in css                      # a glossary button sat below its own value
+    assert ".links strong{flex:none" in css and ".links button{flex:none;white-space:nowrap}" in css
+    assert 'h("p", { class: "noprint" }, h("button"' in app_source()  # the sheet's print button covered its back link
