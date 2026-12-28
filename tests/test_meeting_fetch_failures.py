@@ -41,3 +41,9 @@ def test_a_failed_company_is_asked_again(tmp_path, monkeypatch):
     pd.DataFrame({"symbol": ["ZZZ"], "in_universe": [True], "segment": ["small"]}).to_parquet(tmp_path / "bars500.parquet")
     monkeypatch.setattr(rest, "DATA_PROCESSED_DIR", tmp_path)
     monkeypatch.setattr(rest, "OUT", tmp_path / "m.parquet")
+    monkeypatch.setattr(rest, "DONE", tmp_path / "done.json")
+    monkeypatch.setattr(sys, "argv", ["x"])
+    no_network(monkeypatch)
+    monkeypatch.setattr(rest.time, "sleep", lambda s: None)
+    assert rest.main() == 1
+    assert not rest.DONE.exists() or "ZZZ" not in json.loads(rest.DONE.read_text())
