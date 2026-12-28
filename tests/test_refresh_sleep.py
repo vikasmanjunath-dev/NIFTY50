@@ -15,3 +15,8 @@ def test_500_forecast_still_runs_when_prices_took_five_hours(monkeypatch, tmp_pa
     script, now, ran = load(), [0.0], []
 
     def fake(cmd, **_):
+        name = cmd[1].rsplit("/", 1)[-1]
+        ran.append(name)
+        now[0] += 17393 if name == "backfill_bars.py" else 1
+
+    monkeypatch.setattr(script.subprocess, "run", fake)
