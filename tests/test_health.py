@@ -42,3 +42,8 @@ def test_corporate_actions_file_missing_or_old_fails(tmp_path):
     assert actions_check(f, date.today())[1] is False
     f.write_text("{}")
     assert actions_check(f, date.today())[1] is True
+    os.utime(f, (0, 0))
+    assert actions_check(f, date.today())[1] is False
+
+
+def test_low_disk_warns_above_the_floor_and_fails_below_it(tmp_path):
