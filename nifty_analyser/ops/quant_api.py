@@ -183,4 +183,5 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -
     app.get("/api/quant/measures")(measures)
     app.get("/api/quant/stock/{iid}")(stock)
     app.post("/api/quant/mix")(mix)
+    app.post("/api/quant/mix500")(mix_500)
     return app
