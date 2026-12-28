@@ -105,6 +105,9 @@
     const url = new URL(input.url || input, location.href);
     if (url.pathname.startsWith("/v3/")) return Promise.resolve(json({}, 404));
     if (!url.pathname.startsWith("/api/")) return real(input, init);
-    return init?.method === "POST" ? Promise.resolve(json({}, 405)) : api(url);
+    if (init?.method !== "POST") return api(url);
+    // the app posts holdings so they never appear in an address; answered here, nothing leaves the browser
+    if (url.pathname !== "/api/portfolio") return Promise.resolve(json({}, 405));
+    return read("portfolio").then((snap) => portfolio(snap, new URLSearchParams(JSON.parse(init.body))));
   };
 })();
