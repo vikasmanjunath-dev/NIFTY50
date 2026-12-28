@@ -70,7 +70,7 @@ function saveIcs(events, asOf) {
 const line = (e) => h("div", { class: "filing" }, h("a", { href: `#/stock/${encodeURIComponent(e.id)}` }, h("strong", {}, e.symbol)), " ",
   h("span", { class: "badge" }, KIND[e.kind] || e.kind), h("span", { class: "dim" }, ` ${e.date}${e.detail && e.kind === "ex_date" ? ` · ${e.detail}` : ""}`));
 
-export function calendarNodes(d, held) { // held: ids held or watched; both stay in the browser
+export function calendarNodes(d, held, outside = "") { // held: ids held or watched; both stay in the browser
   const head = header("Calendar", d.as_of ? `The next ${d.days} days, as known on ${d.as_of}` : "Upcoming company events");
   if (d.actions_missing) head.push(h("div", { class: "card notice" }, "The corporate actions file is missing or unreadable: ex-dates are not listed here."));
   if (!d.events?.length) return [...head, card("No upcoming events are on file. Run the daily refresh.")];
