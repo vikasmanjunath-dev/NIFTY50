@@ -95,7 +95,7 @@ def exposure(store: Store, holdings: str = "") -> dict:
             missing.append(s)
             continue
         beta = both.iloc[:, 0].cov(both.iloc[:, 1]) / both.iloc[:, 1].var()
-        total += mine[s] * beta * 0.01
+        total, last = total + mine[s] * beta * 0.01, max(last, both.index[-1])
         rows.append([stock_link(s), money(mine[s]), f"{beta:.2f}", money(mine[s] * beta * 0.01), str(len(both))])
     if not rows:
         raise NoData("No holding has enough stored history.")
