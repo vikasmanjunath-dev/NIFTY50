@@ -96,6 +96,10 @@ export const csvHead = (source, asOf) => [["source", source], ["as_of", asOf || 
 // The exchange changed closing times on these days. A "usual" built from earlier sessions that reach back past one mixes both (docs/STATE.md).
 const CLOSE_CHANGES = ["2026-08-03", "2026-12-07"];
 export function regimeNote(day, sessions) {
+  const since = (from) => { let n = 0; for (let t = Date.parse(from); t < Date.parse(day); t += 864e5) n += new Date(t).getUTCDay() % 6 ? 1 : 0; return n; };
+  return CLOSE_CHANGES.some((c) => day >= c && since(c) < sessions)   // weekdays: holidays are not known here
+    ? "Closing times changed: from 3 August to 4 December 2026 continuous trading in futures and options stocks ended at 15:15, and from 7 December it ends at 15:30. The usual volume here includes sessions under different times." : "";
+}
 export function download(name, rows, head = []) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + [...head, ...rows].map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
