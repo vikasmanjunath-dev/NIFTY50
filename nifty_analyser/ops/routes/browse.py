@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from fastapi import HTTPException
 
-from nifty_analyser.features.calendar import events
+from nifty_analyser.features.calendar import events, next_gap, stored_holidays
 from nifty_analyser.data.instrument_master import get_instrument
 from nifty_analyser.ops import company
 from nifty_analyser.ops.routes.common import _json, current_symbol
