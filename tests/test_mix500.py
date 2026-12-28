@@ -27,3 +27,8 @@ def test_one_name_is_its_own_volatility_and_a_name_without_history_is_named():
     assert out["used"] == ["S0"] and out["left_out"] == ["NEW"]
     assert np.isclose(out["typical_move"], mix500.volatility(r).S0.iloc[-1] * 1.1)
     assert np.isclose(out["loss_95_rupees"], 1.561 * out["typical_move"] * 1000)
+    assert mix500.mix_figures({"NEW": 1.0}, r, 1.1) == {"used": [], "left_out": ["NEW"]}
+
+
+def test_the_study_judges_past_only_and_both_conditions():
+    r = mix500.returns(_bars(30, 700, end=pd.Timestamp("2025-12-15")))
