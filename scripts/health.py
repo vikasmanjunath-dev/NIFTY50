@@ -65,7 +65,9 @@ def duration_check(runs: list[dict]):
         return "run time", True, "no run recorded"
     took = (datetime.fromisoformat(runs[0]["finished"]) - datetime.fromisoformat(runs[0]["started"])).total_seconds() / 60
     slow = took > MAX_RUN_MINUTES
-    return "run time", not slow, f"last run {took:.0f} min" + (" (limit 45; the Mac was probably asleep)" if slow else "")
+    asleep = runs[0].get("asleep_s")
+    why = f"the Mac slept {asleep / 60:.0f} of them" if asleep else "the Mac was probably asleep"
+    return "run time", not slow, f"last run {took:.0f} min" + (f" (limit 45; {why})" if slow else "")
 
 
 def contract_check(problems: dict[str, list[str]]):
