@@ -16,7 +16,9 @@ from nifty_analyser.features.intraday_costs import _d, _r
 from nifty_analyser.features.quant.charges import DELIVERY
 
 
-MAX_BYTES = 2_000_000
+MAX_BYTES = 2_000_000          # one file
+MAX_FILES = 20
+MAX_TOTAL_BYTES = 10_000_000
 
 
 def delivery_charges(value: float, side: int, first_sale: bool, table: dict = DELIVERY) -> float:
