@@ -74,6 +74,11 @@ def number(value, name: str, lo: float = 0.0, hi: float = 1e12) -> float:
     return v
 
 
+def day_label(at, now, clock: bool = True) -> str:
+    """"26 Dec 19:46"; the year is added when it is not the year of `now`."""
+    return at.strftime("%d %b" + ("" if at.year == now.year else " %Y") + (" %H:%M" if clock else ""))
+
+
 def pct(v, d: int = 1) -> str:
     return "–" if v is None or pd.isna(v) else f"{v * 100:.{d}f}%".replace("-", "−")
 
