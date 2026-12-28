@@ -5,7 +5,7 @@ import { holdings } from "./portfolio.js";
 
 const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ...items.map((x) => [x.symbol, x.date, x.category, x.text, x.url || ""])];
 
-// What is new for the holdings since this browser last showed this page. `seen` = {since: newest date shown, keys: filings of that date}.
+// What is new for your stocks (held or starred) since this browser last showed this page. `seen` = {since: newest date shown, keys: filings of that date, ids: stocks then followed}.
 const filingKey = (x) => `${x.symbol}|${x.date}|${x.text.slice(0, 80)}`;
 export function newSince(items, seen) {
   const fresh = seen ? items.filter((x) => x.date > seen.since || (x.date === seen.since && !seen.keys.includes(filingKey(x)))) : [];
