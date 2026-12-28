@@ -138,6 +138,12 @@ function holidaysCard() {
       h("div", { class: "list" }, dates.length ? dates.map((d) => h("div", { class: "filing holding" }, h("strong", {}, d),
         h("button", { type: "button", class: "plain", "aria-label": `Remove holiday ${d}`, onclick: () => save(dates.filter((x) => x !== d)) }, "Remove"))) : h("div", { class: "empty" }, "No holidays entered.")));
   };
+  get("/api/holidays").then((r) => draw(r.dates)).catch(() => {});
+  return box;
+}
+
+function stepTimes(b) {
+  if (!b || !b.runs) return card("No timed weekday run yet, so the usual run time is not established.");
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
