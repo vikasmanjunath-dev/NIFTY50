@@ -16,3 +16,9 @@ def test_moves_and_ordering():
     script = source[a:source.index("\n", a)] + "\n" + source[b:source.index("\n}\n", b) + 3] + """
 const p = [["a",100],["b",110],["c",99]], rows = [{sort:["B",null]},{sort:["A",2]},{sort:["C",1]}];
 console.log(JSON.stringify([moveOver(p,1), moveOver(p,3), orderRows(rows,1,false).map(r=>r.sort[0]), orderRows(rows,1,true).map(r=>r.sort[0])]));"""
+    one, none, up, down = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert one == pytest.approx(-0.1) and none is None and up == ["C", "A", "B"] and down == ["A", "C", "B"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_compare_takes_up_to_four_and_old_pairs_still_work():
