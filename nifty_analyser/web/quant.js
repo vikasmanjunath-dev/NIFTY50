@@ -195,7 +195,10 @@ export function whatIfSection(held, symbols) {
     const diff = (k, show) => { const a = d.before[k], b = d.after[k];
       if (a == null || b == null) return "–";
       const size = show(Math.abs(b - a));      // no sign on a difference that prints as zero
-      h("div", { class: "filing" }, h("strong", {}, label), ` · ${show(d.before[k])} → ${show(d.after[k])}`))),
+      return `${size === show(0) ? "" : b > a ? "+" : "−"}${size}`; };
+    out.replaceChildren(...(d?.before && d.after ? [h("div", { tabindex: "0", role: "region", "aria-label": "Now and proposed", style: "overflow-x:auto" }, h("table", { style: "width:100%;font-size:0.8em;overflow-wrap:anywhere" },
+      h("thead", {}, h("tr", {}, ["Measure", "Now", "Proposed", "Difference"].map((t) => h("th", { scope: "col" }, t)))),
+      h("tbody", {}, figures.map(([k, label, show]) => h("tr", {}, h("th", { scope: "row" }, label), h("td", {}, show(d.before[k])), h("td", {}, show(d.after[k])), h("td", {}, diff(k, show))))))),
       d.after.left_out?.length ? h("p", { class: "dim" }, `Not included, for lack of data: ${d.after.left_out.map((id) => symbols.get(id) || id).join(", ")}.`) : ""]
       : [h("p", {}, "Enter an amount that leaves something in the mix.")]));
   };
