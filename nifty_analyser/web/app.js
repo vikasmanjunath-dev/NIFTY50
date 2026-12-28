@@ -369,8 +369,8 @@ async function summary() {
 const intraday = async (...args) => (await import("./intraday.js")).intraday(...args);   // loaded on use: the public copy leaves this file out (D-010)
 const desk = async (arg) => (await import("./desk.js")).desk(arg);   // local only, like the intraday page (D-010)
 const trades = async () => (await import("./local.js")).trades();   // both loaded on use and left out of the public copy
-const limits = async () => (await import("./local.js")).limits();
-const journal = async () => (await import("./local.js")).journal();
+const limits = async (arg) => (await import("./local.js")).limits(arg);
+const journal = async (arg) => (await import("./local.js")).journal(arg);
 const portfolio = () => workbench({ get, state, notice, watch, oldName });
 const report = () => mixReport({ get, state, notice });
 const guide = () => guidePage(get);
