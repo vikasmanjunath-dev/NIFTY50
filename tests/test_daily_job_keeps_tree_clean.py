@@ -8,3 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "study")]
 
 import check_intraday_storage
+import report_forward500
+from nifty_analyser.config import DATA_PROCESSED_DIR
+
+
+def test_storage_report_is_written_under_data():
+    assert inspect.signature(check_intraday_storage.main).parameters["out"].default.parent == DATA_PROCESSED_DIR
