@@ -71,7 +71,7 @@ function briefCard(b) {
   const line = (r) => h("a", { class: "filing brief", style: "display:block;padding:10px 18px", href: link(r.symbol) }, h("strong", {}, `${r.symbol} `), `${LABEL[r.segment] || ""} · own move ${signed(r.own)}`,
     r.volume_z != null && r.volume_z >= 2 ? ` · volume ${r.volume_z.toFixed(1)} spreads above the day's usual` : "", h("br"),
     h("span", { class: "dim" }, [r.usual_range ? `A usual day spans ${pct(r.usual_range.median)} (middle half ${pct(r.usual_range.low)} to ${pct(r.usual_range.high)}, last ${r.usual_range.n} days)` : "",
-      r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? ` · a board meeting is announced for ${b.next_weekday}` : "",
+      r.usual_volume ? ` · usual volume ${compact(r.usual_volume.median)} shares` : "", r.meeting_next_day ? ` · a board meeting is announced for ${r.meeting_on}` : "",
       r.limit_day ? " · closed at a price limit" : ""].join("")));
   return [h("h2", {}, "Before the next session"), h("p", { class: "dim" }, b.note), h("div", { class: "list" }, b.in_play.map(line)),
     b.unverified.length ? h("p", { class: "dim" }, `Left out because the move is too large to trust yet (likely a split, bonus or demerger not in the data): ${b.unverified.map((u) => `${u.symbol} ${signed(u.ret)}`).join(", ")}.`) : null];
