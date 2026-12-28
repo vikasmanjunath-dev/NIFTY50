@@ -152,7 +152,11 @@ export async function stock(name) {
     const [rows, wider] = await Promise.all([get("/api/overview").then((o) => o.rows, () => []), get("/api/m500/symbols").catch(() => [])]);
     const found = renamed(id.slice(4), renames, rows, wider);
     if (!found) throw d.error;
-  const d = await get(`/api/stock/${encodeURIComponent(id)}`);
+    return [...header(found.symbol, found.line ? `${found.symbol} was ${found.line}.` : "Listed under this symbol."), card(h("a", { href: found.to }, `Open ${found.symbol}`))];
+  }
+  const was = renamed(d.id.split(":")[1], renames, [d], []);
+  sawStock(d.id);
+  const company = (await companyNames())[d.symbol];
   const size = await sizing(d).catch(() => null);
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
   const others = sectorPeers((await get("/api/overview").catch(() => ({ rows: [] }))).rows, d);
