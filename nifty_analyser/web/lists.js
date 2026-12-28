@@ -20,8 +20,10 @@ export async function compare(pair) {
   if (ids.length < 2) return [back, ...header("Compare", "Stocks side by side"), notice(data.status) || card("Not enough forecasts to compare.")];
   const go = (next) => { location.hash = `#/compare/${encodeURIComponent(next.join(","))}`; };
   const options = (current) => [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id, selected: r.id === current }, r.symbol));
-    const next = [...chosen]; next[i] = e.target.value; location.hash = `#/compare/${encodeURIComponent(next.join(","))}`; } },
-    [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id, selected: r.id === chosen[i] }, r.symbol)));
+  const picker = (i) => h("select", { "aria-label": `Stock ${i + 1}`, onchange: (e) => { const next = [...chosen]; next[i] = e.target.value; go([...new Set(next)]); } }, options(chosen[i]));
+  const more = chosen.length < 4 ? h("select", { "aria-label": "Add a stock", onchange: (e) => go([...chosen, e.target.value]) },
+    h("option", { value: "" }, "Add a stock…"), [...data.rows].filter((r) => !chosen.includes(r.id)).sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id }, r.symbol))) : "";
+  const fewer = chosen.length > 2 ? h("button", { type: "button", onclick: () => go(chosen.slice(0, -1)) }, "Remove the last") : "";
   const stocks = await Promise.all(chosen.map((id) => get(`/api/stock/${encodeURIComponent(id)}`)));
   const table = await get("/api/quant/screen").catch(() => null);
   // line the two price histories up by date and start both at 100
