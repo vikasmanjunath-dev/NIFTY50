@@ -56,3 +56,9 @@ def test_the_script_changes_nothing_without_apply(tmp_path, capsys):
     assert _bytes(root) == before and "dry run: nothing changed" in said and "1 files would be trimmed or dropped, 1 bars removed" in said
     assert main(["--apply"], root=root, out=out, today=TODAY) == 0
     assert list(_bytes(root)) == ["interval=5m/2026-12.parquet"]
+
+
+def test_the_daily_refresh_runs_rotation_as_a_report_only():
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "scripts" / "daily_refresh.py").read_text()
+    assert '("check_intraday_storage.py", [], 300)' in src and "--apply" not in src.replace("so --apply stays", "")
