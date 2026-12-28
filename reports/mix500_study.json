@@ -32,3 +32,9 @@
     0.0948
    ],
    "std_z": 0.9478,
+   "dates": 233,
+   "multiplier": 1.0852,
+   "passes": true
+  },
+  "small": {
+   "breach_rate": 0.0753,
