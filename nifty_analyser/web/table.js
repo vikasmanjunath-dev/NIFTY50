@@ -54,7 +54,11 @@ export function dataTable(columns, rows, { label, names = new Set(), cell }) {
   const find = long ? h("input", { type: "search", placeholder: "Filter rows", "aria-label": `Filter rows of ${label}`, oninput: (e) => { typed = e.target.value.trim().toLowerCase(); draw(); } }) : null;
   const own = some ? h("button", { type: "button", "aria-pressed": "false", onclick: (e) => { mine = !mine; e.target.setAttribute("aria-pressed", String(mine)); draw(); } }, "My names only") : null;
   draw();
-  return [find || own ? h("div", { class: "desk-tools noprint" }, find, own, count) : null,
+  const table = h("table", { class: `stack desk-table${isDense() ? " dense" : ""}` }, h("thead", {}, h("tr", {}, heads)), body);
+  // closer rows, on wide screens only (app.css hides the button on a phone); the choice is kept in this browser
+  const dense = long ? h("button", { type: "button", class: "dense-toggle", "aria-pressed": String(isDense()), onclick: (e) => {
+    const on = !isDense();
+    try { localStorage.setItem("denseTables", on ? "1" : "0"); } catch { return; }
     h("div", { class: "scroller card", tabindex: "0", role: "region", "aria-label": label }, h("table", { class: "stack desk-table" }, h("thead", {}, h("tr", {}, heads)), body)),
     h("p", { class: "noprint" }, more)];
 }
