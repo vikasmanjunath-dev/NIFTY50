@@ -40,3 +40,9 @@ def test_no_post_route_answers_500_to_junk(client):
         else:
             urls.append(p.replace("{seq}", "1"))
     bad = []
+    for url in urls:
+        for body in bodies():
+            r = client.post(url, content=body, headers=HEADERS)
+            if r.status_code >= 500 and r.status_code != 503:
+                bad.append((url, r.status_code, body[:80]))
+                break
