@@ -37,6 +37,10 @@ def create_app(ctx: ServingContext, psi_provider=lambda: None, metrics: dict | N
                volatility: dict | None = None) -> FastAPI:
     app = FastAPI(title="Nifty 50 analyser", version="3.0")
 
+    @app.exception_handler(RequestValidationError)      # without the sent values: a NaN there cannot be written as JSON and turned the 422 into a 500
+    def bad_request(request, exc: RequestValidationError):
+        return JSONResponse({"detail": [{k: e[k] for k in ("loc", "msg", "type") if k in e} for e in exc.errors()]}, status_code=422)
+
     def admin(x_admin_token: str | None = Header(default=None)):
         token = os.environ.get("STM_ADMIN_TOKEN")
         if not token:
