@@ -220,8 +220,12 @@ export function jumpMatches(typed, rows, wider, pages, renames = {}, limit = 8, 
   const called = (symbol) => q.length >= 3 && ` ${(names[symbol] || "").toLowerCase()}`.includes(` ${q}`);
   const near = rows.filter((r) => [r.symbol, oldName(r.id), ...(r.aliases || [])].some(starts) || called(r.symbol));
   const taken = new Set(rows.map((r) => r.symbol));
-  return [...near.map((r) => [r.symbol, `#/stock/${encodeURIComponent(r.id)}`]),
-    ...(q ? wider.filter((s) => !taken.has(s) && starts(s)).map((s) => [`${s} (Nifty 500)`, `#/m500/${encodeURIComponent(s)}`]) : []),
+  const gone = q.length < 3 ? [] : Object.keys(renames).filter(starts).map((old) => renamed(old, renames, rows, wider)).filter(Boolean);
+  const moved = new Set(gone.map((x) => x.symbol));
+  if (!q) near.sort((a, b) => (recent.indexOf(a.id) + 1 || 99) - (recent.indexOf(b.id) + 1 || 99));   // nothing typed: those just viewed come first
+  return [...near.filter((r) => !moved.has(r.symbol)).map((r) => [r.symbol, `#/stock/${encodeURIComponent(r.id)}`]),
+    ...gone.map((x) => [`${x.symbol} (${x.line})`, x.to]),
+    ...(q ? wider.filter((s) => !taken.has(s) && (starts(s) || called(s))).map((s) => [`${s} (Nifty 500)`, `#/m500/${encodeURIComponent(s)}`]) : []),
     ...(q ? pages.filter(([label]) => label.toLowerCase().includes(q)).map(([label, page]) => [`${label} (page)`, `#/${page}`]) : [])].slice(0, limit);
 }
 async function switcher() {
