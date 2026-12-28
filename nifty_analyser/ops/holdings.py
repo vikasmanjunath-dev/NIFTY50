@@ -74,6 +74,11 @@ def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str], etfs: f
     return {"holdings": holdings, "unread": unread}
 
 
+def etf_codes(path: Path) -> frozenset[str]:
+    """Symbols and ISINs on the exchange's ETF list; empty when the list is missing, so rows keep the general reason."""
+    try:
+
+
 def lookup_tables(instruments: dict, actions: list[dict]) -> tuple[dict[str, str], dict[str, str]]:
     """Symbol and ISIN maps from the instrument list and NSE's corporate-action records, which carry both."""
     by_symbol = {s: iid for iid, i in instruments.items() for s in (i.symbol, *i.aliases)}
