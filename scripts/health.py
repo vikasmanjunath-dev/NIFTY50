@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
+from nifty_analyser.ops import disk
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.refresh import disk_problem
 from nifty_analyser.ops.runlog import recent_runs
