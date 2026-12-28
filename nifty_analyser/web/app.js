@@ -235,7 +235,7 @@ async function switcher() {
   const input = h("input", { type: "search", placeholder: "Stock or page", "aria-label": "Stock or page", autocomplete: "off" });
   const list = h("div", { class: "list" });
   const pages = [...JUMP_PAGES];
-  const matches = () => jumpMatches(input.value, rows, wider, pages);
+  const matches = () => jumpMatches(input.value, rows, wider, pages, renames, 8, recentStocks(), names);
   const draw = () => list.replaceChildren(...matches().map(([label, to], i) => h("a", { class: "filing", href: to, "aria-current": i === at ? "true" : null, onclick: () => box.close() }, label)));
   const box = h("dialog", { "aria-label": "Go to stock or page" }, h("form", { onsubmit: (e) => { e.preventDefault(); const chosen = matches()[at];
     if (chosen) location.hash = chosen[1]; box.close(); } }, input), list);
