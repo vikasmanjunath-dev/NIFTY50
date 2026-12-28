@@ -14,3 +14,8 @@ def render(d: dict) -> str:
              "", "| Stock | Share of money | Share of risk |", "|---|---|---|"]
     lines += [f"| {p['symbol']} | {p['weight']:.0%} | {p['risk_share']:.0%} |" for p in d["parts"]]
     return "\n".join(lines) + "\n"
+
+
+def main(args: list[str]) -> int:
+    from fastapi.testclient import TestClient
+    from serve import build_context
