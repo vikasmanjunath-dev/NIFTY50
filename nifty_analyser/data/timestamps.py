@@ -42,7 +42,7 @@ def write_text_atomic(path, text: str) -> None:
         tmp.unlink(missing_ok=True)
 
 
-def write_series_if_not_shrunk(frame: pd.DataFrame, path, keep: float = 0.98) -> None:
+def write_series_if_not_shrunk(frame: pd.DataFrame, path, keep: float = 0.98, column: str = "event_time") -> None:
     """Price vendors sometimes return a truncated history. Never let that overwrite a fuller file."""
     if path.exists():
         old = pd.read_parquet(path, columns=["event_time"])["event_time"]
