@@ -68,7 +68,7 @@ const usualShare = (share) => (share < 0.0001 ? "under 0.01%" : pct(share, 2));
 
 function uncovered(held, symbols) {
   const gone = [...held.keys()].filter((id) => !symbols.has(id)).map((id) => id.split(":").pop());
-  return gone.length ? `Not covered, so left out of every figure here: ${gone.join(", ")}.` : "";
+  return gone.length ? `Not in the Nifty 50, so left out of the Nifty 50 figures on this page: ${gone.join(", ")}.` : "";
 }
 
 export async function portfolio({ get, state, notice, watch, oldName }) {
