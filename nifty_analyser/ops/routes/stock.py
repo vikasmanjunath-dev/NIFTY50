@@ -149,6 +149,9 @@ class StockPages:
             out["meetings"] = [{"date": str(r.meeting_date.date()), "results": bool(r.is_results)} for r in m.itertuples()][::-1]
         return out
 
+    def limit_table(self):
+        """The Nifty 500 daily table (a processed file, so not read by _parquet); None when not built or mid-write."""
+
     def actions(self) -> list | None:
         """NSE corporate actions; None when the file is missing or unreadable, which is not the same as no actions."""
         actions = _json(self.raw / "corporate_actions.json")
