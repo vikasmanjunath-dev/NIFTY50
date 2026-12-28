@@ -30,3 +30,9 @@ def test_nothing_announced_for_next_year_yet_keeps_the_fetch(monkeypatch, tmp_pa
     _fetch(monkeypatch, tmp_path, lambda url: b"[]" if "01-01-2027" in url else b'[{"symbol": "ABC"}]')
     assert (tmp_path / "corporate_actions.json").exists()
 
+
+def test_an_empty_past_year_still_keeps_the_old_file(monkeypatch, tmp_path):
+    import pytest
+    with pytest.raises(SystemExit):
+        _fetch(monkeypatch, tmp_path, lambda url: b"[]" if "01-01-2023" in url else b'[{"symbol": "ABC"}]')
+    assert not (tmp_path / "corporate_actions.json").exists()
