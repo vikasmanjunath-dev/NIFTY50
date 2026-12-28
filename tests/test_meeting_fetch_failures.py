@@ -14,3 +14,8 @@ from nifty_analyser.documents import ingest
 RECORD = {"bm_date": "05-Jan-2027", "bm_timestamp": "20-Dec-2026 10:00:00", "bm_purpose": "Financial Results"}
 
 
+def no_network(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise OSError("refused")
+    monkeypatch.setattr(ingest.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(ingest.time, "sleep", lambda s: None)
