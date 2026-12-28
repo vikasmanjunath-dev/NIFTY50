@@ -26,3 +26,9 @@ Intraday desk cards over stored data.
 | [ownfiles.py](ownfiles.py) | B11, B13, B16, B17 from files you supply. |
 | [results.py](results.py) | A3, A4, A5: the latest filed results against a year ago, the quarter before and the company's own trend, and one plain sentence. |
 | [risk.py](risk.py) | E8 pre-trade checklist, E12 exposure to a 1% market move, C12 correlation alarm, C11 factor lens. |
+| [session.py](session.py) | The trading day by date (it changed twice in 2026) and E11 square-off and auction reminders. |
+| [study.py](study.py) | C4 event study, C3 luck meter and C7 sessions like today. |
+| [tape.py](tape.py) | B6 move split into market, sector and own parts; B7 sector tape by half hour; G5 why did this stock move. |
+| [trackrecord.py](trackrecord.py) | F3: what the digest listed on past mornings, and whether those stocks then had a wide day. |
+| [trades.py](trades.py) | E4-E7 and D8 from your own trade book: read in memory, never written to disk. |
+| [trainer.py](trainer.py) | E9 replay trainer (with E10's honest costs): a stored session handed to the browser to walk through bar by bar. |
