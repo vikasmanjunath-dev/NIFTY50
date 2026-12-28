@@ -377,7 +377,7 @@ const guide = () => guidePage(get);
 const history500 = async () => (await import("./market500.js")).history500();
 const sheet = async (id) => (await import("./stock.js")).sheet(id);
 const week500 = async () => (await import("./market500.js")).week500();
-const routes = { desk, week500, sheet, history500, markets, m500, intraday, preopen, record, review, calendar, shared, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report, trades, limits, journal };
+const routes = { desk, week500, sheet, history500, markets, m500, intraday, preopen, record, review, calendar, shared, watch: myWatch, meetings, today, portfolio, filings, ask, guide, compare, summary, sector, model, system, stock, report, trades, limits, journal };
 // A hand-edited or truncated address must give "not found", not a JavaScript error message.
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 let visit = 0;
