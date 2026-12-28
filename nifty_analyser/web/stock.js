@@ -147,6 +147,11 @@ export function ownLinks(id) {
 export async function stock(name) {
   // A typed address may carry the bare symbol (#/stock/TCS); the server takes exact ids only.
   const id = name && `NSE:${name.toUpperCase().replace(/^NSE:/, "")}`;
+  const [d, renames] = await Promise.all([get(`/api/stock/${encodeURIComponent(id)}`).catch((e) => ({ error: e })), get("/api/renames").catch(() => ({}))]);
+  if (d.error) {
+    const [rows, wider] = await Promise.all([get("/api/overview").then((o) => o.rows, () => []), get("/api/m500/symbols").catch(() => [])]);
+    const found = renamed(id.slice(4), renames, rows, wider);
+    if (!found) throw d.error;
   const d = await get(`/api/stock/${encodeURIComponent(id)}`);
   const size = await sizing(d).catch(() => null);
   const [quant, measures] = await Promise.all([`/api/quant/stock/${encodeURIComponent(id)}`, "/api/quant/measures"].map((url) => get(url).catch(() => null)));
