@@ -44,3 +44,9 @@
    ],
    "std_z": 0.9862,
    "dates": 233,
+   "multiplier": 1.1055,
+   "passes": true
+  }
+ },
+ "show": true
+}
