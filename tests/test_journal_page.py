@@ -24,3 +24,9 @@ def test_write_grade_and_refuse(site, tmp_path):  # noqa: F811
     path = tmp_path / "journal_ledger.jsonl"
     path.write_text(path.read_text().replace("Trimmed IT", "Bought IT"))
     assert client.get("/api/journal").json()["problem"] and client.post("/api/journal", json=BODY, headers=APP).status_code == 422
+
+
+def test_the_csv_lists_entries_oldest_first_with_percent():
+    import json
+    import shutil
+    import subprocess
