@@ -3,3 +3,9 @@ import json
 import shutil
 import subprocess
 
+import pytest
+
+from appsource import WEB, app_source
+from nifty_analyser.ops import thresholds
+
+
