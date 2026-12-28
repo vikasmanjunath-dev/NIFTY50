@@ -36,3 +36,9 @@ def cached(method):
         hit = store.get(key)
         if hit and hit[0] == stamp:
             return hit[1]
+        out = method(self, *args, **kwargs)
+        if len(store) >= 16:
+            store.clear()
+        store[key] = (stamp, out)
+        return out
+    return wrapper
