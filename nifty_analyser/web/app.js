@@ -68,6 +68,9 @@ const sorters = (key) => ({ prob: (a, b) => b[key].prob_above_usual - a[key].pro
   jump: (a, b) => b[key].forecast_vol_annualised / b[key].usual_vol_annualised - a[key].forecast_vol_annualised / a[key].usual_vol_annualised,
   vol: (a, b) => b[key].forecast_vol_annualised - a[key].forecast_vol_annualised, name: (a, b) => a.symbol.localeCompare(b.symbol) });
 
+// Links back to the stocks just looked at; nothing until one has been opened.
+function recentRow(rows) {
+  const seen = recentStocks().map((id) => rows.find((r) => r.id === id)).filter(Boolean);
 async function today() {
   const data = await get("/api/overview");
   if (data.data_date) setFlag("lastData", JSON.stringify({ to: data.data_date, on: new Date().toLocaleDateString("en-CA") }));
