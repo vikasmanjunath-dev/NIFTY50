@@ -108,7 +108,7 @@ def main() -> int:
     bars = load_universe_bars()
     checks = [data_check(bars.event_time.max().date(), date.today()),
               run_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
-              *ledger_checks(DATA_PROCESSED_DIR), ("disk", problem is None, problem or "enough free space"),
+              *ledger_checks(DATA_PROCESSED_DIR), disk_check(problem, disk.warning(ROOT)),
               jobs_check(command("launchctl", "list")), wake_check(command("pmset", "-g", "sched")),
               power_check(command("pmset", "-g", "batt")), duration_check(recent_runs(DATA_PROCESSED_DIR / "refresh_runs.jsonl", 1)),
               contract_check(check_all(date.today())),
