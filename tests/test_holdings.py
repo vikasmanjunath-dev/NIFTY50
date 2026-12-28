@@ -68,3 +68,9 @@ def test_more_broker_layouts(text):
 def test_etf_rows_are_named_as_etfs_and_a_missing_list_changes_nothing(tmp_path):
     from nifty_analyser.ops.holdings import etf_codes, parse
 
+    text = "Instrument,ISIN,Cur. val\nNIFTYBEES,,100\nX,INF204KB14I2,100\nNOPE,,100\n"
+    (tmp_path / "etf_list.csv").write_text("Symbol,Underlying Asset, ISINNumber\nNIFTYBEES,Nifty 50,INF204KB14I2\n")
+    why = [u["why"] for u in parse(text, {}, {}, etf_codes(tmp_path / "etf_list.csv"))["unread"]]
+    assert why == ["ETF: not covered", "ETF: not covered", "not a stock this app covers"]
+    assert etf_codes(tmp_path / "absent.csv") == frozenset()
+    assert {u["why"] for u in parse(text, {}, {})["unread"]} == {"not a stock this app covers"}
