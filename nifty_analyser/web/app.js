@@ -160,7 +160,7 @@ async function today() {
       if (items.length) news.replaceChildren(h("h2", {}, "Latest filings from your watchlist and holdings"), filingList(items));
     }).catch(() => { /* the board works without it */ });
   }
-  if (data.age_days >= 3) { // weekends make 1-2 days normal
+  if (data.stale) { // same rule as the banner: weekends and known holidays do not count
     parts.push(h("div", { class: "card notice" }, `These figures use data from ${data.age_days} days ago. `, h("a", { href: "#/system" }, "Refresh on the System page")));
   }
   if (data.rows.length) {
