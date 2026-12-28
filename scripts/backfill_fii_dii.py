@@ -48,6 +48,7 @@ def run() -> int:
         out.to_parquet(tmp, index=False)
         tmp.replace(path)
         print(f"{label}: {len(out)} rows to {out.event_time.max()}", flush=True)
+    return 1 if silent else 0
 
 
 if __name__ == "__main__":
