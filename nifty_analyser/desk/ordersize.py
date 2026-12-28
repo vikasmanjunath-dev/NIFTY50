@@ -105,5 +105,5 @@ def changed(store: Store, symbol: str = "INFY") -> dict:
                                  added[:200], gone[:200]]))
     if not rows:
         raise NoData(f"No two filings of the same category are stored for {s}.")
-    return {"tables": [table(["Latest", "Category", "Previous", "Words new this time", "Words no longer there"], [r for _, r in sorted(rows, key=lambda x: x[0], reverse=True)][:40], s)],
+    return {"asof": str(docs["at"].max().date()), "tables": [table(["Latest", "Category", "Previous", "Words new this time", "Words no longer there"], [r for _, r in sorted(rows, key=lambda x: x[0], reverse=True)][:40], s)],
             "notes": ["This compares headlines word by word. It does not read the attached documents, and a different wording need not mean a different fact."]}
