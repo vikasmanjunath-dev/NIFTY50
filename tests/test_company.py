@@ -89,3 +89,9 @@ def test_index_history_is_dated_past_only_and_empty_for_a_stock_that_never_chang
     from nifty_analyser.data.index_membership import history
     got = history("TRENT", ist("2026-10-20"))
     assert got == [{"effective": "2024-09-30", "action": "added", "announced": "2024-08-23", "announced_is_estimate": False}]
+    assert history("TRENT", ist("2024-09-29")) == [] and history("INFY", ist("2026-10-20")) == []
+
+
+def test_a_later_different_filing_is_listed_and_an_identical_one_is_not():
+    table = results_table([(_results(("2026-06-30", "2026-07-10", 100.0, 5.0), ("2026-06-30", "2026-08-01", 100.0, 5.0),
+                                     ("2026-06-30", "2026-09-01", 90.0, 4.0), ("2026-09-30", "2026-10-15", 1.0, 1.0),
