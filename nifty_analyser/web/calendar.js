@@ -3,6 +3,11 @@ import { card, h, header } from "./ui.js";
 
 const KIND = { results: "Results meeting", meeting: "Board meeting", ex_date: "Ex-date", joins_index: "Joins the index", leaves_index: "Leaves the index" };
 
+// Dated events in the next two weeks for the reader's own names, soonest first (F-217).
+export function comingFor(events, names, today, days = 14) {
+  const last = new Date(Date.parse(today) + days * 864e5).toISOString().slice(0, 10);
+  return events.filter((e) => names.has(e.id) && e.date >= today && e.date <= last).sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+
 // A Saturday or Sunday date is shown with the Monday that follows: that is the first session it can move.
 export function holdingsNote(held, soon, all) {
   if (!held) return "Star a stock or add holdings on the Portfolio page to see theirs first.";
