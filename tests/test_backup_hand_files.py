@@ -20,3 +20,8 @@ def source(tmp_path):
 def test_dated_and_encrypted_copies_hold_them_and_absent_is_fine(tmp_path):
     folder = source(tmp_path)
     assert backup(folder, tmp_path / "out", "1", project=tmp_path / "project") == ["vol_ledger.jsonl"]
+    dated = tmp_path / "out" / "nifty-ledgers-1"
+    assert (dated / "thresholds.json").read_text() == "[1]" and not (dated / "holidays.txt").exists()
+    (folder / "holidays.txt").write_text("2026-01-26\n")
+    copy = encrypted_copy(folder, tmp_path / "enc", "correct horse battery", "1", project=tmp_path / "project")
+    assert restore(copy, tmp_path / "back", "correct horse battery") == ["holidays.txt", "thresholds.json", "vol_ledger.jsonl"]
