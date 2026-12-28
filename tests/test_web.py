@@ -954,3 +954,8 @@ def test_the_500_stock_page_without_a_name_shows_the_list():
 
 def test_holdings_are_accepted_only_in_a_body_from_the_app(site, tmp_path):
     from nifty_analyser.ops import web
+
+    ctx, psi, metrics = *site[:1], lambda: None, None
+    client = TestClient(attach_web(create_app(ctx, psi, metrics), ctx), base_url="http://127.0.0.1")
+    sent = {"holdings": "NSE:INFY:1000"}
+    assert client.get("/api/portfolio", params=sent).status_code == 405
