@@ -79,7 +79,12 @@ async function exportScan(url, asOf) {
   const r = await reach(url, { cache: "no-store" });
   if (!r.ok) throw new Error(`Export failed (${r.status}).`);
   const head = csvHead("Intraday states from completed 5-minute bars (Yahoo, stored on this computer)", asOf).map((row) => row.map(csvCell).join(",")).join("\n");
-function scanner() {
+  const a = h("a", { href: URL.createObjectURL(new Blob(["\ufeff", head, "\n", await r.text()], { type: "text/csv" })), download: "intraday-scan.csv" });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function scanner(asOf) {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
   const col = h("select", { "aria-label": "Column", style: TAP }, COLUMNS.map(([v, t]) => h("option", { value: v }, t)));
