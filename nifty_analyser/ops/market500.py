@@ -171,6 +171,12 @@ class Market500:
                 out |= {current_symbol(i) for i in m[m.meeting_date.dt.strftime("%Y-%m-%d") == date].instrument_id}
         return out
 
+    def usual_trading(self, amounts: dict[str, float]) -> dict:
+        """Each amount as a share of the stock's median daily rupee turnover over its last 60 stored sessions (F-205).
+        `amounts` is {symbol: rupees}; a symbol with no stored turnover is left out."""
+        path = self.processed / "bars500.parquet"
+        if not path.exists():
+
     def stock(self, symbol: str) -> dict:
         d = self._days()
         s = d[d.symbol == symbol.upper()].sort_values("event_time")
