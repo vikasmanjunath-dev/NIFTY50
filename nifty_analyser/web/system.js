@@ -157,6 +157,7 @@ export async function system() {
       h("small", {}, (d.health.reasons || []).join("; ") || "No active alerts")),
       stat("Forecasts", d.forecast_status, ""), d.public ? "" : stat("Audit log", d.audit_ok ? "Intact" : "BROKEN", `${d.audit_entries} entries`)),
     h("h2", {}, "Appearance"), h("div", { class: "controls" }, appearance(), textSize()),
+    holidaysCard(),
     h("h2", {}, "Data sources"), h("div", { class: "list" }, d.sources.map((s) => h("div", { class: "filing" },
       h("strong", {}, s.source), " ", h("span", { class: `badge ${s.late ? "STALE" : "OK"}` }, s.newest == null ? "missing" : s.late ? "behind" : "current"),
       h("div", { class: "dim" }, s.newest == null ? `Get it with: ${s.refresh_with}` : `newest ${s.newest}, ${s.age_days} day${s.age_days === 1 ? "" : "s"} ago${s.behind?.length ? ` · ${s.behind.length} stocks older than that: ${s.behind.join(", ")}` : ""}${s.late ? ` · update with: ${s.refresh_with}` : ""}`)))),
