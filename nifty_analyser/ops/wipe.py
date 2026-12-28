@@ -5,7 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-PERSONAL = ("journal_ledger.jsonl", "trades_ledger.jsonl", "result_notice.json", "result_notice_seen.json")
+PERSONAL = ("journal_ledger.jsonl", "trades_ledger.jsonl", "result_notice.json", "result_notice_seen.json",
+            "thresholds.json", "thresholds_state.json")
 UNFINISHED = "wipe_unfinished"      # left when a copy could not be removed, so that pressing again still looks for it
 
 
