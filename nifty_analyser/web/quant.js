@@ -51,6 +51,11 @@ export const quantMix500 = (held) => fetch("/api/quant/mix500", { method: "POST"
   body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 export function mix500Section(m) {
   if (!m?.used?.length) return "";
+  const basis = `${inr(m.amount)} in ${m.used.length} stocks, prices to ${m.as_of}`;
+  return [h("h2", {}, "Whole mix, including stocks outside the Nifty 50"),
+    h("p", { class: "dim" }, `From past price swings only, so it differs from the Nifty 50 model figures. In the 2025 check, falls past the 1-in-20 line came ${pct(m.breach_rate, 1)} of the time against 5% aimed for. It is not yet tested on held-back data and used today's index members, which is likely to flatter it.`),
+    h("div", { class: "grid" },
+      value("mix500_swing", `Typical ${m.horizon_days}-day swing`, "FORECAST", `±${inr(m.typical_move_rupees)}`, `${pct(m.typical_move)} of ${basis}`,
 export const quantMix = (held) => fetch("/api/quant/mix", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ holdings: Object.fromEntries(held) }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
