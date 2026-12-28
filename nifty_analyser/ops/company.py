@@ -73,7 +73,8 @@ def quarter_history(table: pd.DataFrame, instrument_id: str, quarters: int = 6) 
     for r in list(mine.itertuples())[::-1][:quarters]:
         year_ago = by_quarter.get(_date(pd.Timestamp(r.event_time) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0)))
         row = {"quarter": _date(r.event_time), "filed": _date(r.available_time), "revenue": _number(r.revenue),
-               "profit": _number(r.profit), "eps": _number(r.eps_basic), "basis": r.basis, "restated": bool(getattr(r, "restated", False))}
+               "profit": _number(r.profit), "eps": _number(r.eps_basic), "basis": r.basis, "restated": bool(getattr(r, "restated", False)),
+               "restatements": getattr(r, "restatements", [])}
         if year_ago is not None and year_ago.basis != r.basis:     # company alone against group is not growth
             year_ago = None
         for key, column in (("revenue_yoy", "revenue"), ("profit_yoy", "profit")):
