@@ -133,6 +133,11 @@ function holidaysCard() {
       draw((await res.json()).dates);
     };
     const day = h("input", { type: "date", required: true, "aria-label": "Holiday date" });
+    box.replaceChildren(h("h2", {}, "Exchange holidays"), h("p", { class: "dim" }, "Days NSE is shut, from its published list. They are skipped when counting missed sessions."),
+      h("form", { class: "controls", onsubmit: (e) => { e.preventDefault(); save([...dates, day.value]); } }, day, h("button", { class: "primary" }, "Add holiday")), said,
+      h("div", { class: "list" }, dates.length ? dates.map((d) => h("div", { class: "filing holding" }, h("strong", {}, d),
+        h("button", { type: "button", class: "plain", "aria-label": `Remove holiday ${d}`, onclick: () => save(dates.filter((x) => x !== d)) }, "Remove"))) : h("div", { class: "empty" }, "No holidays entered.")));
+  };
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
