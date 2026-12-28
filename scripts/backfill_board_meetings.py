@@ -25,7 +25,7 @@ def main():
         records = []
         for symbol in (inst.symbol, *inst.aliases):
             try:
-                records += _http_get_json(URL.format(quote(symbol), today))
+                records += _http_get_json(URL.format(quote(symbol), until), required=True)
             except Exception as exc:  # noqa: BLE001
                 failed.append((symbol, str(exc)[:80]))
             time.sleep(0.5)
