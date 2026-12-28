@@ -29,6 +29,6 @@ def brake(store: Store, book: str = "", limit="2000") -> dict:
              "What happened after a limit on past days is not what would happen next time."]
     if trips.exit_time.isna().any() or trips.entry_time.isna().any():
         notes.insert(0, "Some fills have no time: those trades are not counted as taken after the limit.")
-    return {"tiles": [["Days over the limit", str(len(rows)), f"of {total_days} days in the file"],
+    return {"asof": str(trips.day.max())[:10], "tiles": [["Days over the limit", str(len(rows)), f"of {total_days} days in the file"],
                       ["Trades taken after it", str(after_n), "over those days"], ["What they made after charges", money(after_net), "negative is a further loss"]],
             "tables": [table(["Day", "Crossed at trade", "Total then", "Trades after", "Those made", "Day ended"], rows[-100:])], "notes": notes}
