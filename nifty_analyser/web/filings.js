@@ -31,9 +31,9 @@ async function sinceLastVisit(ids) {
   if (before && !Array.isArray(before.ids)) before.ids = [...holdings.keys()]; // saved when only holdings counted
   const { fresh, seen } = sinceMine(items, before, ids);
   try { localStorage.setItem("filingsSeen", JSON.stringify(seen)); } catch { return ""; }
-  if (!before) return h("p", { class: "dim" }, "From your next visit, new filings for your holdings are listed here.");
-  return fresh.length ? [h("h2", {}, `New for your holdings since your last visit (${fresh.length})`), filingList(fresh), h("h2", {}, "All filings")]
-    : h("p", { class: "dim" }, "No new filings for your holdings since your last visit.");
+  if (!before) return h("p", { class: "dim" }, "From your next visit, new filings for your stocks are listed here.");
+  return fresh.length ? [h("h2", {}, `New for your stocks since your last visit (${fresh.length})`), filingList(fresh), h("h2", {}, "All filings")]
+    : h("p", { class: "dim" }, "No new filings for your stocks since your last visit.");
 }
 
 const MAX_SAVED = 10;
