@@ -49,3 +49,9 @@ def test_sleep_is_logged_and_said(monkeypatch, tmp_path, capsys, slept):
         awake[0] += 60
         script.failed.append("skipped after deadline: x.py")
 
+    monkeypatch.setattr(script, "DATA_PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(script, "disk_problem", lambda root: None)
+    monkeypatch.setattr(script, "keep_awake", lambda pid: None)
+    monkeypatch.setattr(script, "forecast_due", lambda *a: False)
+    monkeypatch.setattr(script, "notify", told.append)
+    monkeypatch.setattr(script, "main", main)
