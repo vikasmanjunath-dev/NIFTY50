@@ -30,3 +30,8 @@ def main(args: list[str]) -> int:
     r = client.post("/api/portfolio", json={"holdings": holdings}, headers={"X-Requested-With": "nifty-web"})
     if r.status_code != 200 or r.json().get("status") != "OK":
         print("no report:", r.json().get("detail") or r.json().get("status"))
+        return 1
+    out = DATA_PROCESSED_DIR / "mix_mock.md"
+    out.write_text(render(r.json()))
+    print(out)
+    return 0
