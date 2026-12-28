@@ -176,6 +176,12 @@ class Market500:
         `amounts` is {symbol: rupees}; a symbol with no stored turnover is left out."""
         path = self.processed / "bars500.parquet"
         if not path.exists():
+            raise HTTPException(503, "Nifty 500 data not built yet (scripts/build_bars500.py)")
+        if not amounts:       # an empty name filter is an error in pyarrow
+            return {"rows": []}
+        bars = pd.read_parquet(path, columns=["symbol", "event_time", "turnover_lacs"], filters=[("symbol", "in", list(amounts))])
+        rows = []
+        for symbol, rupees in amounts.items():
 
     def stock(self, symbol: str) -> dict:
         d = self._days()
