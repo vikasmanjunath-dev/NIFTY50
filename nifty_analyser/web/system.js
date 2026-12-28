@@ -144,6 +144,12 @@ function holidaysCard() {
 
 function stepTimes(b) {
   if (!b || !b.runs) return card("No timed weekday run yet, so the usual run time is not established.");
+  return h("div", { class: "card" }, h("p", {}, b.established ? `95th percentile of the last ${b.runs} weekday runs: ${Math.round(b.total_p95_min)} min (limit ${b.budget_min}).`
+    : `Not established: ${b.runs} of ${b.needed} timed weekday runs. Figures so far only.`),
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Step"), h("th", {}, "p95 seconds"))),
+      h("tbody", {}, Object.entries(b.steps_p95).slice(0, 8).map(([k, v]) => h("tr", {}, h("td", { style: "overflow-wrap:anywhere" }, k), h("td", {}, v.toFixed(1)))))));
+}
+
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
