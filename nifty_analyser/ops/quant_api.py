@@ -12,7 +12,8 @@ from fastapi.responses import PlainTextResponse
 from nifty_analyser.ops.audit import AuditLog
 from nifty_analyser.ops.changes import changes
 from nifty_analyser.ops.web import _csv, withheld
-from nifty_analyser.config import DATA_PROCESSED_DIR
+from nifty_analyser.ops.routes.common import current_symbol
+from nifty_analyser.config import DATA_PROCESSED_DIR, PROJECT_ROOT
 from nifty_analyser.data.index_membership import instrument_ids_as_of
 from nifty_analyser.data.instrument_master import get_instrument
 from nifty_analyser.features.quant.charges import yearly
