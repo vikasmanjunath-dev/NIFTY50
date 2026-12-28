@@ -90,7 +90,8 @@ def current(rules: list[dict], folder: Path) -> list[dict]:
 def load(folder: Path = DATA_PROCESSED_DIR) -> dict:
     """What the editing screen shows. A damaged file is named, never read as "no limits" (saving over it would lose it)."""
     try:
-        return {"rules": check_rules(_read(Path(folder) / "thresholds.json", [])), "measures": MEASURES, "problem": None}
+        rules = check_rules(_read(Path(folder) / "thresholds.json", []))
+        return {"rules": rules, "now": current(rules, Path(folder)), "measures": MEASURES, "problem": None}
     except (ValueError, OSError) as exc:
         return {"rules": [], "measures": MEASURES, "problem": f"thresholds.json cannot be read: {exc}"}
 
