@@ -170,7 +170,8 @@ export async function system() {
       ` ${String(r.started).replace("T", " ")}`, runLength(r), r.failed?.length ? h("span", { class: "dim" }, ` · ${stepNames(r.failed)}`) : ""))) : h("p", { class: "dim" }, "No refresh has been logged yet."),
     d.public ? "" : [h("h2", {}, "Update run time"), stepTimes(d.budget)],
     d.public ? "" : [h("h2", {}, "Recent activity"), h("div", { class: "list" }, d.recent.length ? d.recent.map((e) => h("div", { class: "filing" },
-      h("strong", {}, e.kind.replaceAll("_", " ")), h("span", { class: "dim" }, ` · ${new Date(`${e.time}Z`).toLocaleString("en-IN")}`))) : h("div", { class: "empty" }, "Nothing logged yet."))],
+      h("strong", {}, e.kind.replaceAll("_", " ")), h("span", { class: "dim" }, ` · ${localStamp(e.time)}`))) : h("div", { class: "empty" }, "Nothing logged yet."))],
+    computerCards(),
     h("h2", {}, "Forward records"), h("div", { class: "list" }, Object.entries(d.ledger_entries).map(([k, v]) =>
       h("div", { class: "filing" }, h("strong", {}, k.replaceAll("_", " ")), ` · ${v} entries`))),
     h("p", {}, h("a", { href: "/api/backup", download: "" }, "Download a backup of these records")),
