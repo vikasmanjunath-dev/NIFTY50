@@ -112,7 +112,12 @@ def execution(store: Store, book: str = "") -> dict:
         found = None
         if day in c.days:
             for name in (n for n in names if n in c.names):
-        if sym not in c.names or day not in c.days:
+                h, low, cl, vol = (x[c.days.index(day), :, c.names.index(name)] for x in (c.high, c.low, c.close, c.volume))
+                if (vol > 0).sum() >= 30:
+                    found = vol > 0
+                    break
+        if found is None:
+            left.append(f"{sym} {day}")
             continue
         i, j = c.days.index(day), c.names.index(sym)
         h, low, cl, vol = (x[i, :, j] for x in (c.high, c.low, c.close, c.volume))
