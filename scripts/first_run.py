@@ -1,5 +1,6 @@
 """Set up the data on a fresh clone (T-328). Checks Python, the libraries and OpenMP, then downloads and builds in order. Safe to rerun: finished
-steps are skipped. The downloads need the internet and take most of the time.
+steps are skipped. Each step prints its minutes and the run
+prints the total. The timed run by a second person (T-328) is the owner's to arrange. The downloads need the internet and take most of the time.
 
   python3 scripts/first_run.py            # run
   python3 scripts/first_run.py --check    # only check the machine and list what is left
