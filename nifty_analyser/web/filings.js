@@ -90,8 +90,8 @@ export async function filings(arg) {
     limit = more ? Math.min(100, limit + 35) : 30;
     query = q;
     const mine = ++latest;
-    if (latest > 1) writeView("filings", { q, category });
-    const items = await get(searchUrl(q, category, limit));
+    if (latest > 1) writeView("filings", { q, category, mine: only.checked ? "1" : "" });
+    const items = await get(searchUrl(q, category, limit, only.checked && ids));
     if (mine === latest) results.replaceChildren(items.length ? h("p", {}, h("button", { type: "button", onclick: () => download("filings.csv", filingRows(items), csvHead("Company announcements to NSE; newest shown", items[0].date)) }, "Download these as CSV")) : "",
       filingList(items), items.length === limit && limit < 100
       ? h("p", {}, h("button", { type: "button", class: "primary", onclick: () => run(query, true) }, "Show more"))
