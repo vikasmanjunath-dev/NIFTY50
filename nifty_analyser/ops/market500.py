@@ -224,7 +224,10 @@ class Market500:
         hist = hist.assign(rng=(hist.high - hist.low) / hist.close)
         q = hist.groupby("symbol").agg(n=("rng", "size"), r25=("rng", lambda x: x.quantile(0.25)), r50=("rng", "median"), r75=("rng", lambda x: x.quantile(0.75)),
                                        v25=("volume", lambda x: x.quantile(0.25)), v50=("volume", "median"), v75=("volume", lambda x: x.quantile(0.75)))
-        next_day = (pd.Timestamp(last.date()) + pd.offsets.BDay(1)).strftime("%Y-%m-%d")
+        # the next session skips listed holidays; boards also meet on closed days, so every date up to it counts
+        closed = stored_holidays(self.processed / "holidays.txt")
+        day_after = pd.Timestamp(last.date()) + pd.Timedelta(days=1)
+        session = day_after
         meet = self._meetings(next_day)
         seg = today.set_index("symbol")
 
