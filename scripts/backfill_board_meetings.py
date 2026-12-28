@@ -30,7 +30,11 @@ def main():
                 failed.append((symbol, iid, str(exc)[:80]))
             time.sleep(0.5)
         parts.append(normalise(records, iid))
-    out = pd.concat(parts, ignore_index=True).drop_duplicates()
+    out = pd.concat(parts, ignore_index=True)
+    if failed and OUT.exists():   # a company that could not be asked keeps the dates already on file
+        old = pd.read_parquet(OUT)
+        out = pd.concat([old[old.instrument_id.isin({iid for _, iid, _ in failed})], out], ignore_index=True)
+    out = out.drop_duplicates()
     if out.instrument_id.nunique() < 50:
         sys.exit(f"only {out.instrument_id.nunique()} instruments returned data; keeping the old file. failures: {failed[:5]}")
     write_parquet_atomic(out, OUT)
