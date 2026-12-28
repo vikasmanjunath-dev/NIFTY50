@@ -199,3 +199,8 @@ main details>summary{min-height:44px;cursor:pointer;padding-block:11px}main dt{f
 /* Text at 200% (F-320): nothing may push the page sideways. */
 input[type=file]{max-width:100%}.controls label{max-width:100%;min-width:0}.links{min-width:0;max-width:100%}.nums{white-space:normal;min-width:0}.tiles>*,.tile,a.card{min-width:0;overflow-wrap:anywhere}
 /* Found at 375px: cut-off values in the printable pages, a label below its own value, and squeezed group names and jump buttons. */
+.report th,.report td{white-space:normal}.report td.date{white-space:nowrap}.facts{align-items:center}.links strong{flex:none;align-self:center}.links button{flex:none;white-space:nowrap}
+/* Limits have long middles, so they wrap (a holdings row does not). Larger text on a phone must not push figures off the list. */
+.list>.filing.holding.limit{flex-wrap:wrap}@media screen and (max-width:760px){:root[data-text] :not(.names)>.row{grid-template-columns:minmax(max-content,1.4fr) minmax(0,1.3fr) minmax(max-content,.7fr);gap:6px;padding-inline:8px}:root[data-text] .row>*{min-width:0;overflow-wrap:break-word}}
+table.wraps th,td.wrap{white-space:normal}td.wrap{min-width:9rem}
+.card:has(>table)>h2{padding-inline:16px}
