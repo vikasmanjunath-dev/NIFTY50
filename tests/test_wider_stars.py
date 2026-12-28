@@ -9,3 +9,9 @@ from appsource import WEB, app_source
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 
+# A page element is [tag, children...]; a route that is not in `routes` fails like a missing one.
+STUBS = """
+const h = (tag, attrs, ...kids) => ({ tag, attrs, kids: kids.flat(Infinity) });
+const card = (...k) => h("card", {}, ...k), header = (t) => [h("h1", {}, t)], notice = () => "", settingsCard = () => "";
+const pct = (v) => (v == null ? "-" : `${(v * 100).toFixed(1)}%`), range = () => "range";
+const holdings = new Map(), asked = [];
