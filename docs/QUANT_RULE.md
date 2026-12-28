@@ -66,3 +66,9 @@ today's, so names that fell out of the index are missing; this is likely to flat
 The Portfolio page's figures use the Nifty 50 model's volatility forecasts, which have no tested counterpart for the other 500-panel names, and
 the T-302 loss figures are per stock: they say nothing about a mix. This tests one method for a mix that includes such names. No method is chosen.
 
+- **Method.** Each name's 5-day volatility: EWMA of squared daily returns (weight 0.06, at least 60 days) up to and including the date, times
+  the square root of 5. Co-movement: the EWMA correlation of the last 250 sessions (names with 200 or more). Level: the past-only multiplier of
+  `eval/mix_risk.py`. Typical swing = that mix volatility; loss passed 1 time in 20 = 1.561 times it (the Nifty 50 mix figure's multiple).
+- **Data.** `bars500.parquet` price returns, today's large, mid and small-cap members, quarantined days blank, as in T-302. Rows on or after
+  2025-12-16 are dropped before anything is computed: the holdout is not read, and an adopted figure is labelled as not tested on held-back data.
+  Today's membership is likely to flatter the result, and this is stated with it.
