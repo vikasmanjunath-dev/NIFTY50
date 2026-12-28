@@ -164,3 +164,8 @@ def test_week_lists_usual_size_breaks_and_meetings_either_side(client, tmp_path)
     d = client.get("/api/m500/week").json()
     assert (d["from"], d["to"]) == ("2026-02-26", "2026-03-04") and d["breaks"][0]["symbol"] == "CCC" and d["breaks"][0]["times"] >= 3
     assert d["results"] == [{"symbol": "AAA", "date": "2026-03-02", "results": True}] and d["ahead"] == [{"symbol": "BBB", "date": "2026-03-09", "results": False}]
+
+
+def test_an_amount_is_set_against_the_median_of_the_last_60_sessions(tmp_path):
+    from nifty_analyser.ops.market500 import Market500
+
