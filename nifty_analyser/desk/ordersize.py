@@ -63,7 +63,7 @@ def orders(store: Store, days="30") -> dict:
             continue
         base = yearly_revenue(store, r.id)
         url = r.url if str(r.url).startswith("https://") else None
-        rows.append([r.at.strftime("%d %b"), stock_link(r.symbol), crore(found[0]), "revenue not stored" if not base else f"{found[0] / base[0]:.1%}",
+        rows.append([day_label(r.at, store.now, clock=False), stock_link(r.symbol), crore(found[0]), "revenue not stored" if not base else f"{found[0] / base[0]:.1%}",
                      "–" if not base else f"four quarters to {base[1]}", {"text": r.text[:220], "href": url} if url else r.text[:220]])
     if not rows:
         raise NoData(f"No order filing of the past {n} days states one rupee amount in its headline.")
