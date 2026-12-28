@@ -19,3 +19,8 @@ def test_short_history_is_refused_and_the_rest_still_refresh(tmp_path, monkeypat
     assert job.main() == 0
     monkeypatch.setattr(job, "fetch", lambda ticker: frame("2024-01-01", 10) if ticker == "^GSPC" else frame("2024-01-01", 101))
     assert job.main() == 1
+    assert len(pd.read_parquet(tmp_path / "spx.parquet")) == 100
+    assert len(pd.read_parquet(tmp_path / "nifty.parquet")) == 101
+
+
+def test_a_session_that_has_not_closed_is_not_stored(tmp_path, monkeypatch):
