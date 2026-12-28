@@ -9,3 +9,9 @@ from appsource import WEB, app_source
 from nifty_analyser.ops import thresholds
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_watchlist_asks_for_stock_pages_only_where_there_is_one():
+    source = app_source()
+    a = source.index("  // Ask for a stock page only where there is one")
+    body = source[a:source.index("  const columns =", a)]
+    out = subprocess.run(["node", "--input-type=module", "-e", """
