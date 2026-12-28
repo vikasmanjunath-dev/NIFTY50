@@ -8,6 +8,8 @@ What only you can do. Dates are from goals.md and PLAN.md; "none" means no date 
 | What may and may not be claimed | [NOT_MEASURED.md](../NOT_MEASURED.md) | before showing anyone |
 | Yahoo and NSE terms, as quoted (T-326) | [SECURITY.md](../SECURITY.md), Source terms | none; before the next publish is safest |
 
+| The rewritten guide, with your own numbers (T-293) | the Guide page in the app | none |
+
 ## Label
 | What | How | By |
 |---|---|---|
