@@ -1,0 +1,5 @@
+"""Keep a route's answer until a data file changes, the day turns over, or 19:00 IST passes (F-501).
+At 19:00 a day without prices starts to count as missed (features/calendar.sessions_behind)."""
+import functools
+import os
+from datetime import date, datetime
