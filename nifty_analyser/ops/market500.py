@@ -197,7 +197,7 @@ class Market500:
         latest = s.iloc[-1]
         saved = self._forecast()
         forecast = saved.get("stocks", {}).get(symbol.upper())
-        return {"symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
+        return {"short_history": short_history(self.raw, self.processed, latest.symbol), "symbol": latest.symbol, "segment": latest.segment, "sector": latest.sector, "date": str(latest.event_time.date()),
                 "latest": self._row(latest), "unverified_days": unverified_moves(self.processed, latest.symbol, str(s.event_time.min().date())), "warning": WARNING.get(latest.segment), "forecast": forecast, "forecast_date": saved.get("date"),
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
