@@ -68,12 +68,6 @@ class Intraday500:
         return {"names": int(len(s)), "as_of": str(s.bar_end.max()), "stale_names": int(s.stale.sum()), "segments": {k: int(v) for k, v in s.segment.value_counts().items()},
                 "replay_days": sorted(p.stem for p in self.replay_dir.glob("*.parquet")) if self.replay_dir.exists() else [], "note": NOTE}
 
-                raise HTTPException(400, f"segment must be one of {SEGMENTS}")
-            conds.append(["segment", "==", segment])
-        if group is not None:
-            conds.append(["group", "==", group])
-        return self._scan(s, conds, sort, desc, page, size)
-
     @staticmethod
     def _scan(states, conds, sort, desc, page, size) -> dict:
         try:
