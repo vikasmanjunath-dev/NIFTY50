@@ -67,7 +67,8 @@ def parse(text: str, by_symbol: dict[str, str], by_isin: dict[str, str], etfs: f
             q, p = _number(cell(qty)), _number(cell(price))
             rupees = q * p if q and p and _amount(q * p) else None       # the product obeys the same limit as a stated value
         if iid is None or rupees is None:
-            unread.append({"line": number, "text": ",".join(row)[:80], "why": "not a stock this app covers" if iid is None else "no amount"})
+            why = "no amount" if iid is not None else "ETF: not covered" if {symbol, symbol.rsplit("-", 1)[0], cell(isin).upper()} & etfs else "not a stock this app covers"
+            unread.append({"line": number, "text": ",".join(row)[:80], "why": why})
         else:
             holdings[iid] = holdings.get(iid, 0.0) + round(rupees, 2)
     return {"holdings": holdings, "unread": unread}
