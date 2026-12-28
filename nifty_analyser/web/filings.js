@@ -1,6 +1,6 @@
 // Filings search and the question page.
 import { h, card, download, header, readView, writeView, csvHead } from "./ui.js";
-import { get, filingList } from "./common.js";
+import { get, filingList, watch } from "./common.js";
 import { holdings } from "./portfolio.js";
 
 const filingRows = (items) => [["symbol", "date", "category", "text", "url"], ...items.map((x) => [x.symbol, x.date, x.category, x.text, x.url || ""])];
