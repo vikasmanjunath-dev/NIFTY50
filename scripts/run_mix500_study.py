@@ -55,3 +55,9 @@ def main() -> None:
         sys.exit(f"{REPORT.name} exists: the study is run once")
     bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "segment", "event_time", "close", "suspect"],
                            filters=[("event_time", "<", pd.Timestamp(HOLDOUT, tz="Asia/Kolkata"))])
+    bars = bars[bars.segment.notna()]
+    assert bars.event_time.max() < pd.Timestamp(HOLDOUT, tz="Asia/Kolkata")
+    groups = {"all": bars} | {s: g for s, g in bars.groupby("segment")}
+    cells = {}
+    for name, g in groups.items():
+        cells[name] = judge_group(mix500.returns(g))
