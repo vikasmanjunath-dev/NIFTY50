@@ -292,6 +292,12 @@ function resultNotices() {
     said.textContent = on ? "Saved." : "Turned off; the saved list was deleted.";
     draw(out);
   };
+  const button = (label, on) => [" ", h("button", { type: "button", onclick: () => send(on) }, label)];
+  const draw = (d) => {
+    const now = new Set([...watch, ...holdings.keys()]);
+    const changed = d.on && (now.size !== d.ids.length || d.ids.some((id) => !now.has(id)));
+    box.replaceChildren(h("p", {}, !d.on ? "Results notices are off: a desktop notice after a company you hold or star has had its results meeting."
+      : `Results notices are on for ${d.ids.length} stock${d.ids.length === 1 ? "" : "s"}, saved ${d.saved}.${changed ? " Your list here is different now." : ""}`,
 function settingsCard() {
   const note = h("p", { class: "dim", role: "status" }, "Your watchlist and holdings are kept only in this browser.");
   const level = h("select", { "aria-label": "Watchlist alert level", onchange: (e) => { alertAt = Number(e.target.value);
