@@ -269,6 +269,8 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
     app.post("/api/holidays")(save_holidays)
     app.get("/api/limits")(lambda: thresholds.load(data.processed))
     app.post("/api/limits")(save_limits)
+    app.get("/api/result-notice")(lambda: result_notice.state(data.processed))
+    app.post("/api/result-notice")(save_result_notice)
     app.get("/api/review")(data.review)
     app.get("/api/calendar")(data.calendar)
     app.get("/api/freshness")(lambda: data.staleness())
