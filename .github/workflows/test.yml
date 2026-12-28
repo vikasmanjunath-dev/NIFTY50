@@ -8,7 +8,8 @@ permissions:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The full suite has taken 8 to 38 minutes on the owner's Mac; 20 cut slow runs off. Pull requests from any branch run it.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
