@@ -27,3 +27,9 @@ def bonus(ratio, ex="01-Mar-2025"):
     return [{"symbol": "ABC", "exDate": ex, "subject": f"Bonus {ratio}"}]
 
 
+def test_bonus_shares_are_held_from_the_ex_date_at_nil_cost():
+    """B-309: bonus shares took the original purchase date, so a sale counted them as held over 12 months."""
+    book = "symbol,trade_date,trade_type,quantity,price\nABC,2024-01-10,buy,10,1000\nABC,2025-04-10,sell,20,500\n"
+    out = tradebook.report(book, bonus("1:1"))
+    year = out["years"][-1]
+    assert (year["over_12_months"], year["upto_12_months"]) == (-5000.0, 5000.0)
