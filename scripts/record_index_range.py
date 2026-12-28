@@ -26,3 +26,9 @@ def next_weekday(day):
     return day
 
 
+def record(bars: pd.DataFrame, vix: pd.Series, ledger: AuditLog, now: datetime, fetched: datetime | None = None) -> dict | None:
+    """The new ledger entry, or None when this data date is already logged."""
+    rows = study.build(bars, vix, keep_open=True)
+    last = rows.iloc[[-1]]
+    newest_bar = study.day(bars.available_time).max()
+    if last.date.iloc[0] != newest_bar:
