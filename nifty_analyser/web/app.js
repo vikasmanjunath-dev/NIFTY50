@@ -167,7 +167,7 @@ async function today() {
     parts.push(h("div", { class: "card hero" }, h("b", {}, scored.length ? `${high} of ${scored.length}` : "No forecasts yet"),
       h("p", {}, scored.length ? `stocks have a ${pct(BUSY, 0)} or higher chance of a busier week than usual.` : "Forecasts appear here once the daily refresh has run."),
       h("p", { class: "dim" }, "Size of moves only. Up or down is not predictable here.")),
-      firstRun(), sinceCard(data.data_date), watchlist(), news, board, h("div", { class: "controls" }, seg, which, groupPick, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
+      firstRun(), sinceCard(data.data_date), ready, crossed, watchlist(), news, board, h("div", { class: "controls" }, seg, which, groupPick, search, sort, h("button", { type: "button", onclick: () => download(`volatility-${data.data_date}.csv`,
         [["symbol", "sector", "horizon_days", "prob_above_usual", "forecast_vol", "usual_vol", "move_low_90", "move_high_90", "data_date"],
           ...data.rows.flatMap((r) => ["5", "20"].filter((n) => r[`h${n}`]).map((n) => { const f = r[`h${n}`]; return [r.symbol, r.sector, Number(n),
             f.prob_above_usual, f.forecast_vol_annualised, f.usual_vol_annualised, f.move_low_90, f.move_high_90, data.data_date]; }))], csvHead("Model forecasts from NSE prices", data.data_date)) }, "Export CSV")), count, list, moved, h("h2", {}, "By sector"), sectors,
