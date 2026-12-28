@@ -19,3 +19,8 @@ def short_history(raw: Path, processed: Path, symbol: str) -> dict | None:
         day = listed.loc[listed.SYMBOL.str.strip() == symbol, "DATE OF LISTING"].iloc[0]
         return {"listed": str(datetime.strptime(day.strip(), "%d-%b-%Y").date()), "sessions": sessions}
     except (OSError, KeyError, IndexError, ValueError, AttributeError):
+        return None
+
+
+def names(raw: Path) -> dict[str, str]:
+    """Symbol to company name from the exchange's list; empty when the file is missing or unreadable (F-402)."""
