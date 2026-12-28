@@ -4,3 +4,9 @@ import pytest
 
 from scripts import backfill_board_meetings as fifty
 from scripts import backfill_meetings500 as wide
+
+
+def test_the_fetch_asks_well_past_today(monkeypatch):
+    asked = []
+    monkeypatch.setattr(fifty, "_http_get_json", lambda url, **kw: asked.append(url) or [])
+    monkeypatch.setattr(fifty.time, "sleep", lambda _: None)
