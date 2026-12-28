@@ -43,3 +43,9 @@ def record(bars: pd.DataFrame, vix: pd.Series, ledger: AuditLog, now: datetime, 
     bands = study.bands_for_year(train, last)
     payload = {"data_date": str(data_day), "late": now.astimezone(IST) >= datetime.combine(target, time(9, 15), IST), "train_rows": len(train),
                **{name: [round(float(v), 6) for v in bands[name][0]] for name in ("linear", "ewma")}}
+    return ledger.append(KIND, payload, unless=lambda es: any(e["payload"]["data_date"] == str(data_day) for e in es))
+
+
+def main() -> int:
+    source = DATA_RAW_DIR / "global" / "nifty.parquet"
+    bars = pd.read_parquet(source)
