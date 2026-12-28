@@ -31,3 +31,8 @@ def cached(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
         store = self.__dict__.setdefault("_route_cache", {})
+        key = (method.__name__, args, tuple(sorted(kwargs.items())))
+        stamp = (date.today(), _evening(), _signature((self.processed, self.raw)))
+        hit = store.get(key)
+        if hit and hit[0] == stamp:
+            return hit[1]
