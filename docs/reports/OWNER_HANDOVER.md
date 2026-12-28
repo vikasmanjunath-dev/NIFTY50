@@ -13,7 +13,7 @@ What only you can do. Dates are from goals.md and PLAN.md; "none" means no date 
 ## Label
 | What | How | By |
 |---|---|---|
-| 200 filing flags (T-288) | `human_label` in `reports/flag_sample.csv` (none filled) | none |
+| 200 filing flags (T-288) | `human_label` column of `reports/flag_sample.csv` (none filled), then `python3 scripts/study/run_flag_study.py` | none |
 | Search relevance, at least 120 of 720 (T-290) | `python3 scripts/oneoff/label_cli.py`, then `scripts/oneoff/human_agreement.py` | none |
 
 ## Decide
