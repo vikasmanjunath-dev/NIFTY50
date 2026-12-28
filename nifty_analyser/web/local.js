@@ -129,6 +129,8 @@ const journalRows = (entries) => [["number", "written", "decision", "expectation
 export async function journal(arg) {
   let d = await get("/api/journal");
   const list = h("div", { class: "list" }), top = h("div"), said = h("p", { class: "dim", role: "status" });
+  const csv = h("p", {}, h("button", { type: "button", onclick: () => download("decision-journal.csv", journalRows(d.entries),
+    csvHead("Your decision journal, kept on this computer", new Date().toLocaleDateString("en-CA"))) }, "Download as CSV"));
   const send = async (path, body, done) => {
     const res = await post(path, body);
     if (!res?.ok) { said.textContent = await why(res); return false; }
