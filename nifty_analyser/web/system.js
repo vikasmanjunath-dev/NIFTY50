@@ -62,7 +62,7 @@ function wipeCard() {
     const out = res?.ok ? await res.json() : null;
     button.disabled = false;
     said.textContent = !out ? "Holdings removed from this browser. The journal was not removed: the app's server did not answer."
-      : `Holdings removed from this browser. ${out.removed} journal or trade file${out.removed === 1 ? "" : "s"} removed.`
+      : `Holdings removed from this browser. ${out.removed} journal, trade or limit file${out.removed === 1 ? "" : "s"} removed.`
         + (out.failed.length ? ` Could not remove: ${out.failed.join(", ")}.` : "") + (out.backup_unreachable ? " The backup folder is not reachable, so copies there remain." : "");
   }, onblur: () => { armed = false; button.textContent = "Remove my holdings and journal"; } }, "Remove my holdings and journal");
   return h("div", { class: "card" }, h("p", {}, "Removes your holdings and private notes from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
