@@ -286,6 +286,12 @@ function resultNotices() {
   const box = h("div"), said = h("p", { class: "dim", role: "status" });
   const send = async (on) => {
     const res = await fetch("/api/result-notice", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
+      body: JSON.stringify(on ? { on, watch: [...watch], holdings: [...holdings.keys()] } : { on }) }).catch(() => null);
+    const out = await res?.json().catch(() => null);
+    if (!res?.ok) { said.textContent = typeof out?.detail === "string" ? out.detail : "The app's server did not accept it."; return; }
+    said.textContent = on ? "Saved." : "Turned off; the saved list was deleted.";
+    draw(out);
+  };
 function settingsCard() {
   const note = h("p", { class: "dim", role: "status" }, "Your watchlist and holdings are kept only in this browser.");
   const level = h("select", { "aria-label": "Watchlist alert level", onchange: (e) => { alertAt = Number(e.target.value);
