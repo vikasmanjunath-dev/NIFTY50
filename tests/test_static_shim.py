@@ -66,3 +66,8 @@ def test_filings_file_is_read_once_however_often_it_is_searched():
     files = {"/data/filings.json": [{"symbol": "A", "category": "c", "text": "dividend"}]}
     out = call("/api/filings?q=dividend", files, times=3)
     assert out["reads"] == 1 and len(out["body"]) == 1
+
+
+def test_posted_holdings_are_answered_in_the_browser():
+    files = snapshot(date.today())
+    code = f"""
