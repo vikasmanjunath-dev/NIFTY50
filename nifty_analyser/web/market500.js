@@ -181,8 +181,10 @@ export async function m500(symbol) {
   const live = await api(`/api/i500/stock/${encodeURIComponent(symbol)}`).catch(() => null);   // the intraday panel is optional: no state file, no panel
   if (d.error) return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, "Not found"), card(d.error)];
   const l = d.latest;
-  const f = d.forecast;
-  return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, d.symbol), h("p", { class: "sub" }, `${LABEL[d.segment] || "Unsized"} cap · ${d.sector || "no sector"} · ${d.date}`),
+  const f = d.forecast, company = (await companyNames())[d.symbol];
+  // A Nifty 50 company that changed its ticker keeps its old id everywhere else, so the star must use that one.
+  const id = (await get("/api/overview").catch(() => null))?.rows.find((r) => r.symbol === d.symbol)?.id || `NSE:${d.symbol}`;
+  return [h("a", { href: "#/markets" }, "‹ Nifty 500"), h("h1", {}, d.symbol, " ", star(id)), ownLinks(`NSE:${d.symbol}`), company ? h("p", { class: "dim" }, company) : "", h("p", { class: "sub" }, `${LABEL[d.segment] || "Unsized"} cap · ${d.sector || "no sector"} · ${d.date}`),
     d.warning ? h("div", { class: "card notice", role: "note" }, d.warning) : null,
     l.limit_day ? h("div", { class: "card notice", role: "note" }, "The close was at a price limit, so the day's range understates the move.") : null,
     d.unverified_days?.length ? h("p", { class: "dim" }, `Large one-day changes here that no source confirms, left out of measures: ${d.unverified_days.slice(-5).map((u) => `${u.date} (${signed(u.ret, 0)})`).join(", ")}${d.unverified_days.length > 5 ? ` and ${d.unverified_days.length - 5} earlier` : ""}.`) : null,
