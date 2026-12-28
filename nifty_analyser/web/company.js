@@ -40,7 +40,7 @@ export function resultsSection(symbol, items, old, summary) {
       stat("Profit after tax", crore(now.profit), change(now.profit_yoy)), stat("Earnings per share", perShare(now.eps), `quarter to ${now.quarter}, filed ${now.filed}`)),
     h("div", { class: "list" }, items.slice(1).map((r) => h("div", { class: "filing" }, h("strong", {}, r.quarter),
       ` · revenue ${crore(r.revenue)} · profit ${crore(r.profit)}`))),
-    yearTable(items),
+    yearTable(items), restatementList(items),
     h("p", {}, h("button", { type: "button", onclick: () => download(`${symbol}-results.csv`, resultRows(items), csvHead("Quarterly results as filed with NSE; newest filing date", now.filed)) }, "Results as CSV")),
     h("p", { class: "dim" }, `As first filed with NSE: ${basisText(now.basis)}. Revenue means interest earned for a bank and net premium income for an insurer. Not part of the forecast.`)];
 }
