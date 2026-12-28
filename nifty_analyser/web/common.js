@@ -3,6 +3,11 @@ import { h, storedList, reach, readJson } from "./ui.js";
 
 // Ids keep a renamed company's old ticker, so people can still search by it.
 export const oldName = (id) => id.split(":").pop();
+// Where a retired symbol's page is now, and the line saying so; null when the list has nothing for it.
+export function renamed(typed, renames, rows, wider) {
+  const old = String(typed).toUpperCase(), [now, on] = renames?.[old] || [];
+  const row = rows.find((r) => r.symbol === (now || old) || oldName(r.id) === now);
+  const to = row ? `#/stock/${encodeURIComponent(row.id)}` : wider.includes(now || old) ? `#/m500/${encodeURIComponent(now || old)}` : null;
 // The watchlist is a per-browser convenience; storage can be unavailable (private windows).
 // Damaged browser storage must not leave the whole app blank.
 export const watch = new Set(storedList("watch"));
