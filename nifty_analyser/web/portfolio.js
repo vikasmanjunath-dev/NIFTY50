@@ -74,7 +74,9 @@ function uncovered(held, symbols) {
 export async function portfolio({ get, state, notice, watch, oldName }) {
   const data = await get("/api/overview");
   const symbols = new Map(data.rows.map((r) => [r.id, r.symbol]));
-  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" }), lens = h("div", {}), news = h("div", {});
+  const sectorOf = new Map(data.rows.map((r) => [r.id, r.sector])), spread = h("div", {}), trading = h("div", {});
+  let asked = 0;
+  const rows = h("div", { class: "list" }), result = h("div", { "aria-live": "polite" }), lens = h("div", {}), news = h("div", {}), wide = h("div", {});
   let latest = 0;
   const analyse = async () => {
     const mine = ++latest;
