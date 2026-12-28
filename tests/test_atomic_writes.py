@@ -3,3 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from nifty_analyser.data import timestamps
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
