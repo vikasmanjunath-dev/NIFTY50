@@ -51,6 +51,7 @@ class Market500:
                 "rel_trades", "close_vs_vwap", "delivery_pct", "delivery_vs_usual", "dist_52w_high", "dist_52w_low", "limit_day")
         return {k: (bool(r[k]) if k == "limit_day" else _num(r[k])) if k not in ("symbol", "segment", "sector") else r[k] for k in keys}
 
+    @cached
     def day(self) -> dict:
         d = self._days()
         last = d.event_time.max()
