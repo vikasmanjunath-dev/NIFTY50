@@ -3,3 +3,9 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import daily_refresh
+import forward_report
+
