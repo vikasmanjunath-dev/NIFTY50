@@ -39,7 +39,7 @@ def build(bars: pd.DataFrame, vix: pd.Series, keep_open: bool = False) -> pd.Dat
     out["abs_ret"] = np.log(d.close / d.close.shift()).abs() / ewma
     out["abs_gap"] = np.log(d.open / d.close.shift()).abs() / ewma
     out["next_range"], out["outcome"] = rng.shift(-1), d.date.shift(-1)
-    return out.dropna(subset=FEATURES + ["next_range", "outcome"]).reset_index(drop=True)
+    return out.dropna(subset=FEATURES + ([] if keep_open else ["next_range", "outcome"])).reset_index(drop=True)
 
 
 def bands_for_year(train: pd.DataFrame, valid: pd.DataFrame) -> dict[str, np.ndarray]:
