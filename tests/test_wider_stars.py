@@ -75,3 +75,9 @@ console.log(JSON.stringify({{ text: text(view), links: all(view, "a").map((a) =>
 def test_calendar_says_which_stars_it_did_not_check():
     source = (WEB / "calendar.js").read_text().replace("export ", "")
     fn = lambda start, end: source[source.index(start):source.index(end, source.index(start)) + len(end)]
+    out = _node("const routes = {}, KIND = {};\n" + fn("const outsideNote", "\n};\n") + fn("function comingFor(", "\n}\n") + fn("function comingBlock(", "\n}\n") + """
+const rows = [{ id: "NSE:INFY" }];
+const block = (stars, covered) => text(h("div", {}, ...comingBlock([], new Set(stars), "2026-12-28", outsideNote(new Set(stars), covered))));
+console.log(JSON.stringify([block(["NSE:INFY"], rows), block(["NSE:INFY", "NSE:IDEA"], rows), block(["NSE:IDEA", "NSE:YESBANK"], rows), block(["NSE:IDEA"], undefined)]));""")
+    assert "outside it" not in out[0] and "outside it" not in out[3]
+    assert "1 of your starred stocks is outside it: not checked." in out[1] and "2 of your starred stocks are outside it" in out[2]
