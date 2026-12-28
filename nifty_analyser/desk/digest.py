@@ -36,7 +36,7 @@ def digest(store: Store, day: str = "", most="15", mute: str = "") -> dict:
     # F1: at most `most` items, red flags first then by score; F4: muted types are dropped, except where a red flag is raised
     useful = worth(events)
     top = [x for x in useful if x["flags"] or x["group"] not in muted][: int(number(most, "Show at most", 1, 60))]
-    notes = [f"Window: {start:%d %b %H:%M} to {end:%d %b %H:%M} India time.", score_note(store)]
+    notes = [f"Window: {day_label(start, store.now)} to {day_label(end, store.now)} India time.", score_note(store)]
     if newest is not None and end - newest > pd.Timedelta(hours=12):
         notes.insert(0, f"Filings were last received {newest:%d %b %H:%M}. This digest may be missing some: run the daily update.")
     over = store.tables.get("size", {}).get("results / board outcome", {}).get("overnight_first15", {})
