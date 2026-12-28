@@ -82,6 +82,11 @@ def current(rules: list[dict], folder: Path) -> list[dict]:
     for r in rules:
         fact = stocks.get(r["id"], {}).get("facts", {}).get(r["measure"], {})
         value = fact.get("value")
+        crossed = None if value is None else value > r["above"] if "above" in r else value < r["below"]
+        out.append({"value": value, "as_of": fact.get("as_of"), "crossed": crossed})
+    return out
+
+
 def load(folder: Path = DATA_PROCESSED_DIR) -> dict:
     """What the editing screen shows. A damaged file is named, never read as "no limits" (saving over it would lose it)."""
     try:
