@@ -5,7 +5,8 @@ import subprocess
 
 import pytest
 
-from appsource import WEB
+from appsource import WEB, app_source
+from nifty_analyser.ops.listing import names
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
