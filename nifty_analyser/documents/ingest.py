@@ -84,7 +84,8 @@ DOCUMENT_COLUMNS = [
 ]
 
 
-def _http_get_json(url: str, max_retries: int = 3) -> list[dict]:
+def _http_get_json(url: str, max_retries: int = 3, required: bool = False) -> list[dict]:
+    """An empty list when every try fails; with `required`, a RuntimeError, so a failure is not read as "nothing filed"."""
     last_exc: Exception | None = None
     for attempt in range(1, max_retries + 1):
         try:
