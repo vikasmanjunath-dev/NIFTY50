@@ -47,3 +47,9 @@ def events(as_of, meetings: pd.DataFrame, actions: list[dict], fetched, changes:
 def stored_holidays(path) -> set:
     """The owner's holidays.txt: one YYYY-MM-DD a line, '#' starts a note. No file, no holidays."""
     try:
+        lines = path.read_text().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return set()
+    return {word for line in lines if (word := line.split("#")[0].strip())}
+
+
