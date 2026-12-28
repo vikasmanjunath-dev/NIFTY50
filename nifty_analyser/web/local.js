@@ -1,7 +1,7 @@
 // Screens for this computer only, never published: the trade book (T-297), your own limits (T-289) and your decision journal.
 import { pct, h, card, stat, header, download, csvHead } from "./ui.js";
 import { get } from "./common.js";
-import { rupees } from "./portfolio.js";
+import { rupees, holdings, saveHoldings } from "./portfolio.js";
 
 const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" }, body: JSON.stringify(body) }).catch(() => null);
 const why = async (res) => { const d = res && (await res.json().catch(() => null))?.detail; return typeof d === "string" ? d : "The app's server did not accept it."; };
