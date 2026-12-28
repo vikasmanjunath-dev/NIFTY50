@@ -71,3 +71,9 @@ def test_filings_file_is_read_once_however_often_it_is_searched():
 def test_posted_holdings_are_answered_in_the_browser():
     files = snapshot(date.today())
     code = f"""
+global.window = {{ fetch: async (u) => new Response(JSON.stringify({json.dumps(files)}[u])) }};
+global.location = {{ href: "https://x.test/" }};
+require({json.dumps(str(SHIM))});
+(async () => {{ const r = await window.fetch("/api/portfolio", {{ method: "POST", body: JSON.stringify({{ holdings: "A:300,B:100", horizon: 5 }}) }}); console.log(JSON.stringify([r.status, (await r.json()).total])); }})();
+"""
+    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [200, 400]
