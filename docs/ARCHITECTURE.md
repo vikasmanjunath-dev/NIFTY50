@@ -47,7 +47,7 @@ Rules the code keeps: completed bars only (look-ahead truncation tests in `eval/
 
 ## Intraday desk
 
-`nifty_analyser/desk/` holds 38 cards. Each is a function registered with `@card` (`desk/core.py`) that reads stored files only and returns tiles, tables and notes. `ops/desk_api.py` serves the list and one card; `web/desk.js` draws any card from that shape. `desk.js` is left out of the public copy (`scripts/export_static.py`).
+`nifty_analyser/desk/` holds 49 cards. Each is a function registered with `@card` (`desk/core.py`) that reads stored files only and returns tiles, tables and notes. `ops/desk_api.py` serves the list and one card; `web/desk.js` draws any card from that shape. `desk.js` is left out of the public copy (`scripts/export_static.py`).
 
 ## Forward records
 Append-only, hash-chained JSON-lines ledgers in `data/processed/` (forecasts, ranges, intraday, quant, mix, paper, decisions). `scripts/backup_ledgers.py` copies them; `scripts/forward_report.py` grades them.
