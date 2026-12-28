@@ -328,7 +328,8 @@ function settingsCard() {
   } });
   const save = h("button", { type: "button", class: "primary", onclick: () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings], notes: readNotes(), groups: readGroups() })], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ watch: [...watch], holdings: [...holdings], notes: readNotes(), groups: readGroups(),
+      settings: Object.fromEntries(KEPT.map((k) => [k, flag(k)]).filter(([, v]) => v != null)) })], { type: "application/json" }));
     a.download = "nifty-my-list.json";
     a.click();
     setFlag("backupSaved");
