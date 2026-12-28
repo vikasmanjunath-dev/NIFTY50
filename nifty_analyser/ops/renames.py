@@ -19,3 +19,9 @@ def renames(raw: Path) -> dict[str, list[str]]:
     for old in step:
         at, on, seen = old, None, {old}
         # Follow a chain of renames forward in time; a symbol handed back or reused stops it.
+        while at in step and step[at][0] not in seen and (on is None or step[at][1] >= on):
+            at, on = step[at]
+            seen.add(at)
+        if on is not None:          # a row that renames a symbol to itself says nothing
+            out[old] = [at, str(on.date())]
+    return out
