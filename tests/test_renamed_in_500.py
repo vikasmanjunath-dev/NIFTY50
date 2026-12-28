@@ -30,3 +30,9 @@ def test_the_notice_matches_either_symbol(tmp_path):
     for saved in (f"NSE:{NOW}", ID):
         assert result_notice.held_meetings(tmp_path, result_notice.names({"watch": [saved]}), date(2026, 12, 20)) == [f"{NOW}|2026-12-18"]
 
+
+def test_its_forecast_is_filed_under_the_symbol_the_page_looks_up():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from forecast_500 import fifty_forecasts
+
+    assert fifty_forecasts({ID: {"prob_above_usual": 0.4, "med_rv": 1}}) == {NOW: {"prob_above_usual": 0.4}}
