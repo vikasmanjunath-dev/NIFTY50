@@ -122,7 +122,7 @@ export async function shared(arg) {
     ...wider.map(({ d }) => h("a", { class: "card", href: `#/m500/${encodeURIComponent(d.symbol)}` }, h("strong", {}, d.symbol),
       h("div", { class: "dim" }, `${signed(d.latest.ret)} on ${d.date}`)))];
   return [h("a", { href: "#/today" }, "‹ Today"), ...header("Shared list", "A watchlist someone sent you"), notice(data.status),
-    ...(rows.length ? [h("div", { class: "tiles" }, rows.map((r) => h("a", { class: "card", href: `#/stock/${encodeURIComponent(r.id)}` }, h("strong", {}, r.symbol),
-      h("div", { class: "dim" }, `${pct(r.h5?.prob_above_usual, 0)} chance of a busy week`)))), add, note] : [card("No known stocks in this link.")]),
+    ...(tiles.length ? [h("div", { class: "tiles" }, tiles), add, note] : [card("No known stocks in this link.")]),
+    hidden ? h("p", { class: "dim" }, `${hidden} name(s) in this link are not shown: unknown here, or past the first 50.`) : "",
     h("footer", {}, data.disclaimer)];
 }
