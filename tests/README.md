@@ -77,7 +77,7 @@
 | [test_evidence_service.py](test_evidence_service.py) | 15 |
 | [test_experiments.py](test_experiments.py) | 2 |
 | [test_explain_cover.py](test_explain_cover.py) | 2 |
-| [test_export_static.py](test_export_static.py) | 7 |
+| [test_export_static.py](test_export_static.py) | 8 |
 | [test_extraction.py](test_extraction.py) | 10 |
 | [test_fii_dii.py](test_fii_dii.py) | 8 |
 | [test_file_formats.py](test_file_formats.py) | 3 |
