@@ -16,6 +16,7 @@ import pandas as pd
 from nifty_analyser.data.timestamps import write_text_atomic
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.ops.notify import notify
+from nifty_analyser.ops.routes.common import current_symbol
 
 LIST, SEEN = "result_notice.json", "result_notice_seen.json"
 LOOK_BACK = 3     # days: a meeting on Friday is still told on Monday
