@@ -78,3 +78,9 @@ def test_a_timed_out_button_refresh_stops_its_running_step(tmp_path):
     mark = tmp_path / "written_by_the_orphan"
     step = f"import time, pathlib; time.sleep(2); pathlib.Path({str(mark)!r}).touch()"
     parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {step!r}])"
+    refresher = Refresher([sys.executable, "-c", parent], timeout=0.7)
+    began = time.time()
+    refresher._run()
+    assert refresher.state["ok"] is False and time.time() - began < 2
+    time.sleep(2.5)
+    assert not mark.exists()
