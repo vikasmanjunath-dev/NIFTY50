@@ -44,3 +44,8 @@ def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CO
     low, high = block_interval(rate, level=0.90)
     std = float(np.sqrt(np.mean([np.mean(x ** 2) for x in z])))
     return {"breach_rate": round(float(rate.mean()), 4), "interval_90": [round(low, 4), round(high, 4)], "std_z": round(std, 4),
+            "dates": len(judged), "multiplier": round(float(mult.iloc[-1]), 4),
+            "passes": bool(low <= LEVEL <= high and 0.9 <= std <= 1.1)}
+
+
+def main() -> None:
