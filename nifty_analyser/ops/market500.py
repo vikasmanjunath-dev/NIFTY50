@@ -168,7 +168,7 @@ class Market500:
             path = self.raw / name
             if path.exists():
                 m = pd.read_parquet(path, columns=["instrument_id", "meeting_date"])
-                out |= {i.split(":")[-1] for i in m[m.meeting_date.dt.strftime("%Y-%m-%d") == date].instrument_id}
+                out |= {current_symbol(i) for i in m[m.meeting_date.dt.strftime("%Y-%m-%d") == date].instrument_id}
         return out
 
     def stock(self, symbol: str) -> dict:
