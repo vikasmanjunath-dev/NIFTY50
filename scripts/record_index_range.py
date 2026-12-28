@@ -3,3 +3,9 @@ Appends to its own hash-chained ledger, one row per data date; nothing is shown 
 by hand: python3 scripts/record_index_range.py"""
 import sys
 from datetime import datetime, time, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
