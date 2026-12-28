@@ -43,3 +43,9 @@ def test_a_bar_from_before_the_close_is_not_logged(tmp_path):
         with pytest.raises(ValueError):
             r.record(bars, vix, log, now, fetched)
     assert log.read() == []
+
+
+def test_the_daily_refresh_runs_it_and_a_refusal_never_fails_the_refresh(monkeypatch, capsys):
+    import subprocess
+
+    from tests.refresh_script import load
