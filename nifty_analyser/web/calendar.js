@@ -27,6 +27,10 @@ export function holdingsNote(held, soon, all) {
   return `${all} announced for your names, ${soon || "none"} of them in the next 7 days.`;
 }
 
+// Holdings' events dated while the market is shut, or on the first day back: the price cannot react until then.
+export function gapSection(gap, mine) {
+}
+
 export function sessionDay(iso) {
   const d = new Date(`${iso}T00:00:00Z`);
   const add = d.getUTCDay() === 6 ? 2 : d.getUTCDay() === 0 ? 1 : 0;
