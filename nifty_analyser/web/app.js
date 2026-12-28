@@ -32,6 +32,11 @@ function readSaved(text) {
   const rules = { theme: (v) => ["auto", "light", "dark"].includes(v), textSize: (v) => ["normal", "large", "larger"].includes(v),
     alertAt: (v) => ["0.6", "0.7", "0.8"].includes(v), longTerm: (v) => v === "0" || v === "1",
     view: (v) => Object.values(json(v) || [0]).every((x) => typeof x === "string" && x.length <= 30),
+    searches: (v) => Array.isArray(json(v)) && json(v).every((x) => typeof x?.name === "string" && typeof x.q === "string"),
+    recentStocks: (v) => Array.isArray(json(v)) && json(v).every((x) => typeof x === "string" && /^NSE:[A-Z0-9&-]+$/.test(x)),
+    "desk.pins": (v) => Array.isArray(json(v)) && json(v).every((x) => typeof x === "string" && x.length <= 60) };
+  const settings = Object.fromEntries(Object.entries(rules).map(([k, fine]) => [k, data.settings?.[k], fine])
+    .filter(([, v, fine]) => typeof v === "string" && v.length <= 20000 && fine(v)).map(([k, v]) => [k, v]));
   return {
     ...(Object.keys(groups).length ? { groups } : {}),
     ...(Object.keys(notes).length ? { notes } : {}),
