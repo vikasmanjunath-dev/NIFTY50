@@ -122,6 +122,11 @@ def attach_quant(app: FastAPI, processed: Path = DATA_PROCESSED_DIR, ctx=None) -
         bars = pd.read_parquet(path, columns=["symbol", "event_time", "close", "suspect"], filters=[("event_time", ">=", since)])
         if bars.empty:
             raise HTTPException(404, "no recent prices")
+        by_symbol: dict[str, float] = {}
+        for iid, rupees in holdings.items():
+            symbol = current_symbol(iid)
+            by_symbol[symbol] = by_symbol.get(symbol, 0.0) + rupees
+        as_of = str(bars.event_time.max().date())
     def screen() -> dict:
         return screen_table(quant_values("quant.json"))
 
