@@ -5,6 +5,8 @@ announcement time, so an ex-date is known only from the day our copy of the list
 moment, it is left out rather than assumed."""
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pandas as pd
 
 from nifty_analyser.data.index_membership import build_membership_change_log
