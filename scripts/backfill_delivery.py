@@ -31,7 +31,7 @@ def pending_days(done: set[str], today: pd.Timestamp, recent: bool = False) -> l
     return [d for d in pd.bdate_range(start, today) if d.strftime("%Y-%m-%d") not in done]
 
 
-def run(recent: bool = False) -> None:
+def run(recent: bool = False) -> int:
     parts = [pd.read_parquet(PATH)] if PATH.exists() else []
     done = set(pd.to_datetime(parts[0]["event_time"], utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d")) if parts else set()
     days = pending_days(done, pd.Timestamp.today().normalize(), recent)
