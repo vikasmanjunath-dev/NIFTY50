@@ -137,6 +137,8 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
       h("input", { type: "number", min: "1", max: "999999999999", step: "any", value: amount, "aria-label": `Rupees in ${symbols.get(id)}`, onchange: (e) => change(id, e.target) }),
       h("button", { type: "button", class: "plain", "aria-label": `Remove ${symbols.get(id)}`, onclick: () => remove(id, at) }, "Remove"))));
     omitted.textContent = uncovered(holdings, symbols);
+    stale.replaceChildren(); // any change to the list withdraws the offer made for the last file
+    size(held);
     refresh();
   };
   // The page is long once the figures load: one button per part, found when pressed because they arrive later.
