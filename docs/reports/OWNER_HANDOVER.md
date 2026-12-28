@@ -21,6 +21,7 @@ What only you can do. Dates are from goals.md and PLAN.md; "none" means no date 
 |---|---|
 | Public copy: keep, shrink or remove (T-331, depends on T-326) | 2027-10-29 (M37) |
 | Make one branch the main one (main is behind `build-loop-2026-12-25`) | none; soon |
+| Fetch upcoming board meetings and next year's ex-dates (B-305, B-306): held back because they change forward-test inputs (commit 3a80626) | none; until then not fetched |
 
 ## Do
 | What | By |
