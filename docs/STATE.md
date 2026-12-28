@@ -20,7 +20,7 @@ Reader: anyone quoting a count, date or status. Question: what is true today? Ot
 ## Not verified or not measured
 - No intraday flag survives costs in the studies so far (T-172, T-174, T-175); these are study results on short windows, not trading claims.
 - Diagrams: 6 Mermaid blocks (5 in blueprint.md, 1 in INTRADAY_PLAN.md). Only a bracket-balance check was run on 2026-12-20; no Mermaid parser (`mmdc`) is installed, so they are READ, not VERIFIED.
-- TRACKER.xlsx: regenerated from TRACKER.md on 2026-12-20; cell contents identical (112 checklist items, 24 simplifications), so it is current.
+- TRACKER.xlsx: regenerated from TRACKER.md on 2026-12-28 (112 checklist items, 24 simplifications); tests/test_tracker_xlsx.py fails when it falls behind.
 
 ## Open decisions
 - None open from this sync. Decisions, risks and glossary: [../blueprint.md](../blueprint.md). Claims: [NOT_MEASURED.md](NOT_MEASURED.md).
