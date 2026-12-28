@@ -49,3 +49,9 @@ def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CO
 
 
 def main() -> None:
+    from nifty_analyser.config import DATA_PROCESSED_DIR
+
+    if REPORT.exists():
+        sys.exit(f"{REPORT.name} exists: the study is run once")
+    bars = pd.read_parquet(DATA_PROCESSED_DIR / "bars500.parquet", columns=["symbol", "segment", "event_time", "close", "suspect"],
+                           filters=[("event_time", "<", pd.Timestamp(HOLDOUT, tz="Asia/Kolkata"))])
