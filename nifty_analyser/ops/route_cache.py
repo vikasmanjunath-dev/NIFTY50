@@ -20,3 +20,8 @@ def _signature(dirs) -> tuple:
                         todo.append(e.path)
                     else:
                         s = e.stat()
+                        out.append((e.path, s.st_mtime_ns, s.st_size))
+        except FileNotFoundError:
+            continue
+    return tuple(sorted(out))
+
