@@ -53,3 +53,9 @@ def test_several_files_are_read_as_one():
     with pytest.raises(ValueError, match="file 2"):
         tb.report([plain, "a,b\n1,2\n"])
 
+
+def test_a_file_with_only_its_header_row_is_read_as_no_trades():
+    """B-328: a period with no trades ended in a server error instead of an empty answer."""
+    header = "symbol,trade_date,trade_type,quantity,price,trade_id\n"
+    assert tb.report([header])["fills"] == 0
+    assert tb.report([header, header + "INFY,2026-01-01,buy,1,10,a\n"])["fills"] == 1
