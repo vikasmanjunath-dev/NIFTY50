@@ -34,6 +34,9 @@ def backup(source: Path, target: Path, stamp: str, keep: int = 12, project: Path
             shutil.copy2(ledger, part / ledger.name)
             if not AuditLog(part / ledger.name).verify()[0]:
                 broken.append(ledger.name)
+        for name in HAND_FILES:
+            if (Path(source) / name).is_file():
+                shutil.copy2(Path(source) / name, part / name)
     except OSError:
         shutil.rmtree(part, ignore_errors=True)
         raise
