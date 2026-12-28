@@ -100,7 +100,7 @@ def test_portfolio_risk_and_input_validation(site, monkeypatch, tmp_path):
         assert mix(client, bad).status_code == 422
     assert body["large_move"] == pytest.approx(1.645 / 1.0 * body["typical_move"]) and body["large_move_held"] is None
     (tmp_path / "portfolio_backtest.json").write_text(json.dumps({"5": {"multiplier_for_90pct": 2.0, "second_half_within_calibrated": 0.89}}))
-    again = client.get("/api/portfolio", params={"holdings": "NSE:INFY:4000"}).json()
+    again = mix(client, "NSE:INFY:4000").json()
     assert again["large_move"] == pytest.approx(2 * again["typical_move"]) and again["large_move_held"] == 0.89
     ctx.killswitch.trip("test", "t")
     assert client.get("/api/portfolio", params={"holdings": "NSE:INFY:1"}).json() == {"status": "HALTED"}
