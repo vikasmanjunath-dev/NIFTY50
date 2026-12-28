@@ -31,3 +31,8 @@ def test_the_pre_open_list_builds_across_the_year_end():
     bars = pd.DataFrame({"instrument_id": "NSE:INFY", "event_time": days, "open": 100.0, "close": 100.0})
     meetings = pd.DataFrame({"instrument_id": ["NSE:INFY"], "meeting_date": [ist("2027-01-04")], "is_results": True, "available_time": [ist("2026-12-20")]})
     out = build(gap_history(bars, spx), spx, meetings, {}, ["NSE:INFY"], ist("2027-01-04 08:30"), min_days=10)
+    assert out["session"] == "2027-01-04" and out["rows"][0]["results_today"]
+
+
+def test_calendar_and_gap_cross_the_year():
+    meetings = pd.DataFrame({"instrument_id": ["NSE:INFY"], "meeting_date": [ist("2027-01-12")], "is_results": True, "available_time": [ist("2026-12-20")]})
