@@ -72,3 +72,9 @@ the T-302 loss figures are per stock: they say nothing about a mix. This tests o
 - **Data.** `bars500.parquet` price returns, today's large, mid and small-cap members, quarantined days blank, as in T-302. Rows on or after
   2025-12-16 are dropped before anything is computed: the holdout is not read, and an adopted figure is labelled as not tested on held-back data.
   Today's membership is likely to flatter the result, and this is stated with it.
+- **Mixes.** 1000 random equal-weight mixes of 5 to 15 names (seed 0), drawn from each of four groups: all, large, mid, small.
+- **Windows.** The multiplier is built from forecast dates from 2021-01-01. Judged on confirm, 2025-01-01 to 2025-12-15, only.
+- **Passes** only if, in all four groups, the 90% date-block interval (blocks of 20) of the breach rate contains 5% and the standard deviation of
+  the realised move over the forecast volatility is between 0.9 and 1.1. One run. If it fails, no mix figure is shown for these names; the page
+  names the holdings it leaves out.
+- The live figure uses the group "all" multiplier as of the end of confirm, held fixed.
