@@ -116,6 +116,11 @@ function computerCards() {
       add("Data folder check", h("details", { class: "card", open: gone.length > 0 }, h("summary", {}, gone.length ? `${gone.length} of ${check.files.length} files missing` : `All ${check.files.length} expected files are there`),
         check.files.map((f) => h("div", { class: "filing" }, h("strong", {}, f.name), " ", h("span", { class: `badge ${f.present ? "OK" : "STALE"}` }, f.present ? "present" : "missing"),
           h("div", { class: "dim" }, f.present ? `${f.file}, ${f.age_days} day${f.age_days === 1 ? "" : "s"} old` : `${f.file}. Make it with: ${f.command}`)))));
+    }
+    if (v?.code) add("Version", h("p", { class: "dim" }, `Code ${v.code} · pages ${v.pages} · data to ${v.data_date}`));
+  });
+  return box;
+}
 export async function system() {
   const d = await get("/api/system");
   return [...header("System", "Health and records"),
