@@ -14,3 +14,9 @@ def _signature(dirs) -> tuple:
     out, todo = [], [str(d) for d in dirs]
     while todo:
         try:
+            with os.scandir(todo.pop()) as it:
+                for e in it:
+                    if e.is_dir(follow_symlinks=False):
+                        todo.append(e.path)
+                    else:
+                        s = e.stat()
