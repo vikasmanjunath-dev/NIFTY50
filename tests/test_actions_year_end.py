@@ -3,3 +3,8 @@ import pandas as pd
 
 from scripts import fetch_corporate_actions as fca
 
+
+def _fetch(monkeypatch, tmp_path, answer):
+    asked = []
+
+    class Opener:
