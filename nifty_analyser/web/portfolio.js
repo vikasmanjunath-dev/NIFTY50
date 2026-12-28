@@ -198,7 +198,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     if (found.length) { saveHoldings(); draw(); offerRemoval(out.holdings, out.unread.length); }
     report.textContent = `${found.length} read from the file.${out.unread.length ? ` ${out.unread.length} line(s) not read: ${out.unread.slice(0, 5).map((u) => `line ${u.line} (${u.why})`).join(", ")}` : ""}${out.actions_missing ? ". The corporate actions file is missing, so rows that give only an ISIN may not be recognised." : ""}`;
   } });
-  importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload);
+  importer.append(h("p", { class: "dim" }, "Or choose your broker's holdings file. It is read by this app on your computer and not saved."), upload, stale);
   draw();
   const tools = holdings.size ? await import("./desklinks.js").then((m) => m.mixTools()).catch(() => []) : []; // not in the published copy
   return [...header("Portfolio", "How much could your mix of stocks swing? Direction is not predicted."), notice(data.status), jumps, form, h("p", {}, fill), filled, importer, seg,
