@@ -93,6 +93,9 @@ export const csvCell = (v) => { const s = String(v ?? ""); return `"${(typeof v 
 
 // Where the figures came from and what day they stand at, as the first rows of a file that will travel on its own.
 export const csvHead = (source, asOf) => [["source", source], ["as_of", asOf || "not stated"], []];
+// The exchange changed closing times on these days. A "usual" built from earlier sessions that reach back past one mixes both (docs/STATE.md).
+const CLOSE_CHANGES = ["2026-08-03", "2026-12-07"];
+export function regimeNote(day, sessions) {
 export function download(name, rows, head = []) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + [...head, ...rows].map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
