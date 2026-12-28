@@ -16,3 +16,9 @@ B,XXX,YYY,01-JAN-2020
 B,YYY,XXX,01-JAN-2021
 C,SAME,SAME,01-JAN-2021
 """
+
+
+def test_chains_are_followed_and_a_missing_file_is_empty(tmp_path):
+    assert renames(tmp_path) == {}
+    (tmp_path / "symbol_changes.csv").write_text(CSV)
+    got = renames(tmp_path)
