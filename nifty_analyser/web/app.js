@@ -348,8 +348,9 @@ async function summary() {
   const data = await get("/api/overview");
   const mine = data.rows.filter((r) => watch.has(r.id) || holdings.has(r.id)).sort((a, b) => (b.h5?.prob_above_usual ?? 0) - (a.h5?.prob_above_usual ?? 0));
   const meeting = (id) => data.upcoming.find((u) => u.id === id)?.date || "–";
-  const [calendar, filed] = await Promise.all([get("/api/calendar").catch(() => null),
-    mine.length ? get(`/api/filings?limit=100&instrument=${encodeURIComponent(mine.map((r) => r.id).join(","))}`).catch(() => null) : null]);
+  const starred = [...watch].filter((id) => !data.rows.some((r) => r.id === id)), asked = starred.slice(0, 60);
+  const [calendar, filed, wider] = await Promise.all([get("/api/calendar").catch(() => null),
+    mine.length ? get(`/api/filings?limit=100&instrument=${encodeURIComponent(mine.map((r) => r.id).join(","))}`).catch(() => null) : null, widerStocks(asked)]);
   const exDate = (id) => calendar?.events.find((e) => e.id === id && e.kind === "ex_date")?.date || (calendar ? "–" : "not available");
   const latest = (id) => { const x = filed?.find((f) => f.id === id); return x ? `${x.date}: ${x.category}` : filed ? "–" : "not available"; };
   const body = mine.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "5-day chance", "20-day chance", "5-day 9-in-10 move", "Next meeting", "Next ex-date", "Latest filing"].map((c) => h("th", {}, c)))),
