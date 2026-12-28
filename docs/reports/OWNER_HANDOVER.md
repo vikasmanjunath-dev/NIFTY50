@@ -27,7 +27,8 @@ What only you can do. Dates are from goals.md and PLAN.md; "none" means no date 
 | What | By |
 |---|---|
 | Answer the six questions unaided, [QUESTION_SHEET.md](../QUESTION_SHEET.md) (T-238). Two failures mean cutting to the panels you used (K-10) | 2027-04-23 |
-| Note real questions for two weeks in `data/processed/diary.md` (T-261); read one mix report (T-262) | diary: week of 2027-01-11; report: week of 2027-02-15 |
+| Note real questions for two weeks in `data/processed/diary.md` (T-261); read one mix report (T-262): `python3 scripts/oneoff/mix_mock.py INFY:100000 TCS:50000` with your own holdings, then open `data/processed/mix_mock.md` | diary: week of 2027-01-11; report: week of 2027-02-15 |
+| Run `python3 scripts/record_index_range.py` after each evening refresh, or ask for it to be added as a refresh step; nothing schedules it, so no rows accrue (F-308) | before each next open |
 | Restore the encrypted backup on a second machine (T-218, T-329), then quarterly. Keep the passphrase somewhere other than this Mac | none for the first; four drills by 2027-12-31 |
 | Two other people answer the six questions (T-299) | 2027-09-24 |
 | Written view from a qualified adviser before others use the risk figures (T-327) | 2027-10-29 |
