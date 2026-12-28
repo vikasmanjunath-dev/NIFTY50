@@ -21,3 +21,9 @@ def _bars(names=30, days=320, end=None, seed=0):
                          for i, d in enumerate(dates) for j in range(names)])
 
 
+def test_one_name_is_its_own_volatility_and_a_name_without_history_is_named():
+    r = mix500.returns(_bars(3))
+    out = mix500.mix_figures({"S0": 1000.0, "NEW": 500.0}, r, 1.1)
+    assert out["used"] == ["S0"] and out["left_out"] == ["NEW"]
+    assert np.isclose(out["typical_move"], mix500.volatility(r).S0.iloc[-1] * 1.1)
+    assert np.isclose(out["loss_95_rupees"], 1.561 * out["typical_move"] * 1000)
