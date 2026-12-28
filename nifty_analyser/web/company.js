@@ -45,6 +45,9 @@ export function resultsSection(symbol, items, old, summary) {
     h("p", { class: "dim" }, `As first filed with NSE: ${basisText(now.basis)}. Revenue means interest earned for a bank and net premium income for an insurer. Not part of the forecast.`)];
 }
 
+export function indexHistorySection(items) {
+}
+
 export function deliverySection(d) {
   if (!d) return "";
   return [h("h2", {}, "Delivery: shares actually taken home"),
