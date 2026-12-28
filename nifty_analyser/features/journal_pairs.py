@@ -81,6 +81,7 @@ def parse(csv_text: str) -> pd.DataFrame:
     stamp = df.order_execution_time if "order_execution_time" in df.columns else [None] * len(df)
     out = pd.DataFrame({"symbol": symbol, "day": day, "time": pd.to_datetime(pd.Series([_time(t, d) for t, d in zip(stamp, day)], dtype=object)),
                         "side": kind.map({"buy": 1, "sell": -1}), "qty": qty.astype(int), "price": price.astype(float)})
+    out["trade_id"] = df.trade_id.str.strip().to_numpy() if "trade_id" in df.columns else None
     own = pd.Series([f"fill{i}" for i in range(len(df))], index=df.index)
     out["order"] = df.order_id.str.strip().fillna(own) if "order_id" in df.columns else own
     return out.sort_values(["day", "symbol", "time"], kind="stable").reset_index(drop=True)
