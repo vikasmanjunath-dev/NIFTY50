@@ -25,3 +25,9 @@ def _signature(dirs) -> tuple:
             continue
     return tuple(sorted(out))
 
+
+def cached(method):
+    """For methods of objects with `processed` and `raw` directories. Errors are not kept. Do not mutate the answer."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        store = self.__dict__.setdefault("_route_cache", {})
