@@ -63,3 +63,9 @@ def test_shared_link_keeps_wider_stocks_and_says_what_it_left_out():
     helpers = _cut("const signed =", "return found.filter(Boolean);\n}\n")
     page = _cut("const sharedIds =", "\n") + _cut("function sharedRest(", "\n}\n") + _cut("async function shared(arg)", "\n}\n")
     out = _node(f"""const routes = {json.dumps(ROUTES)}, watch = new Set(); const localStorage = {{ setItem() {{}} }};
+{helpers}{page}
+const view = h("main", {{}}, ...(await shared("INFY,IDEA,ZZZ,../x")));
+all(view, "button")[0].attrs.onclick();
+console.log(JSON.stringify({{ text: text(view), links: all(view, "a").map((a) => a.attrs.href), watch: [...watch], asked }}));""")
+    assert out["watch"] == ["NSE:INFY", "NSE:IDEA"] and "#/m500/IDEA" in out["links"]
+    assert "2 name(s) in this link are not shown" in out["text"] and "+1.2% on 2026-12-28" in out["text"]
