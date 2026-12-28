@@ -69,7 +69,12 @@ def _restate(book: list, events: list, day: str) -> None:
             continue
         for lot in held:
             if split != 1.0:
-def report(csv_text: str) -> dict:
+                shares = max(int(lot[0] * split + 1e-9), 1)
+                lot[0], lot[1] = shares, lot[0] * lot[1] / shares
+            lot[3] = ex
+        extra = int(sum(lot[0] for lot in held) * bonus + 1e-9)
+        if extra:
+            book.append([extra, 0.0, ex, ex])
     fills = jp.parse(csv_text)
     trips, left = jp.pair(fills)
     turnover = float((fills.qty * fills.price).sum())
