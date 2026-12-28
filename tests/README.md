@@ -14,6 +14,7 @@
 | [test_audit_findings.py](test_audit_findings.py) | 6 |
 | [test_backfill_global_guard.py](test_backfill_global_guard.py) | 2 |
 | [test_backup_encrypt.py](test_backup_encrypt.py) | 2 |
+| [test_backup_hand_files.py](test_backup_hand_files.py) | 2 |
 | [test_backup_partial.py](test_backup_partial.py) | 2 |
 | [test_bare_links.py](test_bare_links.py) | 1 |
 | [test_bars500.py](test_bars500.py) | 1 |
