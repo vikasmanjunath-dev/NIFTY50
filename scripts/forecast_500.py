@@ -20,6 +20,7 @@ from nifty_analyser.features.volatility import build_volatility_frame
 from nifty_analyser.features.volatility_events import add_event_features
 from nifty_analyser.models.volatility import fit_predict_classifiers
 from nifty_analyser.ops.audit import AuditLog
+from nifty_analyser.ops.routes.common import current_symbol
 from nifty_analyser.ops.vol_forecast import grade, load_history_training, load_inputs, load_meetings, record, score  # noqa: F401
 
 LEDGER = DATA_PROCESSED_DIR / "vol_ledger500.jsonl"   # never the Nifty 50 file
