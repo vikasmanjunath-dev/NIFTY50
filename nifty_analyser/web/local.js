@@ -86,7 +86,7 @@ export async function trades() {
       ...[monthly(d), yearly(d), openLots(d)].flat(Infinity));
   } });
   return [back(), ...header("Trade book", "What your trades turned over, what charges took and how long you held. Read on this computer and not saved."), h("div", { class: "controls" }, file),
-    h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them."), out];
+    h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them. One download covers about a year, so choose all your files together: a sale in one is then matched to a purchase in another."), out];
 }
 
 export async function limits() {
