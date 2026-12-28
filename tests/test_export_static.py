@@ -78,3 +78,7 @@ def test_the_public_copy_has_no_intraday_page_file_or_cache_entry_or_import(tmp_
     assert '"/static/intraday.js", ' in sw                                              # the local copy caches it; the export strips exactly this text
     src = Path(module.__file__).read_text()
     assert '"/static/intraday.js", ' in src and not any(w in src.split("def main")[1] for w in ("i500", "/api/i500", "intraday_states"))   # no intraday API is ever fetched for the export
+
+
+def test_step_times_are_not_published():
+    assert public_system({"budget": {"runs": 2, "steps_p95": {"macro": 1.0}}}).get("budget") is None
