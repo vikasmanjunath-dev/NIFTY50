@@ -27,6 +27,12 @@ MOST = 600        # the Nifty 500 and some room
 
 
 def state(processed: Path) -> dict:
+    """Whether notices are on, for which ids, and the day the list was saved."""
+    path = processed / LIST
+    if not path.exists():
+        return {"on": False, "ids": [], "saved": None}
+    try:
+        saved = json.loads(path.read_text())
 def names(saved: dict) -> set[str]:
     ids = [x for x in saved.get("watch", [])] + [x[0] for x in saved.get("holdings", []) if isinstance(x, list) and x]
     return {i.split(":")[-1] for i in ids if isinstance(i, str) and i.startswith("NSE:")}
