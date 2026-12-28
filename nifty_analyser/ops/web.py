@@ -190,8 +190,12 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
             raise HTTPException(403, "only the app itself may send holdings")
         return data.portfolio(holdings, horizon)
 
-        if len(text) > tradebook.MAX_BYTES:
-            raise HTTPException(413, "that file is too large for a trade book")
+    def trade_book(text: str | None = Body(None), texts: list[str] | None = Body(None)):   # local only: the static copy has no server, and nothing is stored
+        files = texts if texts is not None else [] if text is None else [text]
+        if len(files) > tradebook.MAX_FILES or any(len(t) > tradebook.MAX_BYTES for t in files) or sum(map(len, files)) > tradebook.MAX_TOTAL_BYTES:
+            raise HTTPException(413, "too much for a trade book: up to 20 files, 2 MB each and 10 MB together")
+        if not files:
+            raise HTTPException(422, "no file was sent")
         try:
             return tradebook.report(text)
         except ValueError as exc:
