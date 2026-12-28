@@ -10,7 +10,7 @@ PACKAGES = {
     "data": "Ingestion and the point-in-time data layer.", "features": "Feature families; each uses only what was known at the time.",
     "labels": "Prediction targets.", "validation": "Leakage-free cross-validation.", "models": "Model definitions.",
     "eval": "Metrics, costs and statistical checks.", "monitoring": "Drift and freshness checks.",
-    "documents": "Filing retrieval, guarded answers and classification.", "ops": "Serving, audit, kill switch, ledgers and web data.",
+    "documents": "Filing retrieval, guarded answers and classification.", "desk": "Intraday desk cards over stored data.", "ops": "Serving, audit, kill switch, ledgers and web data.",
 }
 ROUTES = {
     "GET /": "web app", "GET /sw.js": "offline app shell", "GET /api/overview": "forecasts, upcoming meetings, changes",
