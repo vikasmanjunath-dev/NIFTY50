@@ -107,6 +107,11 @@ def execution(store: Store, book: str = "") -> dict:
     rows, cost, value, restated = [], 0.0, 0.0, 0
     moved, left = renames(store.raw), []
     for (sym, day, side), g in fills.groupby(["symbol", "day", "side"]):
+        # a trade made before a rename is under the old symbol; the bars may be stored under either
+        names = [sym] + ([moved[sym][0]] if sym in moved and day < moved[sym][1] else [])
+        found = None
+        if day in c.days:
+            for name in (n for n in names if n in c.names):
         if sym not in c.names or day not in c.days:
             continue
         i, j = c.days.index(day), c.names.index(sym)
