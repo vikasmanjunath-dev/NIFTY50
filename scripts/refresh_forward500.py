@@ -1,0 +1,5 @@
+"""F-334: rewrite data/processed/forward500.md in the daily refresh (the report itself is scripts/study/report_forward500.py, rule unchanged).
+Not docs/reports/: a daily write to a tracked file makes daily_publish.sh refuse to publish (B-314).
+Run: python3 scripts/refresh_forward500.py"""
+import sys
+from pathlib import Path
