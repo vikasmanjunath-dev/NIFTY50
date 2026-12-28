@@ -239,7 +239,7 @@ class Market500:
             for r in items:
                 u = q.loc[r["symbol"]] if r["symbol"] in q.index else None
                 out.append({**{k: r[k] for k in ("symbol", "sector", "ret", "own", "volume_z")}, "segment": seg.segment.get(r["symbol"]),
-                            "limit_day": bool(seg.limit_day.get(r["symbol"], False)), "meeting_next_day": r["symbol"] in meet,
+                            "limit_day": bool(seg.limit_day.get(r["symbol"], False)), "meeting_next_day": r["symbol"] in meet, "meeting_on": meet.get(r["symbol"]),
                             "usual_range": None if u is None else {"median": _num(u.r50), "low": _num(u.r25), "high": _num(u.r75), "n": int(u.n)},
                             "usual_volume": None if u is None else {"median": _num(u.v50), "low": _num(u.v25), "high": _num(u.v75), "n": int(u.n)}})
             return out
