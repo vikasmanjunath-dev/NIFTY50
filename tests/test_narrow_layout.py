@@ -33,3 +33,9 @@ def test_narrow_screen_rules():
     assert ".facts{align-items:center}" in css                      # a glossary button sat below its own value
     assert ".links strong{flex:none" in css and ".links button{flex:none;white-space:nowrap}" in css
     assert 'h("p", { class: "noprint" }, h("button"' in app_source()  # the sheet's print button covered its back link
+
+
+def test_limits_wrap_and_larger_text_keeps_figures_in_the_row():
+    css = (WEB / "app.css").read_text()
+    assert ".list>.filing.holding.limit{flex-wrap:wrap}" in css and ":root[data-text] :not(.names)>.row{grid-template-columns:minmax(max-content" in css
+    assert 'class: "filing holding limit"' in (WEB / "local.js").read_text()
