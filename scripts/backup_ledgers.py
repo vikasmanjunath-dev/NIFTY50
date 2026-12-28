@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from nifty_analyser.config import DATA_PROCESSED_DIR
 from nifty_analyser.ops.audit import AuditLog
-from nifty_analyser.ops.ledger_crypt import ENV, encrypted_copy
+from nifty_analyser.ops.ledger_crypt import ENV, HAND_FILES, encrypted_copy
 
 KEYCHAIN_ITEM = "stm-ledger-pass"
 
