@@ -10,6 +10,10 @@ export const holdings = new Map(storedList("holdings").filter((x) => Array.isArr
 // Amounts go in the request body, never the address: addresses are written to the server's log.
 async function portfolioRisk(held, horizon) {
   const res = await reach("/api/portfolio", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
+    body: JSON.stringify({ holdings: held.map(([i, a]) => `${i}:${a}`).join(","), horizon: Number(horizon) }) });
+  if (!res.ok) throw new Error(`The server returned ${res.status}.`);
+  return readJson(res);
+}
 export const saveHoldings = () => { try { localStorage.setItem("holdings", JSON.stringify([...holdings])); } catch { /* this visit only */ } };
 export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 
