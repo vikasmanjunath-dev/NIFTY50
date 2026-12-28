@@ -3,3 +3,8 @@ from nifty_analyser.ops import route_cache
 
 
 class Page:
+    def __init__(self, folder):
+        self.processed, self.raw, self.calls = folder, folder, 0
+
+    @route_cache.cached
+    def get(self):
