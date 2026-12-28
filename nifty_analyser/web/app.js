@@ -275,7 +275,9 @@ function dividendCash() {
   return box;
 }
 async function calendar() {
-  return calendarNodes(await get("/api/calendar"), new Set([...holdings.keys(), ...watch]));
+  const [events, overview] = await Promise.all([get("/api/calendar"), watch.size ? get("/api/overview").catch(() => null) : null]);
+  const nodes = calendarNodes(events, new Set([...holdings.keys(), ...watch]), outsideNote(watch, overview?.rows));
+  return [...nodes.slice(0, 1), dividendCash(), ...nodes.slice(1)];
 }
 
 // One printable page: the stocks you watch or hold, with the numbers that matter.
