@@ -228,7 +228,7 @@ export async function report({ get, state, notice }) {
       ["Volatility saved by diversification", pct(d.undiversified - d.volatility)]]),
     omitted ? h("p", { class: "dim" }, omitted) : "",
     h("h2", {}, "Each holding"), table(["Stock", "Share of money", "Share of risk", "Volatility"], d.parts.map((p) => [p.symbol, pct(p.weight, 0), pct(p.risk_share, 0), pct(p.volatility)])),
-    h("h2", {}, `Filings since ${from}`), !filed ? h("p", {}, "Filings could not be loaded.") : month.length ? [table(["Date", "Stock", "Type"], month.slice(0, 25).map((x) => [x.date.slice(0, 10), x.symbol, x.category])),
-      month.length > 25 || filed.length === 100 ? h("p", { class: "dim" }, `Showing the newest ${Math.min(25, month.length)}; there are more on the Filings page.`) : ""] : h("p", {}, "None on file."),
+    h("h2", {}, `Filings since ${from}`), !filed ? h("p", {}, "Filings could not be loaded.") : month.length ? [table(["Date", "Stock", "Type"], month.slice(0, 12).map((x) => [x.date.slice(0, 10), x.symbol, x.category])),
+      month.length > 12 || filed.length === 100 ? h("p", { class: "dim" }, `Showing the newest ${Math.min(12, month.length)}; there are more on the Filings page.`) : ""] : h("p", {}, "None on file."),
     h("footer", {}, data.disclaimer))];
 }
