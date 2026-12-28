@@ -37,7 +37,10 @@ def nse_rows(day: str) -> pd.DataFrame:
 def main() -> None:
     bars = load_universe_bars()
     day = sys.argv[1] if len(sys.argv) > 1 else str(bars.event_time.max().date())
-    report = compare(bars[bars.event_time.dt.strftime("%Y-%m-%d") == day], nse_rows(day), instrument_ids_as_of(day), day)
+    stored = bars[bars.event_time.dt.strftime("%Y-%m-%d") == day]
+    if stored.empty:               # also a typing error: the last real check stays on file
+        sys.exit(f"No stored closes for {day!r}. Write the date as YYYY-MM-DD; the newest stored day is {bars.event_time.max().date()}.")
+    report = compare(stored, nse_rows(day), instrument_ids_as_of(day), day)
     write_text_atomic(DATA_PROCESSED_DIR / "price_check50.json", json.dumps(report, indent=1) + "\n")
     print(f"{day}: {report['compared']} of {report['members']} compared, {len(report['differs'])} differ by more than {TOLERANCE:.1%}")
     for d in report["differs"][:10]:
