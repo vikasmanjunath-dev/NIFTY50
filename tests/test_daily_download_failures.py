@@ -15,3 +15,8 @@ def test_a_web_page_instead_of_the_file_is_a_failed_date(monkeypatch):
     assert bhav.fetch(pd.Timestamp("2026-12-24"))[2] == "failed"
 
 
+def test_delivery_refresh_that_could_not_download_exits_nonzero(tmp_path, monkeypatch):
+    def refuse(day):
+        raise RuntimeError("refused")
+    monkeypatch.setattr(delivery, "PATH", tmp_path / "d.parquet")
+    monkeypatch.setattr(delivery, "fetch_bhavcopy_csv", refuse)
