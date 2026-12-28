@@ -22,3 +22,9 @@ def estimate(events: list[dict], shares: dict[str, float]) -> dict:
         if amount is None or held is None:
             left.append(f"{e['symbol']} ({e['date']})")
         else:
+            total, counted = total + amount * held, counted + 1
+    return {"total": round(total), "counted": counted, "not_counted": left}
+
+
+def for_holdings(events: list[dict], holdings: dict[str, float], closes: dict[str, float], current, covered: set[str]) -> dict:
+    """`holdings` is {id: rupees}. Matched on the symbol traded now (`current`), so either id of a renamed company counts.
