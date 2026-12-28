@@ -73,7 +73,7 @@ class Market500:
         age = (pd.Timestamp.now(tz="Asia/Kolkata").normalize() - last.normalize()).days
         latest = d[d.event_time == last]
         unverified = int((latest.in_universe.fillna(False).astype(bool) & latest.suspect.fillna(False).astype(bool)).sum())
-        return {"date": str(last.date()), "age_days": age, "counted": len(today), "tracked": len(latest), "unverified": unverified, "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
+        return {"date": str(last.date()), "age_days": age, "stale": is_stale(sessions_behind(last.date(), pd.Timestamp.now(tz="Asia/Kolkata"), stored_holidays(self.processed / "holidays.txt"))), "counted": len(today), "tracked": len(latest), "unverified": unverified, "segments": json.loads(seg.drop(columns="event_time").to_json(orient="records")),
                 "history": json.loads(breadth[breadth.segment.notna()].assign(date=lambda f: f.event_time.dt.strftime("%Y-%m-%d"))
                                       [["date", "segment", "up", "down", "stocks", "median_ret", "dispersion"]].to_json(orient="records")),
                 "gainers": top(today), "losers": top(today, asc=True), "unusual": rows,
