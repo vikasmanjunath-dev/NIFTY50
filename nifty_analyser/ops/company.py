@@ -59,7 +59,10 @@ def results_table(frames: list[tuple[pd.DataFrame | None, float]], now: pd.Times
     later: dict = {}
     for r in out[out.restated].itertuples():
         later.setdefault((r.instrument_id, r.event_time, r.basis), []).append((_date(r.available_time), _number(r.revenue), _number(r.profit)))
-    return out.drop_duplicates(["instrument_id", "event_time"], keep="first").reset_index(drop=True)
+    # every later filing whose figures differ from the first one, in filing order
+    first["restatements"] = [[{"filed": f, "revenue": v, "profit": p} for f, v, p in later.get((r.instrument_id, r.event_time, r.basis), [])[1:]
+                              if (v, p) != (_number(r.revenue), _number(r.profit))] for r in first.itertuples()]
+    return first
 
 
 def quarter_history(table: pd.DataFrame, instrument_id: str, quarters: int = 6) -> list[dict]:
