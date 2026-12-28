@@ -19,3 +19,9 @@ def test_an_interrupted_write_keeps_the_old_file(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "write_text", cut)
     with pytest.raises(KeyboardInterrupt):
         timestamps.write_text_atomic(target, "new text")
+    assert target.read_bytes() == b"old" and list(tmp_path.iterdir()) == [target]
+
+
+@pytest.mark.parametrize("file", ["nifty_analyser/ops/result_notice.py", "scripts/build_bars500.py", "scripts/check_intraday_storage.py"])
+def test_caches_are_written_atomically(file):
+    assert "write_text_atomic(" in (ROOT / file).read_text()
