@@ -19,3 +19,8 @@ const to = (q) => jumpMatches(q, rows, ["INFY", "INFOBEAN"], pages).map((m) => m
 console.log(JSON.stringify([to("inf"), to("tatam"), to("calend"), to("")]));"""
     out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert out == [["#/stock/NSE%3AINFY", "#/m500/INFOBEAN"], ["#/stock/NSE%3ATATAMOTORS"], ["#/calendar"], ["#/stock/NSE%3AINFY", "#/stock/NSE%3ATATAMOTORS"]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_recently_viewed_come_first_when_nothing_is_typed():
+    source = app_source()
