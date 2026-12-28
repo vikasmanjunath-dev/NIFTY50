@@ -224,7 +224,7 @@
 | [test_requirements.py](test_requirements.py) | 2 |
 | [test_rerank.py](test_rerank.py) | 7 |
 | [test_restatement_report.py](test_restatement_report.py) | 2 |
-| [test_result_notice.py](test_result_notice.py) | 1 |
+| [test_result_notice.py](test_result_notice.py) | 2 |
 | [test_retrieval.py](test_retrieval.py) | 13 |
 | [test_retry_steps.py](test_retry_steps.py) | 2 |
 | [test_review.py](test_review.py) | 3 |
