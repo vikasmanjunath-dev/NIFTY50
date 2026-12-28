@@ -95,3 +95,8 @@ def test_index_history_is_dated_past_only_and_empty_for_a_stock_that_never_chang
 def test_a_later_different_filing_is_listed_and_an_identical_one_is_not():
     table = results_table([(_results(("2026-06-30", "2026-07-10", 100.0, 5.0), ("2026-06-30", "2026-08-01", 100.0, 5.0),
                                      ("2026-06-30", "2026-09-01", 90.0, 4.0), ("2026-09-30", "2026-10-15", 1.0, 1.0),
+                                     ("2026-09-30", "2026-10-16", 1.0, 1.0)), 1.0)], NOW)
+    newest, older = quarter_history(table, "NSE:TCS")
+    assert newest["restatements"] == [] and older["restatements"] == [{"filed": "2026-09-01", "revenue": 90.0, "profit": 4.0}]
+
+
