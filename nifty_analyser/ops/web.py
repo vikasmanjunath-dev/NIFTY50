@@ -184,7 +184,12 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
 
     app.post("/api/holdings/parse")(parse_holdings)
 
-    def trade_book(text: str = Body(..., embed=True)):   # local only: the static copy has no server, and nothing is stored
+    def portfolio_risk(holdings: str = Body(...), horizon: int = Body(5), x_requested_with: str | None = Header(None),
+                       origin: str | None = Header(None), host: str = Header("")):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "only the app itself may send holdings")
+        return data.portfolio(holdings, horizon)
+
         if len(text) > tradebook.MAX_BYTES:
             raise HTTPException(413, "that file is too large for a trade book")
         try:
