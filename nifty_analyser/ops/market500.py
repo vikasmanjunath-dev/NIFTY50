@@ -205,7 +205,7 @@ class Market500:
     @cached
     def brief(self, top: int = 15) -> dict:
         """Before-the-open brief from the last session: names whose own move or volume stood out, with their usual day range and volume
-        (median of the previous 20 sessions with the quartile spread and n) and whether a board meeting is announced for the next weekday.
+        (median of the previous 20 sessions with the quartile spread and n) and whether a board meeting is announced on any date up to the next session.
         Descriptive only: it names what already happened and what a usual day looks like, never a cause or a direction (R-18)."""
         from nifty_analyser.features.intraday_play import in_play
 
