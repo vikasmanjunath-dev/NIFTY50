@@ -146,7 +146,9 @@ export async function journal(arg) {
       onclick: () => send("/api/journal/mark", { number: e.number, came_true: v }, `Entry ${e.number} marked.`) }, label), " "])) : "");
   const draw = () => {
     const s = d.score;
-    top.replaceChildren(...(s && s.marked ? [h("div", { class: "grid" }, stat("Came true", pct(s.share_true, 0), `${s.marked} marked${s.too_few ? ", fewer than 20: read with care" : ""}`),
+    csv.hidden = !d.entries.length;
+    // Calibration: stated against observed, by bucket. Below 20 marked entries only the count is shown.
+    top.replaceChildren(...(!s?.marked ? [] : s.too_few ? [h("p", { class: "dim" }, `${s.marked} marked. Figures appear at 20.`)]
       stat("Brier score", s.brier == null ? "–" : s.brier.toFixed(3), `over ${s.with_chance} with a chance; 0 is perfect, always 50% gives 0.250`))] : []));
     list.replaceChildren(...(d.entries.length ? d.entries.map(entry) : [h("div", { class: "empty" }, "Nothing written yet.")]));
   };
