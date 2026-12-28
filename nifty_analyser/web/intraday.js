@@ -33,6 +33,12 @@ function savedScans(names) {
   if (!names.length) return [title, card("No saved scans yet.")];
   const pick = h("select", { "aria-label": "Saved scan", style: TAP + ";max-width:100%" }, names.map((n) => h("option", { value: n }, n)));
   const count = h("p", { class: "dim", role: "status" }), out = h("div", { class: "list" }), pager = h("p", { class: "links" });
+  async function run(page) {
+    const d = await api(`/api/i500/scans/${encodeURIComponent(pick.value)}?page=${page}`).catch((e) => ({ rows: [], total: 0, pages: 0, error: e.message }));
+    count.textContent = d.error || `${pick.value}: ${d.total === 1 ? "1 name matches" : `${d.total} names match`} (page ${page + 1} of ${Math.max(d.pages, 1)}).`;
+    out.replaceChildren(...stateRows(d.rows));
+    pager.replaceChildren(...pages(d, page, run));
+  }
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
