@@ -1,6 +1,6 @@
 """Health page sources: data freshness, missed days, price oddities."""
 import json
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
