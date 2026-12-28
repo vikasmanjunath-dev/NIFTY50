@@ -65,6 +65,7 @@ def run(recent: bool = False) -> int:
         save(out)
     print("Unparseable dates:", bad)
     print(f"Wrote {len(out)} rows, {out['event_time'].nunique()} dates, quality: {out['quality_flag'].value_counts().to_dict()}")
+    return 1 if failed else 0     # the daily run must list a refresh that could not download
 
 
 if __name__ == "__main__":
