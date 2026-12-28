@@ -229,6 +229,8 @@
 | [test_retry_steps.py](test_retry_steps.py) | 2 |
 | [test_review.py](test_review.py) | 3 |
 | [test_robustness.py](test_robustness.py) | 14 |
+| [test_route_cache.py](test_route_cache.py) | 1 |
+| [test_route_cache_evening.py](test_route_cache_evening.py) | 1 |
 | [test_rule_power.py](test_rule_power.py) | 3 |
 | [test_runlog_backup.py](test_runlog_backup.py) | 13 |
 | [test_saved_searches.py](test_saved_searches.py) | 1 |
