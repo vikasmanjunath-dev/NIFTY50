@@ -27,3 +27,8 @@ def test_the_app_turns_notices_on_and_off_with_ids_only(tmp_path):
 
     c = TestClient(attach_web(FastAPI(), None, WebData(None, processed=tmp_path, raw=tmp_path), hosts=["testserver"]))
     app = {"X-Requested-With": "nifty-web"}
+    body = {"on": True, "watch": ["NSE:INFY"], "holdings": ["NSE:TCS"]}
+    assert c.get("/api/result-notice").json() == {"on": False, "ids": [], "saved": None}
+    assert c.post("/api/result-notice", json=body).status_code == 403
+    assert c.post("/api/result-notice", json=body, headers={**app, "Origin": "http://evil.test"}).status_code == 403
+    assert c.post("/api/result-notice", json={"on": True, "watch": ["x"]}, headers=app).status_code == 422
