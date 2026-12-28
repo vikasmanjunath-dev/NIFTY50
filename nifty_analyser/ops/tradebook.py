@@ -140,6 +140,11 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
             sold_unbought.append({"symbol": r.symbol, "date": r.day, "qty": int(qty)})
     for symbol, book in lots.items():
         _restate(book, events.get(symbol, []), max(today, max(fills.day)))
+    for t in trips.itertuples():
+        year(t.day)["charges"] += t.charges
+    open_lots = [{"symbol": s, "bought": lot[2], "qty": int(lot[0]), "price": round(float(lot[1]), 2),
+                  "over_12_months_from": str(twelve_months_after(date.fromisoformat(lot[2])) + timedelta(days=1))}
+                 for s, book in sorted(lots.items()) for lot in book]
     shares = sum(q for q, _ in held)
     minutes = trips.dropna(subset=["hold_min"])
     month_turnover = (fills.qty * fills.price).groupby(fills.day.astype(str).str[:7]).sum()
