@@ -157,7 +157,7 @@ class Market500:
                 f = pd.read_parquet(path, columns=["instrument_id", col, "category"])
                 f = f[pd.to_datetime(f[col], utc=True).dt.tz_convert("Asia/Kolkata").dt.strftime("%Y-%m-%d") == date]
                 for iid, cat in zip(f.instrument_id, f.category):
-                    cats = out.setdefault(iid.split(":")[-1], [])
+                    cats = out.setdefault(current_symbol(iid), [])
                     if cat not in cats:
                         cats.append(cat)
         return out
