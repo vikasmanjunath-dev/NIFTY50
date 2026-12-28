@@ -14,7 +14,11 @@ export function newSince(items, seen) {
   return { fresh, seen: { since, keys: [...new Set([...(seen?.since === since ? seen.keys : []), ...keys])] } };
 }
 
-async function sinceLastVisit() {
+// The stocks filings cover, holdings before stars.
+export const myIds = (held, starred, covered) => [...new Set([...held, ...starred])].filter((id) => covered.has(id));
+// A stock followed only since the last visit brings no backlog: its filings on file are not counted as new.
+export const sinceMine = (items, before, ids) => {
+  const { fresh, seen } = newSince(items, before), known = new Set(before?.ids || ids);
   if (!holdings.size) return "";
   const items = await get(`/api/filings?limit=100&instrument=${encodeURIComponent([...holdings.keys()].join(","))}`).catch(() => null);
   if (!items?.length) return "";
