@@ -174,6 +174,11 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     report.textContent = `${found.size} added.${skipped.length ? ` Not understood or not covered: ${skipped.slice(0, 5).join("; ")}` : ""}`
       + (unclear.length ? ` Not added, it could be a quantity and a price or one amount: ${unclear.slice(0, 5).join("; ")}. For an amount, put a space after the stock: "INFY, 10,150".` : "");
   } }, "Import"), report);
+  const offerRemoval = (inFile, unread) => {
+    const gone = notInFile(holdings, inFile, symbols);
+    if (!gone.length) return stale.replaceChildren();
+    const names = gone.map((id) => symbols.get(id)).join(", ");
+    stale.replaceChildren(h("p", {}, `Saved but not in this file: ${names}.${unread ? " Some lines of the file were not read, so check that these are not among them." : ""}`),
   const upload = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker holdings file (CSV)", onchange: async (e) => {
     const file = e.target.files[0];
     if (!file) return;
