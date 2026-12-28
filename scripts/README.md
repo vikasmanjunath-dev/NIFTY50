@@ -83,6 +83,7 @@ Run from the project root with `python3 scripts/<name>`, where the name includes
 | [study/run_llm_direction.py](study/run_llm_direction.py) | Can a local LLM call next-day direction from a company announcement? Strictly point-in-time: the model sees only the announcement text, company and date; entry = first close at/after publication (after 15:30 -> next day's close), exit = the following close (1 trading day). |
 | [study/run_longshort.py](study/run_longshort.py) | Market-neutral cross-sectional long/short on walk-forward OOS scores, net of impact costs, vs a within-date permutation null. |
 | [study/run_longshort_models.py](study/run_longshort_models.py) | Market-neutral long/short on walk-forward OOS scores for EVERY model family (LightGBM, elastic-net logistic, CatBoost, stacked calibrated ensemble, rank-average) - closes the 'LightGBM-only portfolio test' caveat. |
+| [run_mix500_study.py](run_mix500_study.py) | Do the mix figures for Nifty 500 names hold (F-604)? Rule: docs/QUANT_RULE.md, committed first. |
 | [run_mixvar_study.py](run_mixvar_study.py) | Which multiple of mix volatility gives the 5-day loss passed 1 time in 20 (T-270). |
 | [study/run_nested_hpo.py](study/run_nested_hpo.py) | Nested random search for LightGBM on the real PIT dataset -> reports/nested_hpo.json. |
 | [study/run_next_range.py](study/run_next_range.py) | Next candle's range: LightGBM quantiles against two simple baselines, fit 2022-2024, confirm 2025 (rule: docs/NEXT_RANGE_RULE.md). |
