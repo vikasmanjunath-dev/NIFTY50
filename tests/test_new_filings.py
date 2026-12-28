@@ -23,3 +23,9 @@ def test_only_filings_not_shown_before_are_new():
 def test_a_newly_starred_stock_brings_no_backlog_and_only_covered_ids_are_sent():
     code = SOURCE[SOURCE.index("const filingKey"):SOURCE.index("async function sinceLastVisit")].replace("export ", "")
     item = lambda iid, date: {"id": iid, "symbol": iid, "date": date, "text": date}
+    code += f"const one = sinceMine({json.dumps([item('A', '2027-01-01')])}, null, ['A']);"
+    code += f"const two = sinceMine({json.dumps([item('B', '2027-01-05'), item('A', '2027-01-03')])}, one.seen, ['A', 'B']);"
+    code += f"const three = sinceMine({json.dumps([item('B', '2027-01-06')])}, two.seen, ['A', 'B']);"
+    code += "console.log(JSON.stringify([two.fresh.map((x) => x.id), three.fresh.map((x) => x.id), myIds(['B'], new Set(['A','B','Z']), new Set(['A','B']))]));"
+    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [["A"], ["B"], ["B", "A"]]
+
