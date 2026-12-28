@@ -115,8 +115,8 @@ def main() -> int:
               actions_check(DATA_RAW_DIR / "corporate_actions.json", date.today()),
               health_line(levels(graded_rows(AuditLog(DATA_PROCESSED_DIR / "vol_ledger.jsonl"), bars)))]
     for name, ok, detail in checks:
-        print(f"{'ok  ' if ok else 'FAIL'} {name}: {detail}")
-    return 0 if all(ok for _, ok, _ in checks) else 1
+        print(f"{'warn' if ok is None else 'ok  ' if ok else 'FAIL'} {name}: {detail}")
+    return 1 if any(ok is False for _, ok, _ in checks) else 0
 
 
 if __name__ == "__main__":
