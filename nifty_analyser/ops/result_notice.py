@@ -69,7 +69,7 @@ def held_meetings(raw: Path, mine: set[str], today: date) -> list[str]:
             m = pd.read_parquet(raw / name, columns=["instrument_id", "meeting_date", "is_results"])
             days = m.meeting_date.dt.strftime("%Y-%m-%d")
             keep = m.is_results & (days >= str(today - timedelta(days=LOOK_BACK))) & (days < str(today))      # today's may not have met yet
-            out |= {f"{i.split(':')[-1]}|{d}" for i, d in zip(m[keep].instrument_id, days[keep]) if i.split(":")[-1] in mine}
+            out |= {f"{current_symbol(i)}|{d}" for i, d in zip(m[keep].instrument_id, days[keep]) if current_symbol(i) in mine}
     return sorted(out)
 
 
