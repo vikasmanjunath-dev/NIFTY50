@@ -109,6 +109,8 @@ export async function shared(arg) {
   const known = data.rows.map((r) => r.id), rest = sharedRest(arg, known);
   const ids = sharedIds(rest.first, known);
   const rows = data.rows.filter((r) => ids.includes(r.id));
+  const wider = await widerStocks(rest.others.map((x) => `NSE:${x}`));
+  const hidden = rest.asked - rows.length - wider.length;
   const note = h("p", { class: "dim", role: "status" });
   const add = h("button", { type: "button", class: "primary", onclick: () => {
     ids.forEach((id) => watch.add(id));
