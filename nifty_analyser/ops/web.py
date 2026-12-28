@@ -318,6 +318,11 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
 
     app.post("/api/holdings/usual-trading")(usual_trading)
 
+    def dividends_due(holdings: dict[str, float] = Body(..., embed=True), x_requested_with: str | None = Header(None),
+                      origin: str | None = Header(None), host: str = Header("")):
+        if x_requested_with != "nifty-web" or (origin is not None and origin.split("//")[-1] != host):
+            raise HTTPException(403, "only the app itself may send holdings")
+        if len(holdings) > 60 or not all(0 < v < 1e12 for v in holdings.values()):
     app.get("/api/m500/screen")(m500.screen)
     app.get("/api/m500/screen.csv", response_class=PlainTextResponse)(lambda segment=None, sector=None, sort="surprise": _csv(m500.screen(segment, sector, sort, csv=True)))
     i500 = intraday or Intraday500()
