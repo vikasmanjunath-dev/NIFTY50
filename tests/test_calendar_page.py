@@ -43,3 +43,8 @@ def test_calendar_file_has_one_escaped_event_per_row(tmp_path):
     assert out.count("BEGIN:VEVENT") == 2 and out.endswith("END:VCALENDAR\r\n") and all(len(x.encode()) <= 75 for x in out.split("\r\n"))
     whole = out.replace("\r\n ", "")
     assert "DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101" in whole and "Rs 1\\,000\\; x\\\\y\\nz" in whole
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_coming_for_my_names_is_two_weeks_and_only_mine():
+    source = (WEB / "calendar.js").read_text()
