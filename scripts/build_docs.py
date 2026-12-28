@@ -15,7 +15,7 @@ PACKAGES = {
 ROUTES = {
     "GET /": "web app", "GET /sw.js": "offline app shell", "GET /api/overview": "forecasts, upcoming meetings, changes",
     "GET /api/stock/{iid}": "prices, forecasts, track record, meetings, filings", "GET /api/filings": "search filings (`q`, `category`, `instrument` one or comma-separated, `limit`)",
-    "GET /api/filings/categories": "most common filing categories", "GET /api/portfolio": "risk of a mix (`holdings=NSE:INFY:50000,...`, `horizon`)",
+    "GET /api/filings/categories": "most common filing categories", "GET /api/result-notice": "whether results notices are on, and for which stock ids", "POST /api/result-notice": "turn results notices on or off (app only; stock ids, no amounts)", "GET /api/holidays": "exchange holidays in holidays.txt", "POST /api/holidays": "replace those dates, keeping notes in the file (app only)", "POST /api/holdings/dividends": "estimated dividend cash from announced ex-dates in the next 45 days (app only; body, never the address)", "POST /api/holdings/usual-trading": "each held amount as a share of the stock's median daily turnover (app only; body, never the address)", "POST /api/portfolio": "risk of a mix (body: `holdings` as `NSE:INFY:50000,...`, `horizon`)",
     "GET /api/m500/history": "Nifty 500 breadth by week for one segment",
     "GET /api/m500/sectors": "Nifty 500 median move and share up per sector over 1, 5 and 20 sessions",
     "GET /api/m500/week": "Nifty 500 week: unusual-size moves, results meetings held, meetings in the next seven days",
