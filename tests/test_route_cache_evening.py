@@ -13,3 +13,8 @@ class Page:
 
 
 def test_the_answer_is_recomputed_once_19_00_passes(tmp_path, monkeypatch):
+    page = Page(tmp_path)
+    monkeypatch.setattr(route_cache, "_evening", lambda: False)
+    assert (page.get(), page.get()) == (1, 1)
+    monkeypatch.setattr(route_cache, "_evening", lambda: True)
+    assert page.get() == 2
