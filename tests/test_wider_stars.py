@@ -15,3 +15,9 @@ const h = (tag, attrs, ...kids) => ({ tag, attrs, kids: kids.flat(Infinity) });
 const card = (...k) => h("card", {}, ...k), header = (t) => [h("h1", {}, t)], notice = () => "", settingsCard = () => "";
 const pct = (v) => (v == null ? "-" : `${(v * 100).toFixed(1)}%`), range = () => "range";
 const holdings = new Map(), asked = [];
+const get = async (path) => { asked.push(path); if (path in routes) return routes[path]; throw new Error("Not found."); };
+const text = (n) => (n == null || n === false ? "" : typeof n !== "object" ? String(n) : n.kids.map(text).join("|"));
+const all = (n, tag) => (typeof n !== "object" || !n ? [] : [...(n.tag === tag ? [n] : []), ...n.kids.flatMap((k) => all(k, tag))]);
+"""
+
+
