@@ -8,7 +8,8 @@ import os
 from datetime import date
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 from nifty_analyser.ops.dashboard import render_dashboard
