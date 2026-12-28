@@ -19,3 +19,9 @@ def meetings(raw):
 def test_the_500_pages_find_its_meeting_and_filing(tmp_path):
     meetings(tmp_path)
     pd.DataFrame({"instrument_id": [ID], "available_time": [pd.Timestamp("2026-12-18 17:00", tz="Asia/Kolkata")], "category": ["Press release"]}
+                 ).to_parquet(tmp_path / "announcements_nifty50.parquet")
+    page = Market500(processed=tmp_path, raw=tmp_path)
+    assert page._meetings("2026-12-18") == {NOW}
+    assert page._filings("2026-12-18") == {NOW: ["Press release"]}
+
+
