@@ -214,3 +214,8 @@ def test_the_list_dates_each_card_and_skips_weekends(tmp_path):
 def test_day_labels_carry_the_year_only_when_it_is_not_this_one():
     import pandas as pd
 
+    from nifty_analyser.desk.core import day_label
+    now = pd.Timestamp("2027-01-04")
+    assert day_label(pd.Timestamp("2026-12-31 15:30"), now) == "31 Dec 2026 15:30"
+    assert day_label(pd.Timestamp("2027-01-02 09:00"), now) == "02 Jan 09:00"
+    assert day_label(pd.Timestamp("2026-12-31"), now, clock=False) == "31 Dec 2026"
