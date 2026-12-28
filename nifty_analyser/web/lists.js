@@ -164,3 +164,9 @@ export async function myWatch() {
   const heads = columns.map((name, i) => h("th", { scope: "col" }, h("button", { type: "button", class: "plain", onclick: () => { down = by === i && !down; by = i; draw(); } }, name)));
   draw();
   // Stocks outside the Nifty 50, starred on their Nifty 500 page: fewer columns, from that page's figures.
+  const others = await widerStocks(ids.filter((_, i) => !stocks[i]));
+  const wider = others.length ? h("div", { class: "card", tabindex: "0", role: "region", "aria-label": "Starred stocks outside the Nifty 50" }, h("h2", {}, "Outside the Nifty 50"),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Stock", "Latest move", "Date", "Watch"].map((c) => h("th", { scope: "col" }, c)))),
+      h("tbody", {}, others.map(({ id, d }) => h("tr", {}, [h("a", { href: `#/m500/${encodeURIComponent(d.symbol)}` }, d.symbol), signed(d.latest.ret), d.date, star(id)].map((c) => h("td", {}, c))))))) : "";
+  const missing = ids.length - rows.length - others.length;
+  return [back, ...top, rows.length ? h("div", { class: "card scroller", tabindex: "0", role: "region", "aria-label": "My watchlist" }, h("table", { class: "stack" }, h("thead", {}, h("tr", {}, heads)), body)) : "", wider,
