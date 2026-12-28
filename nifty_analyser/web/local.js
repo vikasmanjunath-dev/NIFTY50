@@ -66,10 +66,10 @@ function openLots(d) {
 
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
-  const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
-    const chosen = e.target.files[0];
-    if (!chosen) return;
-    const res = await post("/api/tradebook", { text: await chosen.text() });
+  const file = h("input", { type: "file", accept: ".csv,text/csv", multiple: true, "aria-label": "Broker trade books (CSV)", onchange: async (e) => {
+    const chosen = [...e.target.files];
+    if (!chosen.length) return;
+    const res = await post("/api/tradebook", { texts: await Promise.all(chosen.map((f) => f.text())) });
     e.target.value = "";
     if (!res?.ok) return out.replaceChildren(card(`Could not read the trade book: ${await why(res)}`));
     const d = await res.json(), held = (v, unit) => (v == null ? "–" : `average held ${v.toFixed(1)} ${unit}`);
