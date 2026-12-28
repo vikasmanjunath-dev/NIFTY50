@@ -18,7 +18,7 @@ URL = "https://www.nseindia.com/api/corporate-board-meetings?index=equities&symb
 
 
 def main():
-    today = pd.Timestamp.now(tz="Asia/Kolkata").strftime("%d-%m-%Y")
+    until = (pd.Timestamp.now(tz="Asia/Kolkata") + pd.Timedelta(days=120)).strftime("%d-%m-%Y")   # NSE filters on the meeting date: ask ahead
     parts, failed = [], []
     for iid in ingestible_instrument_ids():
         inst = get_instrument(iid)
