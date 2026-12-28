@@ -16,6 +16,11 @@ def rows(text: str) -> tuple[list[tuple], list[tuple]]:
             parts = re.split(r" — | ✅ [0-9-]+ — ", m.group(2), maxsplit=1)
             items.append((sec, "Done" if m.group(1) == "x" else "Open", parts[0].replace("**", "").strip(), parts[1].strip() if len(parts) > 1 else None))
     simp = [(int(m.group(1)), m.group(2)) for l in md[i1:i2] if (m := re.match(r"(\d+)\. (.*)", l))]
+    return items, simp
+
+
+if __name__ == "__main__":
+    import sys
     def rewrite(ws, rows):
         sty = [copy(c._style) for c in ws[2]]; ws.delete_rows(2, ws.max_row)
         for r in rows:
