@@ -118,6 +118,11 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const left = rows.querySelectorAll("button");
     (left[Math.min(at, left.length - 1)] || pick).focus(); // the removed button is gone: keep the keyboard in the list
   };
+  const omitted = h("p", { class: "dim" }), stale = h("div", { role: "status" });
+  // What depends on the amounts, redone when one is changed.
+  const size = (held) => {
+    const w = weights(held, sectorOf);
+    spread.replaceChildren(...(held.length ? [h("h2", {}, "How the money is spread"), h("p", { class: "dim" }, `Largest single holding: ${symbols.get(w.top[0])}, ${pct(w.top[1], 0)} of the money.`),
   const omitted = h("p", { class: "dim" });
   const draw = () => {
     const held = [...holdings].filter(([id]) => symbols.has(id));
