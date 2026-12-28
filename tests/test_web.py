@@ -47,6 +47,10 @@ def site(tmp_path):
                            base_url="http://127.0.0.1")
 
 
+def mix(client, holdings: str):
+    return client.post("/api/portfolio", json={"holdings": holdings}, headers={"X-Requested-With": "nifty-web"})
+
+
 def test_overview_serves_then_withholds_when_stale_or_halted(site):
     ctx, client = site
     body = client.get("/api/overview").json()
