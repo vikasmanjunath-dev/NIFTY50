@@ -30,7 +30,7 @@ from nifty_analyser.ops.routes.record import RecordPages, week_review  # noqa: F
 from nifty_analyser.ops.routes.stock import StockPages, overnight_gaps, price_notes  # noqa: F401
 from nifty_analyser.ops.routes.system import SystemPages
 from nifty_analyser.ops.routes.today import TodayPages
-from nifty_analyser.ops.runlog import recent_runs
+from nifty_analyser.ops.runlog import budget_report, recent_runs
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 
