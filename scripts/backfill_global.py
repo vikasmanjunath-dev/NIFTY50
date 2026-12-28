@@ -9,7 +9,7 @@ import yfinance as yf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_analyser.config import DATA_RAW_DIR
 from nifty_analyser.features.volatility_global import GLOBAL_SERIES, stamp
-from nifty_analyser.data.timestamps import write_parquet_atomic
+from nifty_analyser.data.timestamps import drop_unfinished, write_series_if_not_shrunk
 
 OUT = DATA_RAW_DIR / "global"
 
