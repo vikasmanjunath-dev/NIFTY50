@@ -12,6 +12,7 @@
 | [FLAG_RULE.md](FLAG_RULE.md) | Filing warning flags: rule written before any label exists (T-288) |
 | [FORWARD500_RULE.md](FORWARD500_RULE.md) | 500-track forward grading: rule written before any forward outcome was scored (T-306) |
 | [GATED_STUDY_RULE.md](GATED_STUDY_RULE.md) | Gated study: ranking mid and small caps after costs and limits (T-150, R-16): rule written before the run |
+| [INDEX_RANGE_FORWARD_RULE.md](INDEX_RANGE_FORWARD_RULE.md) | Nifty 50 index range: forward record rule (F-308) |
 | [INDEX_RANGE_RULE.md](INDEX_RANGE_RULE.md) | Nifty 50 index next-day range: rule written before any run (T-324) |
 | [INTRADAY_AUDIT.md](INTRADAY_AUDIT.md) | Audit list: intraday backend built 2026-12-20 (spikes, journal, scanner, alerts, breadth, stocks in play, wording guard) |
 | [INTRADAY_PLAN.md](INTRADAY_PLAN.md) | Intraday track: plan (2026-12-18) |
