@@ -38,3 +38,8 @@ def test_500_forecast_comes_before_the_side_studies(monkeypatch, tmp_path):
     order = [n for n, _ in ran]
     assert order.index("forecast_volatility.py") < order.index("forecast_500.py") < order.index("backfill_delivery.py")
 
+
+@pytest.mark.parametrize("slept", [0, 16000])
+def test_sleep_is_logged_and_said(monkeypatch, tmp_path, capsys, slept):
+    script, told = load(), []
+    wall, awake = [1000.0], [0.0]
