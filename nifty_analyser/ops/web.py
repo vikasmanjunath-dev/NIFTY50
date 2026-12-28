@@ -105,7 +105,7 @@ class WebData(TodayPages, StockPages, BrowsePages, RecordPages, SystemPages):
             path = self.processed / f"{name}.jsonl"
             ledgers[name] = sum(1 for line in path.read_text().splitlines() if line.strip()) if path.exists() else 0
         return {"health": health, "model_version": self.ctx.version, "audit_ok": ok, "audit_entries": len(self.ctx.audit.read()),
-                "ledger_entries": ledgers, "forecast_status": self.forecasts()[0], "scorecard": self.scorecard(), "runs": recent_runs(self.processed / "refresh_runs.jsonl"), "missed": self.missed(),
+                "ledger_entries": ledgers, "forecast_status": self.forecasts()[0], "scorecard": self.scorecard(), "runs": recent_runs(self.processed / "refresh_runs.jsonl", 14), "budget": budget_report(self.processed / "refresh_runs.jsonl"), "missed": self.missed(),
                 "recent": [{"time": e["ts"][:19], "kind": e["kind"]} for e in self.ctx.audit.read()[-10:]][::-1],
                 "sources": self.freshness(), "anomalies": self.price_oddities()}
 
