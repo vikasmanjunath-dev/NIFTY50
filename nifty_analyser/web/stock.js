@@ -2,7 +2,7 @@
 import { pct, h, card, stat, chart, legend, meter, range, download, header, csvHead } from "./ui.js";
 import { resultsSection, indexHistorySection, deliverySection } from "./company.js";
 import { quantSection, chargesSection } from "./quant.js";
-import { star, readGroups, moveToGroup, saveGroups, watchAlso, readNotes, writeNote, notice, get, strength, filingList } from "./common.js";
+import { shortHistory, sawStock, renamed, star, readGroups, moveToGroup, saveGroups, watchAlso, readNotes, writeNote, notice, get, strength, filingList, companyNames } from "./common.js";
 import { meetings } from "./lists.js";
 import { filings } from "./filings.js";
 import { record } from "./model.js";
