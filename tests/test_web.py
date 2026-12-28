@@ -959,3 +959,8 @@ def test_holdings_are_accepted_only_in_a_body_from_the_app(site, tmp_path):
     client = TestClient(attach_web(create_app(ctx, psi, metrics), ctx), base_url="http://127.0.0.1")
     sent = {"holdings": "NSE:INFY:1000"}
     assert client.get("/api/portfolio", params=sent).status_code == 405
+    assert client.post("/api/portfolio", json=sent).status_code == 403
+    assert client.post("/api/portfolio", json=sent, headers={"X-Requested-With": "nifty-web", "Origin": "http://evil.test"}).status_code == 403
+    for script in (Path(web.__file__).resolve().parents[1] / "web").glob("*.js"):
+        assert "portfolio?" not in script.read_text(), script.name
+
