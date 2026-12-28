@@ -153,8 +153,11 @@ async function today() {
       hit.map((r) => `${r.id.replace("NSE:", "")} ${d.measures[r.measure]} ${"above" in r ? "above" : "below"} ${r.above ?? r.below}`).join("; ")));
   }).catch(() => {});
   const news = h("div"), dated = h("div"), names = new Set([...watch, ...holdings.keys()]);
-    get(`/api/filings?limit=6&instrument=${encodeURIComponent([...watch].join(","))}`).then((items) => {
-      if (items.length) news.replaceChildren(h("h2", {}, "Latest filings from your watchlist"), filingList(items));
+  if (names.size) // the published copy has no calendar: the block then stays away
+    get("/api/calendar?days=15").then((c) => dated.replaceChildren(...comingBlock(c.events, names, c.as_of, outsideNote(watch, data.rows)))).catch(() => {});
+  if (names.size) { // loaded after the page so it never delays the board
+    get(`/api/filings?limit=6&instrument=${encodeURIComponent([...names].join(","))}`).then((items) => {
+      if (items.length) news.replaceChildren(h("h2", {}, "Latest filings from your watchlist and holdings"), filingList(items));
     }).catch(() => { /* the board works without it */ });
   }
   if (data.age_days >= 3) { // weekends make 1-2 days normal
