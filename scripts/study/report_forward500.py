@@ -108,7 +108,7 @@ def main(out: Path | None = None) -> int:
     bars["instrument_id"] = "NSE:" + bars.symbol
     unseen = json.loads((PROJECT_ROOT / "reports" / "vol_unseen.json").read_text())
     text = render(AuditLog(DATA_PROCESSED_DIR / "vol_ledger500.jsonl"), bars, unseen)
-    out = PROJECT_ROOT / "docs" / "reports" / "forward500.md"
+    out = out or PROJECT_ROOT / "docs" / "reports" / "forward500.md"
     out.write_text(text)
     print(text)
     return 0
