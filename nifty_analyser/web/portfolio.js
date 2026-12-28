@@ -7,6 +7,9 @@ import { quantMix, quantMix500, mix500Section, mixSection, whatIfSection, quantC
 export const swingNote = (horizon) => (horizon === 5 ? "; in testing this method ran about a fifth low" : "");
 
 export const holdings = new Map(storedList("holdings").filter((x) => Array.isArray(x) && x[1] > 0 && x[1] < 1e12));
+// Amounts go in the request body, never the address: addresses are written to the server's log.
+async function portfolioRisk(held, horizon) {
+  const res = await reach("/api/portfolio", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "nifty-web" },
 export const saveHoldings = () => { try { localStorage.setItem("holdings", JSON.stringify([...holdings])); } catch { /* this visit only */ } };
 export const rupees = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 
