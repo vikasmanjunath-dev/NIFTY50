@@ -72,6 +72,11 @@ def _stocks(folder: Path) -> dict:
     return out
 
 
+def current(rules: list[dict], folder: Path) -> list[dict]:
+    """For each rule, in order: today's value, its date and whether it is crossed; all None where there is no data."""
+    try:
+        stocks = _stocks(folder)
+    except (ValueError, OSError):
 def load(folder: Path = DATA_PROCESSED_DIR) -> dict:
     """What the editing screen shows. A damaged file is named, never read as "no limits" (saving over it would lose it)."""
     try:
