@@ -46,3 +46,9 @@ def test_no_post_route_answers_500_to_junk(client):
             if r.status_code >= 500 and r.status_code != 503:
                 bad.append((url, r.status_code, body[:80]))
                 break
+    assert bad == []
+
+
+def test_usual_trading_with_no_holdings_and_stored_bars(tmp_path):
+    import pandas as pd
+
