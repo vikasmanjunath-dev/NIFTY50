@@ -31,3 +31,8 @@ def test_broken_and_missing_ledgers_fail(tmp_path):
     (tmp_path / "range_ledger.jsonl").write_text(text.replace('"a"', '"b"'))
     results = {name: ok for name, ok, _ in health.ledger_checks(tmp_path)}
     assert results == {"chain vol_ledger.jsonl": True, "chain range_ledger.jsonl": False, "chain paper_ledger.jsonl": False}
+
+
+def test_corporate_actions_file_missing_or_old_fails(tmp_path):
+    import os
+    from datetime import date
