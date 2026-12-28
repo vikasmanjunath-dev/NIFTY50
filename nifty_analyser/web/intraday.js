@@ -44,6 +44,12 @@ function savedScans(names) {
 
 function replayViewer(days) {
   const title = h("h2", {}, "Replay a past session");
+  if (!days.length) return [title, card("No session is stored for replay yet.")];
+  const day = h("select", { "aria-label": "Replay day", style: TAP }, [...days].reverse().map((d) => h("option", { value: d }, d)));
+  const end = h("select", { "aria-label": "Bar end", style: TAP });
+  const banner = h("div", { class: "card notice", role: "status" }), count = h("p", { class: "dim", role: "status" }), out = h("div", { class: "list" }), pager = h("p", { class: "links" });
+  const fail = (e) => { count.textContent = e.message; out.replaceChildren(); pager.replaceChildren(); };
+  async function run(page) {
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
