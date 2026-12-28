@@ -16,3 +16,9 @@ def estimate(events: list[dict], shares: dict[str, float]) -> dict:
     """`events` are calendar rows; `shares` maps id to shares held (None where no price is stored)."""
     total, counted, left = 0.0, 0, []
     for e in events:
+        if e["kind"] != "ex_date" or e["id"] not in shares or "dividend" not in e["detail"].lower():
+            continue
+        amount, held = per_share(e["detail"]), shares[e["id"]]
+        if amount is None or held is None:
+            left.append(f"{e['symbol']} ({e['date']})")
+        else:
