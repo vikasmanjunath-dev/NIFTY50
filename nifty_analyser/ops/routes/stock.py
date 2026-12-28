@@ -151,6 +151,10 @@ class StockPages:
 
     def limit_table(self):
         """The Nifty 500 daily table (a processed file, so not read by _parquet); None when not built or mid-write."""
+        try:
+            return pd.read_parquet(self.processed / "m500_days.parquet", columns=["symbol", "event_time", "limit_day"])
+        except (OSError, ValueError):
+            return None
 
     def actions(self) -> list | None:
         """NSE corporate actions; None when the file is missing or unreadable, which is not the same as no actions."""
