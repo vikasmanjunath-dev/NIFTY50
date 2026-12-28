@@ -180,7 +180,7 @@ def attach_web(app: FastAPI, ctx, data: WebData | None = None, refresher: Refres
         actions = read or []
         if isinstance(actions, dict):
             actions = next((v for v in actions.values() if isinstance(v, list)), [])
-        return {**holdings.parse(text, *holdings.lookup_tables(NIFTY50, actions)), "actions_missing": read is None}
+        return {**holdings.parse(text, *holdings.lookup_tables(NIFTY50, actions), holdings.etf_codes(data.raw / "etf_list.csv")), "actions_missing": read is None}
 
     app.post("/api/holdings/parse")(parse_holdings)
 
