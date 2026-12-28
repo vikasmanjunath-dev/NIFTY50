@@ -16,3 +16,9 @@ RAW = [b"", b"null", b"[]", b"1e308", b'"a"', b"{", b'{"a": NaN}', b'{"holdings"
 HEADERS = {"x-requested-with": "nifty-web", "content-type": "application/json"}
 
 
+def bodies():
+    yield from RAW
+    for value in VALUES:
+        yield json.dumps({k: value for k in KEYS}).encode()
+
+
