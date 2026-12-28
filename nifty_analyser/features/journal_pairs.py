@@ -102,6 +102,12 @@ def parse_files(texts: list[str]) -> tuple[pd.DataFrame, bool]:
         f.loc[own, "order"] = f"{n}:" + f.order[own]      # stand-in order numbers must not join fills of two files
         keys = [(i, s, d, side) if isinstance(i, str) and i else None for i, s, d, side in zip(f.trade_id, f.symbol, f.day, f.side)]
         if len(f):
+            spans.append((f.day.min(), f.day.max(), all(keys)))
+        frames.append(f.loc[np.array([k is None or k not in seen for k in keys], dtype=bool)])   # a plain empty list would drop every column
+        seen.update(k for k in keys if k)
+    unsure = any(a[0] <= b[1] and b[0] <= a[1] and not (a[2] and b[2]) for i, a in enumerate(spans) for b in spans[i + 1:])
+    fills = pd.concat(frames, ignore_index=True)
+    return fills.sort_values(["day", "symbol", "time"], kind="stable").reset_index(drop=True), unsure
 
 
 def pair(fills: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
