@@ -28,3 +28,9 @@ def save(dates: list, path: Path) -> dict:
         old = path.read_text().splitlines()
     except FileNotFoundError:
         old = []
+    except UnicodeDecodeError:
+        raise ValueError(f"{path.name} is damaged: correct or delete it first") from None
+    kept = [line for line in old if not (day := line.split("#")[0].strip()) or day in wanted]
+    present = {line.split("#")[0].strip() for line in kept}
+    write_text_atomic(path, "".join(f"{line}\n" for line in kept + sorted(wanted - present)))
+    return load(path)
