@@ -27,7 +27,10 @@ function yearTable(items) {
 function restatementList(items) {
   const rows = items.flatMap((r) => (r.restatements || []).map((x) => h("div", { class: "filing" }, h("strong", {}, `Quarter to ${r.quarter}`),
     ` · first filed ${r.filed}: revenue ${crore(r.revenue)}, profit ${crore(r.profit)} · filed again ${x.filed}: revenue ${crore(x.revenue)}, profit ${crore(x.profit)}`)));
-export function resultsSection(symbol, items, old) {
+  return rows.length ? [h("h3", {}, "Figures that were later filed differently"), h("div", { class: "list" }, rows)] : "";
+}
+
+export function resultsSection(symbol, items, old, summary) {
   if (!items?.length) return "";
   const now = items[0];
   return [h("h2", {}, "Latest quarterly results"),
