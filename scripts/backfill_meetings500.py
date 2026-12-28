@@ -30,7 +30,7 @@ def main() -> int:
     until, failed = (pd.Timestamp.now(tz="Asia/Kolkata") + pd.Timedelta(days=120)).strftime("%d-%m-%Y"), []   # NSE filters on the meeting date: ask ahead
     for i, symbol in enumerate(n for n in names if n not in done):
         try:
-            records = _http_get_json(URL.format(quote(symbol), today))
+            records = _http_get_json(URL.format(quote(symbol), until), required=True)
         except Exception as exc:  # noqa: BLE001
             failed.append((symbol, str(exc)[:60]))
             time.sleep(1)
