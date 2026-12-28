@@ -10,6 +10,7 @@ Hosted copy, checked with `curl -I` on 2026-12-14: Content-Security-Policy (same
 |---|---|
 | Another website reaching the local server by DNS rebinding | foreign `Host` names are rejected |
 | Another website writing through the local server (refresh, limits, wipe, open count) | requires a custom header and matching origin |
+| Holdings sent for portfolio risk | POST body only, with the app header; no GET route, so amounts are never in a URL or the access log (`ops/web.py`) |
 | Uploaded holdings or trade-book files | read in memory and not stored (`/api/holdings/parse`, `/api/tradebook`) |
 | Hostile text inside company filings | inserted with `textContent` only; non-HTTPS links dropped; language-model answers pass guardrails |
 | Holdings or a trade book sent to a desk card | POST body only, with the app header; the server drops both from a GET query; nothing is written (`ops/desk_api.py`) |
