@@ -17,8 +17,9 @@ export async function compare(pair) {
   const ids = data.rows.map((r) => r.id);
   const chosen = compared(pair, ids);
   const back = h("a", { href: "#/today" }, "‹ Today");
-  if (ids.length < 2) return [back, ...header("Compare", "Two stocks side by side"), notice(data.status) || card("Not enough forecasts to compare.")];
-  const picker = (i) => h("select", { "aria-label": i ? "Second stock" : "First stock", onchange: (e) => {
+  if (ids.length < 2) return [back, ...header("Compare", "Stocks side by side"), notice(data.status) || card("Not enough forecasts to compare.")];
+  const go = (next) => { location.hash = `#/compare/${encodeURIComponent(next.join(","))}`; };
+  const options = (current) => [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id, selected: r.id === current }, r.symbol));
     const next = [...chosen]; next[i] = e.target.value; location.hash = `#/compare/${encodeURIComponent(next.join(","))}`; } },
     [...data.rows].sort((a, b) => a.symbol.localeCompare(b.symbol)).map((r) => h("option", { value: r.id, selected: r.id === chosen[i] }, r.symbol)));
   const stocks = await Promise.all(chosen.map((id) => get(`/api/stock/${encodeURIComponent(id)}`)));
