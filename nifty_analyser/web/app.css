@@ -163,6 +163,7 @@ th .plain{color:var(--accent);font:inherit;padding:0}
 /* desk cards: forms with labels, tables that stack on a phone */
 .desk label{display:flex;flex-direction:column;gap:4px}
 .desk input,.desk select,.desk button,.scroller~p button{min-height:44px}
+.desk label{min-width:0}.desk select,.desk input{max-width:100%;min-width:0}
 .scroller{overflow-x:auto}
 .stack td{vertical-align:top;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .stack td:first-child{white-space:nowrap}
