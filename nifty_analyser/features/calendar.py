@@ -53,3 +53,9 @@ def stored_holidays(path) -> set:
     return {word for line in lines if (word := line.split("#")[0].strip())}
 
 
+def sessions_behind(newest, now, holidays: set) -> int:
+    """Sessions that closed after `newest` and have no prices here. Today counts only after 19:00."""
+    upto = now.date() + timedelta(days=int(now.hour >= 19))
+    days = (newest + timedelta(days=i) for i in range(1, (upto - newest).days))
+    return sum(d.weekday() < 5 and str(d) not in holidays for d in days)
+
