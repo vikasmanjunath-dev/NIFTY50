@@ -94,6 +94,7 @@
 | [test_health_power.py](test_health_power.py) | 2 |
 | [test_holdings.py](test_holdings.py) | 7 |
 | [test_holdout.py](test_holdout.py) | 2 |
+| [test_holiday_file.py](test_holiday_file.py) | 2 |
 | [test_human_labels.py](test_human_labels.py) | 3 |
 | [test_hygiene.py](test_hygiene.py) | 1 |
 | [test_import_safety.py](test_import_safety.py) | 1 |
