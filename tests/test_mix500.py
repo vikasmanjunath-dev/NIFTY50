@@ -44,3 +44,9 @@ def test_route_answers_only_when_the_study_passed(tmp_path, monkeypatch):
     monkeypatch.setattr(quant_api, "MIX500_REPORT", report)
     client = TestClient(quant_api.attach_quant(FastAPI(), tmp_path), raise_server_exceptions=False)
     body = {"holdings": {"NSE:S0": 100, "NSE:S1": 50, "NSE:GONE": 5}}
+    assert client.post("/api/quant/mix500", json=body).status_code == 404
+    for show, status in ((False, 404), (True, 200)):
+        report.write_text(json.dumps({"show": show, "groups": {"all": {"multiplier": 1.1, "breach_rate": 0.068}}}))
+        assert client.post("/api/quant/mix500", json=body).status_code == status
+    out = client.post("/api/quant/mix500", json=body).json()
+    assert out["used"] == ["S0", "S1"] and out["left_out"] == ["GONE"] and out["breach_rate"] == 0.068
