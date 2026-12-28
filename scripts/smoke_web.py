@@ -103,7 +103,7 @@ def main():
     paths = ["/", "/sw.js", "/static/app.js", "/static/app.css", "/api/model", "/api/system", "/api/backup", "/api/filings", "/api/filings/categories", "/v3/health"]
     paths += [f"/api/stock/{i}" for i in ids] + ["/static/quant.js", "/api/quant/measures", "/api/calendar", "/api/review", "/static/calendar.js"] + [f"/api/quant/stock/{i}" for i in ids]
     if ids:
-        paths.append("/api/portfolio?holdings=" + ",".join(f"{i}:1000" for i in ids[:5]))
+        sent = client.post("/api/portfolio", json={"holdings": ",".join(f"{i}:1000" for i in ids[:5])}, headers={"X-Requested-With": "nifty-web"})
     bad = [(p, r.status_code) for p in paths if (r := client.get(p)).status_code != 200]
     print(f"forecast status {overview['status']}, {len(ids)} stocks, {len(paths)} routes checked, {len(bad)} failed")
     for path, code in bad[:10]:
