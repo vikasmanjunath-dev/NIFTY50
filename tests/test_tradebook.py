@@ -25,3 +25,8 @@ def test_months_add_up_to_the_totals():
     out = tb.report(HEAD + "AAA,2027-01-04,buy,100,100,\nAAA,2027-02-14,sell,100,110,\nBBB,2027-02-15,buy,10,50,09:30:00\nBBB,2027-02-15,sell,10,51,10:00:00\n")
     assert [m["month"] for m in out["months"]] == ["2027-01", "2027-02"] and [m["turnover"] for m in out["months"]] == [10000, 12010]
     assert sum(m["charges"] for m in out["months"]) == pytest.approx(out["charges"], abs=0.02)
+
+
+def test_gains_are_split_by_financial_year_and_twelve_months():
+    from nifty_analyser.ops.tradebook import financial_year, report
+
