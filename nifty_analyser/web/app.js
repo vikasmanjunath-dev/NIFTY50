@@ -76,7 +76,7 @@ function recentRow(rows) {
 }
 
 async function today() {
-  const data = await get("/api/overview");
+  const data = await get("/api/overview"), company = await companyNames();
   if (data.data_date) setFlag("lastData", JSON.stringify({ to: data.data_date, on: new Date().toLocaleDateString("en-CA") }));
   const list = h("div", { class: "list" });
   const count = h("p", { class: "dim", "aria-live": "polite" });
