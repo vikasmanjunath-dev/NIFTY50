@@ -50,3 +50,7 @@ def test_public_copy_has_neither_screen(tmp_path):
 
 def test_trade_book_takes_several_files_within_limits(tmp_path):
     c = client(tmp_path)
+    buy, sell = CSV.split("\n")[0] + "\nINFY,2025-01-01,buy,10,1000\n", CSV.split("\n")[0] + "\nINFY,2026-01-05,sell,10,1100\n"
+    assert c.post("/api/tradebook", json={"texts": [buy, sell]}).json()["gross_realised"] == 1000
+    assert c.post("/api/tradebook", json={"texts": []}).status_code == 422 and c.post("/api/tradebook", json={}).status_code == 422
+    assert c.post("/api/tradebook", json={"texts": [buy] * 21}).status_code == 413
