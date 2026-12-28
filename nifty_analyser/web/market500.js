@@ -3,6 +3,7 @@ import { pct, h, card, stat, header, chart, breadthCard, readView, writeView, re
 import { quant500Screen, quant500Stock } from "./quant.js";
 import { get, star, shortHistory, longTerm, watch, companyNames } from "./common.js";
 import { holdings } from "./portfolio.js";
+import { ownLinks } from "./stock.js";
 
 const api = async (path) => {
   const r = await reach(path, { cache: "no-store" });
