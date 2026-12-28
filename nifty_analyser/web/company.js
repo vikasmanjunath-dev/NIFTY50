@@ -46,6 +46,10 @@ export function resultsSection(symbol, items, old, summary) {
 }
 
 export function indexHistorySection(items) {
+  if (!items?.length) return "";
+  return [h("h2", {}, "Joining and leaving the Nifty 50"), h("div", { class: "list" }, items.map((x) => h("div", { class: "filing" },
+    h("strong", {}, x.effective), ` · ${x.action} · announced ${x.announced}${x.announced_is_estimate ? " (estimated date)" : ""}`))),
+    h("p", { class: "dim" }, "Source: the list of replacements in Wikipedia's NIFTY 50 article, which cites NSE circulars and news. Changes from September 2021 on only.")];
 }
 
 export function deliverySection(d) {
