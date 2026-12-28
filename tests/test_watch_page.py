@@ -22,3 +22,9 @@ console.log(JSON.stringify([moveOver(p,1), moveOver(p,3), orderRows(rows,1,false
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_compare_takes_up_to_four_and_old_pairs_still_work():
+    source = app_source()
+    a = source.index("function compared(")
+    script = source[a:source.index("\n}\n", a) + 3] + """
+const ids = [..."ABCDE"];
+console.log(JSON.stringify([compared("C,B", ids), compared("C", ids), compared("", ids), compared("E,E,x,D,C,B,A", ids)]));"""
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
