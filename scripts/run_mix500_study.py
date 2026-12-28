@@ -21,3 +21,8 @@ REPORT = ROOT / "reports" / "mix500_study.json"
 def judge_group(r: pd.DataFrame, mixes: int = 1000, window: tuple[str, str] = CONFIRM, start: str = START) -> dict:
     """One group of names. `r` must already stop before the holdout."""
     vol = mix500.volatility(r)
+    total = r.rolling(mix500.HORIZON, min_periods=mix500.HORIZON).sum().shift(-mix500.HORIZON)
+    members = random_mixes(r.shape[1], mixes)
+    days = {}
+    for i, day in enumerate(r.index):
+        if day < pd.Timestamp(start) or day > pd.Timestamp(window[1]):
