@@ -25,3 +25,8 @@ def test_the_module_is_cached_with_the_app():
 def test_report_tables_scroll_inside_their_own_focusable_box():
     """A table wider than a 375 px screen must not widen the page, and the keyboard must be able to scroll it."""
     assert 'h("div", { class: "card", tabindex: "0", role: "region"' in PAGE
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_sector_weights_and_the_largest_holding():
+    source = PAGE
