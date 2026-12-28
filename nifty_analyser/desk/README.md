@@ -9,3 +9,9 @@ Intraday desk cards over stored data.
 | [bars.py](bars.py) | Stored 5-minute bars as cubes (session x slot x stock) for the replay cards. |
 | [brake.py](brake.py) | E3 daily loss limit, checked against your own trade book. |
 | [core.py](core.py) | Desk cards: each feature is one function that returns plain tables and tiles; one page renders them all. |
+| [digest.py](digest.py) | A16 overnight digest and F13 recap: what was filed between the last close and now, the few that matter first. |
+| [grammar.py](grammar.py) | C1 plain-English scanner: a fixed grammar, no guessing. |
+| [groups.py](groups.py) | Filing types used by the desk. |
+| [help.py](help.py) | Plain words for every card: when to use it (F-111), and what its columns mean and what it cannot say (F-112). |
+| [inplay.py](inplay.py) | B1 stocks in play at 09:30 and B9 the surprise board, B10 unusual quiet. |
+| [levels.py](levels.py) | C5 gap card, C6 level-touch odds, B4 range cone, D6 quiet half hours, B3 volume clock. |
