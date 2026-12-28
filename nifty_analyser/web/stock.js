@@ -96,7 +96,7 @@ function forecastCard(d, n, v) {
 // One printable page: range, forecasts with their record, what is coming. `calendar` is null where the app has none.
 export function sheetParts(d, calendar) {
   const table = (head, rows) => h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((c) => h("th", { scope: "col" }, c)))),
-    h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))))));
+    h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c) => h("td", /^\d{4}-\d\d-\d\d$/.test(c) ? { class: "date" } : {}, c)))))));
   const f = Object.entries(d.forecasts).sort(([a], [b]) => a - b);
   const graded = d.forward.filter((x) => x.inside_range != null), inside = graded.filter((x) => x.inside_range).length;
   const coming = calendar ? calendar.events.filter((e) => e.id === d.id) : null;
