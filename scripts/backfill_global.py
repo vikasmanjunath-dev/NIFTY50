@@ -43,8 +43,4 @@ def main() -> int:
 if __name__ == "__main__":
     from nifty_analyser.cli import help_only
     help_only(__doc__)
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name, (ticker, _, _) in GLOBAL_SERIES.items():
-        frame = stamp(fetch(ticker), name)
-        write_parquet_atomic(frame, OUT / f"{name}.parquet")
-        print(name, len(frame), frame.available_time.min().date(), frame.available_time.max().date())
+    sys.exit(main())
