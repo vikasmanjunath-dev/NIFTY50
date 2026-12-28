@@ -140,6 +140,7 @@ class StockPages:
         out["quality"] = self.quality(iid, bars)
         table = self.results()
         out["results"] = company.quarter_history(table, iid)
+        out["results_summary"] = company.results_summary(out["results"])
         out["results_old"] = iid in company.behind_on_results(table, self.ctx.now_fn())
         out["delivery"] = company.delivery_summary(self._parquet("delivery_nifty50.parquet"), iid, self.ctx.now_fn())
         meetings = self._parquet("board_meetings.parquet")
