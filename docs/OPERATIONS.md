@@ -87,6 +87,9 @@ Memory: peak **1847 MB** for a process that loads the 5-minute store (775 MB onc
 | Audit log "BROKEN" | a log line was changed | stop and inspect `data/processed/ops/audit.jsonl` |
 | Ask page says it is off | server started without the flags | restart with `--evidence --explain` |
 
+## Results notices
+Off by default. To get a desktop notice when a company you hold or star has had its results meeting: in the app, *My summary* → *Settings and backup* → *Turn on*. This saves the stock ids (no amounts) to `data/processed/result_notice.json`, checked after each daily refresh. When your stars or holdings change, the same place says so; press *Update the list*. *Turn off* deletes the saved list (*Remove my holdings and journal* does too).
+
 ## Backups
 System page → *Download a backup of these records* (a zip with each chain's status), then keep it off this machine; they cannot be recreated.
 
