@@ -4,10 +4,7 @@ from copy import copy
 from pathlib import Path
 import openpyxl
 root = Path(__file__).resolve().parents[1]
-if __name__ == "__main__":
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+def rows(text: str) -> tuple[list[tuple], list[tuple]]:
     from nifty_analyser.cli import help_only
     help_only(__doc__)
     md = (root / "TRACKER.md").read_text().split("\n")
