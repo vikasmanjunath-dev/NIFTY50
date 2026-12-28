@@ -125,7 +125,7 @@ async function today() {
     h("button", { "data-h": n, onclick: () => { state.horizon = n; draw(); } }, `${n} days`)));
   const sort = h("select", { "aria-label": "Sort by", onchange: (e) => { state.sort = e.target.value; draw(); } },
     [["prob", "Highest chance"], ["calm", "Lowest chance"], ["jump", "Furthest above own usual"], ["vol", "Most volatile"], ["name", "Name"]].map(([v, t]) => h("option", { value: v, selected: state.sort === v }, t)));
-  const search = h("input", { type: "search", placeholder: "Search stock or sector", value: state.query, "aria-label": "Search",
+  const search = h("input", { type: "search", placeholder: "Search stock, company or sector", value: state.query, "aria-label": "Search",
     oninput: (e) => { state.query = e.target.value; draw(); } });
   const scored = data.rows.filter((r) => r.h5), high = scored.filter((r) => r.h5.prob_above_usual >= BUSY).length;
   const parts = [...header("Today", data.data_date ? `Market data to ${data.data_date}` : "Waiting for data"),
