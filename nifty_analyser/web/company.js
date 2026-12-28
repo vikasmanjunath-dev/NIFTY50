@@ -35,6 +35,7 @@ export function resultsSection(symbol, items, old, summary) {
   const now = items[0];
   return [h("h2", {}, "Latest quarterly results"),
     old ? h("div", { class: "card notice" }, `The newest quarter on file ended ${now.quarter}. A later one has probably been filed and is missing here.`) : "",
+    summary ? h("p", {}, summary) : "",
     h("div", { class: "grid" }, stat("Revenue", crore(now.revenue), change(now.revenue_yoy)),
       stat("Profit after tax", crore(now.profit), change(now.profit_yoy)), stat("Earnings per share", perShare(now.eps), `quarter to ${now.quarter}, filed ${now.filed}`)),
     h("div", { class: "list" }, items.slice(1).map((r) => h("div", { class: "filing" }, h("strong", {}, r.quarter),
