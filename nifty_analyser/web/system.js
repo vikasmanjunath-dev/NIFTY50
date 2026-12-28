@@ -65,7 +65,7 @@ function wipeCard() {
       : `Holdings removed from this browser. ${out.removed} journal, trade or limit file${out.removed === 1 ? "" : "s"} removed.`
         + (out.failed.length ? ` Could not remove: ${out.failed.join(", ")}.` : "") + (out.backup_unreachable ? " The backup folder is not reachable, so copies there remain." : "");
   }, onblur: () => { armed = false; button.textContent = "Remove my holdings and journal"; } }, "Remove my holdings and journal");
-  return h("div", { class: "card" }, h("p", {}, "Removes your holdings and private notes from this browser, and your decision journal and trade files from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
+  return h("div", { class: "card" }, h("p", {}, "Removes your holdings and private notes from this browser, and your decision journal, trade files and limits from this computer, including backup copies. Your watchlist and the forecast records stay."), button, said);
 }
 
 // Read-only: says which record fails its chain, and whether the backup is recent. Nothing is repaired or written.
