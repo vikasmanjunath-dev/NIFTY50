@@ -39,3 +39,9 @@ def _summary(watch: list, routes: dict) -> dict:
 {helpers}{page}
 const page = h("main", {{}}, ...(await summary()));
 console.log(JSON.stringify({{ text: text(page), tables: all(page, "table").length, print: all(page, "button").length, links: all(page, "a").map((a) => a.attrs.href) }}));""")
+
+
+OVERVIEW = {"rows": [{"id": "NSE:INFY", "symbol": "INFY"}], "upcoming": [], "data_date": "2026-12-28"}
+ROUTES = {"/api/overview": OVERVIEW, "/api/m500/stock/IDEA": {"symbol": "IDEA", "date": "2026-12-28", "latest": {"ret": 0.012}}}
+
+
