@@ -57,3 +57,9 @@ console.log(JSON.stringify([rupees(-7775), rupees(-0.2), rupees(100000), localSt
 
 def test_wording_for_more_than_two_charts_and_for_one_holding():
     assert '"each starts"' in app_source()
+    assert 'read.length === 1 ? "this one"' in (WEB / "local.js").read_text()
+
+
+def test_the_same_limit_is_kept_once(tmp_path):
+    rule = {"id": "NSE:TCS", "measure": "vol_20d", "above": 0.3}
+    other = {**rule, "above": 0.4}
