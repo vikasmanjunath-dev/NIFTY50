@@ -94,6 +94,11 @@ def results_summary(history: list[dict]) -> str | None:
     before = _date(pd.Timestamp(r["quarter"]) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0))
     out = []
     for key, label in (("revenue", "Revenue"), ("profit", "Profit after tax")):
+        now, then, growth = r[key], r[f"{key}_year_ago"], r[f"{key}_yoy"]
+        if now is None:
+            out.append(f"{label} for the quarter to {r['quarter']} is not on file.")
+            continue
+        text = f"{label} for the quarter to {r['quarter']} was {_crore(now)}"
 
 
 def behind_on_results(table: pd.DataFrame, now: pd.Timestamp) -> dict[str, str]:
