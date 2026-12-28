@@ -88,7 +88,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     if (!held.length) return result.replaceChildren(card("Add a stock and the amount you hold to see its risk."));
     quantChanges(held).then((c) => { if (mine === latest) news.replaceChildren(...[changesSection(c, (id) => symbols.get(id) || id)].flat(Infinity).filter(Boolean)); });
     quantMix(held).then((m) => { if (mine === latest) lens.replaceChildren(...[mixSection(m, (id) => symbols.get(id) || id), m?.used?.length ? whatIfSection(held, symbols) : ""].flat(Infinity).filter(Boolean)); });
-    const d = await get(`/api/portfolio?horizon=${state.horizon}&holdings=${encodeURIComponent(held.map(([i, a]) => `${i}:${a}`).join(","))}`);
+    const d = await portfolioRisk(held, state.horizon);
     if (mine !== latest) return;
     if (d.status !== "OK") return result.replaceChildren(notice(d.status) || card("No forecast available."));
     result.replaceChildren(h("div", { class: "grid" },
