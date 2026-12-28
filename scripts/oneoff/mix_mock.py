@@ -24,3 +24,9 @@ def main(args: list[str]) -> int:
     from nifty_analyser.ops.api import create_app
     from nifty_analyser.ops.web import attach_web
 
+    ctx, psi, metrics = build_context()
+    client = TestClient(attach_web(create_app(ctx, psi, metrics), ctx), base_url="http://127.0.0.1")
+    holdings = ",".join(f"NSE:{a.replace('=', ':')}" for a in args)
+    r = client.post("/api/portfolio", json={"holdings": holdings}, headers={"X-Requested-With": "nifty-web"})
+    if r.status_code != 200 or r.json().get("status") != "OK":
+        print("no report:", r.json().get("detail") or r.json().get("status"))
