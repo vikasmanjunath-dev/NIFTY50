@@ -182,7 +182,7 @@
 | [test_pattern_research.py](test_pattern_research.py) | 5 |
 | [test_phase2_layers.py](test_phase2_layers.py) | 20 |
 | [test_planning.py](test_planning.py) | 5 |
-| [test_portfolio_page.py](test_portfolio_page.py) | 4 |
+| [test_portfolio_page.py](test_portfolio_page.py) | 6 |
 | [test_position_gap.py](test_position_gap.py) | 2 |
 | [test_preopen.py](test_preopen.py) | 4 |
 | [test_price_check.py](test_price_check.py) | 1 |
