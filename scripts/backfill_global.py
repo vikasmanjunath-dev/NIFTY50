@@ -30,6 +30,11 @@ def main() -> int:
     failed = []
     for name, (ticker, _, _) in GLOBAL_SERIES.items():
         try:
+            frame = drop_unfinished(stamp(fetch(ticker), name))     # a session still trading has no close yet
+            write_series_if_not_shrunk(frame, OUT / f"{name}.parquet", column="available_time")
+        except RuntimeError as exc:      # no data, or a truncated history: the stored file stays
+            failed.append(name)
+            print(f"{name} not refreshed: {exc}")
 if __name__ == "__main__":
     from nifty_analyser.cli import help_only
     help_only(__doc__)
