@@ -159,3 +159,8 @@ export async function myWatch() {
   const body = h("tbody", {});
   const draw = () => {
     body.replaceChildren(...orderRows(rows, by, down).map((r) => h("tr", {}, r.show.map((c, i) => h("td", { "data-label": columns[i] }, c)))));
+    heads.forEach((th, i) => th.setAttribute("aria-sort", i === by ? (down ? "descending" : "ascending") : "none"));
+  };
+  const heads = columns.map((name, i) => h("th", { scope: "col" }, h("button", { type: "button", class: "plain", onclick: () => { down = by === i && !down; by = i; draw(); } }, name)));
+  draw();
+  // Stocks outside the Nifty 50, starred on their Nifty 500 page: fewer columns, from that page's figures.
