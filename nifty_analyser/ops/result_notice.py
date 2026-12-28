@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from nifty_analyser.data.timestamps import write_text_atomic
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.ops.notify import notify
 
