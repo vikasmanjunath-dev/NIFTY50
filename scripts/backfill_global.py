@@ -25,6 +25,11 @@ def fetch(ticker, start="2008-01-01"):
     raise RuntimeError(f"no data for {ticker}")
 
 
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    failed = []
+    for name, (ticker, _, _) in GLOBAL_SERIES.items():
+        try:
 if __name__ == "__main__":
     from nifty_analyser.cli import help_only
     help_only(__doc__)
