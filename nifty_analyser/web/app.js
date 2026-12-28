@@ -143,7 +143,11 @@ async function today() {
         h("div", { class: "dim" }, [chance >= alertAt ? `${pct(chance, 0)} chance of a busy week` : "", meeting ? `meeting ${meeting.date}` : ""].filter(Boolean).join(" · ")),
         notes[r.id] ? h("div", {}, `Your note: ${notes[r.id]}`) : "")))] : [];
   };
-  const news = h("div");
+  const ready = h("div");
+  get("/api/journal").then((j) => { const n = j.entries.filter((e) => e.due && e.came_true == null).length; // no journal in the published copy
+    if (n) ready.replaceChildren(h("a", { class: "card notice", href: "#/journal" }, `${n} journal ${n === 1 ? "entry" : "entries"} ready to mark`));
+  }).catch(() => {});
+  const crossed = h("div");
   if (watch.size) { // loaded after the page so it never delays the board
     get(`/api/filings?limit=6&instrument=${encodeURIComponent([...watch].join(","))}`).then((items) => {
       if (items.length) news.replaceChildren(h("h2", {}, "Latest filings from your watchlist"), filingList(items));
