@@ -251,6 +251,7 @@ def five_hundred(steps, *, optional: bool) -> None:
 # --wait (used by the daily publish): queue behind a refresh that is already running instead of failing
 def cli() -> None:
     pyversion.require()
+    wall_from, awake_from = time.time(), time.monotonic()     # on a Mac the second stands still during sleep, as do the step time limits
     if "--catch-up" in sys.argv[1:] and not forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date(), holidays()):
         print("catch-up: nothing is due")
         return
