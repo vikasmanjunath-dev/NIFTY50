@@ -83,6 +83,12 @@ def optional_step(what: str, script: str, *args, timeout: int) -> None:
         print(f"{what} failed, keeping cache: {exc}")
 
 
+def side_record(script: str, *, timeout: int) -> None:
+    """A side record no page reads: it is not started past the deadline, and its failure is only printed, never a failed refresh."""
+    if time.time() - started_at > DEADLINE_S:
+        print(f"{script} skipped: the run is past its deadline")
+
+
 def check_sources() -> None:
     """Before the forecast reads them: a damaged file is set aside and its last good copy restored."""
     try:
