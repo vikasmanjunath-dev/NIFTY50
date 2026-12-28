@@ -38,6 +38,7 @@ function readSaved(text) {
   const settings = Object.fromEntries(Object.entries(rules).map(([k, fine]) => [k, data.settings?.[k], fine])
     .filter(([, v, fine]) => typeof v === "string" && v.length <= 20000 && fine(v)).map(([k, v]) => [k, v]));
   return {
+    ...(Object.keys(settings).length ? { settings } : {}),
     ...(Object.keys(groups).length ? { groups } : {}),
     ...(Object.keys(notes).length ? { notes } : {}),
     watch: (Array.isArray(data.watch) ? data.watch : []).filter(ok),
