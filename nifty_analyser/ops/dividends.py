@@ -28,3 +28,9 @@ def estimate(events: list[dict], shares: dict[str, float]) -> dict:
 
 def for_holdings(events: list[dict], holdings: dict[str, float], closes: dict[str, float], current, covered: set[str]) -> dict:
     """`holdings` is {id: rupees}. Matched on the symbol traded now (`current`), so either id of a renamed company counts.
+    The calendar knows ex-dates for `covered` symbols only; other holdings are named, not silently read as paying nothing (B-326)."""
+    held: dict[str, float] = {}
+    for i, rupees in holdings.items():
+        held[current(i)] = held.get(current(i), 0.0) + rupees
+    shares = {s: v / closes[s] if s in closes else None for s, v in held.items()}
+    return {**estimate([{**e, "id": e["symbol"]} for e in events], shares), "not_covered": sorted(set(held) - covered)}
