@@ -23,6 +23,12 @@ const sheet = (head, rows) => h("div", { class: "card", tabindex: "0", role: "re
     h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { "data-label": head[i] }, c)))))));
 const CAVEAT = "Splits, bonuses (nil cost, held from the ex-date) and renames are applied from the stored exchange lists; demergers, mergers and rights are not, and shares bought outside this file are unknown. Not tax advice; check with your broker's statement.";
 
+function yearly(d) {
+  if (!d.years.length) return [];
+  const head = ["Financial year", "Same day", "Held 12 months or less", "Held over 12 months", "Charges (estimated)"];
+  const keys = ["year", "same_day", "upto_12_months", "over_12_months", "charges"];
+  return [h("h2", {}, "Realised by financial year"), h("p", { class: "dim" }, `Rupees before charges, matched first in, first out. ${CAVEAT}`),
+    sheet(head, d.years.map((y) => keys.map((k, i) => (i ? rupees(y[k]) : y[k])))),
 export async function trades() {
   const out = h("div", { "aria-live": "polite" });
   const file = h("input", { type: "file", accept: ".csv,text/csv", "aria-label": "Broker trade book (CSV)", onchange: async (e) => {
