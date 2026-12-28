@@ -42,7 +42,7 @@ a.row:hover{background:var(--fill)}
 .meter .high{background:var(--orange)}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--fill)}
 .badge.GREEN,.badge.OK{color:var(--green)}.badge.AMBER,.badge.STALE{color:var(--orange)}.badge.RED,.badge.HALTED,.badge.NO_DATA{color:var(--red)}
-.notice{border-left:3px solid var(--orange);margin-bottom:16px}
+.notice{border-left:3px solid var(--orange);margin-bottom:16px}a.notice{display:block}
 svg.chart{width:100%;height:auto;display:block;touch-action:pan-y}
 svg.chart .line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
 svg.chart .second{stroke:var(--orange)}
