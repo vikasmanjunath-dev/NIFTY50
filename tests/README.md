@@ -214,6 +214,9 @@
 | [test_refresh_sleep.py](test_refresh_sleep.py) | 5 |
 | [test_reload.py](test_reload.py) | 2 |
 | [test_rename.py](test_rename.py) | 3 |
+| [test_renamed_in_500.py](test_renamed_in_500.py) | 3 |
+| [test_renames.py](test_renames.py) | 2 |
+| [test_replay_day_args.py](test_replay_day_args.py) | 1 |
 | [test_replay_inputs.py](test_replay_inputs.py) | 3 |
 | [test_repo_layout.py](test_repo_layout.py) | 3 |
 | [test_report_figure.py](test_report_figure.py) | 1 |
