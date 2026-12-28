@@ -104,6 +104,12 @@ def results_summary(history: list[dict]) -> str | None:
         elif growth is None:
             out.append(f"{text}, against {_crore(then)} for the quarter to {before}; no percentage is given from a zero or loss-making base.")
         else:
+            out.append(f"{text}, {'up' if growth > 0 else 'down' if growth < 0 else 'unchanged,'} {abs(growth):.1%} from {_crore(then)} for the quarter to {before}.")
+    return " ".join(out)
+
+
+def _crore(rupees: float) -> str:
+    return f"{'−' if round(rupees / 1e7) < 0 else ''}₹{abs(round(rupees / 1e7)):,} cr"
 
 
 def behind_on_results(table: pd.DataFrame, now: pd.Timestamp) -> dict[str, str]:
