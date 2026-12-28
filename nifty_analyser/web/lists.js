@@ -153,3 +153,9 @@ export async function myWatch() {
     const moves = [1, 5, 20].map((n) => moveOver(d.prices, n));
     return { id: d.id, sort: [d.symbol, ...moves, place, meeting, last?.date || null],
       show: [h("a", { href: `#/stock/${encodeURIComponent(d.id)}` }, d.symbol), ...moves.map(signed), pct(place, 0), meeting || (calendar ? "none on file" : "not available"),
+        last ? `${last.date.slice(0, 10)}: ${last.category}` : "–"] };
+  });
+  let by = 0, down = false;
+  const body = h("tbody", {});
+  const draw = () => {
+    body.replaceChildren(...orderRows(rows, by, down).map((r) => h("tr", {}, r.show.map((c, i) => h("td", { "data-label": columns[i] }, c)))));
