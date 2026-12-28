@@ -11,5 +11,6 @@
 | [eval](eval/README.md) | Metrics, costs and statistical checks. |
 | [monitoring](monitoring/README.md) | Drift and freshness checks. |
 | [documents](documents/README.md) | Filing retrieval, guarded answers and classification. |
+| [desk](desk/README.md) | Intraday desk cards over stored data. |
 | [ops](ops/README.md) | Serving, audit, kill switch, ledgers and web data. |
 | [web](web) | The web app (HTML, CSS, JavaScript). |
