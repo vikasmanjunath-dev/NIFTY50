@@ -60,6 +60,8 @@
 | [test_desk_tools.py](test_desk_tools.py) | 8 |
 | [test_disk_guard.py](test_disk_guard.py) | 2 |
 | [test_disk_report.py](test_disk_report.py) | 1 |
+| [test_dividends.py](test_dividends.py) | 3 |
+| [test_doc_script_paths.py](test_doc_script_paths.py) | 1 |
 | [test_docs.py](test_docs.py) | 2 |
 | [test_documents_eval.py](test_documents_eval.py) | 11 |
 | [test_documents_ingest.py](test_documents_ingest.py) | 9 |
