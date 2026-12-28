@@ -121,7 +121,12 @@ export async function limits(arg) {
     d.problem ? card(`${d.problem}. Correct or delete the file before editing here.`) : [form, h("p", { class: "dim" }, "Volatility and percentile are fractions: 0.35 is 35%."), said, list]];
 }
 
-export async function journal() {
+// Oldest first, as written. The chance is in percent, as it was typed.
+const journalRows = (entries) => [["number", "written", "decision", "expectation", "sessions", "chance_percent", "result"],
+  ...[...entries].sort((a, b) => a.number - b.number).map((e) => [e.number, e.written, e.decision, e.expectation, e.sessions,
+    e.chance == null ? "" : Math.round(e.chance * 100), e.came_true == null ? (e.due ? "ready to mark" : "open") : e.came_true ? "came true" : "did not come true"])];
+
+export async function journal(arg) {
   let d = await get("/api/journal");
   const list = h("div", { class: "list" }), top = h("div"), said = h("p", { class: "dim", role: "status" });
   const send = async (path, body, done) => {
