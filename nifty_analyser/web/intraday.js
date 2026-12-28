@@ -39,6 +39,11 @@ function savedScans(names) {
     out.replaceChildren(...stateRows(d.rows));
     pager.replaceChildren(...pages(d, page, run));
   }
+  return [title, h("div", { style: "display:flex;flex-wrap:wrap;gap:8px" }, pick, h("button", { type: "button", class: "primary", style: TAP, onclick: () => run(0) }, "Run saved scan")), count, out, pager];
+}
+
+function replayViewer(days) {
+  const title = h("h2", {}, "Replay a past session");
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
