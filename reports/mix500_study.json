@@ -26,3 +26,9 @@
    "passes": true
   },
   "mid": {
+   "breach_rate": 0.0602,
+   "interval_90": [
+    0.032,
+    0.0948
+   ],
+   "std_z": 0.9478,
