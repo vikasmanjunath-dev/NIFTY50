@@ -132,7 +132,7 @@ async function today() {
     h("div", { class: "today-links" },
       h("h2", {}, "The market"), h("p", { class: "links" }, h("a", { href: "#/preopen" }, "Before the open"), h("a", { href: "#/meetings" }, "Meetings calendar"), h("a", { href: "#/markets" }, "Nifty 500"), h("a", { href: "#/review" }, "Past week"), h("a", { href: "#/calendar" }, "Calendar"), ""),
       h("h2", {}, "Yours and help"), h("p", { class: "links" }, h("a", { href: "#/summary" }, "My printable summary"), h("a", { href: "#/guide" }, "What do these numbers mean?"))),
-    beforeTrade(), notice(data.status)];
+    beforeTrade(), recentRow(data.rows), notice(data.status)];
   // Watched stocks worth a look: a high chance of a busy spell, or a meeting already announced.
   const watchlist = () => {
     const notes = readNotes();
