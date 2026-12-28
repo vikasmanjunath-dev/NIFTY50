@@ -65,6 +65,7 @@ Locked results. The script column is matched by file name and may be approximate
 | [llm_direction_qwen3-14b.json](llm_direction_qwen3-14b.json) | run_llm_direction.py, run_pretrained_direction.py |
 | [longshort.json](longshort.json) | run_longshort.py |
 | [longshort_models.json](longshort_models.json) | run_longshort_models.py |
+| [mix500_study.json](mix500_study.json) | run_mix500_study.py |
 | [mixvar_study.json](mixvar_study.json) | build_quant.py, run_mixvar_study.py |
 | [nested_hpo.json](nested_hpo.json) | run_nested_hpo.py |
 | [next_candle_exploration.json](next_candle_exploration.json) | explore_next_candle.py |
