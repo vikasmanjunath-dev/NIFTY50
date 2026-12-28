@@ -3,3 +3,9 @@ import json
 import shutil
 import subprocess
 
+import pytest
+
+from appsource import WEB, app_source
+
+pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+
