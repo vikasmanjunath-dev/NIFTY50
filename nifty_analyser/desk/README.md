@@ -3,3 +3,9 @@
 
 Intraday desk cards over stored data.
 
+| Module | What it does |
+|---|---|
+| [backtest.py](backtest.py) | C2 honest backtester: one intraday rule on stored daily bars, costs always on, a held-back later period, and every distinct rule counted. |
+| [bars.py](bars.py) | Stored 5-minute bars as cubes (session x slot x stock) for the replay cards. |
+| [brake.py](brake.py) | E3 daily loss limit, checked against your own trade book. |
+| [core.py](core.py) | Desk cards: each feature is one function that returns plain tables and tiles; one page renders them all. |
