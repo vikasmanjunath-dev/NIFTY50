@@ -36,3 +36,9 @@ def test_company_names_match_by_word_prefix():
     source = app_source()
     piece = lambda start: source[source.index(start):source.index("\n}\n", source.index(start)) + 3]
     script = "const oldName = (id) => id.split(':').pop();\n" + piece("function renamed(") + piece("function jumpMatches(") + """
+const rows = [{symbol: "INFY", id: "NSE:INFY"}], names = {INFY: "Infosys Limited", SBIN: "State Bank of India"};
+const to = (q) => jumpMatches(q, rows, ["SBIN"], [], {}, 8, [], names).length;
+console.log(JSON.stringify(["infosys", "state bank", "tate", "in"].map(to)));"""
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == [1, 1, 0, 1]
+
+
