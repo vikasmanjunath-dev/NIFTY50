@@ -42,3 +42,8 @@ def test_gains_are_split_by_financial_year_and_twelve_months():
     assert financial_year("2026-03-31") == "2025-26" and financial_year("2026-04-01") == "2026-27"
 
 
+def test_several_files_are_read_as_one():
+    bought = "symbol,trade_date,trade_type,quantity,price,trade_id\nAAA,2025-03-03,buy,10,100,1\n"
+    sold = "trade_id;price;quantity;trade_type;trade_date;symbol\n1;100;10;buy;03-03-2025;AAA\n2;150;10;sell;05-05-2026;AAA\n"
+    out = tb.report([bought, sold])
+    assert out["files"] == 2 and out["fills"] == 2 and out["gross_realised"] == 500 and not out["unmatched_sales"] and not out["overlap_unchecked"]
