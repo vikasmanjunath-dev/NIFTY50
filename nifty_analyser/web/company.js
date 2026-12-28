@@ -24,6 +24,9 @@ function yearTable(items) {
       h("td", {}, line(r.revenue, r.revenue_year_ago, r.revenue_yoy)), h("td", {}, line(r.profit, r.profit_year_ago, r.profit_yoy)))))))];
 }
 
+function restatementList(items) {
+  const rows = items.flatMap((r) => (r.restatements || []).map((x) => h("div", { class: "filing" }, h("strong", {}, `Quarter to ${r.quarter}`),
+    ` · first filed ${r.filed}: revenue ${crore(r.revenue)}, profit ${crore(r.profit)} · filed again ${x.filed}: revenue ${crore(x.revenue)}, profit ${crore(x.profit)}`)));
 export function resultsSection(symbol, items, old) {
   if (!items?.length) return "";
   const now = items[0];
