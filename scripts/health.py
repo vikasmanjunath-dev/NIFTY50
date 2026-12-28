@@ -82,6 +82,11 @@ def actions_check(path: Path, today: date):
     return "corporate actions", age <= MAX_ACTIONS_AGE_DAYS, f"file written {age} days ago (limit {MAX_ACTIONS_AGE_DAYS})"
 
 
+def disk_check(problem: str | None, low: str | None):
+    """A refusal fails; less than the warning level is a warning (ok is None) that does not change the exit code."""
+    if problem:
+        return "disk", False, problem
+    return ("disk", None, low) if low else ("disk", True, "enough free space")
 
 
 def command(*args) -> str:
