@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, number, param, pct, signed, stock_link, symbol_of, table, times, stored
+from nifty_analyser.desk.core import NoData, Store, card, day_label, number, param, pct, signed, stock_link, stored, symbol_of, table, times
 
 
 @card("memory", "Last results days", "News", "What this company's last results days did.",
