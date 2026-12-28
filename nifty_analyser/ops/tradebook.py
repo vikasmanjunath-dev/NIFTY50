@@ -185,3 +185,8 @@ if __name__ == "__main__":
 
 def latest_closes(bars: Path, symbols: set[str]) -> dict[str, float]:
     """Last stored close of each held symbol; a symbol with none is left out, and so is everything if the file cannot be read."""
+    try:
+        d = pd.read_parquet(bars, columns=["symbol", "event_time", "close"], filters=[("symbol", "in", sorted(symbols))]) if symbols else None
+        return {} if d is None else {s: float(c) for s, c in d.sort_values("event_time").groupby("symbol").close.last().items() if c > 0}
+    except (OSError, ValueError, KeyError):
+        return {}
