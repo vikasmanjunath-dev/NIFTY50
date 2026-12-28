@@ -45,3 +45,9 @@ def test_limits_wrap_and_larger_text_keeps_figures_in_the_row():
 def test_losses_steps_and_stamps_read_as_meant():
     """A trade-book loss showed as "₹-7,775"; a late refresh repeated "skipped after deadline:" 25 times; 11/12 read as November."""
     money = next(line for line in (WEB / "portfolio.js").read_text().splitlines() if line.startswith("export const rupees")).replace("export ", "")
+    system = (WEB / "system.js").read_text()
+    stamp = next(line for line in system.splitlines() if line.startswith("const localStamp"))
+    a = system.index("function stepNames(")
+    out = subprocess.run(["node", "-e", "\n".join([money, stamp, system[a:system.index("\n}\n", a) + 3]]) + """
+console.log(JSON.stringify([rupees(-7775), rupees(-0.2), rupees(100000), localStamp("2026-12-11T09:33:00"),
+  stepNames(["macro", "skipped after deadline: a", "skipped after deadline: b", "skipped after deadline: a"])]));"""],
