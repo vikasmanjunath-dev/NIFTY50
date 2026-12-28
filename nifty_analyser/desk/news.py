@@ -5,7 +5,7 @@ import re
 
 import pandas as pd
 
-from nifty_analyser.desk.core import NoData, Store, card, param, stock_link, table, times, day_text, symbol_of
+from nifty_analyser.desk.core import NoData, Store, card, day_label, day_text, param, stock_link, symbol_of, table, times
 from nifty_analyser.desk.groups import group, rank
 
 # Phrases that call for attention whatever the type's usual price effect. Plain description, never a verdict.
