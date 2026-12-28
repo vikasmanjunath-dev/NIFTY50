@@ -31,7 +31,10 @@ def fetch(date: pd.Timestamp):
     time.sleep(0.2)
     if text is None:
         return date, None, "none"
-    rows = parse(text, date)
+    try:
+        rows = parse(text, date)
+    except (KeyError, ValueError):     # a web page or a cut-off file instead of the CSV
+        return date, None, "failed"
     return date, rows, "ok" if len(rows) else "none"
 
 
