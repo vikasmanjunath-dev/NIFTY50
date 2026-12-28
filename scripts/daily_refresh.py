@@ -288,6 +288,8 @@ def cli() -> None:
             if text:
                 notify(text + (f" The Mac slept {asleep / 60:.0f} min of the run." if slept else ""))
             print(budget_text(budget_report(log)))
+        if text and "--status" in sys.argv[1:]:     # for the app's button: a run with failed steps must not read as done (S8B-3)
+            sys.exit(text)
 
 
 if __name__ == "__main__":
