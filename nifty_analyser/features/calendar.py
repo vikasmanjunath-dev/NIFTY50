@@ -65,3 +65,9 @@ def is_stale(behind: int) -> bool:
     return behind >= 2
 
 
+def next_gap(today, holidays: set, look: int = 10) -> dict | None:
+    """The first run of closed days starting within `look` days that includes a weekday holiday (a plain weekend is not listed).
+    `reopens` is the first session after it."""
+    day = _ist(today).normalize()
+    closed = lambda d: d.weekday() >= 5 or str(d.date()) in holidays
+    for offset in range(look):
