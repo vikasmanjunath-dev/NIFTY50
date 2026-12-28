@@ -1,4 +1,10 @@
 """The portfolio workbench keeps the keyboard where it was and edits amounts in place (T-277)."""
+import json
+import shutil
+import subprocess
+
+import pytest
+
 from nifty_analyser.ops.web import WEB_DIR
 
 PAGE = (WEB_DIR / "portfolio.js").read_text()
