@@ -13,6 +13,7 @@ from nifty_analyser.ops.listing import short_history
 from nifty_analyser.config import DATA_PROCESSED_DIR, DATA_RAW_DIR
 from nifty_analyser.ops.routes.common import current_symbol
 from nifty_analyser.ops.routes.stock import unverified_moves
+from nifty_analyser.ops.route_cache import cached
 
 PAGE = 50
 SORTS = ("symbol", "ret", "surprise", "rel_volume", "own_part", "dist_52w_high", "delivery_pct")
