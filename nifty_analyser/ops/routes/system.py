@@ -70,9 +70,8 @@ class SystemPages:
             return {"newest": None, "behind": 0, "stale": False, "updated": None}
         newest = pd.to_datetime(frame.event_time, utc=True).max().tz_convert("Asia/Kolkata").date()
         now = self.ctx.now_fn()
-        upto = now.date() + timedelta(days=int(now.hour >= 19))
-        behind = sum((newest + timedelta(days=i)).weekday() < 5 for i in range(1, (upto - newest).days))
-        return {"newest": str(newest), "behind": behind, "stale": behind >= 2, "updated": self._last_update()}
+        behind = sessions_behind(newest, now, stored_holidays(self.processed / "holidays.txt"))
+        return {"newest": str(newest), "behind": behind, "stale": is_stale(behind), "updated": self._last_update()}
 
     def _last_update(self) -> str | None:
         """Day the last successful refresh finished; unreadable lines are skipped."""
