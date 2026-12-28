@@ -93,7 +93,12 @@ def report(csv_text: str | list[str], actions: list | None = None, renames: dict
     `actions`: NSE's corporate-action records; None means they could not be read, and the answer says so.
     `renames`: {old symbol: [current symbol, date]}; trades dated before the change count under the current one."""
     texts = [csv_text] if isinstance(csv_text, str) else csv_text
-    fills = jp.parse(csv_text)
+    fills, overlap_unchecked = jp.parse_files(texts)
+    renames = renames or {}
+    fills["symbol"] = [renames[s][0] if s in renames and d < renames[s][1] else s for s, d in zip(fills.symbol, fills.day)]
+    fills = fills.sort_values(["day", "symbol", "time"], kind="stable").reset_index(drop=True)
+    events = _share_events(actions or [], renames)
+    today = today or str(date.today())
     trips, left = jp.pair(fills)
     turnover = float((fills.qty * fills.price).sum())
     charges, gross = float(trips.charges.sum()), float(trips.gross.sum())
