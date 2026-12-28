@@ -27,3 +27,9 @@ def _node(script: str):
 
 
 def _cut(start: str, end: str) -> str:
+    source = app_source()
+    a = source.index(start)
+    return source[a:source.index(end, a) + len(end)]
+
+
+def _summary(watch: list, routes: dict) -> dict:
