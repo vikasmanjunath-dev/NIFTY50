@@ -74,6 +74,11 @@ def contract_check(problems: dict[str, list[str]]):
     return "data contracts", not problems, "; ".join(f"{f}: {p[0]}" for f, p in problems.items()) or "all sources as expected"
 
 
+def actions_check(path: Path, today: date):
+    """Without this file, splits and bonuses are not applied to prices."""
+    if not path.exists():
+
+
 def command(*args) -> str:
     try:
         return subprocess.run(args, capture_output=True, text=True, timeout=30).stdout
