@@ -181,3 +181,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def latest_closes(bars: Path, symbols: set[str]) -> dict[str, float]:
+    """Last stored close of each held symbol; a symbol with none is left out, and so is everything if the file cannot be read."""
