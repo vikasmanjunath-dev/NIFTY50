@@ -131,3 +131,9 @@ export async function shared(arg) {
 export const moveOver = (prices, n) => (prices.length > n ? prices.at(-1)[1] / prices.at(-1 - n)[1] - 1 : null);
 
 export const signed = (v) => (v == null ? "–" : `${v > 0 ? "+" : ""}${pct(v)}`);
+// Starred ids outside the Nifty 50, with their Nifty 500 page's figures; one that cannot be fetched is left out.
+export async function widerStocks(ids) {
+  const found = await Promise.all(ids.map((id) => get(`/api/m500/stock/${encodeURIComponent(id.slice(4))}`).then((d) => (d.latest ? { id, d } : null), () => null)));
+  return found.filter(Boolean);
+}
+
