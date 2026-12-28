@@ -81,8 +81,9 @@ export async function trades() {
         stat("Same-day round trips", String(d.intraday.round_trips), held(d.intraday.avg_hold_min, "minutes")),
         stat("Delivery shares closed", String(d.delivery.shares_closed), held(d.delivery.avg_hold_days, "days"))),
       h("p", { class: "dim" }, `${d.delivery.shares_still_held} shares still held. ${d.delivery.shares_sold_without_purchase} sold with no purchase in the file (no hold time or gain for those). `
-        + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`),
-      monthly(d));
+        + `Charges use the rates of ${d.rates_as_of}${d.rates_assumed ? "; some trades are older, so their rates are assumed" : ""}. Estimates, not a contract note.`
+        + (d.actions_missing ? " The corporate-action list is missing, so splits and bonuses are not allowed for." : " Splits, bonuses and renamed companies are allowed for; demergers and rights are not.")),
+      ...[monthly(d), yearly(d), openLots(d)].flat(Infinity));
   } });
   return [back(), ...header("Trade book", "What your trades turned over, what charges took and how long you held. Read on this computer and not saved."), h("div", { class: "controls" }, file),
     h("p", { class: "dim" }, "A CSV with the columns symbol, trade_date, trade_type (buy or sell), quantity and price. Zerodha's tradebook export has them."), out];
