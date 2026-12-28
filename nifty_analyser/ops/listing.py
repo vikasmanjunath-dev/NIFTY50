@@ -14,3 +14,8 @@ def short_history(raw: Path, processed: Path, symbol: str) -> dict | None:
     try:
         sessions = len(pd.read_parquet(processed / "bars500.parquet", columns=["symbol"], filters=[("symbol", "==", symbol)]))
         if not 0 < sessions < ENOUGH:
+            return None
+        listed = pd.read_csv(raw / "equity_list.csv", skipinitialspace=True).rename(columns=str.strip)
+        day = listed.loc[listed.SYMBOL.str.strip() == symbol, "DATE OF LISTING"].iloc[0]
+        return {"listed": str(datetime.strptime(day.strip(), "%d-%b-%Y").date()), "sessions": sessions}
+    except (OSError, KeyError, IndexError, ValueError, AttributeError):
