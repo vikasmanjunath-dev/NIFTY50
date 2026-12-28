@@ -84,3 +84,8 @@ def test_summary_numbers_equal_the_source_rows_and_say_what_is_missing():
     assert "no comparable figure for the quarter to 2025-09-30" in results_summary(quarter_history(alone, "NSE:TCS"))
     assert results_summary([]) is None
 
+
+def test_index_history_is_dated_past_only_and_empty_for_a_stock_that_never_changed():
+    from nifty_analyser.data.index_membership import history
+    got = history("TRENT", ist("2026-10-20"))
+    assert got == [{"effective": "2024-09-30", "action": "added", "announced": "2024-08-23", "announced_is_estimate": False}]
