@@ -35,6 +35,9 @@ function parseHoldings(text, bySymbol) {
 // Watched stocks not yet held, each at the same amount; existing holdings are never changed.
 const fromWatchlist = (watched, held, known, amount) => [...watched].filter((id) => known.has(id) && !held.has(id)).map((id) => [id, amount]);
 
+// Saved stocks a holdings file does not mention, likely sold. Only stocks the file reader can recognise (`known`) are named.
+const notInFile = (held, inFile, known) => [...held.keys()].filter((id) => known.has(id) && !(id in inFile));
+
 // Saved holdings this app has no figures for (a stock that left the index): said on the page, never dropped quietly.
 function worstDays(days) {
   if (!days?.length) return [h("h2", {}, "Your mix on the market's worst stored days"), card("No index history is stored, so this cannot be shown.")];
