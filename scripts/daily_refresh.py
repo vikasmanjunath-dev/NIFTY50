@@ -284,8 +284,9 @@ def cli() -> None:
             except OSError as exc:       # a full disk must not also swallow the notification
                 failed.append("run log not written")
                 print(f"run log not written: {exc}")
-            if text := message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date(), holidays())):
-                notify(text)
+            text = message(failed, forecast_due(datetime.now(IST).replace(tzinfo=None), latest_forecast_date(), holidays()))
+            if text:
+                notify(text + (f" The Mac slept {asleep / 60:.0f} min of the run." if slept else ""))
             print(budget_text(budget_report(log)))
 
 
