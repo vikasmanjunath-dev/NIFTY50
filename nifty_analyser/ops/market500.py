@@ -202,6 +202,7 @@ class Market500:
                 "series": [{"date": str(r.event_time.date()), "close": _num(r.close), "ret": _num(r.ret), "rel_volume": _num(r.rel_volume),
                             "own_part": _num(r.own_part)} for r in s.tail(60).itertuples()]}
 
+    @cached
     def brief(self, top: int = 15) -> dict:
         """Before-the-open brief from the last session: names whose own move or volume stood out, with their usual day range and volume
         (median of the previous 20 sessions with the quartile spread and n) and whether a board meeting is announced for the next weekday.
