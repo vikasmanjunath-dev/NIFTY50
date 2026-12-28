@@ -86,7 +86,7 @@ async function today() {
     const q = state.query.trim().toLowerCase();
     const groups_ = readGroups(), inGroup = Object.hasOwn(groups_, state.group) ? groups_[state.group] : null;
     groupPick.hidden = state.only !== "watch" || !Object.keys(groups_).length;
-    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""}`.toLowerCase().includes(q) && (state.only === "all" || (watch.has(r.id) && (!inGroup || inGroup.includes(r.id)))));
+    const rows = data.rows.filter((r) => r[key] && `${r.symbol} ${oldName(r.id)} ${(r.aliases || []).join(" ")} ${r.sector || ""} ${company[r.symbol] || ""}`.toLowerCase().includes(q) && (state.only === "all" || (watch.has(r.id) && (!inGroup || inGroup.includes(r.id)))));
     rows.sort(sorters(key)[state.sort] || sorters(key).prob);
     list.replaceChildren(h("div", { class: "row head" }, h("span", {}, "Stock"), h("span", {}, "Chance of above-usual volatility"),
       h("span", {}, "Volatility (yearly)"), h("span", {}, "9-in-10 price move")),
