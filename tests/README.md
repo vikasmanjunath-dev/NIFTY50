@@ -9,6 +9,7 @@
 | [test_actions_year_end.py](test_actions_year_end.py) | 3 |
 | [test_adjust.py](test_adjust.py) | 8 |
 | [test_anomalies.py](test_anomalies.py) | 2 |
+| [test_atomic_writes.py](test_atomic_writes.py) | 2 |
 | [test_attribution.py](test_attribution.py) | 2 |
 | [test_audit_findings.py](test_audit_findings.py) | 6 |
 | [test_backup_encrypt.py](test_backup_encrypt.py) | 2 |
