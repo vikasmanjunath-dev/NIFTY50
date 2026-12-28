@@ -27,6 +27,12 @@ const stateRows = (rows) => (rows.length ? [h("div", { class: "row head", "aria-
     h("span", {}, signed(r.ret)), h("span", { class: "dim" }, `${times(r.rvol)} pace · ${vwap(r.above_vwap)}`)))] : []);
 const pages = (d, page, go) => [h("button", { type: "button", style: TAP, disabled: page === 0, onclick: () => go(page - 1) }, "Previous"),
   h("button", { type: "button", style: TAP, disabled: page + 1 >= (d.pages || 1), onclick: () => go(page + 1) }, "Next")];
+
+function savedScans(names) {
+  const title = h("h2", {}, "Saved scans");
+  if (!names.length) return [title, card("No saved scans yet.")];
+  const pick = h("select", { "aria-label": "Saved scan", style: TAP + ";max-width:100%" }, names.map((n) => h("option", { value: n }, n)));
+  const count = h("p", { class: "dim", role: "status" }), out = h("div", { class: "list" }), pager = h("p", { class: "links" });
 function scanner() {
   const state = { conds: [], page: 0, sort: "rvol" };
   const chips = h("p", { class: "links" }), out = h("div", { class: "list" }), count = h("p", { class: "dim", role: "status" }), pager = h("p", { class: "links" });
