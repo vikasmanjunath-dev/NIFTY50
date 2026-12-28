@@ -100,3 +100,9 @@ def test_a_later_different_filing_is_listed_and_an_identical_one_is_not():
     assert newest["restatements"] == [] and older["restatements"] == [{"filed": "2026-09-01", "revenue": 90.0, "profit": 4.0}]
 
 
+def test_limit_days_are_counted_over_the_stored_window():
+    from nifty_analyser.ops.company import limit_count
+    days = pd.bdate_range("2026-10-01", periods=5, tz="Asia/Kolkata")
+    frame = pd.DataFrame({"symbol": "TCS", "event_time": days, "limit_day": [True, False, False, True, False]})
+    assert limit_count(frame, "TCS", NOW) == {"days": 2, "sessions": 5, "from": "2026-10-01", "to": "2026-10-07"}
+    assert limit_count(frame, "INFY", NOW) is None and limit_count(None, "TCS", NOW) is None
