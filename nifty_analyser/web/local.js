@@ -109,7 +109,7 @@ export async function limits(arg) {
     h("span", { class: "dim" }, now[at]?.value == null ? " · now: no data" : ` · now ${figure(now[at].value)} (${now[at].as_of})`), now[at]?.crossed ? [" ", h("span", { class: "badge" }, "crossed now"), " "] : "",
     h("button", { type: "button", class: "plain", "aria-label": `Remove limit ${at + 1}, ${r.id}`, onclick: () => save(rules.filter((_, i) => i !== at)) }, "Remove")))
     : [h("div", { class: "empty" }, "No limits set.")]));
-  const id = h("input", { "aria-label": "Stock", placeholder: "NSE:TCS or INFY", required: true });
+  const id = h("input", { "aria-label": "Stock", placeholder: "NSE:TCS or INFY", required: true, value: handed(arg) });
   const measure = h("select", { "aria-label": "Measure" }, Object.entries(d.measures).map(([v, t]) => h("option", { value: v }, t)));
   const side = h("select", { "aria-label": "Side" }, ["above", "below"].map((s) => h("option", { value: s }, s)));
   const value = h("input", { type: "number", step: "any", "aria-label": "Limit", placeholder: "0.35", required: true });
