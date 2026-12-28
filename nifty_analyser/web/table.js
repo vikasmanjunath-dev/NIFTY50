@@ -10,8 +10,8 @@ export function sortValue(c) {
   const s = text(c).trim();
   if (s === "–" || s === "") return null;
   // "26 Dec 19:46" carries no year: cells sort by month and day, and `sorted` puts early months after late ones when both appear
-  const day = s.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?: (\d\d):(\d\d))?/);
-  if (day) return { month: MONTHS.indexOf(day[2]), rest: Number(day[1]) * 1440 + Number(day[3] || 0) * 60 + Number(day[4] || 0) };
+  const day = s.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?: (\d{4}))?(?: (\d\d):(\d\d))?/);
+  if (day) return { month: MONTHS.indexOf(day[2]), year: Number(day[3]) || null, rest: Number(day[1]) * 1440 + Number(day[4] || 0) * 60 + Number(day[5] || 0) };
   const n = s.replace(/−/g, "-").replace(/[₹,+]/g, "").match(/^(-?\d+(?:\.\d+)?)(?:[×%]| of |$)/);
   return n ? Number(n[1]) : s.toLowerCase();
 }
