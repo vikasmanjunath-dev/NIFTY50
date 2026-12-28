@@ -63,6 +63,12 @@ def _share_events(actions: list, renames: dict) -> dict[str, list]:
 def _restate(book: list, events: list, day: str) -> None:
     """Carry open lots [shares, price, bought, restated to] across the splits and bonuses up to `day`. A split keeps each
     lot's date and cost; bonus shares are a new lot, bought on the ex-date at nil cost. Fractions are paid in cash, not shares."""
+    for ex, split, bonus in events:
+        held = [lot for lot in book if lot[3] < ex <= day]
+        if not held:
+            continue
+        for lot in held:
+            if split != 1.0:
 def report(csv_text: str) -> dict:
     fills = jp.parse(csv_text)
     trips, left = jp.pair(fills)
