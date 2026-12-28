@@ -156,7 +156,7 @@
 | [test_live_check.py](test_live_check.py) | 2 |
 | [test_live_drift.py](test_live_drift.py) | 2 |
 | [test_llm.py](test_llm.py) | 6 |
-| [test_local_screens.py](test_local_screens.py) | 3 |
+| [test_local_screens.py](test_local_screens.py) | 4 |
 | [test_longshort.py](test_longshort.py) | 6 |
 | [test_lookahead.py](test_lookahead.py) | 15 |
 | [test_market500.py](test_market500.py) | 14 |
