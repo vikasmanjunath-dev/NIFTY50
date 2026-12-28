@@ -30,3 +30,8 @@ def volatility(r: pd.DataFrame) -> pd.DataFrame:
 
 def mix_figures(holdings: dict[str, float], r: pd.DataFrame, multiplier: float) -> dict:
     """`holdings`: rupees by symbol. A name without 200 of the last 250 returns, or a recent close, is listed in `left_out`."""
+    window = r.tail(WINDOW)
+    used = [s for s, v in holdings.items() if v > 0 and s in window and window[s].count() >= NEEDED and window[s].tail(5).notna().any()]
+    out = {"used": used, "left_out": sorted(set(holdings) - set(used))}
+    if not used:
+        return out
