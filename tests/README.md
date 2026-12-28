@@ -169,7 +169,8 @@
 | [test_model_scoreboard.py](test_model_scoreboard.py) | 2 |
 | [test_moved_scripts.py](test_moved_scripts.py) | 1 |
 | [test_my_names.py](test_my_names.py) | 2 |
-| [test_new_filings.py](test_new_filings.py) | 1 |
+| [test_narrow_layout.py](test_narrow_layout.py) | 7 |
+| [test_new_filings.py](test_new_filings.py) | 3 |
 | [test_notes.py](test_notes.py) | 2 |
 | [test_notify.py](test_notify.py) | 2 |
 | [test_offline_line.py](test_offline_line.py) | 1 |
