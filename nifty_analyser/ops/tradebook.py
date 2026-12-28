@@ -75,6 +75,12 @@ def _restate(book: list, events: list, day: str) -> None:
         extra = int(sum(lot[0] for lot in held) * bonus + 1e-9)
         if extra:
             book.append([extra, 0.0, ex, ex])
+
+
+def twelve_months_after(day: date) -> date:
+    """The same date a year on (28 February for 29 February). A holding is over 12 months only after it."""
+    return day.replace(year=day.year + 1, day=28) if (day.month, day.day) == (2, 29) else day.replace(year=day.year + 1)
+
     fills = jp.parse(csv_text)
     trips, left = jp.pair(fills)
     turnover = float((fills.qty * fills.price).sum())
