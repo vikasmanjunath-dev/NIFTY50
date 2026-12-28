@@ -132,6 +132,8 @@ class StockPages:
         if status == "HALTED":      # a forecast still waiting for its outcome is a live forecast: hidden with the others
             out["forward_hidden"] = sum(x["above_usual"] is None for x in out["forward"])
             out["forward"] = [x for x in out["forward"] if x["above_usual"] is not None]
+        out["limit_days"] = company.limit_count(self.limit_table(), inst.symbol, self.ctx.now_fn())
+        out["index_history"] = index_membership.history(inst.symbol, self.ctx.now_fn(), inst.aliases)
         out["actions_missing"] = self.actions() is None
         out["promises"] = _json(self.processed / "kept_promises.json")
         out["quality"] = self.quality(iid, bars)
