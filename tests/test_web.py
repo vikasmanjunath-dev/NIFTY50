@@ -284,7 +284,7 @@ def test_portfolio_pairs_removal_and_range_grading(site, tmp_path, monkeypatch):
     t = pd.date_range("2025-01-01", periods=300, freq="B")
     close = 100 * np.exp(np.cumsum(np.random.default_rng(0).normal(0, 0.01, 300)))
     monkeypatch.setattr(web, "load_cached", lambda i: pd.DataFrame({"event_time": t, "close": close, "quality_flag": "PASS"}))
-    body = client.get("/api/portfolio", params={"holdings": "NSE:INFY:1,NSE:TCS:1"}).json()  # identical price paths
+    body = mix(client, "NSE:INFY:1,NSE:TCS:1").json()  # identical price paths
     assert body["linked"] == [{"a": "INFY", "b": "TCS", "correlation": 1.0}] and [p["without"] for p in body["parts"]] == [pytest.approx(0.2)] * 2
     assert client.get("/api/portfolio", params={"holdings": "NSE:INFY:1"}).json()["parts"][0]["without"] is None
     ledger = AuditLog(tmp_path / "vol_ledger.jsonl")
