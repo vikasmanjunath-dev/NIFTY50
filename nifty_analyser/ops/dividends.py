@@ -4,3 +4,9 @@ from __future__ import annotations
 import re
 
 AMOUNT = re.compile(r"\bR[se]\.?\s*(\d+(?:\.\d+)?)\s*/?-?\s*Per Share", re.IGNORECASE)
+
+
+def per_share(detail: str) -> float | None:
+    """Rupees a share, adding up several amounts in one notice; None for a percentage or other wording."""
+    found = [float(x) for x in AMOUNT.findall(detail)]
+    return sum(found) if found else None
