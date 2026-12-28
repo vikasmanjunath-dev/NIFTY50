@@ -28,7 +28,8 @@ async function sinceLastVisit(ids) {
   if (!items?.length) return "";
   let before = null;
   try { const v = JSON.parse(localStorage.getItem("filingsSeen")); if (typeof v?.since === "string" && Array.isArray(v.keys)) before = v; } catch { /* first visit */ }
-  const { fresh, seen } = newSince(items, before);
+  if (before && !Array.isArray(before.ids)) before.ids = [...holdings.keys()]; // saved when only holdings counted
+  const { fresh, seen } = sinceMine(items, before, ids);
   try { localStorage.setItem("filingsSeen", JSON.stringify(seen)); } catch { return ""; }
   if (!before) return h("p", { class: "dim" }, "From your next visit, new filings for your holdings are listed here.");
   return fresh.length ? [h("h2", {}, `New for your holdings since your last visit (${fresh.length})`), filingList(fresh), h("h2", {}, "All filings")]
