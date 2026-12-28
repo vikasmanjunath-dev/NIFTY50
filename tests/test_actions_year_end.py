@@ -8,3 +8,9 @@ def _fetch(monkeypatch, tmp_path, answer):
     asked = []
 
     class Opener:
+        def open(self, request, timeout):
+            asked.append(request.full_url)
+            return type("R", (), {"read": lambda _: answer(request.full_url)})()
+
+    monkeypatch.setattr(fca.urllib.request, "build_opener", lambda *_: Opener())
+    monkeypatch.setattr(fca.time, "sleep", lambda _: None)
