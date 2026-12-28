@@ -48,3 +48,9 @@ def test_calendar_file_has_one_escaped_event_per_row(tmp_path):
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 def test_coming_for_my_names_is_two_weeks_and_only_mine():
     source = (WEB / "calendar.js").read_text()
+    a = source.index("export function comingFor(")
+    script = source[a:source.index("\n}\n", a) + 3].replace("export ", "") + """
+const e = (id, date) => ({id, symbol: id, date});
+console.log(JSON.stringify(comingFor([e("A","2026-01-20"), e("A","2026-01-05"), e("B","2026-01-06"), e("A","2026-01-21"), e("A","2026-01-04")], new Set(["A"]), "2026-01-05").map((x) => x.date)));"""
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["2026-01-05"]
+
