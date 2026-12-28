@@ -19,3 +19,8 @@ def returns(bars: pd.DataFrame) -> pd.DataFrame:
     bad = bars[bars.suspect.fillna(False).astype(bool)]
     for day, symbol in zip(bad.event_time.dt.tz_localize(None), bad.symbol):
         if day in r.index:
+            r.loc[day, symbol] = np.nan
+    return r
+
+
+def volatility(r: pd.DataFrame) -> pd.DataFrame:
