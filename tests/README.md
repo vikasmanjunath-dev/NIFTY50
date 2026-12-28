@@ -122,7 +122,7 @@
 | [test_intraday_quality.py](test_intraday_quality.py) | 12 |
 | [test_intraday_range_clock.py](test_intraday_range_clock.py) | 5 |
 | [test_intraday_replay.py](test_intraday_replay.py) | 5 |
-| [test_intraday_rotation.py](test_intraday_rotation.py) | 4 |
+| [test_intraday_rotation.py](test_intraday_rotation.py) | 5 |
 | [test_intraday_scanner.py](test_intraday_scanner.py) | 9 |
 | [test_intraday_shakedown.py](test_intraday_shakedown.py) | 13 |
 | [test_intraday_shakedown_faults.py](test_intraday_shakedown_faults.py) | 2 |
