@@ -191,6 +191,7 @@ export async function portfolio({ get, state, notice, watch, oldName }) {
     const res = await fetch("/api/holdings/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: await file.text() }) }).catch(() => null);
     const out = res?.ok ? await res.json() : null;
     e.target.value = "";
+    stale.replaceChildren();
     if (!out) { report.textContent = "That file could not be read."; return; }
     const found = Object.entries(out.holdings).filter(([id]) => symbols.has(id));
     for (const [id, amount] of found) holdings.set(id, amount);
