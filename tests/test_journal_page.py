@@ -30,3 +30,9 @@ def test_the_csv_lists_entries_oldest_first_with_percent():
     import json
     import shutil
     import subprocess
+
+    from nifty_analyser.ops.web import WEB_DIR
+
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    page = (WEB_DIR / "local.js").read_text()
